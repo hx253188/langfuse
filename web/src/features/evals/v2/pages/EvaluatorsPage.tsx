@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable no-nested-ternary, react/no-unstable-nested-components */
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -199,6 +200,7 @@ function EvaluatorsPageContent({
     ComponentProps<typeof EvaluatorBulkDeleteDialogController>["children"]
   >[0];
 }) {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const capture = useEvalCapture();
   const projectId = router.query.projectId as string;
@@ -665,7 +667,7 @@ function EvaluatorsPageContent({
       {({ openDialog }) => (
         <Page
           headerProps={{
-            title: "Evaluators",
+            title: t("nav:Evaluators", { defaultValue: "Evaluators" }),
             titleBadges: <V4MigrationUpdateRequiredBadge />,
             help: {
               description:

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import Page from "@/src/components/layouts/Page";
 import { UsersOnboarding } from "@/src/components/onboarding/UsersOnboarding";
@@ -6,6 +7,7 @@ import { api } from "@/src/utils/api";
 import { UsersTable } from "@/src/features/users/UsersTable";
 
 export default function UsersPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const { isV4 } = useReadPath();
@@ -45,7 +47,7 @@ export default function UsersPage() {
   return (
     <Page
       headerProps={{
-        title: "Users",
+        title: t("nav:Users", { defaultValue: "Users" }),
         divider: false,
         help: {
           description: (

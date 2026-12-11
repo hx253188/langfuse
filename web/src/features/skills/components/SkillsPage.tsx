@@ -1,5 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import {
   BarChart4,
@@ -72,6 +73,7 @@ import {
 type SkillRow = RouterOutput["skills"]["all"]["data"][number];
 
 export function SkillsPage() {
+  const { t } = useTranslation("nav");
   const { isV3Legacy } = useReadPath();
   const projectId = useProjectIdFromURL() ?? "";
   const canCreate = useHasProjectAccess({ projectId, scope: "skills:CUD" });
@@ -97,7 +99,7 @@ export function SkillsPage() {
       {({ openDialog }) => (
         <Page
           headerProps={{
-            title: "Skills",
+            title: t("nav:Skills", { defaultValue: "Skills" }),
             titleBadges: isV3Legacy && (
               <Badge
                 text="Skill tracing requires v4"

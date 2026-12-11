@@ -1,6 +1,7 @@
 /* eslint-disable @repo/no-length-as-boolean */
 /* eslint-disable react/no-unstable-nested-components */
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronLeft, Sparkles } from "@langfuse/icons";
 import {
   keepPreviousData,
@@ -102,12 +103,6 @@ import { useViewCapture } from "@/src/features/posthog-analytics/useViewCapture"
 const COST_POLL_INTERVAL_MS = 30_000;
 const COST_STALE_TIME_MS = 5 * 60_000;
 
-const loadingPage = (
-  <Page headerProps={{ title: "Topics" }}>
-    <Spinner message="Loading topics" />
-  </Page>
-);
-
 /** One map's results for the picker preview, cached for a minute. */
 const usePreviewTopics: UsePreviewTopics = (projectId, map) => {
   const rule = api.topics.currentResults.useQuery(
@@ -140,6 +135,7 @@ const usePickerCost: UsePickerCost = (projectId, map) => {
 };
 
 export default function TopicsPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId =
     typeof router.query.projectId === "string" ? router.query.projectId : "";
@@ -152,7 +148,9 @@ export default function TopicsPage() {
   return projectId ? (
     <TopicsWorkspace key={projectId} projectId={projectId} />
   ) : (
-    loadingPage
+    <Page headerProps={{ title: t("nav:Topics", { defaultValue: "Topics" }) }}>
+      <Spinner message="Loading topics" />
+    </Page>
   );
 }
 
@@ -306,6 +304,7 @@ function TopicsWorkspaceContent({
   openSetup,
   openDeleteDialog,
 }: TopicsWorkspaceContentProps) {
+  const { t } = useTranslation("nav");
   const [historyOpen, setHistoryOpen] = useState(false);
   const openFeedback = useOpenTopicsFeedback();
   const [resultsView, setResultsView] = useTopicsResultsView();
@@ -826,7 +825,7 @@ function TopicsWorkspaceContent({
         return (
           <Page
             headerProps={{
-              title: "Topics",
+              title: t("nav:Topics", { defaultValue: "Topics" }),
               help: {
                 description:
                   "Topics clusters your traces into named topics, so you can spot recurring patterns without reading every trace.",
@@ -1046,7 +1045,16 @@ function TopicsWorkspaceContent({
     </TopicSliceDialogController>
   );
   return (
-    <TopicsWorkspaceGate isLoading={facets.isLoading} fallback={loadingPage}>
+    <TopicsWorkspaceGate
+      isLoading={facets.isLoading}
+      fallback={
+        <Page
+          headerProps={{ title: t("nav:Topics", { defaultValue: "Topics" }) }}
+        >
+          <Spinner message="Loading topics" />
+        </Page>
+      }
+    >
       {workspace}
     </TopicsWorkspaceGate>
   );

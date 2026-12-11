@@ -15,10 +15,12 @@ import { V4MigrationDelayBadge } from "@/src/features/v4-migration/V4MigrationDe
 import { api } from "@/src/utils/api";
 import { FlaskConical } from "@langfuse/icons";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { Spinner } from "@/src/components/design-system/Spinner/Spinner";
 
 export default function ExperimentsPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const [isCreateExperimentDialogOpen, setIsCreateExperimentDialogOpen] =
@@ -52,7 +54,12 @@ export default function ExperimentsPage() {
 
   if (!canAccessExperiments) {
     return (
-      <Page headerProps={{ title: "Experiments", divider: false }}>
+      <Page
+        headerProps={{
+          title: t("nav:Experiments", { defaultValue: "Experiments" }),
+          divider: false,
+        }}
+      >
         <div className="flex h-full items-center justify-center">
           <Spinner size="xl" variant="muted" />
         </div>
@@ -63,7 +70,7 @@ export default function ExperimentsPage() {
   return (
     <Page
       headerProps={{
-        title: "Experiments",
+        title: t("nav:Experiments", { defaultValue: "Experiments" }),
         divider: false,
         titleBadges: <V4MigrationDelayBadge page="experiments" />,
         actionButtonsRight: (

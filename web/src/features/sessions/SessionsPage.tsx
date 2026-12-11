@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React from "react";
 import { useRouter } from "next/router";
 import SessionsTable from "@/src/features/sessions/SessionsTable";
@@ -7,6 +8,7 @@ import { api } from "@/src/utils/api";
 import { useReadPath } from "@/src/features/events/hooks/useReadPath";
 
 export default function SessionsPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const { isV4 } = useReadPath();
@@ -45,7 +47,7 @@ export default function SessionsPage() {
   return (
     <Page
       headerProps={{
-        title: "Sessions",
+        title: t("nav:Sessions", { defaultValue: "Sessions" }),
         divider: false,
         help: {
           description: (

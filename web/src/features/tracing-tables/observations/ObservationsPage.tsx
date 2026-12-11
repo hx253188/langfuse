@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { default as ObservationsTable } from "@/src/features/tracing-tables/observations/ObservationsTable";
 import Page from "@/src/components/layouts/Page";
@@ -14,6 +15,7 @@ import { tracingPageView } from "@/src/features/traces/fns/tracingPageView";
 import { V4MigrationDelayBadge } from "@/src/features/v4-migration/V4MigrationDelayBadge";
 
 export default function ObservationsPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const { isV4, isResolved } = useReadPath();
@@ -42,7 +44,7 @@ export default function ObservationsPage() {
   return (
     <Page
       headerProps={{
-        title: "Tracing",
+        title: t("nav:Tracing", { defaultValue: "Tracing" }),
         divider: false,
         // Match traces/index.tsx: no delay badge while onboarding tells the
         // user to set up tracing for the first time.

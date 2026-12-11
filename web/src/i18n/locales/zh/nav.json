@@ -34,5 +34,6 @@
   "New project": "新建项目",
   "lastTrace": "最近 trace {{time}}",
   "noTraces30d": "近 30 天无 trace",
-  "beingDeleted": "项目删除中"
+  "beingDeleted": "项目删除中",
+  "Annotation Queues": "标注队列"
 }

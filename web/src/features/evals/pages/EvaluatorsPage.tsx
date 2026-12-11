@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Page from "@/src/components/layouts/Page";
 import { useRouter } from "next/router";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
@@ -16,6 +17,7 @@ import { ManageDefaultEvalModel } from "@/src/features/evals/components/ManageDe
 import { V4MigrationUpdateRequiredBadge } from "@/src/features/v4-migration/V4MigrationDelayBadge";
 
 export default function EvaluatorsPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
 
@@ -59,7 +61,7 @@ export default function EvaluatorsPage() {
     return (
       <Page
         headerProps={{
-          title: "Evaluators",
+          title: t("nav:Evaluators", { defaultValue: "Evaluators" }),
           help: {
             description:
               "Configure a langfuse managed or custom evaluator to evaluate incoming traces.",
@@ -82,7 +84,7 @@ export default function EvaluatorsPage() {
   return (
     <Page
       headerProps={{
-        title: "Evaluators",
+        title: t("nav:Evaluators", { defaultValue: "Evaluators" }),
         titleBadges: <V4MigrationUpdateRequiredBadge />,
         help: {
           description:

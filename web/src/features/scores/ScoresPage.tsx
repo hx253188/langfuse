@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import ScoresTable from "@/src/features/scores/ScoresTable";
 import { TablePeekViewTraceDetail } from "@/src/components/table/peek/TablePeekViewTraceDetail";
@@ -11,6 +12,7 @@ import {
 import { useReadPath } from "@/src/features/events/hooks/useReadPath";
 
 export default function ScoresPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const { isV4 } = useReadPath();
@@ -34,7 +36,7 @@ export default function ScoresPage() {
   return (
     <Page
       headerProps={{
-        title: "Scores",
+        title: t("nav:Scores", { defaultValue: "Scores" }),
         divider: false,
         help: {
           description:

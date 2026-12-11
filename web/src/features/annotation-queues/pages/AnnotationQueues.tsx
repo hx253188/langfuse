@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { AnnotationQueuesTable } from "@/src/features/annotation-queues/components/AnnotationQueuesTable";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
@@ -11,6 +12,7 @@ import { ConnectedAnnotationQueueFormDialogController } from "@/src/features/ann
 import { useEntitlementLimit } from "@/src/features/entitlements/hooks";
 
 export default function AnnotationQueues() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const hasAccess = useHasProjectAccess({
@@ -58,7 +60,9 @@ export default function AnnotationQueues() {
       {({ disabled, openDialog }) => (
         <Page
           headerProps={{
-            title: "Annotation Queues",
+            title: t("nav:Annotation Queues", {
+              defaultValue: "Annotation Queues",
+            }),
             help: {
               description:
                 "Annotation queues are used to manage scoring workflows for your LLM projects. See docs to learn more.",

@@ -34,5 +34,6 @@
   "New project": "New project",
   "lastTrace": "Last trace {{time}}",
   "noTraces30d": "No traces in the last 30d",
-  "beingDeleted": "Project is being deleted"
+  "beingDeleted": "Project is being deleted",
+  "Annotation Queues": "Annotation Queues"
 }

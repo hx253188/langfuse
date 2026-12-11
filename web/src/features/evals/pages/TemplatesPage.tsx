@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Page from "@/src/components/layouts/Page";
 import { useRouter } from "next/router";
 import { Button } from "@/src/components/ui/button";
@@ -14,6 +15,7 @@ import { ManageDefaultEvalModel } from "@/src/features/evals/components/ManageDe
 import { V4MigrationUpdateRequiredBadge } from "@/src/features/v4-migration/V4MigrationDelayBadge";
 
 export default function TemplatesPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const capture = usePostHogClientCapture();
@@ -34,7 +36,7 @@ export default function TemplatesPage() {
   return (
     <Page
       headerProps={{
-        title: "Evaluators",
+        title: t("nav:Evaluators", { defaultValue: "Evaluators" }),
         titleBadges: <V4MigrationUpdateRequiredBadge />,
         help: {
           description: "View all langfuse managed and custom evaluators.",
