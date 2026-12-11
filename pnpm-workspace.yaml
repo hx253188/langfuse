@@ -58,7 +58,6 @@ catalog:
 minimumReleaseAge: 7200
 minimumReleaseAgeExclude:
   # CVE-2026-137197/-137198/-137199: Windows cmd.exe escaping fixes in 7.1.1.
-  - cross-spawn@7.1.1
   - undici@7.30.5
   - undici@6.29.2
   - axios@1.22.0
@@ -240,3 +239,6 @@ patchedDependencies:
 publicHoistPattern:
   - "*prisma*"
   - "@aws-sdk/client-s3"
+permissions:
+  '@clickhouse/client':
+    skills: true
