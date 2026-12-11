@@ -35,5 +35,12 @@
   "lastTrace": "最近 trace {{time}}",
   "noTraces30d": "近 30 天无 trace",
   "beingDeleted": "项目删除中",
-  "Annotation Queues": "标注队列"
+  "Annotation Queues": "标注队列",
+  "Observability": "可观测性",
+  "Context management": "上下文管理",
+  "Evaluation": "评估",
+  "Infrastructure": "基础设施",
+  "preset.Quality": "质量",
+  "preset.Slow": "慢查询",
+  "preset.Cost": "成本"
 }

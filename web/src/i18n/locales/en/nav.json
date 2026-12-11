@@ -35,5 +35,12 @@
   "lastTrace": "Last trace {{time}}",
   "noTraces30d": "No traces in the last 30d",
   "beingDeleted": "Project is being deleted",
-  "Annotation Queues": "Annotation Queues"
+  "Annotation Queues": "Annotation Queues",
+  "Observability": "Observability",
+  "Context management": "Context management",
+  "Evaluation": "Evaluation",
+  "Infrastructure": "Infrastructure",
+  "preset.Quality": "Quality",
+  "preset.Slow": "Slow",
+  "preset.Cost": "Cost"
 }
