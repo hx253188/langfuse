@@ -28,6 +28,7 @@ import {
   ShieldCheck,
 } from "@langfuse/icons";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { type ReactNode } from "react";
 import { type Session } from "next-auth";
 import { type OrganizationScope } from "@langfuse/shared/rbac";
@@ -440,6 +441,7 @@ function CommandMenuTrigger({ isCollapsed }: { isCollapsed: boolean }) {
   const { setOpen } = useCommandMenu();
   const appNavigation = useAppNavigation();
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("nav");
 
   return (
     <SidebarNavItem.Button
@@ -452,7 +454,7 @@ function CommandMenuTrigger({ isCollapsed }: { isCollapsed: boolean }) {
         setOpen(true);
       }}
       leading={<Search size="base" />}
-      label="Go to..."
+      label={t("goTo", { defaultValue: "Go to..." })}
       trailing={
         <span className="hidden md:inline-flex">
           <KeyboardShortcut keys={["Mod", "K"]} />

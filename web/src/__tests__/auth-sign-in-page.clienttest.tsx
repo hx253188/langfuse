@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import SignInPage, { type PageProps } from "@/src/features/auth/SignInPage";
+import { I18nProvider } from "@/src/i18n/I18nProvider";
 
 const { captureExceptionMock, addBreadcrumbMock, signInMock, routerState } =
   vi.hoisted(() => ({
@@ -81,13 +82,17 @@ const renderSignIn = (
   } = {},
 ) =>
   render(
-    <SignInPage
-      authProviders={authProviders}
-      signUpDisabled={false}
-      runningOnHuggingFaceSpaces={false}
-      emailVerificationRequired={false}
-      {...props}
-    />,
+    // In the app the page always renders inside I18nProvider (mounted in
+    // `_app`); pin `en` so assertions see the English catalog.
+    <I18nProvider initialLocale="en">
+      <SignInPage
+        authProviders={authProviders}
+        signUpDisabled={false}
+        runningOnHuggingFaceSpaces={false}
+        emailVerificationRequired={false}
+        {...props}
+      />
+    </I18nProvider>,
   );
 
 describe("sign-in page NextAuth error classification", () => {
@@ -218,7 +223,7 @@ describe("sign-in page NextAuth error classification", () => {
       authProviders: undefined as unknown as PageProps["authProviders"],
     });
 
-    expect(screen.getByText("Sign in to your account")).toBeInTheDocument();
+    expect(screen.getByText("Welcome back")).toBeInTheDocument();
     expect(captureExceptionMock).not.toHaveBeenCalled();
   });
 });
@@ -524,7 +529,7 @@ describe("sign-in page last used SSO email", () => {
   });
 });
 
-// The address is already on screen when "(forgot password?)" is clicked, so the
+// The address is already on screen when "Forgot your account?" is clicked, so the
 // reset page should not ask for it a second time (langfuse#18583).
 describe("sign-in page forgot-password link", () => {
   beforeEach(() => {
@@ -534,7 +539,7 @@ describe("sign-in page forgot-password link", () => {
   });
 
   const forgotPasswordLink = () =>
-    screen.getByRole("link", { name: /forgot password/i });
+    screen.getByRole("link", { name: /forgot your account/i });
 
   it("links to the bare reset page while the email field is empty", () => {
     renderSignIn();
@@ -587,7 +592,7 @@ describe("sign-in page repeated ?email= param", () => {
 
     expect(screen.getByLabelText("Email")).toHaveValue("");
     expect(
-      screen.getByRole("link", { name: /forgot password/i }),
+      screen.getByRole("link", { name: /forgot your account/i }),
     ).toHaveAttribute("href", "/auth/reset-password");
   });
 });

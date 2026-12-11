@@ -24,6 +24,7 @@ import { formatIntervalSeconds } from "@/src/utils/dates";
 import { type RouterOutput } from "@/src/utils/types";
 import { type RowSelectionState } from "@tanstack/react-table";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { usePaginationState } from "@/src/hooks/usePaginationState";
 import type Decimal from "decimal.js";
 import {
@@ -201,6 +202,7 @@ function TracesTableInternal({
   openDeleteTraceDialog: (traceId: string) => void;
 }) {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("traces");
   const peekContext = usePeekTableState();
   const hasTraceDeleteAccess = useHasProjectAccess({
     projectId,
@@ -660,11 +662,17 @@ function TracesTableInternal({
       }
       showSuccessToast({
         operation: "trace.add_to_annotation_queue",
-        title: "Traces added to queue",
-        description: `Selected traces will be added to queue "${data.queueName}". This may take a minute.`,
+        title: t("traces:toast.tracesAddedToQueue", "Traces added to queue"),
+        description: t(
+          "traces:toast.tracesAddedToQueueDescription",
+          'Selected traces will be added to queue "{{queueName}}". This may take a minute.',
+          { queueName: data.queueName },
+        ),
         link: {
           href: `/project/${projectId}/annotation-queues/${data.queueId}`,
-          text: `View queue "${data.queueName}"`,
+          text: t("traces:toast.viewQueue", 'View queue "{{queueName}}"', {
+            queueName: data.queueName,
+          }),
         },
       });
     },
@@ -786,21 +794,21 @@ function TracesTableInternal({
     ...(hideControls ? [] : [selectActionColumn]),
     createDateTableColumn<TracesTableRow>({
       accessorKey: "timestamp",
-      header: "Timestamp",
+      header: t("traces:column.timestamp", "Timestamp"),
       size: 150,
       enableHiding: true,
       enableSorting,
     }),
     createTextTableColumn<TracesTableRow>({
       accessorKey: "name",
-      header: "Name",
+      header: t("traces:column.name", "Name"),
       size: 150,
       enableHiding: true,
       enableSorting,
     }),
     {
       accessorKey: "input",
-      header: "Input",
+      header: t("traces:column.input", "Input"),
       id: "input",
       size: 400,
       cellBackground: "gray",
@@ -825,7 +833,7 @@ function TracesTableInternal({
     },
     {
       accessorKey: "output",
-      header: "Output",
+      header: t("traces:column.output", "Output"),
       id: "output",
       size: 400,
       cellBackground: "green",
@@ -851,7 +859,7 @@ function TracesTableInternal({
     {
       accessorKey: "levelCounts",
       id: "levelCounts",
-      header: "Observation Levels",
+      header: t("traces:column.observationLevels", "Observation Levels"),
       size: 150,
       loadingCell: <div className="bg-skeleton h-4 w-1/2 rounded-md" />,
       cell: ({ row }) => {
@@ -876,7 +884,7 @@ function TracesTableInternal({
     {
       accessorKey: "latency",
       id: "latency",
-      header: "Latency",
+      header: t("traces:column.latency", "Latency"),
       size: 100,
       loadingCell: <div className="bg-skeleton h-4 w-1/2 rounded-md" />,
       cell: ({ row }) => {
@@ -895,7 +903,7 @@ function TracesTableInternal({
     createTokenUsageTableColumn<TracesTableRow, TracesTableRow["usage"]>({
       id: "tokens",
       accessorFn: (row) => row.usage,
-      header: "Tokens",
+      header: t("traces:column.tokens", "Tokens"),
       size: 180,
       enableSorting,
       enableHiding: true,
@@ -917,7 +925,7 @@ function TracesTableInternal({
     {
       accessorKey: "totalCost",
       id: "totalCost",
-      header: "Total Cost",
+      header: t("traces:column.totalCost", "Total Cost"),
       size: 130,
       loadingCell: <div className="bg-skeleton h-4 w-1/2 rounded-md" />,
       cell: ({ row }) => {
@@ -943,13 +951,13 @@ function TracesTableInternal({
     },
     createTagTableColumn<TracesTableRow>({
       accessorKey: "environment",
-      header: "Environment",
+      header: t("traces:column.environment", "Environment"),
       size: 150,
       enableHiding: true,
     }),
     createTagsTableColumn<TracesTableRow>({
       accessorKey: "tags",
-      header: "Tags",
+      header: t("traces:column.tags", "Tags"),
       size: 150,
       headerTooltip: {
         description: (
@@ -974,7 +982,7 @@ function TracesTableInternal({
     }),
     {
       accessorKey: "metadata",
-      header: "Metadata",
+      header: t("traces:column.metadata", "Metadata"),
       size: 400,
       loadingCell: () => (
         <ConnectedIOTableCell isLoading singleLine={compactRows} />
@@ -1019,7 +1027,7 @@ function TracesTableInternal({
       : [
           {
             accessorKey: "scores",
-            header: "Scores",
+            header: t("traces:column.scores", "Scores"),
             id: "scores",
             enableHiding: true,
             defaultHidden: true,
@@ -1034,7 +1042,7 @@ function TracesTableInternal({
     createIdTableColumn<TracesTableRow>({
       accessorKey: "sessionId",
       enableColumnFilter: !omittedFilter.includes("sessionId"),
-      header: "Session",
+      header: t("traces:column.session", "Session"),
       size: 150,
       headerTooltip: {
         description: (
@@ -1061,7 +1069,7 @@ function TracesTableInternal({
     }),
     createIdTableColumn<TracesTableRow>({
       accessorKey: "userId",
-      header: "User",
+      header: t("traces:column.user", "User"),
       size: 150,
       headerTooltip: {
         description: (
@@ -1088,7 +1096,7 @@ function TracesTableInternal({
     }),
     createNumberTableColumn<TracesTableRow, bigint>({
       accessorKey: "observationCount",
-      header: "Observations",
+      header: t("traces:column.observations", "Observations"),
       size: 120,
       headerTooltip: {
         description: "The number of observations in the trace.",
@@ -1101,7 +1109,7 @@ function TracesTableInternal({
     }),
     createStatusTableColumn<TracesTableRow, ObservationLevelType>({
       accessorKey: "level",
-      header: "Status",
+      header: t("traces:column.status", "Status"),
       size: 75,
       defaultHidden: true,
       enableHiding: true,
@@ -1119,7 +1127,7 @@ function TracesTableInternal({
     }),
     createTextTableColumn<TracesTableRow>({
       accessorKey: "version",
-      header: "Version",
+      header: t("traces:column.version", "Version"),
       size: 100,
       headerTooltip: {
         description: (
@@ -1145,7 +1153,7 @@ function TracesTableInternal({
     }),
     createTextTableColumn<TracesTableRow>({
       accessorKey: "release",
-      header: "Release",
+      header: t("traces:column.release", "Release"),
       size: 100,
       headerTooltip: {
         description: (
@@ -1172,7 +1180,7 @@ function TracesTableInternal({
     }),
     createIdTableColumn<TracesTableRow>({
       accessorKey: "id",
-      header: "Trace ID",
+      header: t("traces:column.traceId", "Trace ID"),
       size: 90,
       defaultHidden: true,
       enableHiding: true,
@@ -1180,7 +1188,7 @@ function TracesTableInternal({
     }),
     {
       accessorKey: "cost",
-      header: "Cost",
+      header: t("traces:column.cost", "Cost"),
       id: "cost",
       enableHiding: true,
       defaultHidden: true,
@@ -1193,7 +1201,7 @@ function TracesTableInternal({
         createNumberTableColumn<TracesTableRow>({
           accessorFn: (row) => row.cost?.inputCost?.toNumber(),
           id: "inputCost",
-          header: "Input Cost",
+          header: t("traces:column.inputCost", "Input Cost"),
           size: 100,
           formatter: (value) => usdFormatter(value),
           getValue: (value, { row }) => {
@@ -1207,7 +1215,7 @@ function TracesTableInternal({
         createNumberTableColumn<TracesTableRow>({
           accessorFn: (row) => row.cost?.outputCost?.toNumber(),
           id: "outputCost",
-          header: "Output Cost",
+          header: t("traces:column.outputCost", "Output Cost"),
           size: 100,
           formatter: (value) => usdFormatter(value),
           getValue: (value, { row }) => {
@@ -1222,7 +1230,7 @@ function TracesTableInternal({
     },
     {
       accessorKey: "usage",
-      header: "Usage",
+      header: t("traces:column.usage", "Usage"),
       id: "usage",
       enableHiding: true,
       defaultHidden: true,
@@ -1235,7 +1243,7 @@ function TracesTableInternal({
         createNumberTableColumn<TracesTableRow, bigint>({
           accessorFn: (row) => row.usage.inputUsage,
           id: "inputTokens",
-          header: "Input Tokens",
+          header: t("traces:column.inputTokens", "Input Tokens"),
           size: 110,
           formatter: (value) => numberFormatter(value, 0),
           getValue: (value, { row }) =>
@@ -1249,7 +1257,7 @@ function TracesTableInternal({
         createNumberTableColumn<TracesTableRow, bigint>({
           accessorFn: (row) => row.usage.outputUsage,
           id: "outputTokens",
-          header: "Output Tokens",
+          header: t("traces:column.outputTokens", "Output Tokens"),
           size: 110,
           formatter: (value) => numberFormatter(value, 0),
           getValue: (value, { row }) =>
@@ -1263,7 +1271,7 @@ function TracesTableInternal({
         createNumberTableColumn<TracesTableRow, bigint>({
           accessorFn: (row) => row.usage.totalUsage,
           id: "totalTokens",
-          header: "Total Tokens",
+          header: t("traces:column.totalTokens", "Total Tokens"),
           size: 110,
           formatter: (value) => numberFormatter(value, 0),
           getValue: (value, { row }) =>
@@ -1282,7 +1290,7 @@ function TracesTableInternal({
           createDropdownTableColumn<TracesTableRow, TracesTableRow["id"]>({
             id: "action",
             accessorFn: (row) => row.id,
-            header: "Action",
+            header: t("traces:column.action", "Action"),
             size: 70,
             isFixedPosition: true,
             renderMenu: (traceId) =>

@@ -4,7 +4,7 @@
 // (LFE-10858).
 import "@/src/polyfills/crypto-random-uuid";
 
-import { type AppType } from "next/app";
+import NextApp, { type AppContext, type AppType } from "next/app";
 import Head from "next/head";
 import { type Session } from "next-auth";
 import { SessionProvider, useSession } from "next-auth/react";
@@ -93,6 +93,13 @@ import { V4MigrationPanelProvider } from "@/src/features/v4-migration/V4Migratio
 import { installStaleChunkReloadListener } from "@/src/features/version-update/reloadOnStaleChunk";
 import { InAppAiAgentProvider } from "@/src/features/in-app-agent/components/InAppAiAgentProvider";
 import { useLangfuseCloudRegion } from "@/src/features/organizations/hooks";
+import { I18nProvider } from "@/src/i18n/I18nProvider";
+import {
+  DEFAULT_LOCALE,
+  detectLocaleFromAcceptLanguage,
+  parseLocaleCookie,
+  type Locale,
+} from "@/src/i18n/locale-cookie";
 import { ScoreCacheProvider } from "@/src/features/scores/contexts/ScoreCacheProvider";
 import { CorrectionCacheProvider } from "@/src/features/corrections/contexts/CorrectionCacheProvider";
 import { LayerProvider } from "@/src/context/LayerContext/LayerContext";
@@ -144,9 +151,9 @@ if (typeof window !== "undefined" && postHogClientConfig) {
   });
 }
 
-const MyApp: AppType<{ session: Session | null }> = ({
+const MyApp: AppType<{ session: Session | null; initialLocale?: Locale }> = ({
   Component,
-  pageProps: { session, ...pageProps },
+  pageProps: { session, initialLocale, ...pageProps },
 }) => {
   const router = useRouter();
   const skipAppLayout =
@@ -212,21 +219,23 @@ const MyApp: AppType<{ session: Session | null }> = ({
                         enableSystem
                         disableTransitionOnChange
                       >
-                        <ScoreCacheProvider>
-                          <CorrectionCacheProvider>
-                            <SupportDrawerProvider defaultOpen={false}>
-                              <V4MigrationPanelProvider defaultOpen={false}>
-                                <InAppAiAgentProvider defaultOpen={false}>
-                                  {skipAppLayout ? (
-                                    page
-                                  ) : (
-                                    <AppLayout>{page}</AppLayout>
-                                  )}
-                                </InAppAiAgentProvider>
-                              </V4MigrationPanelProvider>
-                            </SupportDrawerProvider>
-                          </CorrectionCacheProvider>
-                        </ScoreCacheProvider>
+                        <I18nProvider initialLocale={initialLocale}>
+                          <ScoreCacheProvider>
+                            <CorrectionCacheProvider>
+                              <SupportDrawerProvider defaultOpen={false}>
+                                <V4MigrationPanelProvider defaultOpen={false}>
+                                  <InAppAiAgentProvider defaultOpen={false}>
+                                    {skipAppLayout ? (
+                                      page
+                                    ) : (
+                                      <AppLayout>{page}</AppLayout>
+                                    )}
+                                  </InAppAiAgentProvider>
+                                </V4MigrationPanelProvider>
+                              </SupportDrawerProvider>
+                            </CorrectionCacheProvider>
+                          </ScoreCacheProvider>
+                        </I18nProvider>
                       </ThemeProvider>
                     </MarkdownRenderCharacterLimitProvider>
                   </DetailPageListsProvider>
@@ -239,6 +248,40 @@ const MyApp: AppType<{ session: Session | null }> = ({
     </div>
   );
 };
+
+// Resolve the UI locale on the server from the same signals the browser
+// singleton uses (cookie, then browser language preference), so the SSR
+// output already carries the chosen language and hydration matches.
+// Must be attached before `api.withTRPC(MyApp)`: the wrapper forwards
+// `getInitialProps` from the component it wraps.
+//
+// Next's `AppType` types `getInitialProps` as returning the page-props type
+// directly, while at runtime the returned object is spread into the app's
+// props — `session` already travels inside `pageProps`, and `initialLocale`
+// rides along there. The cast bridges that typing gap (page-level precedent:
+// pages/_error.tsx).
+const resolveInitialAppProps = async (
+  appContext: AppContext,
+): Promise<Record<string, unknown>> => {
+  const appProps = await NextApp.getInitialProps(appContext);
+  const initialLocale =
+    parseLocaleCookie(appContext.ctx?.req?.headers?.cookie) ??
+    detectLocaleFromAcceptLanguage(
+      appContext.ctx?.req?.headers["accept-language"],
+    ) ??
+    DEFAULT_LOCALE;
+  return {
+    ...appProps,
+    pageProps: { ...appProps.pageProps, initialLocale },
+  };
+};
+
+MyApp.getInitialProps = resolveInitialAppProps as unknown as NonNullable<
+  AppType<{
+    session: Session | null;
+    initialLocale?: Locale;
+  }>["getInitialProps"]
+>;
 
 export default api.withTRPC(MyApp);
 

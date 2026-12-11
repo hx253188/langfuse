@@ -34,12 +34,17 @@ describe("useColumnOrder", () => {
       useColumnVisibility: new Set<string>(),
     };
 
-    const files = globSync("**/*.{ts,tsx}", { cwd: SRC }).filter(
-      // The hooks' own signatures, and tests that pass keys on purpose.
-      (file) =>
-        !file.startsWith("features/column-visibility/") &&
-        !file.includes(".clienttest."),
-    );
+    // Normalize glob separators first: on Windows glob yields backslash
+    // paths, which would fail the forward-slash prefix check below and let
+    // the hooks' own signatures into the scan.
+    const files = globSync("**/*.{ts,tsx}", { cwd: SRC })
+      .map((file) => file.split("\\").join("/"))
+      .filter(
+        // The hooks' own signatures, and tests that pass keys on purpose.
+        (file) =>
+          !file.startsWith("features/column-visibility/") &&
+          !file.includes(".clienttest."),
+      );
 
     for (const file of files) {
       const source = readFileSync(join(SRC, file), "utf8");

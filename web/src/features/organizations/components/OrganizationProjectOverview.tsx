@@ -22,6 +22,8 @@ import {
 } from "@/src/features/rbac/utils/checkOrganizationAccess";
 import { env } from "@/src/env.mjs";
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
 import { createProjectRoute } from "@/src/features/setup/setupRoutes";
@@ -46,10 +48,15 @@ import { DemoOrganizationTile } from "@/src/features/organizations/components/De
 
 type Organization = NonNullable<Session["user"]>["organizations"][number];
 
-const lastTraceLabel = (lastTraceAt: Date | string | null | undefined) =>
+const lastTraceLabel = (
+  t: TFunction<"nav">,
+  lastTraceAt: Date | string | null | undefined,
+) =>
   lastTraceAt
-    ? `Last trace ${formatCompactRelativeTime(new Date(lastTraceAt))}`
-    : "No traces in the last 30d";
+    ? t("lastTrace", "Last trace {{time}}", {
+        time: formatCompactRelativeTime(new Date(lastTraceAt)),
+      })
+    : t("noTraces30d", "No traces in the last 30d");
 
 /** Marks the project that receives the org's AI Gateway traces. */
 const GatewayProjectMark = () => (
@@ -65,6 +72,7 @@ const OrganizationProjectTiles = ({
   org: NonNullable<Session["user"]>["organizations"][number];
   search?: string;
 }) => {
+  const { t } = useTranslation("nav");
   const v4UpgradeUiEnabled = useV4UpgradeUiEnabled();
   const gatewayAccess = useGatewaySettingsAccess(org.id);
   // Gateway managers see which project receives the gateway's traces.
@@ -145,8 +153,9 @@ const OrganizationProjectTiles = ({
                   <p className="text-muted-foreground text-xs">
                     {lastTraceQuery.isSuccess
                       ? lastTraceLabel(
+                          t,
                           lastTraceQuery.data?.find(
-                            (t) => t.projectId === project.id,
+                            (trace) => trace.projectId === project.id,
                           )?.lastTraceAt,
                         )
                       : null}
@@ -155,7 +164,11 @@ const OrganizationProjectTiles = ({
               )}
               {project.deletedAt && (
                 <CardContent>
-                  <CardDescription>Project is being deleted</CardDescription>
+                  <CardDescription>
+                    {t("beingDeleted", {
+                      defaultValue: "Project is being deleted",
+                    })}
+                  </CardDescription>
                 </CardContent>
               )}
             </Card>
@@ -187,7 +200,11 @@ const OrganizationProjectTiles = ({
                 </CardFooter>
               ) : (
                 <CardContent>
-                  <CardDescription>Project is being deleted</CardDescription>
+                  <CardDescription>
+                    {t("beingDeleted", {
+                      defaultValue: "Project is being deleted",
+                    })}
+                  </CardDescription>
                 </CardContent>
               )}
             </Card>
@@ -199,6 +216,7 @@ const OrganizationProjectTiles = ({
 
 const OrganizationActionButtons = ({ orgId }: { orgId: string }) => {
   const session = useSession();
+  const { t } = useTranslation("nav");
   const gatewayOnly = gatewayOnlyLanding(session.data, orgId) !== undefined;
   const membersViewAccess = useHasOrganizationAccess({
     organizationId: orgId,
@@ -222,14 +240,14 @@ const OrganizationActionButtons = ({ orgId }: { orgId: string }) => {
         <Button asChild>
           <Link href={createProjectRoute(orgId)}>
             <PlusIcon size="base" __rawClassName="mr-2" aria-hidden="true" />
-            New project
+            {t("New project", { defaultValue: "New project" })}
           </Link>
         </Button>
       )}
       {!createProjectAccess && !gatewayOnly && (
         <Button disabled>
           <LockIcon size="base" __rawClassName="mr-2" aria-hidden="true" />
-          New project
+          {t("New project", { defaultValue: "New project" })}
         </Button>
       )}
     </>
@@ -294,6 +312,7 @@ const SingleOrganizationPage = ({
   search?: string;
   banner: ReactNode;
 }) => {
+  const { t } = useTranslation("nav");
   const isDemoOrg =
     env.NEXT_PUBLIC_DEMO_ORG_ID === org.id &&
     org.projects.some((p) => p.id === env.NEXT_PUBLIC_DEMO_PROJECT_ID);
@@ -313,7 +332,7 @@ const SingleOrganizationPage = ({
   return (
     <ContainerPage
       headerProps={{
-        title: "Projects",
+        title: t("Projects", { defaultValue: "Projects" }),
         actionButtonsRight: <OrganizationActionButtons orgId={org.id} />,
       }}
     >

@@ -1,0 +1,21 @@
+{
+  "searchesInAll": "搜索输入/输出与 {{fields}}。{{performanceWarning}}",
+  "searchesInInput": "搜索输入与 {{fields}}。{{performanceWarning}}",
+  "searchesInOutput": "搜索输出与 {{fields}}。{{performanceWarning}}",
+  "searchesInDefault": "搜索 {{fields}}。",
+  "search": "搜索...",
+  "searchMetadata": "搜索 ({{fields}})",
+  "filters": "筛选",
+  "closeFilters": "关闭筛选",
+  "noResults": "无结果。",
+  "pagination": {
+    "approxCountFilteredScope": "基于当前列筛选条件和时间范围的近似计数。不含全文搜索、评分和评论筛选，因此可能明显高于实际匹配行数。",
+    "approxCount": "基于当前筛选条件和时间范围的近似匹配行数，由 ClickHouse HyperLogLog 估算（通常误差在几个百分点以内）。",
+    "rows": "行",
+    "rowsPerPage": "每页行数",
+    "page": "第 {{currentPage}} 页",
+    "pageOf": "/ {{pageCount}}",
+    "pageOfUnknown": "/",
+    "total": "合计 {{value}}"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "language": {
+    "label": "Language"
+  },
+  "fallbackTest": {
+    "sample": "English only"
+  }
+}

@@ -5,7 +5,6 @@ import {
 } from "@langfuse/shared";
 
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
-// eslint-disable-next-line boundaries/dependencies -- Existing standalone select trigger.
 import { SelectDropdown } from "@/src/components/design-system/fields/internal/SelectDropdown/SelectDropdown";
 import { selectTriggerClassName } from "@/src/components/ui/select";
 import { sourceCodeLanguageLabel } from "@/src/features/evals/v2/fns/evaluators/sourceCodeLanguageLabel";

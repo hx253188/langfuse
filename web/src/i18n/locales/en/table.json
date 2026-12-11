@@ -1,0 +1,21 @@
+{
+  "filters": "",
+  "searchesInAll": "Searches in Input/Output and {{fields}}.{{performanceWarning}}",
+  "searchesInInput": "Searches in Input and {{fields}}.{{performanceWarning}}",
+  "searchesInOutput": "Searches in Output and {{fields}}.{{performanceWarning}}",
+  "searchesInDefault": "Searches in {{fields}}.",
+  "search": "Search...",
+  "searchMetadata": "Search ({{fields}})",
+  "closeFilters": "Close filters",
+  "noResults": "No results.",
+  "pagination": {
+    "total": "Total\u00a0{{value}}",
+    "approxCountFilteredScope": "Approximate count over the active column filters and time range only. It excludes full-text search, score, and comment filters, so it can be noticeably higher than the number of matching rows.",
+    "approxCount": "Approximate number of matching rows for the active filters and time range, estimated with ClickHouse's HyperLogLog (typically within a few percent of the true count).",
+    "rows": "",
+    "rowsPerPage": "",
+    "page": "Page {{currentPage}}",
+    "pageOf": "of {{pageCount}}",
+    "pageOfUnknown": "of"
+  }
+}

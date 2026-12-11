@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary, @repo/component-file-structure */
-import { LangfuseWordmark } from "@/src/components/design-system/LangfuseWordmark/LangfuseWordmark";
+import { useTranslation } from "react-i18next";
+import { LanguageToggle } from "@/src/features/app-shell/components/LanguageToggle";
 import { Button } from "@/src/components/ui/button";
 import {
   Form,
@@ -30,10 +31,8 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
-import { CloudPrivacyNotice } from "@/src/features/auth/components/CloudPrivacyNotice";
-import { CloudRegionSwitch } from "@/src/features/auth/components/CloudRegionSwitch";
 import { PasswordInput } from "@/src/components/design-system/fields/PasswordInput/PasswordInput";
-import { Code, Key } from "@langfuse/icons";
+import { Code, Key, ArrowRight } from "@langfuse/icons";
 import { useRouter } from "next/router";
 import { reportError } from "@/src/utils/reportError";
 import {
@@ -509,6 +508,7 @@ export default function SignInPage({
   runningOnHuggingFaceSpaces,
 }: PageProps) {
   const router = useRouter();
+  const { t } = useTranslation("auth");
   useHuggingFaceRedirect(runningOnHuggingFaceSpaces);
 
   // handle NextAuth error codes: https://next-auth.js.org/configuration/pages#sign-in-page
@@ -832,178 +832,250 @@ export default function SignInPage({
   }
 
   return (
-    <div className="flex flex-1 flex-col py-6 sm:min-h-full sm:justify-center sm:px-6 sm:py-12 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="mx-auto w-fit">
-          <LangfuseWordmark />
-        </div>
-        <h2 className="text-primary mt-4 text-center text-2xl leading-9 font-bold tracking-tight">
-          Sign in to your account
-        </h2>
-      </div>
+    // `fixed` escapes the padded/scrolling auth shell (UnauthenticatedLayout):
+    // the brand scene fills the real viewport edge-to-edge with no page scroll.
+    <div className="fixed inset-0 overflow-hidden">
+      {/* Brand background scene (building + sky) */}
+      <img
+        src="/images/meiling/bg.jpg"
+        alt=""
+        aria-hidden
+        className="absolute inset-0 h-full w-full object-cover"
+      />
 
-      {isLangfuseCloud && <CloudRegionSwitch />}
-
-      <div className="bg-card mt-14 rounded-lg px-6 py-10 shadow-sm sm:mx-auto sm:w-full sm:max-w-[480px] sm:px-10">
-        <div className="space-y-6">
-          {/* Email / (optional) password form – only when credentials auth is enabled */}
-          {authProviders.credentials && (
-            <div>
-              <Form {...credentialsForm}>
-                <form
-                  className="space-y-6"
-                  onSubmit={
-                    showPasswordStep
-                      ? credentialsForm.handleSubmit(onCredentialsSubmit)
-                      : (e) => {
-                          e.preventDefault();
-                          handleContinue();
-                        }
-                  }
-                >
-                  {/* Email input – always visible */}
-                  <FormField
-                    control={credentialsForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="jsdoe@example.com"
-                            allowPasswordManager
-                            autoComplete="email"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Password only shown once we know SSO is not configured */}
-                  {showPasswordStep && (
-                    <FormField
-                      control={credentialsForm.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Password{" "}
-                            <Link
-                              href={resetPasswordHref}
-                              className="text-link hover:text-link-hover ml-1 text-xs"
-                              tabIndex={-1}
-                              title="What is this?"
-                            >
-                              (forgot password?)
-                            </Link>
-                          </FormLabel>
-                          <FormControl>
-                            <PasswordInput
-                              allowPasswordManager
-                              autoComplete="current-password"
-                              autoFocus={authProviders.sso}
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  )}
-
-                  {showPasswordStep && turnstileSiteKey && (
-                    <TurnstileWidget
-                      ref={turnstileRef}
-                      siteKey={turnstileSiteKey}
-                      action={TURNSTILE_ACTIONS.login}
-                      onTokenChange={setTurnstileToken}
-                    />
-                  )}
-
-                  {/* Primary action button */}
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    loading={
-                      showPasswordStep
-                        ? credentialsForm.formState.isSubmitting
-                        : continueLoading
-                    }
-                    disabled={
-                      (showPasswordStep &&
-                        Boolean(turnstileSiteKey) &&
-                        !turnstileToken) ||
-                      credentialsForm.watch("email") === "" ||
-                      (showPasswordStep &&
-                        credentialsForm.watch("password") === "")
-                    }
-                    data-testid="submit-email-password-sign-in-form"
-                  >
-                    {showPasswordStep ? "Sign in" : "Continue"}
-                  </Button>
-                </form>
-              </Form>
-              <div
-                className={cn(
-                  "text-muted-foreground mt-1 text-center text-xs",
-                  hasMultipleAuthMethods && lastUsedAuthMethod === "credentials"
-                    ? "block"
-                    : "hidden",
-                )}
-              >
-                Last used
-              </div>
-            </div>
-          )}
-          {credentialsFormError ? (
-            <div className="text-destructive text-center text-sm font-bold">
-              {credentialsFormError}
-              <br />
-              Contact support if this error is unexpected.{" "}
-              {isLangfuseCloud &&
-                "Make sure you are using the correct cloud data region."}
-            </div>
-          ) : null}
-          <SSOButtons
-            authProviders={authProviders}
-            callbackUrl={targetPath}
-            lastUsedMethod={lastUsedAuthMethod}
-            onProviderSelect={setLastUsedAuthMethod}
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] items-stretch">
+        {/* Left: brand mascots (standing in the foreground of the background scene) */}
+        <div className="hidden flex-1 items-end justify-start pb-24 pl-[10%] lg:flex">
+          <img
+            src="/images/meiling/mascots.png"
+            alt=""
+            aria-hidden
+            className="w-[420px]"
           />
         </div>
 
-        {!signUpDisabled &&
-        env.NEXT_PUBLIC_SIGN_UP_DISABLED !== "true" &&
-        authProviders.credentials ? (
-          <p className="text-muted-foreground mt-10 text-center text-sm">
-            No account yet?{" "}
-            <Link
-              href={`/auth/sign-up${router.asPath.includes("?") ? router.asPath.substring(router.asPath.indexOf("?")) : ""}`}
-              className="text-link hover:text-link-hover font-bold"
-            >
-              Sign up
-            </Link>
+        {/* Right: brand + login card */}
+        <div className="flex w-full flex-col items-center overflow-y-auto px-6 py-10 lg:w-[520px] lg:shrink-0">
+          <img
+            src="/images/meiling/logo.png"
+            alt="Meiling MELING"
+            className="h-12 w-auto"
+          />
+          <img
+            src="/images/meiling/slogan.png"
+            alt=""
+            aria-hidden
+            className="mt-2 mb-6 h-8 w-auto"
+          />
+
+          <div className="w-full max-w-md rounded-2xl border border-white/60 bg-white/75 p-8 shadow-2xl shadow-blue-900/20 backdrop-blur-md">
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+              {t("welcomeTitle", "欢迎登录")}
+            </h1>
+            <p className="mt-1 text-sm text-gray-500">
+              {t("welcomeSubtitle", "登录您的美菱账号，开启更多精彩")}
+            </p>
+
+            <div className="mt-6 space-y-4">
+              {/* Email / (optional) password form – only when credentials auth is enabled */}
+              {authProviders.credentials && (
+                <div>
+                  <Form {...credentialsForm}>
+                    <form
+                      className="space-y-6"
+                      onSubmit={
+                        showPasswordStep
+                          ? credentialsForm.handleSubmit(onCredentialsSubmit)
+                          : (e) => {
+                              e.preventDefault();
+                              handleContinue();
+                            }
+                      }
+                    >
+                      {/* Email input – always visible */}
+                      <FormField
+                        control={credentialsForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="sr-only">
+                              {t("email", "Email")}
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder={t(
+                                  "emailPlaceholder",
+                                  "请输入邮箱",
+                                )}
+                                className="h-11 rounded-xl border-blue-100 bg-white/80 text-gray-900 placeholder:text-gray-400"
+                                allowPasswordManager
+                                autoComplete="email"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Password only shown once we know SSO is not configured */}
+                      {showPasswordStep && (
+                        <FormField
+                          control={credentialsForm.control}
+                          name="password"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="sr-only">
+                                {t("password", "Password")}
+                              </FormLabel>
+                              <FormControl>
+                                <PasswordInput
+                                  placeholder={t(
+                                    "passwordPlaceholder",
+                                    "请输入密码",
+                                  )}
+                                  allowPasswordManager
+                                  autoComplete="current-password"
+                                  autoFocus={authProviders.sso}
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+
+                      {showPasswordStep && turnstileSiteKey && (
+                        <TurnstileWidget
+                          ref={turnstileRef}
+                          siteKey={turnstileSiteKey}
+                          action={TURNSTILE_ACTIONS.login}
+                          onTokenChange={setTurnstileToken}
+                        />
+                      )}
+
+                      {/* Primary action button */}
+                      <Button
+                        type="submit"
+                        className="h-11 w-full bg-gradient-to-r from-blue-600 to-blue-500 text-base text-white hover:from-blue-700 hover:to-blue-600"
+                        loading={
+                          showPasswordStep
+                            ? credentialsForm.formState.isSubmitting
+                            : continueLoading
+                        }
+                        disabled={
+                          (showPasswordStep &&
+                            Boolean(turnstileSiteKey) &&
+                            !turnstileToken) ||
+                          credentialsForm.watch("email") === "" ||
+                          (showPasswordStep &&
+                            credentialsForm.watch("password") === "")
+                        }
+                        data-testid="submit-email-password-sign-in-form"
+                      >
+                        {showPasswordStep
+                          ? t("signIn", "Sign in")
+                          : t("continue", "Continue")}
+                        <span className="ml-1 inline-flex items-center">
+                          <ArrowRight size="base" />
+                        </span>
+                      </Button>
+                    </form>
+                  </Form>
+                  <div
+                    className={cn(
+                      "text-muted-foreground mt-1 text-center text-xs",
+                      hasMultipleAuthMethods &&
+                        lastUsedAuthMethod === "credentials"
+                        ? "block"
+                        : "hidden",
+                    )}
+                  >
+                    {t("lastUsed", "Last used")}
+                  </div>
+                </div>
+              )}
+              {credentialsFormError ? (
+                <div className="text-destructive text-center text-sm font-bold">
+                  {credentialsFormError}
+                  <br />
+                  Contact support if this error is unexpected.{" "}
+                  {isLangfuseCloud &&
+                    "Make sure you are using the correct cloud data region."}
+                </div>
+              ) : null}
+              {Object.entries(authProviders).some(
+                ([name, enabled]) => enabled && name !== "sso",
+              ) ? (
+                <div className="flex items-center gap-3 pt-2">
+                  <div className="h-px flex-1 bg-gray-200" />
+                  <span className="text-xs text-gray-400">
+                    {t("orUseOtherMethods", "或使用其他方式登录")}
+                  </span>
+                  <div className="h-px flex-1 bg-gray-200" />
+                </div>
+              ) : null}
+              <SSOButtons
+                authProviders={authProviders}
+                callbackUrl={targetPath}
+                lastUsedMethod={lastUsedAuthMethod}
+                onProviderSelect={setLastUsedAuthMethod}
+              />
+            </div>
+
+            {/* Bottom links area */}
+            <div className="mt-6 space-y-3 text-center text-sm text-gray-500">
+              <div className="flex justify-center">
+                <LanguageToggle />
+              </div>
+              <div className="flex items-center justify-center gap-2">
+                {authProviders.credentials && (
+                  <Link
+                    href={resetPasswordHref}
+                    className="hover:text-blue-700"
+                    tabIndex={-1}
+                  >
+                    {t("forgotAccount", "忘记登录账户？")}
+                  </Link>
+                )}
+                {isLangfuseCloud && (
+                  <>
+                    <span className="text-gray-300">|</span>
+                    <Link
+                      className="hover:text-blue-700"
+                      href="mailto:support@langfuse.com"
+                      prefetch={false}
+                    >
+                      {t("contactUs", "Contact us")}
+                    </Link>
+                  </>
+                )}
+              </div>
+              {!signUpDisabled &&
+              env.NEXT_PUBLIC_SIGN_UP_DISABLED !== "true" &&
+              authProviders.credentials ? (
+                <p>
+                  {t("noAccountYet", "No account yet?")}{" "}
+                  <Link
+                    href={`/auth/sign-up${router.asPath.includes("?") ? router.asPath.substring(router.asPath.indexOf("?")) : ""}`}
+                    className="font-bold text-blue-600 hover:text-blue-700"
+                  >
+                    {t("signUp", "Sign up")}
+                  </Link>
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <p className="mt-8 text-center text-xs text-white/90 drop-shadow-md">
+            {t(
+              "copyright",
+              "© 2024 Meiling Electric Appliances Co., Ltd. All rights reserved.",
+            )}
           </p>
-        ) : null}
+        </div>
       </div>
-      {isLangfuseCloud && (
-        <p className="text-muted-foreground mt-6 text-center text-xs">
-          Trouble signing into your account?{" "}
-          <Link
-            className="text-link hover:text-link-hover inline-block max-w-full truncate align-middle text-xs leading-normal font-bold"
-            href="mailto:support@langfuse.com"
-            title="Contact us"
-            prefetch={false}
-          >
-            Contact us
-          </Link>
-        </p>
-      )}
-      {env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION !== undefined && (
-        <CloudPrivacyNotice action="signing in" />
-      )}
     </div>
   );
 }

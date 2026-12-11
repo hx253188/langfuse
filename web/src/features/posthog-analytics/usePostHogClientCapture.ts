@@ -419,7 +419,7 @@ const events = {
     "tracing_manual_docs_link_clicked",
     "signup_survey_submitted",
   ],
-  user_settings: ["theme_changed", "feature_preview_toggled"],
+  user_settings: ["theme_changed", "feature_preview_toggled", "locale_changed"],
   // Member invite funnel; submits are the two *_settings:send_membership_invitation.
   members: ["invite_dialog_open", "invite_upgrade_click"],
   // Make Public on a trace or session: the confirmation's funnel, and reuse of the link.

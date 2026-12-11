@@ -24,6 +24,7 @@ import {
   EMPTY_FACET_ORDER,
 } from "@/src/features/filters/lib/facet-order";
 import { useMediaQuery } from "react-responsive";
+import { useTranslation } from "react-i18next";
 import useLocalStorage from "@/src/components/useLocalStorage";
 import { cn } from "@/src/utils/tailwind";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
@@ -189,6 +190,7 @@ export function DataTableControls({
   const { setOpen, tableName, isMobile } = useDataTableControls();
   const { isLangfuseCloud } = useLangfuseCloudRegion();
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("table");
   const [aiPopoverOpen, setAiPopoverOpen] = useState(false);
   const activeFilterCount = queryFilter.filters.filter(
     (filter) => filter.isActive,
@@ -988,7 +990,9 @@ export function DataTableControls({
               </Tooltip>
             )}
             {layout !== "inline" && (
-              <span className="text-sm font-bold">Filters</span>
+              <span className="text-sm font-bold">
+                {t("filters", "Filters")}
+              </span>
             )}
             {/* Inline: the count already shows on the sheet's Filters trigger
                 and footer, so a bare number here (title hidden) is just noise. */}

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
-// eslint-disable-next-line boundaries/dependencies -- Existing standalone select trigger.
 import { SelectDropdown } from "@/src/components/design-system/fields/internal/SelectDropdown/SelectDropdown";
 
 /** A select that reads as part of the sentence around it, e.g. "in the last [7 days ▾]". */
