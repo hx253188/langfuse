@@ -53,6 +53,7 @@ import {
   type ReactNode,
 } from "react";
 import { useTheme } from "next-themes";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { usePanZoomGestures } from "@/src/hooks/usePanZoomGestures";
 import { Scan, Minus, Plus, UnfoldVertical } from "@langfuse/icons";
@@ -255,13 +256,14 @@ const TICK_FONT_PX = 9;
 /** A collapsed-gap band narrower than this has no room to name itself. */
 const GAP_LABEL_MIN_WIDTH = 14;
 
-function idleAxisLabel(durationMs: number): string {
+function idleAxisLabel(durationMs: number, t: TFunction<"traces">): string {
   const whole = Math.max(0, Math.round(durationMs / 1000));
   const hours = Math.floor(whole / 3600);
   const minutes = Math.floor((whole % 3600) / 60);
-  if (hours > 0 && minutes > 0) return `${hours}h ${minutes}m idle`;
-  if (hours > 0) return `${hours}h idle`;
-  return `${minutes}m idle`;
+  const idle = t("timeline.idle", { defaultValue: "idle" });
+  if (hours > 0 && minutes > 0) return `${hours}h ${minutes}m ${idle}`;
+  if (hours > 0) return `${hours}h ${idle}`;
+  return `${minutes}m ${idle}`;
 }
 
 type IdleAxisLabel = { label: string; left: number; width: number };
@@ -275,12 +277,15 @@ function axisTextWidth(text: string) {
   return text.length * AXIS_CHAR_PX;
 }
 
-function placedIdleLabels(gaps: readonly GapMarker[]): IdleAxisLabel[] {
+function placedIdleLabels(
+  gaps: readonly GapMarker[],
+  t: TFunction<"traces">,
+): IdleAxisLabel[] {
   const placed: IdleAxisLabel[] = [];
   let labelCursor = 0;
   for (const gap of gaps) {
     if (gap.durationMs < IDLE_GAP_THRESHOLD_SECONDS * 1000) continue;
-    const label = idleAxisLabel(gap.durationMs);
+    const label = idleAxisLabel(gap.durationMs, t);
     if (gap.width < GAP_LABEL_MIN_WIDTH) continue;
     const width = axisTextWidth(label);
     if (width > gap.width) continue;
@@ -857,7 +862,7 @@ export function Timeline({
     barInsetPx: packed ? 2 : 0,
     selectedId,
   });
-  const axisIdleLabels = placedIdleLabels(result.gaps);
+  const axisIdleLabels = placedIdleLabels(result.gaps, t);
   const axisTickLabels = placedTickSides(result.ticks, axisIdleLabels);
 
   // What each row occupies on the time axis, in the same compressed space the
@@ -1949,7 +1954,7 @@ export function Timeline({
                       className="text-muted-foreground flex h-full items-center justify-center font-mono whitespace-nowrap"
                       style={{ fontSize: "11px" }}
                     >
-                      {`${gap.label} idle`}
+                      {`${gap.label} ${t("timeline.idle", { defaultValue: "idle" })}`}
                     </span>
                   )}
                 </div>

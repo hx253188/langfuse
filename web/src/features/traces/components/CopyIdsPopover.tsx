@@ -2,6 +2,7 @@
 import { Button } from "@/src/components/ui/button";
 import { CopyIcon, CheckIcon } from "@langfuse/icons";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Popover,
   PopoverContent,
@@ -15,6 +16,8 @@ interface IdItem {
 }
 
 export const CopyIdsPopover = ({ idItems }: { idItems: IdItem[] }) => {
+  const { t } = useTranslation("common");
+  const copyIdLabel = t("copyId", { defaultValue: "Copy ID" });
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopy = (textToCopy: string) => {
@@ -28,7 +31,7 @@ export const CopyIdsPopover = ({ idItems }: { idItems: IdItem[] }) => {
     return (
       <Button
         variant="ghost"
-        title="Copy ID"
+        title={copyIdLabel}
         className="h-fit p-1"
         onClick={() => handleCopy(idItems[0].id)}
       >
@@ -45,7 +48,7 @@ export const CopyIdsPopover = ({ idItems }: { idItems: IdItem[] }) => {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" title="Copy ID" className="h-fit px-1">
+        <Button variant="ghost" title={copyIdLabel} className="h-fit px-1">
           <CopyIcon size="base" color="default" />
           <span className="ml-1 text-xs">ID</span>
         </Button>

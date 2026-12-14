@@ -4,5 +4,12 @@
   },
   "fallbackTest": {
     "sample": "English only"
-  }
+  },
+  "io": {
+    "copyToClipboard": "Copy to clipboard",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "learnMore": "Learn more in the documentation."
+  },
+  "copyId": "Copy ID"
 }

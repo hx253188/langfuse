@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import Link, { type LinkProps } from "next/link";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, Clock } from "@langfuse/icons";
 import { HeaderActionButton } from "@/src/components/HeaderActionButton";
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
@@ -37,6 +38,7 @@ export function SessionTraceNavigationBar({
   previousShallow?: boolean;
   nextShallow?: boolean;
 }) {
+  const { t } = useTranslation("traces");
   const rootRef = useRef<HTMLDivElement>(null);
   useSessionTraceNavigationKeys({ rootRef, onPrevious, onNext });
   const showTrack = sessionContainsTrace(timeline, currentTraceId);
@@ -54,7 +56,11 @@ export function SessionTraceNavigationBar({
             ›
           </span>
           <span className="shrink-0 whitespace-nowrap tabular-nums">
-            Trace {position} of {total}
+            {t("messages.tracePosition", {
+              defaultValue: "Trace {{position}} of {{total}}",
+              position,
+              total,
+            })}
           </span>
         </Link>
         {showTrack ? (
@@ -80,7 +86,9 @@ export function SessionTraceNavigationBar({
         ) : null}
         <div className="flex shrink-0 items-center gap-0.5">
           <SessionArrow
-            label="Previous trace in session"
+            label={t("messages.prevTrace", {
+              defaultValue: "Previous trace in session",
+            })}
             shortcut={["Shift", "K"]}
             icon={<ArrowLeft size="base" />}
             href={previousHref}
@@ -88,7 +96,9 @@ export function SessionTraceNavigationBar({
             onClick={onPrevious}
           />
           <SessionArrow
-            label="Next trace in session"
+            label={t("messages.nextTrace", {
+              defaultValue: "Next trace in session",
+            })}
             shortcut={["Shift", "J"]}
             icon={<ArrowRight size="base" />}
             href={nextHref}

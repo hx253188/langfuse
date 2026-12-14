@@ -1,5 +1,12 @@
 {
   "language": {
     "label": "语言"
-  }
+  },
+  "io": {
+    "copyToClipboard": "复制到剪贴板",
+    "expand": "展开",
+    "collapse": "收起",
+    "learnMore": "在文档中了解更多。"
+  },
+  "copyId": "复制 ID"
 }

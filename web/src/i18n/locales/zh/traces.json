@@ -275,6 +275,13 @@
     "traceNotFoundTitle": "未找到 Trace",
     "traceNotFoundBody": "此 Trace 可能已被删除。"
   },
+  "messages": {
+    "prevTrace": "Session 中的上一条 Trace",
+    "nextTrace": "Session 中的下一条 Trace",
+    "sessionTimeline": "Session 时间线",
+    "idle": "空闲",
+    "tracePosition": "Trace {{position}} / {{total}}"
+  },
   "menu": {
     "callEndpoint": "调用 {{name}}",
     "webCalloutRunning": "Web 回调正在运行",
@@ -305,7 +312,8 @@
     "duration": "时长",
     "cost": "成本",
     "parent": "父级",
-    "offscreen": "超出时间窗口 — 开始于 {{time}}"
+    "offscreen": "超出时间窗口 — 开始于 {{time}}",
+    "idle": "空闲"
   },
   "graph": {
     "ariaLabel": "Trace Agent 图",

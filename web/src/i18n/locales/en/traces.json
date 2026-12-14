@@ -275,6 +275,13 @@
     "traceNotFoundTitle": "Trace not found",
     "traceNotFoundBody": "This trace may have been deleted."
   },
+  "messages": {
+    "prevTrace": "Previous trace in session",
+    "nextTrace": "Next trace in session",
+    "sessionTimeline": "Session timeline",
+    "idle": "Idle",
+    "tracePosition": "Trace {{position}} of {{total}}"
+  },
   "menu": {
     "callEndpoint": "Call {{name}}",
     "webCalloutRunning": "Web callout is running",
@@ -305,7 +312,8 @@
     "duration": "Duration",
     "cost": "Cost",
     "parent": "Parent",
-    "offscreen": "Outside the time window — starts at {{time}}"
+    "offscreen": "Outside the time window — starts at {{time}}",
+    "idle": "idle"
   },
   "graph": {
     "ariaLabel": "Trace agent graph",
