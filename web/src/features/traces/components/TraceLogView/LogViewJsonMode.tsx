@@ -8,6 +8,7 @@
  */
 
 import { memo, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { JSONView } from "@/src/components/ui/CodeJsonViewer";
 import { type FlatLogItem } from "./log-view-types";
@@ -35,6 +36,7 @@ export const LogViewJsonMode = memo(function LogViewJsonMode({
   isCollapsed,
   onToggleCollapse,
 }: LogViewJsonModeProps) {
+  const { t } = useTranslation("traces");
   const { data, isLoading, isError, loadAllData, totalCount } =
     useLogViewAllObservationsIO({
       items,
@@ -56,7 +58,11 @@ export const LogViewJsonMode = memo(function LogViewJsonMode({
         <div className="flex flex-1 items-center justify-center">
           <Spinner size="md" variant="muted" />
           <span className="text-muted-foreground ml-2 text-sm">
-            Loading observations (0/{totalCount})...
+            {t("logView.loadingObservations", {
+              defaultValue: "Loading observations ({{loaded}}/{{total}})...",
+              loaded: 0,
+              total: totalCount,
+            })}
           </span>
         </div>
       )}
@@ -66,7 +72,11 @@ export const LogViewJsonMode = memo(function LogViewJsonMode({
         <div className="flex flex-1 items-center justify-center">
           {/* Shrink-wraps the full-width banner so it stays centered. */}
           <div>
-            <Banner variant="error">Failed to load observation data</Banner>
+            <Banner variant="error">
+              {t("logView.failedToLoad", {
+                defaultValue: "Failed to load observation data",
+              })}
+            </Banner>
           </div>
         </div>
       )}

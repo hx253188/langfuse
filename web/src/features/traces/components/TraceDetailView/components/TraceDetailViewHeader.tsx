@@ -14,6 +14,7 @@ import { prepareTraceAnnotation } from "@/src/features/scores/lib/prepareTraceAn
 
 import { headerActionClassName } from "@/src/features/traces/components/headerActionClassName";
 import { memo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useReadPath } from "@/src/features/events/hooks/useReadPath";
 import {
   type TraceDomain,
@@ -128,15 +129,21 @@ function LoadedTraceDetailViewHeader({
   commentCount,
   commentDrawerControl,
 }: TraceDetailViewHeaderProps) {
+  const { t } = useTranslation("traces");
   const { isAnnotationMode } = useViewPreferences();
   const { isEmbedded } = useTracePresentation();
   const { isV4 } = useReadPath();
   const isMobile = useIsMobile();
   const mobileActionsTriggerRef = useRef<HTMLButtonElement>(null);
-  const commentActionLabel = commentCount ? "Comments" : "Comment";
+  const commentActionLabel = commentCount
+    ? t("detail.comments", { defaultValue: "Comments" })
+    : t("detail.comment", { defaultValue: "Comment" });
   const mobileCommentActionLabel =
     commentCount && !commentDrawerControl.disabled
-      ? `${commentActionLabel} (${commentCount})`
+      ? t("detail.commentsWithCount", {
+          defaultValue: "Comments ({{total}})",
+          total: commentCount,
+        })
       : commentActionLabel;
   const targetTraceId =
     trace.environment === LangfuseInternalTraceEnvironment.LLMJudge
@@ -186,7 +193,9 @@ function LoadedTraceDetailViewHeader({
                   >
                     {({ getTriggerProps }) => (
                       <HeaderActionButton
-                        label="Options"
+                        label={t("detail.options", {
+                          defaultValue: "Options",
+                        })}
                         icon={<EllipsisVertical size="base" color="default" />}
                         {...getTriggerProps()}
                       />
@@ -211,14 +220,21 @@ function LoadedTraceDetailViewHeader({
                                 {
                                   type: "item" as const,
                                   id: "annotate",
-                                  title: "Annotate",
+                                  title: t("detail.annotate", {
+                                    defaultValue: "Annotate",
+                                  }),
                                   icon: annotationDisabled
                                     ? LockIcon
                                     : SquarePen,
                                   disabled: annotationDisabled
                                     ? {
-                                        reason:
-                                          "You don't have permission to annotate.",
+                                        reason: t(
+                                          "detail.noPermissionToAnnotate",
+                                          {
+                                            defaultValue:
+                                              "You don't have permission to annotate.",
+                                          },
+                                        ),
                                       }
                                     : undefined,
                                   onClick: () => {
@@ -247,8 +263,10 @@ function LoadedTraceDetailViewHeader({
                               : MessageSquare,
                             disabled: commentDrawerControl.disabled
                               ? {
-                                  reason:
-                                    "You don't have permission to comment.",
+                                  reason: t("detail.noPermissionToComment", {
+                                    defaultValue:
+                                      "You don't have permission to comment.",
+                                  }),
                                 }
                               : undefined,
                             onClick: () => {
@@ -261,7 +279,9 @@ function LoadedTraceDetailViewHeader({
                           {
                             type: "submenu" as const,
                             id: "add-to",
-                            title: "Add to",
+                            title: t("detail.addTo", {
+                              defaultValue: "Add to",
+                            }),
                             icon: PlusIcon,
                             items: addToItems,
                           },
@@ -276,7 +296,9 @@ function LoadedTraceDetailViewHeader({
                           <Button
                             variant="outline"
                             size="icon"
-                            aria-label="More actions"
+                            aria-label={t("detail.moreActions", {
+                              defaultValue: "More actions",
+                            })}
                             className="ml-auto shrink-0"
                             {...getTriggerProps({
                               ref: mobileActionsTriggerRef,
@@ -304,7 +326,9 @@ function LoadedTraceDetailViewHeader({
                           {...getTriggerProps()}
                         >
                           <PlusIcon size="base" color="default" />
-                          <span>Add to</span>
+                          <span>
+                            {t("detail.addTo", { defaultValue: "Add to" })}
+                          </span>
                           <DropdownIndicator size="sm" nudge />
                         </Button>
                       )}
@@ -333,7 +357,11 @@ function LoadedTraceDetailViewHeader({
                         ) : (
                           <SquarePen size="base" color="default" />
                         )}
-                        <span>Annotate</span>
+                        <span>
+                          {t("detail.annotate", {
+                            defaultValue: "Annotate",
+                          })}
+                        </span>
                       </Button>
                     )}
                     <Button
@@ -367,7 +395,9 @@ function LoadedTraceDetailViewHeader({
                     >
                       {({ getTriggerProps }) => (
                         <HeaderActionButton
-                          label="Add to"
+                          label={t("detail.addTo", {
+                            defaultValue: "Add to",
+                          })}
                           icon={<PlusIcon size="base" />}
                           {...getTriggerProps()}
                         />
@@ -375,7 +405,9 @@ function LoadedTraceDetailViewHeader({
                     </DropdownMenu>
                     {!isAnnotationMode && (
                       <HeaderActionButton
-                        label="Annotate"
+                        label={t("detail.annotate", {
+                          defaultValue: "Annotate",
+                        })}
                         icon={
                           annotationDisabled ? (
                             <LockIcon size="base" />

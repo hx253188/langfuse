@@ -1,5 +1,6 @@
 /* eslint-disable boundaries/dependencies -- TODO: component privacy */
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "next-themes";
 import { countJsonRows } from "@/src/features/traces/components/AdvancedJsonViewer/utils/rowCount";
 import {
@@ -150,6 +151,7 @@ function IOPreviewJSONInner({
   onExpansionChange,
   showCorrections = true,
 }: IOPreviewJSONProps) {
+  const { t } = useTranslation("traces");
   const selectionContext = useInlineCommentSelectionOptional();
   const inlineCommentPositionRect = selectionContext?.selection?.anchorRect
     ? (selectionContext.selection.startRect ??
@@ -175,7 +177,7 @@ function IOPreviewJSONInner({
     [isDark],
   );
   const statusPresentation = status
-    ? getStatusMessagePresentation(status.level)
+    ? getStatusMessagePresentation(status.level, t)
     : null;
 
   // Fall back to raw values when caller does not provide pre-parsed fields
@@ -510,10 +512,16 @@ function IOPreviewJSONInner({
     if (showInput) {
       result.push(
         inputTooLarge
-          ? gatedSection("input", "Input", inputBgColor, inputProbe, inputRows)
+          ? gatedSection(
+              "input",
+              t("io.input", { defaultValue: "Input" }),
+              inputBgColor,
+              inputProbe,
+              inputRows,
+            )
           : {
               key: "input",
-              title: "Input",
+              title: t("io.input", { defaultValue: "Input" }),
               data: effectiveInput,
               backgroundColor: inputBgColor,
               minHeight: "200px",
@@ -525,14 +533,14 @@ function IOPreviewJSONInner({
         outputTooLarge
           ? gatedSection(
               "output",
-              "Output",
+              t("io.output", { defaultValue: "Output" }),
               outputBgColor,
               outputProbe,
               outputRows,
             )
           : {
               key: "output",
-              title: "Output",
+              title: t("io.output", { defaultValue: "Output" }),
               data: effectiveOutput,
               backgroundColor: outputBgColor,
               minHeight: "200px",
@@ -550,7 +558,9 @@ function IOPreviewJSONInner({
     ) {
       result.push({
         key: "corrections",
-        title: "Output correction",
+        title: t("io.outputCorrection", {
+          defaultValue: "Output correction",
+        }),
         data: null,
         hideData: true, // Hide key/value display, only show header/footer
         backgroundColor: outputBgColor,
@@ -585,14 +595,14 @@ function IOPreviewJSONInner({
         metadataTooLarge
           ? gatedSection(
               "metadata",
-              "Metadata",
+              t("io.metadata", { defaultValue: "Metadata" }),
               metadataBgColor,
               metadataProbe,
               metadataRows,
             )
           : {
               key: "metadata",
-              title: "Metadata",
+              title: t("io.metadata", { defaultValue: "Metadata" }),
               data: effectiveMetadata,
               backgroundColor: metadataBgColor,
               minHeight: "200px",
@@ -601,6 +611,7 @@ function IOPreviewJSONInner({
     }
     return result;
   }, [
+    t,
     isDark,
     showInput,
     showOutput,
@@ -637,7 +648,9 @@ function IOPreviewJSONInner({
     return (
       <div className="flex min-h-0 flex-1 flex-col border-t border-b">
         <div className="flex h-full items-center justify-center">
-          <div className="text-muted-foreground text-base">Parsing data...</div>
+          <div className="text-muted-foreground text-base">
+            {t("io.parsingData", { defaultValue: "Parsing data..." })}
+          </div>
         </div>
       </div>
     );
@@ -685,7 +698,9 @@ function IOPreviewJSONInner({
         <Command className="flex-1 rounded-none border-0 bg-transparent">
           <CommandInput
             showBorder={false}
-            placeholder="Search across all sections..."
+            placeholder={t("io.searchAcrossSections", {
+              defaultValue: "Search across all sections...",
+            })}
             className="h-7 border-0 focus:ring-0"
             value={searchQuery}
             onValueChange={setSearchQuery}
@@ -708,8 +723,12 @@ function IOPreviewJSONInner({
         {searchQuery && (
           <span className="text-muted-foreground text-xs whitespace-nowrap">
             {searchMatchCount > 0
-              ? `${currentMatchIndex + 1} of ${searchMatchCount}`
-              : "No matches"}
+              ? t("io.matchCounter", {
+                  defaultValue: "{{current}} of {{total}}",
+                  current: currentMatchIndex + 1,
+                  total: searchMatchCount,
+                })
+              : t("io.noMatches", { defaultValue: "No matches" })}
           </span>
         )}
 
@@ -721,7 +740,9 @@ function IOPreviewJSONInner({
               size="icon"
               className="h-7 w-7"
               onClick={handlePreviousMatch}
-              title="Previous match (Shift+Enter)"
+              title={t("io.previousMatch", {
+                defaultValue: "Previous match (Shift+Enter)",
+              })}
             >
               <ChevronUp size="base" color="default" />
             </Button>
@@ -730,7 +751,9 @@ function IOPreviewJSONInner({
               size="icon"
               className="h-7 w-7"
               onClick={handleNextMatch}
-              title="Next match (Enter)"
+              title={t("io.nextMatch", {
+                defaultValue: "Next match (Enter)",
+              })}
             >
               <ChevronDown size="base" color="default" />
             </Button>
@@ -743,7 +766,10 @@ function IOPreviewJSONInner({
           size="icon"
           className="h-7 w-7"
           onClick={handleCycleWrapMode}
-          title={`String wrap mode: ${stringWrapMode}`}
+          title={t("io.stringWrapMode", {
+            defaultValue: "String wrap mode: {{mode}}",
+            mode: stringWrapMode,
+          })}
         >
           {wrapIcon}
         </Button>
@@ -754,7 +780,9 @@ function IOPreviewJSONInner({
           size="icon"
           className="h-7 w-7"
           onClick={handleCopy}
-          title="Copy to clipboard"
+          title={t("io.copyToClipboard", {
+            defaultValue: "Copy to clipboard",
+          })}
         >
           <Copy size="base" color="default" />
         </Button>
@@ -762,7 +790,9 @@ function IOPreviewJSONInner({
 
       {/* Section navigation hint bar */}
       <div className="bg-background flex h-6 shrink-0 items-center gap-1.5 border-b px-2">
-        <span className="text-muted-foreground text-xs">Jump to:</span>
+        <span className="text-muted-foreground text-xs">
+          {t("io.jumpTo", { defaultValue: "Jump to:" })}
+        </span>
         {sections.map((section, index) => (
           <span key={section.key} className="flex items-center">
             <button

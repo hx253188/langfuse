@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Download } from "@langfuse/icons";
 import { Button } from "@/src/components/ui/button";
 import { compactNumberFormatter } from "@/src/utils/numbers";
@@ -55,14 +56,21 @@ export function LargeJsonFieldFallback({
    *  the download is only a secondary escape hatch. */
   downloadOnly?: boolean;
 }) {
+  const { t } = useTranslation("traces");
   const capture = usePostHogClientCapture();
 
   // Name the metric that actually tripped the gate: rows for the virtualized
   // Beta viewer (node/tree-build cost), characters for the plain view.
   const sizeSummary =
     rowCount != null
-      ? `${compactNumberFormatter(rowCount, 1)} rows`
-      : `${compactNumberFormatter(charCount, 1)} characters`;
+      ? t("io.sizeRows", {
+          defaultValue: "{{value}} rows",
+          value: compactNumberFormatter(rowCount, 1),
+        })
+      : t("io.sizeCharacters", {
+          defaultValue: "{{value}} characters",
+          value: compactNumberFormatter(charCount, 1),
+        });
 
   const previewText = useMemo(
     () =>
@@ -92,7 +100,7 @@ export function LargeJsonFieldFallback({
           <span>{sizeSummary}</span>
           <Button variant="outline" size="sm" onClick={onDownload}>
             <Download size="base" color="default" __rawClassName="mr-1" />
-            Download {title}
+            {t("io.download", { defaultValue: "Download" })} {title}
           </Button>
         </div>
       </div>
@@ -106,12 +114,19 @@ export function LargeJsonFieldFallback({
           {!hideTitle && (
             <span className="text-foreground font-bold">{title}</span>
           )}
-          <span>{sizeSummary} — too large to render in JSON view</span>
+          <span>
+            {t("io.tooLargeToRender", {
+              defaultValue: "{{size}} — too large to render in JSON view",
+              size: sizeSummary,
+            })}
+          </span>
         </div>
         <p className="text-muted-foreground text-xs">
-          Rendering this much JSON at once freezes the tab. Use the{" "}
-          <span className="font-bold">Formatted</span> view for the full
-          payload, or download it below.
+          {t("io.tooLargeToRenderBody", {
+            defaultValue:
+              "Rendering this much JSON at once freezes the tab. Use the {{view}} view for the full payload, or download it below.",
+            view: t("io.formattedView", { defaultValue: "Formatted" }),
+          })}
         </p>
         <pre className="bg-muted/50 max-h-40 overflow-hidden rounded-md border p-2 font-mono text-xs break-all whitespace-pre-wrap">
           {previewText}
@@ -119,7 +134,7 @@ export function LargeJsonFieldFallback({
         <div>
           <Button variant="outline" size="sm" onClick={onDownload}>
             <Download size="base" color="default" __rawClassName="mr-1" />
-            Download {title}
+            {t("io.download", { defaultValue: "Download" })} {title}
           </Button>
         </div>
       </div>

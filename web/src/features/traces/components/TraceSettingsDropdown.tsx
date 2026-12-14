@@ -14,6 +14,7 @@
  */
 
 import { ObservationLevel } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 import { Settings2 } from "@langfuse/icons";
 import { Button } from "@/src/components/ui/button";
 import {
@@ -32,13 +33,16 @@ import { useViewPreferences } from "@/src/features/traces/contexts/ViewPreferenc
 import { useTraceAnalyticsDimensions } from "@/src/features/traces/hooks/useTraceAnalyticsDimensions";
 
 export function TraceSettingsDropdown() {
+  const { t } = useTranslation("traces");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
-          title="View Options"
+          title={t("settings.viewOptions", {
+            defaultValue: "View Options",
+          })}
           className="h-7 w-7"
         >
           <Settings2 size="base" color="default" />
@@ -60,6 +64,7 @@ export function TraceSettingsDropdown() {
  * "⋯" menu when the panel is too narrow for inline toolbar icons.
  */
 export function TraceViewOptionsMenuItems() {
+  const { t } = useTranslation("traces");
   const capture = usePostHogClientCapture();
   const analyticsDimensions = useTraceAnalyticsDimensions();
 
@@ -89,7 +94,9 @@ export function TraceViewOptionsMenuItems() {
           className="px-2 py-1"
         >
           <div className="flex w-full items-center justify-between">
-            <span className="mr-2">Show Comments</span>
+            <span className="mr-2">
+              {t("settings.showComments", { defaultValue: "Show Comments" })}
+            </span>
             <Switch
               size="sm"
               checked={showComments}
@@ -105,7 +112,9 @@ export function TraceViewOptionsMenuItems() {
           className="px-2 py-1"
         >
           <div className="flex w-full items-center justify-between">
-            <span className="mr-2">Show Scores</span>
+            <span className="mr-2">
+              {t("settings.showScores", { defaultValue: "Show Scores" })}
+            </span>
             <Switch
               size="sm"
               checked={showScores}
@@ -127,7 +136,9 @@ export function TraceViewOptionsMenuItems() {
           className="px-2 py-1"
         >
           <div className="flex w-full items-center justify-between">
-            <span className="mr-2">Show Duration</span>
+            <span className="mr-2">
+              {t("settings.showDuration", { defaultValue: "Show Duration" })}
+            </span>
             <Switch
               size="sm"
               checked={showDuration}
@@ -143,7 +154,9 @@ export function TraceViewOptionsMenuItems() {
           className="px-2 py-1"
         >
           <div className="flex w-full items-center justify-between">
-            <span className="mr-2">Show Cost</span>
+            <span className="mr-2">
+              {t("settings.showCost", { defaultValue: "Show Cost" })}
+            </span>
             <Switch
               size="sm"
               checked={showCostTokens}
@@ -159,7 +172,11 @@ export function TraceViewOptionsMenuItems() {
           className="px-2 py-1"
         >
           <div className="flex w-full items-center justify-between">
-            <span className="mr-2">Collapse System Prompts</span>
+            <span className="mr-2">
+              {t("settings.collapseSystemPrompts", {
+                defaultValue: "Collapse System Prompts",
+              })}
+            </span>
             <Switch
               size="sm"
               checked={collapseSystemPrompt}
@@ -182,12 +199,15 @@ export function TraceViewOptionsMenuItems() {
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <span className="flex items-center">
-            Min Level: {minObservationLevel}
+            {t("settings.minLevel", {
+              defaultValue: "Min Level: {{level}}",
+              level: minObservationLevel,
+            })}
           </span>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           <DropdownMenuLabel className="font-bold">
-            Minimum Level
+            {t("settings.minimumLevel", { defaultValue: "Minimum Level" })}
           </DropdownMenuLabel>
           {Object.values(ObservationLevel).map((level) => (
             <DropdownMenuItem

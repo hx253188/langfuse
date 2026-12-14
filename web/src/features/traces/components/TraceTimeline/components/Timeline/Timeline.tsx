@@ -53,6 +53,7 @@ import {
   type ReactNode,
 } from "react";
 import { useTheme } from "next-themes";
+import { useTranslation } from "react-i18next";
 import { usePanZoomGestures } from "@/src/hooks/usePanZoomGestures";
 import { Scan, Minus, Plus, UnfoldVertical } from "@langfuse/icons";
 import {
@@ -507,6 +508,7 @@ export function Timeline({
   onRowLayoutChange,
   collapseIdleGaps = true,
 }: TimelineProps) {
+  const { t } = useTranslation("traces");
   const [windowState, setWindowState] = useState<{
     layout: "tree" | "packed";
     viewport: Viewport | null;
@@ -1671,7 +1673,10 @@ export function Timeline({
     compression.toRealMs(current.time.start + current.time.duration) -
       compression.toRealMs(current.time.start),
   );
-  const windowHint = `${windowLabel} window`;
+  const windowHint = t("timeline.window", {
+    defaultValue: "{{duration}} window",
+    duration: windowLabel,
+  });
 
   return (
     <div
@@ -1686,13 +1691,13 @@ export function Timeline({
         data-testid="timeline-dense-toolbar"
       >
         <ToolbarButton
-          label="Zoom out"
+          label={t("timeline.zoomOut", { defaultValue: "Zoom out" })}
           onClick={() => zoomBy(2 ** -BUTTON_ZOOM_LEVELS, 0.5, 0.5)}
         >
           <Minus size="base" />
         </ToolbarButton>
         <ToolbarButton
-          label="Zoom in"
+          label={t("timeline.zoomIn", { defaultValue: "Zoom in" })}
           onClick={() =>
             offerShowLabels
               ? showLabels()
@@ -1702,13 +1707,26 @@ export function Timeline({
           <Plus size="base" />
         </ToolbarButton>
         {offerShowLabels ? (
-          <ToolbarButton label="Show labels" onClick={showLabels}>
+          <ToolbarButton
+            label={t("timeline.showLabels", { defaultValue: "Show labels" })}
+            onClick={showLabels}
+          >
             <UnfoldVertical size="base" />
-            <span className="pr-0.5 text-xs">Show labels</span>
+            <span className="pr-0.5 text-xs">
+              {t("timeline.showLabels", { defaultValue: "Show labels" })}
+            </span>
           </ToolbarButton>
         ) : (
           <ToolbarButton
-            label={fitSpent ? "Whole trace already fits" : "Fit whole trace"}
+            label={
+              fitSpent
+                ? t("timeline.alreadyFits", {
+                    defaultValue: "Whole trace already fits",
+                  })
+                : t("timeline.fitWholeTrace", {
+                    defaultValue: "Fit whole trace",
+                  })
+            }
             onClick={() => {
               setLabelsPinned(false);
               setOverride(null);
@@ -1745,18 +1763,27 @@ export function Timeline({
         ) : null}
         {onRowLayoutChange ? (
           <label className="ml-auto flex shrink-0 items-center gap-1.5 pr-1">
-            <span className="text-muted-foreground text-xs">Packed</span>
+            <span className="text-muted-foreground text-xs">
+              {t("timeline.packed", { defaultValue: "Packed" })}
+            </span>
             {packedSavesSpace ? (
               <Switch
                 size="sm"
                 checked={packed}
-                aria-label="Packed layout"
+                aria-label={t("timeline.packedLayout", {
+                  defaultValue: "Packed layout",
+                })}
                 onCheckedChange={(checked) =>
                   onRowLayoutChange(checked ? "packed" : "tree")
                 }
               />
             ) : (
-              <Tooltip label="Packed view would not save space for this trace">
+              <Tooltip
+                label={t("timeline.packedNoSpace", {
+                  defaultValue:
+                    "Packed view would not save space for this trace",
+                })}
+              >
                 {({ getTriggerProps }) => (
                   <span
                     {...getTriggerProps()}
@@ -1768,7 +1795,9 @@ export function Timeline({
                       checked={false}
                       disabled
                       aria-disabled="true"
-                      aria-label="Packed layout"
+                      aria-label={t("timeline.packedLayout", {
+                        defaultValue: "Packed layout",
+                      })}
                     />
                   </span>
                 )}
@@ -2029,7 +2058,11 @@ export function Timeline({
                         top: `${Math.max((rowHeight - barHeight) / 2, 0)}px`,
                         height: `${barHeight}px`,
                       }}
-                      title={`Outside the time window — starts at ${formatDurationMs(node.startMs)}`}
+                      title={t("timeline.offscreen", {
+                        defaultValue:
+                          "Outside the time window — starts at {{time}}",
+                        time: formatDurationMs(node.startMs),
+                      })}
                       data-testid="timeline-dense-offscreen"
                     />
                   ) : (
@@ -2230,7 +2263,9 @@ export function Timeline({
                   on the axis is what says when a span began, and saying it again
                   in words was one more number to read past. */}
               <dl className="border-border grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 border-t px-2.5 py-2">
-                <dt className="text-muted-foreground">Duration</dt>
+                <dt className="text-muted-foreground">
+                  {t("timeline.duration", { defaultValue: "Duration" })}
+                </dt>
                 <dd className="font-mono">
                   {focused.durationMs == null
                     ? "—"
@@ -2238,7 +2273,9 @@ export function Timeline({
                 </dd>
                 {metricsOf?.(focused.id)?.costText ? (
                   <>
-                    <dt className="text-muted-foreground">Cost</dt>
+                    <dt className="text-muted-foreground">
+                      {t("timeline.cost", { defaultValue: "Cost" })}
+                    </dt>
                     <dd className="font-mono">
                       {metricsOf(focused.id).costText}
                     </dd>
@@ -2246,7 +2283,9 @@ export function Timeline({
                 ) : null}
                 {ancestorLabel.length > 0 ? (
                   <>
-                    <dt className="text-muted-foreground">Parent</dt>
+                    <dt className="text-muted-foreground">
+                      {t("timeline.parent", { defaultValue: "Parent" })}
+                    </dt>
                     <dd className="truncate" title={ancestorLabel}>
                       {ancestorLabel}
                     </dd>

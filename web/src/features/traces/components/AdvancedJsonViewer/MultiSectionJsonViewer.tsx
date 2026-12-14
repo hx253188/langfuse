@@ -15,6 +15,7 @@ import type {
   ExpansionState,
 } from "./types";
 import { useMultiSectionTreeState } from "./hooks/useMultiSectionTreeState";
+import { useTranslation } from "react-i18next";
 import { useJsonTheme } from "./hooks/useJsonTheme";
 import {
   VirtualizedMultiSectionViewer,
@@ -117,6 +118,7 @@ export const MultiSectionJsonViewer = forwardRef<
   },
   ref,
 ) {
+  const { t } = useTranslation("traces");
   // Ref for child viewer (either virtualized or simple)
   const viewerRef = useRef<
     VirtualizedMultiSectionViewerHandle | SimpleMultiSectionViewerHandle
@@ -232,7 +234,11 @@ export const MultiSectionJsonViewer = forwardRef<
   );
 
   if (!tree) {
-    return <div className={className}>Building tree...</div>;
+    return (
+      <div className={className}>
+        {t("io.buildingTree", { defaultValue: "Building tree..." })}
+      </div>
+    );
   }
 
   return (

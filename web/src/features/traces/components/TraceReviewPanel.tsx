@@ -8,6 +8,7 @@ import { useReadPath } from "@/src/features/events/hooks/useReadPath";
 import { prepareTraceAnnotation } from "@/src/features/scores/lib/prepareTraceAnnotation";
 import { useStore } from "zustand";
 import { useEffect, useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter, type NextRouter } from "next/router";
 import { X } from "@langfuse/icons";
 import { Button } from "@/src/components/ui/button";
@@ -35,13 +36,16 @@ function closeReviewPanel(store: TraceReviewPanelStore, router: NextRouter) {
 }
 
 function CloseReviewPanelButton() {
+  const { t } = useTranslation("traces");
   const store = useTraceReviewPanel();
   const router = useRouter();
   return (
     <Button
       variant="ghost"
       size="icon-xs"
-      aria-label="Close side panel"
+      aria-label={t("detail.closeSidePanel", {
+        defaultValue: "Close side panel",
+      })}
       onClick={() => closeReviewPanel(store, router)}
     >
       <X size="sm" color="default" />
@@ -93,6 +97,7 @@ function CommentsPanel({
   target: CommentTarget;
   active: boolean;
 }) {
+  const { t } = useTranslation("traces");
   const store = useTraceReviewPanel();
   const onCommentChange = useStore(store, (state) =>
     state.comments && isSameCommentObject(state.comments.target, target)
@@ -102,12 +107,14 @@ function CommentsPanel({
   const actions = store.getState().actions;
   return (
     <section
-      aria-label="Comments"
+      aria-label={t("detail.comments", { defaultValue: "Comments" })}
       className="flex h-full min-h-0 flex-col"
       hidden={!active}
     >
       <div className="flex shrink-0 items-center justify-between border-b px-4 py-2">
-        <h2 className="text-sm font-bold">Comments</h2>
+        <h2 className="text-sm font-bold">
+          {t("detail.comments", { defaultValue: "Comments" })}
+        </h2>
         <CloseReviewPanelButton />
       </div>
       <div className="min-h-0 flex-1">
@@ -236,10 +243,11 @@ function AnnotationPanel({
   data: AnnotationPanelData;
   active: boolean;
 }) {
+  const { t } = useTranslation("traces");
   const store = useTraceReviewPanel();
   return (
     <section
-      aria-label="Annotate"
+      aria-label={t("detail.annotate", { defaultValue: "Annotate" })}
       className="h-full overflow-y-auto p-1 [--annotation-surface:var(--background)]"
       hidden={!active}
     >

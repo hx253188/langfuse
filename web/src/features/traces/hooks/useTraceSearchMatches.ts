@@ -12,6 +12,7 @@
  * "No matches" label, and dims everything.
  */
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useSearch } from "@/src/features/traces/contexts/SearchProvider";
 import { useTraceData } from "@/src/features/traces/contexts/TraceDataProvider";
@@ -30,6 +31,7 @@ export type TraceSearchMatches = {
 };
 
 export function useTraceSearchMatches(): TraceSearchMatches | undefined {
+  const { t } = useTranslation("traces");
   const { searchQuery } = useSearch();
   const { searchItems } = useTraceData();
 
@@ -48,8 +50,15 @@ export function useTraceSearchMatches(): TraceSearchMatches | undefined {
       // would give for the same query.
       label:
         matchedIds.size === 0
-          ? "No matches"
-          : `${matchedIds.size} ${matchedIds.size === 1 ? "match" : "matches"}`,
+          ? t("timeline.noMatches", { defaultValue: "No matches" })
+          : t("timeline.matchCount", {
+              defaultValue: "{{total}} {{unit}}",
+              total: matchedIds.size,
+              unit:
+                matchedIds.size === 1
+                  ? t("timeline.match", { defaultValue: "match" })
+                  : t("timeline.matches", { defaultValue: "matches" }),
+            }),
     };
-  }, [searchItems, searchQuery]);
+  }, [searchItems, searchQuery, t]);
 }

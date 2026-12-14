@@ -23,6 +23,7 @@ import { useRefreshTraceScores } from "@/src/features/traces/hooks/useRefreshTra
 import { api } from "@/src/utils/api";
 import { cn } from "@/src/utils/tailwind";
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Switch } from "@/src/components/design-system/Switch/Switch";
 import { HoverCard } from "@/src/components/design-system/HoverCard/HoverCard";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
@@ -83,6 +84,7 @@ export function ConnectedObservationDetailView({
   traceId,
 }: ConnectedObservationDetailViewProps) {
   const router = useRouter();
+  const { t } = useTranslation("traces");
   // Tab and view state from URL (via SelectionContext)
   const {
     selectedTab: globalSelectedTab,
@@ -399,8 +401,15 @@ export function ConnectedObservationDetailView({
               tabs={tabs}
               logViewDescription={
                 isLogViewVirtualized
-                  ? `Shows all ${observations.length} observations with virtualization enabled.`
-                  : "Shows all observations concatenated. Great for quickly scanning through them."
+                  ? t("detail.logViewVirtualizedDescription", {
+                      defaultValue:
+                        "Shows all {{total}} observations with virtualization enabled.",
+                      total: observations.length,
+                    })
+                  : t("detail.logViewDescription", {
+                      defaultValue:
+                        "Shows all observations concatenated. Great for quickly scanning through them.",
+                    })
               }
               trailingControls={
                 /* View toggle where it applies; invisible on other tabs so the row keeps its width. */
@@ -430,7 +439,7 @@ export function ConnectedObservationDetailView({
                         onCheckedChange={handleBetaToggle}
                       />
                       <span className="text-muted-foreground text-xs">
-                        Optimized
+                        {t("detail.optimized", { defaultValue: "Optimized" })}
                       </span>
                     </div>
                   )}
@@ -453,7 +462,12 @@ export function ConnectedObservationDetailView({
                       }}
                     >
                       <Tabs.List variant="inset" size="sm">
-                        <Tabs.Trigger value="pretty" label="Formatted" />
+                        <Tabs.Trigger
+                          value="pretty"
+                          label={t("detail.formatted", {
+                            defaultValue: "Formatted",
+                          })}
+                        />
                         {selectedTab === "log" && isLogViewVirtualized ? (
                           <HoverCard
                             openDelay={200}
@@ -462,15 +476,18 @@ export function ConnectedObservationDetailView({
                             content={
                               <div className="w-64 p-3 text-sm">
                                 <p className="font-bold">
-                                  Raw view unavailable
+                                  {t("detail.rawUnavailableTitle", {
+                                    defaultValue: "Raw view unavailable",
+                                  })}
                                 </p>
                                 <p className="text-muted-foreground mt-1">
-                                  Disabled for traces with{" "}
-                                  {
-                                    TRACE_VIEW_CONFIG.logView
-                                      .virtualizationThreshold
-                                  }
-                                  + observations to maintain performance.
+                                  {t("detail.rawUnavailableBody", {
+                                    defaultValue:
+                                      "Disabled for traces with {{threshold}}+ observations to maintain performance.",
+                                    threshold:
+                                      TRACE_VIEW_CONFIG.logView
+                                        .virtualizationThreshold,
+                                  })}
                                 </p>
                               </div>
                             }
@@ -480,13 +497,20 @@ export function ConnectedObservationDetailView({
                                 <Tabs.Trigger
                                   value="json"
                                   disabled
-                                  label="Raw"
+                                  label={t("detail.raw", {
+                                    defaultValue: "Raw",
+                                  })}
                                 />
                               </span>
                             )}
                           </HoverCard>
                         ) : (
-                          <Tabs.Trigger value="json" label="Raw" />
+                          <Tabs.Trigger
+                            value="json"
+                            label={t("detail.raw", {
+                              defaultValue: "Raw",
+                            })}
+                          />
                         )}
                       </Tabs.List>
                     </Tabs>

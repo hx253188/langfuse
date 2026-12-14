@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Group, Panel, Separator, useGroupRef } from "react-resizable-panels";
 import { cn } from "@/src/utils/tailwind";
 
@@ -31,6 +32,7 @@ export function TraceReviewLayout({
     toggle: () => void;
   }) => ReactNode;
 }) {
+  const { t } = useTranslation("traces");
   const rootRef = useRef<HTMLDivElement>(null);
   const groupRef = useGroupRef();
   const [size, setSize] = useState({
@@ -143,7 +145,9 @@ export function TraceReviewLayout({
         </Panel>
         <Separator
           disabled={!open}
-          aria-label="Resize review panel"
+          aria-label={t("review.resizePanel", {
+            defaultValue: "Resize review panel",
+          })}
           className={cn(
             "border-border relative self-stretch",
             vertical

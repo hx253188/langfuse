@@ -11,6 +11,7 @@ import { useCorrectionData } from "../hooks/useCorrectionData";
 import { useCorrectionMutations } from "../hooks/useCorrectionMutations";
 import { useCorrectionEditor } from "../hooks/useCorrectionEditor";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { CodeMirrorEditor } from "@/src/components/editor/CodeMirrorEditor";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
@@ -52,11 +53,12 @@ export function useCorrectOutputAction({
   projectId: string;
   onOpen: () => void;
 }): IOSectionAction {
+  const { t } = useTranslation("traces");
   const capture = usePostHogClientCapture();
   const canEdit = useCanEditCorrection(projectId);
   return {
     icon: Pencil,
-    label: "Correct output",
+    label: t("io.correctOutput", { defaultValue: "Correct output" }),
     disabled: !canEdit,
     onClick: () => {
       capture("trace_detail:io_section_collapse_toggle", {
@@ -81,6 +83,7 @@ export function CorrectedOutputField({
   startEditing = false,
   onClosed,
 }: CorrectedOutputFieldProps) {
+  const { t } = useTranslation("traces");
   const hasAccess = useHasProjectAccess({ projectId, scope: "scores:save" });
   const canEdit = useCanEditCorrection(projectId);
   const capture = usePostHogClientCapture();
@@ -224,7 +227,7 @@ export function CorrectedOutputField({
           className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs hover:underline"
         >
           <Pencil size="sm" aria-hidden />
-          Correct output
+          {t("io.correctOutput", { defaultValue: "Correct output" })}
         </button>
       </div>
     );
@@ -236,20 +239,25 @@ export function CorrectedOutputField({
     isValidJson,
     saveStatus,
     strictJsonMode,
+    t,
   });
 
   const actions: IOSectionAction[] = hasContent
     ? [
         {
           icon: FileDiff,
-          label: "View diff between original and corrected output",
+          label: t("io.viewCorrectionDiff", {
+            defaultValue: "View diff between original and corrected output",
+          }),
           onClick: () => setIsDiffDialogOpen(true),
         },
         ...(!isEditing
           ? [
               {
                 icon: Pencil,
-                label: "Edit corrected output",
+                label: t("io.editCorrectedOutput", {
+                  defaultValue: "Edit corrected output",
+                }),
                 onClick: handleEdit,
                 disabled: !canEdit,
               },
@@ -257,7 +265,9 @@ export function CorrectedOutputField({
           : []),
         {
           icon: Trash,
-          label: "Delete corrected output",
+          label: t("io.deleteCorrectedOutput", {
+            defaultValue: "Delete corrected output",
+          }),
           onClick: handleDeleteWithExitEdit,
           disabled: !hasAccess,
         },
@@ -265,15 +275,20 @@ export function CorrectedOutputField({
     : [];
 
   const jsonToggle: IOSectionToggle = {
-    label: "JSON",
+    label: t("io.json", { defaultValue: "JSON" }),
     checked: strictJsonMode,
     onCheckedChange: handleStrictJsonModeChange,
     disabled: !isEditing,
   };
 
   const info: IOSectionInfo = {
-    label: "About corrected outputs",
-    text: "Corrected outputs allow you to save the expected output for a trace or observation.",
+    label: t("io.aboutCorrectedOutputs", {
+      defaultValue: "About corrected outputs",
+    }),
+    text: t("io.aboutCorrectedOutputsText", {
+      defaultValue:
+        "Corrected outputs allow you to save the expected output for a trace or observation.",
+    }),
     docsHref: "https://langfuse.com/docs/observability/features/corrections",
   };
 
@@ -319,7 +334,9 @@ export function CorrectedOutputField({
       ) : (
         <div className="pt-2">
           <IOSection
-            title="Corrected output"
+            title={t("io.correctedOutput", {
+              defaultValue: "Corrected output",
+            })}
             info={info}
             status={status}
             actions={actions.length > 0 ? actions : undefined}
@@ -339,24 +356,30 @@ function getStatus({
   isValidJson,
   saveStatus,
   strictJsonMode,
+  t,
 }: {
   isEditing: boolean;
   hasContent: boolean;
   isValidJson: boolean;
   saveStatus: "idle" | "saving" | "saved";
   strictJsonMode: boolean;
+  t: (key: string, options: { defaultValue: string }) => string;
 }): IOSectionStatus | undefined {
   if (!isValidJson) {
     if (!isEditing || !hasContent) return undefined;
     return {
       kind: "error",
       text: strictJsonMode
-        ? "Invalid JSON - fix to save"
-        : "Cannot save empty content",
+        ? t("io.invalidJson", { defaultValue: "Invalid JSON - fix to save" })
+        : t("io.emptyContent", {
+            defaultValue: "Cannot save empty content",
+          }),
     };
   }
-  if (saveStatus === "saving") return { kind: "saving", text: "Saving" };
-  if (saveStatus === "saved") return { kind: "saved", text: "Saved" };
+  if (saveStatus === "saving")
+    return { kind: "saving", text: t("io.saving", { defaultValue: "Saving" }) };
+  if (saveStatus === "saved")
+    return { kind: "saved", text: t("io.saved", { defaultValue: "Saved" }) };
   return undefined;
 }
 
@@ -382,6 +405,7 @@ function CorrectionBody({
   onChange: (value: string) => void;
   onEditorMount: () => void;
 }) {
+  const { t } = useTranslation("traces");
   if (!hasContent && !isEditing) {
     return (
       <button
@@ -390,7 +414,9 @@ function CorrectionBody({
         disabled={!hasAccess}
         className="text-muted-foreground hover:text-foreground w-full cursor-pointer text-left text-sm disabled:cursor-not-allowed"
       >
-        Click to add corrected output
+        {t("io.clickToAddCorrectedOutput", {
+          defaultValue: "Click to add corrected output",
+        })}
       </button>
     );
   }
@@ -401,7 +427,9 @@ function CorrectionBody({
         onChange={onChange}
         mode={strictJsonMode ? "json" : "text"}
         minHeight={200}
-        placeholder="Enter corrected output..."
+        placeholder={t("io.enterCorrectedOutput", {
+          defaultValue: "Enter corrected output...",
+        })}
         editorRef={editorRef}
         onEditorMount={onEditorMount}
         appearance="flat"

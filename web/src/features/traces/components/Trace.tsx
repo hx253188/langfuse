@@ -38,6 +38,7 @@ import { TraceGraphView } from "@/src/features/traces/components/TraceGraphView/
 
 import { useMemo, type ReactNode } from "react";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { getCommentDrawerInitialStateFromUrl } from "@/src/features/comments/CommentDrawerController";
 import { TraceReviewPanelProvider } from "@/src/features/traces/contexts/TraceReviewPanelProvider";
 import { getTraceCommentsDeepLink } from "@/src/features/traces/state/traceReviewPanelStore";
@@ -492,6 +493,7 @@ function TraceContent({
   desktopLayout: DesktopLayout;
   sessionError: { onRetry: () => void } | null;
 } & Pick<TraceProps, "header">) {
+  const { t } = useTranslation("traces");
   const isMobile = useIsMobile();
   const { isPlaceholderData, scope, projectId, trace } = useTraceData();
   const { presentation, isEmbedded } = useTracePresentation();
@@ -654,7 +656,7 @@ function TraceContent({
       layout="fill"
     >
       <TabBar
-        label="Trace views"
+        label={t("shell.traceViews", { defaultValue: "Trace views" })}
         tabs={[
           { value: "trace", label: "Trace" },
           {

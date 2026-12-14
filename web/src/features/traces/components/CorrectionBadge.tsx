@@ -1,18 +1,20 @@
 import { BadgeShell } from "@/src/components/design-system/Badge/Badge";
+import { useTranslation } from "react-i18next";
 
 /**
  * Presence-only chip for a CORRECTION score. Same BadgeShell density as
  * ScoreBadge; label + trailing tick (ScoreValue adornment side). Not an editor.
  */
 export function CorrectionBadge() {
+  const { t } = useTranslation("traces");
   return (
     <BadgeShell color="filled" size="md">
       <span className="inline-flex max-w-full min-w-0 items-center gap-1 font-mono">
         <span
           className="text-muted-foreground truncate py-0.5"
-          title="Corrected"
+          title={t("span.corrected", { defaultValue: "Corrected" })}
         >
-          Corrected
+          {t("span.corrected", { defaultValue: "Corrected" })}
         </span>
         <span className="text-foreground py-0.5" aria-hidden>
           ✓

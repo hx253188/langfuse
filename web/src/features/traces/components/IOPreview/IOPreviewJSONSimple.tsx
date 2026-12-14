@@ -1,5 +1,6 @@
 import { JsonViewController } from "@/src/components/ui/JsonViewController";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type Prisma, type ScoreDomain, deepParseJson } from "@langfuse/shared";
 import { PrettyJsonViewContent } from "@/src/components/ui/PrettyJsonViewContent";
 import { type MediaReturnType } from "@/src/features/media/validation";
@@ -95,6 +96,7 @@ export function IOPreviewJSONSimple({
   environment = "default",
   showCorrections = true,
 }: IOPreviewJSONSimpleProps) {
+  const { t } = useTranslation("traces");
   const { statusPresentation, parsedStatusMessage } = useStatusMessage(status);
   // Size-gate each field: the JSON view renders through react18-json-view,
   // which is not virtualized, so multi-MB payloads freeze and crash the tab
@@ -224,9 +226,9 @@ export function IOPreviewJSONSimple({
       )}
       {showInput &&
         (inputTooLarge ? (
-          <IOSection title="Input">
+          <IOSection title={t("io.input", { defaultValue: "Input" })}>
             <LargeJsonFieldFallback
-              title="Input"
+              title={t("io.input", { defaultValue: "Input" })}
               hideTitle
               serialized={inputProbe.serialized}
               isString={inputProbe.isString}
@@ -251,17 +253,27 @@ export function IOPreviewJSONSimple({
             }
           >
             {(state) => (
-              <IOSection title="Input" onCopy={state.copy}>
-                <PrettyJsonViewContent state={state} title="Input" borderless />
+              <IOSection
+                title={t("io.input", { defaultValue: "Input" })}
+                onCopy={state.copy}
+              >
+                <PrettyJsonViewContent
+                  state={state}
+                  title={t("io.input", { defaultValue: "Input" })}
+                  borderless
+                />
               </IOSection>
             )}
           </JsonViewController>
         ))}
       {showOutput &&
         (outputTooLarge ? (
-          <IOSection title="Output" actions={outputActions}>
+          <IOSection
+            title={t("io.output", { defaultValue: "Output" })}
+            actions={outputActions}
+          >
             <LargeJsonFieldFallback
-              title="Output"
+              title={t("io.output", { defaultValue: "Output" })}
               hideTitle
               serialized={outputProbe.serialized}
               isString={outputProbe.isString}
@@ -286,13 +298,13 @@ export function IOPreviewJSONSimple({
           >
             {(state) => (
               <IOSection
-                title="Output"
+                title={t("io.output", { defaultValue: "Output" })}
                 onCopy={state.copy}
                 actions={outputActions}
               >
                 <PrettyJsonViewContent
                   state={state}
-                  title="Output"
+                  title={t("io.output", { defaultValue: "Output" })}
                   borderless
                 />
               </IOSection>
@@ -323,9 +335,9 @@ export function IOPreviewJSONSimple({
       )}
       {showMetadata &&
         (metadataTooLarge ? (
-          <IOSection title="Metadata">
+          <IOSection title={t("io.metadata", { defaultValue: "Metadata" })}>
             <LargeJsonFieldFallback
-              title="Metadata"
+              title={t("io.metadata", { defaultValue: "Metadata" })}
               hideTitle
               serialized={metadataProbe.serialized}
               isString={metadataProbe.isString}
@@ -349,10 +361,13 @@ export function IOPreviewJSONSimple({
             }
           >
             {(state) => (
-              <IOSection title="Metadata" onCopy={state.copy}>
+              <IOSection
+                title={t("io.metadata", { defaultValue: "Metadata" })}
+                onCopy={state.copy}
+              >
                 <PrettyJsonViewContent
                   state={state}
-                  title="Metadata"
+                  title={t("io.metadata", { defaultValue: "Metadata" })}
                   borderless
                 />
               </IOSection>

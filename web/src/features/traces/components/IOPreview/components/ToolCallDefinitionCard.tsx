@@ -5,6 +5,7 @@ import { cn } from "@/src/utils/tailwind";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 import useLocalStorage from "@/src/components/useLocalStorage";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { ToolCallInvocation } from "../../../hooks/useChatMLParser";
 
 // Tool definition extracted from messages
@@ -103,6 +104,7 @@ function ToolDefinitionRow({
   currentView: "formatted" | "json";
   setCurrentView: (value: "formatted" | "json") => void;
 }) {
+  const { t } = useTranslation("traces");
   const Caret = isExpanded ? ChevronDown : ChevronRight;
 
   return (
@@ -147,7 +149,7 @@ function ToolDefinitionRow({
               <div>
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <div className="text-muted-foreground text-xs font-bold">
-                    Parameters
+                    {t("io.parameters", { defaultValue: "Parameters" })}
                   </div>
                   {/* Switches the parameters table only. */}
                   <Tabs
@@ -157,8 +159,16 @@ function ToolDefinitionRow({
                     }
                   >
                     <Tabs.List variant="inset" size="sm">
-                      <Tabs.Trigger value="formatted" label="Formatted" />
-                      <Tabs.Trigger value="json" label="Raw" />
+                      <Tabs.Trigger
+                        value="formatted"
+                        label={t("detail.formatted", {
+                          defaultValue: "Formatted",
+                        })}
+                      />
+                      <Tabs.Trigger
+                        value="json"
+                        label={t("detail.raw", { defaultValue: "Raw" })}
+                      />
                     </Tabs.List>
                   </Tabs>
                 </div>

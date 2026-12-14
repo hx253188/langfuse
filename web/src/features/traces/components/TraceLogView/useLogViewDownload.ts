@@ -7,6 +7,7 @@
  */
 
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { stringify } from "@langfuse/shared";
 import { copyTextToClipboard } from "@/src/utils/clipboard";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
@@ -39,6 +40,7 @@ export function useLogViewDownload({
   loadAllData,
   buildDataFromCache,
 }: UseLogViewDownloadParams) {
+  const { t } = useTranslation("traces");
   const [isActionLoading, setIsActionLoading] = useState(false);
 
   // Copy JSON handler - uses cache only or loads all based on threshold.
@@ -56,7 +58,9 @@ export function useLogViewDownload({
           copyTextToClipboard(stringify(data, undefined, 2));
           showSuccessToast({
             operation: "trace_log.copy",
-            title: "Copied to clipboard (cache only)",
+            title: t("logView.copiedCacheOnly", {
+              defaultValue: "Copied to clipboard (cache only)",
+            }),
             description: "",
           });
         } finally {
@@ -71,7 +75,17 @@ export function useLogViewDownload({
         if (failedObservationIds.length > 0) {
           showToast({
             type: "WARNING",
-            title: `Copied to clipboard. ${failedObservationIds.length} observation${failedObservationIds.length === 1 ? "" : "s"} failed to load and ${failedObservationIds.length === 1 ? "is" : "are"} missing I/O data.`,
+            title:
+              failedObservationIds.length === 1
+                ? t("logView.failedOne", {
+                    defaultValue:
+                      "Copied to clipboard. 1 observation failed to load and is missing I/O data.",
+                  })
+                : t("logView.failedMany", {
+                    defaultValue:
+                      "Copied to clipboard. {{total}} observations failed to load and are missing I/O data.",
+                    total: failedObservationIds.length,
+                  }),
             analytics: {
               operation: "trace_log.copy",
               errorOrigin: "backend",
@@ -81,7 +95,9 @@ export function useLogViewDownload({
         } else {
           showSuccessToast({
             operation: "trace_log.copy",
-            title: "Copied to clipboard",
+            title: t("logView.copiedToClipboard", {
+              defaultValue: "Copied to clipboard",
+            }),
             description: "",
           });
         }
@@ -94,7 +110,17 @@ export function useLogViewDownload({
           if (failedObservationIds.length > 0) {
             showToast({
               type: "WARNING",
-              title: `Copied to clipboard. ${failedObservationIds.length} observation${failedObservationIds.length === 1 ? "" : "s"} failed to load and ${failedObservationIds.length === 1 ? "is" : "are"} missing I/O data.`,
+              title:
+                failedObservationIds.length === 1
+                  ? t("logView.failedOne", {
+                      defaultValue:
+                        "Copied to clipboard. 1 observation failed to load and is missing I/O data.",
+                    })
+                  : t("logView.failedMany", {
+                      defaultValue:
+                        "Copied to clipboard. {{total}} observations failed to load and are missing I/O data.",
+                      total: failedObservationIds.length,
+                    }),
               analytics: {
                 operation: "trace_log.copy",
                 errorOrigin: "backend",
@@ -104,7 +130,9 @@ export function useLogViewDownload({
           } else {
             showSuccessToast({
               operation: "trace_log.copy",
-              title: "Copied to clipboard",
+              title: t("logView.copiedToClipboard", {
+                defaultValue: "Copied to clipboard",
+              }),
               description: "",
             });
           }
@@ -114,6 +142,7 @@ export function useLogViewDownload({
       }
     }
   }, [
+    t,
     isCacheOnly,
     allObservationsData,
     loadAllData,

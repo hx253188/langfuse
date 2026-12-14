@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { Codeblock } from "@/src/components/design-system/Codeblock/Codeblock";
@@ -15,6 +16,7 @@ export function TopicsTranscriptDialogController({
 }: TranscriptSource & {
   children: (control: { openDialog: (() => void) | undefined }) => ReactNode;
 }) {
+  const { t } = useTranslation("traces");
   const canViewTopics = useCanViewTopics(source.projectId);
   const v4WriteMode = useLangfuseV4WriteMode();
 
@@ -26,7 +28,9 @@ export function TopicsTranscriptDialogController({
     <DialogController<TranscriptSource>
       renderDialog={({ state }) => (
         <Dialog
-          title="Topics transcript"
+          title={t("dialogs.topicsTranscript", {
+            defaultValue: "Topics transcript",
+          })}
           size="lg"
           closeOnInteractionOutside
           noCapture
@@ -45,6 +49,7 @@ export function TopicsTranscriptDialogController({
 }
 
 function TopicsTranscriptInspector(source: TranscriptSource) {
+  const { t } = useTranslation("traces");
   const query = useTopicsTranscript(source);
 
   if (query.error) {
@@ -54,19 +59,30 @@ function TopicsTranscriptInspector(source: TranscriptSource) {
       </Banner>
     );
   }
-  if (!query.data) return <p className="text-xs">Loading transcript…</p>;
+  if (!query.data)
+    return (
+      <p className="text-xs">
+        {t("dialogs.loadingTranscript", {
+          defaultValue: "Loading transcript…",
+        })}
+      </p>
+    );
   if (query.data.tooLarge) {
     return (
       <Banner variant="warning">
-        Topics does not process this trace because it exceeds the Topics trace
-        size limit.
+        {t("dialogs.topicsTooLarge", {
+          defaultValue:
+            "Topics does not process this trace because it exceeds the Topics trace size limit.",
+        })}
       </Banner>
     );
   }
   if (query.data.text === null) {
     return (
       <p className="text-muted-foreground text-xs">
-        No Topics transcript available for this trace.
+        {t("dialogs.noTopicsTranscript", {
+          defaultValue: "No Topics transcript available for this trace.",
+        })}
       </p>
     );
   }
@@ -75,13 +91,22 @@ function TopicsTranscriptInspector(source: TranscriptSource) {
     <>
       {!query.data.hasContent && (
         <Banner variant="warning">
-          Topics skips this trace as insufficient input because the transcript
-          has no message content.
+          {t("dialogs.topicsInsufficient", {
+            defaultValue:
+              "Topics skips this trace as insufficient input because the transcript has no message content.",
+          })}
         </Banner>
       )}
       <Codeblock
-        label="Topics transcript"
-        language={{ value: "text", label: "Summarizer input" }}
+        label={t("dialogs.topicsTranscript", {
+          defaultValue: "Topics transcript",
+        })}
+        language={{
+          value: "text",
+          label: t("dialogs.summarizerInput", {
+            defaultValue: "Summarizer input",
+          }),
+        }}
         value={query.data.text}
       />
     </>

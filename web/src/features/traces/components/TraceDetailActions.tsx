@@ -14,6 +14,7 @@ import { TraceTranscriptDialogController } from "@/src/features/traces/component
 import { useDownloadTraceAsJson } from "@/src/features/traces/hooks/useDownloadTraceAsJson";
 import { type useTraceDetailData } from "@/src/features/traces/hooks/useTraceDetailData";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { useReadPath } from "@/src/features/events/hooks/useReadPath";
 import { useIsAuthenticatedAndProjectMember } from "@/src/features/auth/hooks";
 import useIsFeatureEnabled from "@/src/features/feature-flags/hooks/useIsFeatureEnabled";
@@ -41,6 +42,7 @@ export function TraceDetailActions({
   children,
   ...props
 }: TraceDetailActionsProps) {
+  const { t } = useTranslation("traces");
   const router = useRouter();
   const projectId = trace?.projectId ?? "";
   const { isV4 } = useReadPath();
@@ -62,7 +64,7 @@ export function TraceDetailActions({
       {
         id: "download-json",
         type: "button",
-        label: "Download JSON",
+        label: t("menu.downloadJson", { defaultValue: "Download JSON" }),
         icon: Download,
         iconOnly: true,
         disabled: true,
@@ -71,7 +73,7 @@ export function TraceDetailActions({
       {
         id: "trace-options",
         type: "dropdown",
-        label: "More actions",
+        label: t("menu.moreActions", { defaultValue: "More actions" }),
         icon: MoreVertical,
         iconOnly: true,
         placement: "trailing",
@@ -141,6 +143,7 @@ function LoadedTraceDetailActions({
   openShareDialog: OpenPublicShareDialog;
   openSessionShareDialog: OpenPublicShareDialog;
 }) {
+  const { t } = useTranslation("traces");
   const sessionActions = useSessionScopeActions({
     projectId: trace.projectId,
     sessionId: trace.sessionId ?? "",
@@ -186,7 +189,9 @@ function LoadedTraceDetailActions({
                     {
                       type: "item" as const,
                       id: "show-trace-transcript",
-                      title: "Show trace transcript",
+                      title: t("menu.showTraceTranscript", {
+                        defaultValue: "Show trace transcript",
+                      }),
                       icon: FileText,
                       badge: <FeatureReleaseStatus status="internal" />,
                       onClick: onShowTranscript,
@@ -198,7 +203,9 @@ function LoadedTraceDetailActions({
                     {
                       type: "item" as const,
                       id: "show-topics-transcript",
-                      title: "Show topics transcript",
+                      title: t("menu.showTopicsTranscript", {
+                        defaultValue: "Show topics transcript",
+                      }),
                       icon: FileText,
                       badge: <FeatureReleaseStatus status="beta" />,
                       onClick: onShowTopicsTranscript,
@@ -209,7 +216,7 @@ function LoadedTraceDetailActions({
               {
                 type: "item",
                 id: "delete",
-                title: "Delete",
+                title: t("menu.delete", { defaultValue: "Delete" }),
                 icon: TrashIcon,
                 variant: "destructive",
                 disabled: deleteDisabled,
@@ -223,7 +230,9 @@ function LoadedTraceDetailActions({
                     {
                       id: "download-json",
                       type: "button",
-                      label: "Download JSON",
+                      label: t("menu.downloadJson", {
+                        defaultValue: "Download JSON",
+                      }),
                       icon: Download,
                       isLoading: isDownloading,
                       iconOnly: true,
@@ -239,7 +248,9 @@ function LoadedTraceDetailActions({
                         isPlaceholderData,
                       ]),
                       type: "dropdown",
-                      label: "More actions",
+                      label: t("menu.moreActions", {
+                        defaultValue: "More actions",
+                      }),
                       icon: MoreVertical,
                       iconOnly: true,
                       placement: "trailing",

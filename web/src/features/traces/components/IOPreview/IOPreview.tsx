@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type ObservationType,
   type ScoreDomain,
@@ -160,6 +161,7 @@ export function IOPreview({
   environment = "default",
   showCorrections = true,
 }: IOPreviewProps) {
+  const { t } = useTranslation("traces");
   const capture = usePostHogClientCapture();
   const [dismissedTraceViewNotifications, setDismissedTraceViewNotifications] =
     useLocalStorage<string[]>(STORAGE_KEY, []);
@@ -336,7 +338,7 @@ export function IOPreview({
                     : [...prev, EMPTY_IO_ALERT_ID],
                 );
               }}
-              title="Dismiss"
+              title={t("io.dismiss", { defaultValue: "Dismiss" })}
             >
               <X size="base" color="default" />
             </Button>
@@ -345,11 +347,17 @@ export function IOPreview({
                 <BookOpen size="base" color="muted" />
               </div>
               <h3 className="text-base font-bold">
-                Looks like this trace didn&apos;t receive an input or output.
+                {t("io.emptyTitle", {
+                  defaultValue:
+                    "Looks like this trace didn't receive an input or output.",
+                })}
               </h3>
             </div>
             <p className="text-muted-foreground max-w-sm text-base">
-              Add it in your code to make debugging a lot easier.
+              {t("io.emptyBody", {
+                defaultValue:
+                  "Add it in your code to make debugging a lot easier.",
+              })}
             </p>
             <ActionButton
               variant="outline"
@@ -358,7 +366,9 @@ export function IOPreview({
               trackingEventName="notification:click_link"
               trackingProps={{ notification_id: EMPTY_IO_ALERT_ID }}
             >
-              View Documentation
+              {t("io.viewDocumentation", {
+                defaultValue: "View Documentation",
+              })}
             </ActionButton>
           </div>
         </div>

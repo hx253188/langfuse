@@ -1,16 +1,10 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { SkeletonText } from "@/src/components/design-system/SkeletonText/SkeletonText";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 
 import type { DetailTab } from "../contexts/SelectionProvider";
-
-const labels: Record<DetailTab, string> = {
-  preview: "Preview",
-  attributes: "Metadata",
-  scores: "Scores",
-  log: "Log View",
-};
 
 const rowClassName = "flex h-9 shrink-0 items-center border-b";
 
@@ -35,6 +29,13 @@ export function TraceDetailTabsBarList(
 
 /** Label bars in trigger-sized slots, no menu; the view toggle as one block. */
 function TraceDetailTabsBarListLoading() {
+  const { t } = useTranslation("traces");
+  const labels: Record<DetailTab, string> = {
+    preview: t("detail.tabs.preview", { defaultValue: "Preview" }),
+    attributes: t("detail.tabs.metadata", { defaultValue: "Metadata" }),
+    scores: t("detail.tabs.scores", { defaultValue: "Scores" }),
+    log: t("detail.tabs.logView", { defaultValue: "Log View" }),
+  };
   return (
     <div className={rowClassName}>
       <div className="flex min-w-0 flex-1 items-center overflow-hidden text-sm">
@@ -56,9 +57,20 @@ function LoadedTraceDetailTabsBarList({
   logViewDescription,
   trailingControls,
 }: TraceDetailTabsBarListProps) {
+  const { t } = useTranslation("traces");
+  const labels: Record<DetailTab, string> = {
+    preview: t("detail.tabs.preview", { defaultValue: "Preview" }),
+    attributes: t("detail.tabs.metadata", { defaultValue: "Metadata" }),
+    scores: t("detail.tabs.scores", { defaultValue: "Scores" }),
+    log: t("detail.tabs.logView", { defaultValue: "Log View" }),
+  };
   return (
     <div className={rowClassName}>
-      <Tabs.List variant="underline" overflow="menu" aria-label="Detail views">
+      <Tabs.List
+        variant="underline"
+        overflow="menu"
+        aria-label={t("detail.tabListAria", { defaultValue: "Detail views" })}
+      >
         {tabs.map((tab) => (
           <Tabs.Trigger
             key={tab}

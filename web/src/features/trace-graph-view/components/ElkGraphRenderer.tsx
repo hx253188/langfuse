@@ -5,6 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { select, type Selection } from "d3-selection";
 import {
   zoom as createZoom,
@@ -100,6 +101,7 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
   layoutDirection = "DOWN",
   onShowExpanded = null,
 }) => {
+  const { t } = useTranslation("traces");
   const containerRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const transformRef = useRef<Transform>({ x: 0, y: 0, k: 1 });
@@ -364,7 +366,7 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
   if (graph.nodes.length === 0) {
     return (
       <div className="text-muted-foreground flex h-full items-center justify-center text-sm">
-        No graph data available
+        {t("graph.noData", { defaultValue: "No graph data available" })}
       </div>
     );
   }
@@ -373,7 +375,9 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
     <div
       ref={containerRef}
       role="group"
-      aria-label="Trace agent graph"
+      aria-label={t("graph.ariaLabel", {
+        defaultValue: "Trace agent graph",
+      })}
       // `touch-none`: d3-zoom owns pan and pinch here. Without it WebKit zooms
       // the page instead, since `preventDefault` cannot cancel its pinch.
       className="bg-background/50 relative h-full w-full cursor-grab touch-none overflow-hidden active:cursor-grabbing"
@@ -384,11 +388,15 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
     >
       {!layout && !layoutError && (
         <div className="text-muted-foreground absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center text-sm">
-          <span>Laying out graph…</span>
+          <span>
+            {t("graph.layingOut", { defaultValue: "Laying out graph…" })}
+          </span>
           {slowLayout && (
             <span>
-              This is a large graph — the tree and timeline stay usable while it
-              finishes.
+              {t("graph.slowLayout", {
+                defaultValue:
+                  "This is a large graph — the tree and timeline stay usable while it finishes.",
+              })}
             </span>
           )}
         </div>
@@ -396,8 +404,10 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
       {layoutError && (
         <div className="text-muted-foreground absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-sm">
           <span>
-            Could not lay out the graph. Try the tree or timeline view to
-            explore this trace.
+            {t("graph.error", {
+              defaultValue:
+                "Could not lay out the graph. Try the tree or timeline view to explore this trace.",
+            })}
           </span>
           <Button
             variant="outline"
@@ -407,7 +417,7 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
               setLayoutAttempt((n) => n + 1);
             }}
           >
-            Retry
+            {t("graph.retry", { defaultValue: "Retry" })}
           </Button>
         </div>
       )}
@@ -417,17 +427,23 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
         // the tree/timeline instead.
         <div className="text-muted-foreground absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center text-sm">
           <span>
-            This graph is too large to lay out
-            {layout.nodeCount != null && layout.edgeCount != null
-              ? ` (${layout.nodeCount.toLocaleString()} nodes, ${layout.edgeCount.toLocaleString()} connections)`
-              : ""}
-            .
+            {t("graph.tooLarge", {
+              defaultValue: "This graph is too large to lay out{{suffix}}.",
+              suffix:
+                layout.nodeCount != null && layout.edgeCount != null
+                  ? t("graph.tooLargeCounts", {
+                      defaultValue: " ({{nodes}} nodes, {{edges}} connections)",
+                      nodes: layout.nodeCount.toLocaleString(),
+                      edges: layout.edgeCount.toLocaleString(),
+                    })
+                  : "",
+            })}
           </span>
           <span>
-            Try the{" "}
-            {/* The expanded graph is an alternative only from another view. */}
-            {onShowExpanded && (
+            {onShowExpanded ? (
               <>
+                {t("graph.tryExpandedPrefix", { defaultValue: "Try the " })}
+                {/* The expanded graph is an alternative only from another view. */}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -436,12 +452,19 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
                   }}
                   className="text-primary underline underline-offset-2 hover:opacity-80"
                 >
-                  expanded graph
+                  {t("graph.expandedGraph", { defaultValue: "expanded graph" })}
                 </button>
-                ,{" "}
+                {t("graph.tryExpandedSuffix", {
+                  defaultValue:
+                    ", tree or timeline view to explore this trace.",
+                })}
               </>
+            ) : (
+              t("graph.tryTreeOrTimeline", {
+                defaultValue:
+                  "Try the tree or timeline view to explore this trace.",
+              })
             )}
-            tree or timeline view to explore this trace.
           </span>
         </div>
       )}
@@ -566,7 +589,7 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
           variant="outline"
           size="icon"
           className="bg-background/80 h-7 w-7 backdrop-blur"
-          title="Zoom in"
+          title={t("graph.zoomIn", { defaultValue: "Zoom in" })}
         >
           <ZoomIn size="base" color="default" />
         </Button>
@@ -575,7 +598,7 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
           variant="outline"
           size="icon"
           className="bg-background/80 h-7 w-7 backdrop-blur"
-          title="Zoom out"
+          title={t("graph.zoomOut", { defaultValue: "Zoom out" })}
         >
           <ZoomOut size="base" color="default" />
         </Button>
@@ -584,7 +607,7 @@ export const ElkGraphRenderer: React.FC<ElkGraphRendererProps> = ({
           variant="outline"
           size="icon"
           className="bg-background/80 h-7 w-7 backdrop-blur"
-          title="Fit to view"
+          title={t("graph.fitToView", { defaultValue: "Fit to view" })}
         >
           <Maximize size="base" color="default" />
         </Button>

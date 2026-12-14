@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Decimal from "decimal.js";
 import Link from "next/link";
 import { CustomTooltip } from "@/src/components/design-system/CustomTooltip/CustomTooltip";
@@ -39,6 +40,7 @@ export const BreakdownTooltip = ({
   priceSource,
   costSource,
 }: BreakdownTooltipProps) => {
+  const { t } = useTranslation("traces");
   const [isOpen, setIsOpen] = useState(false);
 
   // Aggregate details if array is provided
@@ -118,12 +120,16 @@ export const BreakdownTooltip = ({
         >
           <div className="col-span-full flex min-w-0 flex-col gap-0.5">
             <span className="text-sm font-bold">
-              {isCost ? "Cost breakdown" : "Usage breakdown"}
+              {isCost
+                ? t("breakdown.cost", { defaultValue: "Cost breakdown" })
+                : t("breakdown.usage", { defaultValue: "Usage breakdown" })}
             </span>
 
             {isCost && resolvedCostSource === "provided" ? (
               <span className="text-muted-foreground text-xs">
-                Provided at ingestion
+                {t("breakdown.providedAtIngestion", {
+                  defaultValue: "Provided at ingestion",
+                })}
               </span>
             ) : null}
 
@@ -136,9 +142,15 @@ export const BreakdownTooltip = ({
               >
                 <span
                   className="min-w-0 truncate"
-                  title={`Calculated · ${priceSource.pricingTierName} Tier Pricing`}
+                  title={t("breakdown.calculatedTier", {
+                    defaultValue: "Calculated · {{tier}} Tier Pricing",
+                    tier: priceSource.pricingTierName,
+                  })}
                 >
-                  Calculated · {priceSource.pricingTierName} Tier Pricing
+                  {t("breakdown.calculatedTier", {
+                    defaultValue: "Calculated · {{tier}} Tier Pricing",
+                    tier: priceSource.pricingTierName,
+                  })}
                 </span>
                 <SquareArrowOutUpRight size="sm" />
               </Link>
@@ -146,19 +158,33 @@ export const BreakdownTooltip = ({
 
             {isCost && resolvedCostSource === "calculated" && !priceSource ? (
               <span className="text-muted-foreground text-xs">
-                Calculated from model pricing
+                {t("breakdown.calculatedFromPricing", {
+                  defaultValue: "Calculated from model pricing",
+                })}
               </span>
             ) : null}
 
             {Array.isArray(details) && details.length > 0 && (
               <span className="text-muted-foreground text-xs">
-                Aggregate across {details.length}{" "}
-                {details.length === 1 ? "generation" : "generations"}
+                {t("breakdown.aggregate", {
+                  defaultValue: "Aggregate across {{total}} {{unit}}",
+                  total: details.length,
+                  unit:
+                    details.length === 1
+                      ? t("breakdown.generation", {
+                          defaultValue: "generation",
+                        })
+                      : t("breakdown.generations", {
+                          defaultValue: "generations",
+                        }),
+                })}
               </span>
             )}
             {pricingTierName && (
               <BreakdownRow
-                label="Pricing Tier:"
+                label={t("breakdown.pricingTier", {
+                  defaultValue: "Pricing Tier:",
+                })}
                 value={pricingTierName}
                 variant="item"
                 layout="inline"
@@ -167,7 +193,11 @@ export const BreakdownTooltip = ({
           </div>
 
           <Section
-            title={isCost ? "Input cost" : "Input usage"}
+            title={
+              isCost
+                ? t("breakdown.inputCost", { defaultValue: "Input cost" })
+                : t("breakdown.inputUsage", { defaultValue: "Input usage" })
+            }
             entries={inputEntries}
             lastRow={
               cacheHitRate === null ? null : (
@@ -178,7 +208,11 @@ export const BreakdownTooltip = ({
           />
 
           <Section
-            title={isCost ? "Output cost" : "Output usage"}
+            title={
+              isCost
+                ? t("breakdown.outputCost", { defaultValue: "Output cost" })
+                : t("breakdown.outputUsage", { defaultValue: "Output usage" })
+            }
             entries={outputEntries}
             separated
             {...sectionProps}
@@ -186,7 +220,11 @@ export const BreakdownTooltip = ({
 
           {otherEntries.length > 0 && (
             <Section
-              title={isCost ? "Other cost" : "Other usage"}
+              title={
+                isCost
+                  ? t("breakdown.otherCost", { defaultValue: "Other cost" })
+                  : t("breakdown.otherUsage", { defaultValue: "Other usage" })
+              }
               entries={otherEntries}
               separated
               {...sectionProps}
@@ -194,7 +232,11 @@ export const BreakdownTooltip = ({
           )}
 
           <BreakdownRow
-            label={isCost ? "Total cost" : "Total usage"}
+            label={
+              isCost
+                ? t("breakdown.totalCost", { defaultValue: "Total cost" })
+                : t("breakdown.totalUsage", { defaultValue: "Total usage" })
+            }
             value={formatValue(displayedTotal)}
             exactValue={formatExactValue(displayedTotal)}
             variant="total"
@@ -357,10 +399,11 @@ const Section = ({
 };
 
 function CacheHitRateRow({ rate }: { rate: number }) {
+  const { t } = useTranslation("traces");
   return (
     <div className="text-muted-foreground col-span-full grid grid-cols-subgrid items-center text-sm leading-5">
       <span className="inline-flex items-center gap-1">
-        Cache hit rate
+        {t("breakdown.cacheHitRate", { defaultValue: "Cache hit rate" })}
         <CacheHitRateInfo />
       </span>
       <span className="text-foreground text-right font-mono text-xs tabular-nums">
@@ -371,16 +414,22 @@ function CacheHitRateRow({ rate }: { rate: number }) {
 }
 
 function CacheHitRateInfo() {
+  const { t } = useTranslation("traces");
   return (
     <CustomTooltip
       placement="top"
       content={
         <div className="space-y-1.5">
-          <p>Cache-read tokens divided by total input tokens.</p>
           <p>
-            For multi-turn interactions, above 90% is common when later turns
-            keep a stable prefix, and about 70% for a single turn with a fixed
-            rubric.
+            {t("breakdown.cacheHitRateInfo", {
+              defaultValue: "Cache-read tokens divided by total input tokens.",
+            })}
+          </p>
+          <p>
+            {t("breakdown.cacheHitRateNote", {
+              defaultValue:
+                "For multi-turn interactions, above 90% is common when later turns keep a stable prefix, and about 70% for a single turn with a fixed rubric.",
+            })}
           </p>
         </div>
       }
@@ -389,7 +438,9 @@ function CacheHitRateInfo() {
         <IconButton
           {...getTriggerProps()}
           icon={InfoIcon}
-          label="How cache hit rate is calculated"
+          label={t("breakdown.cacheHitRateLabel", {
+            defaultValue: "How cache hit rate is calculated",
+          })}
           size="xs"
           variant="ghost"
         />

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Combine, Route, type IconComponent } from "@langfuse/icons";
 
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
@@ -10,20 +11,14 @@ import { type GraphViewMode } from "../types";
 const MODES: {
   mode: GraphViewMode;
   icon: IconComponent;
-  label: string;
-  title: string;
 }[] = [
   {
     mode: "aggregated",
     icon: Combine,
-    label: "Aggregated",
-    title: "Repeated steps grouped into one node — the overall shape",
   },
   {
     mode: "expanded",
     icon: Route,
-    label: "Expanded",
-    title: "Every call as its own node, in the order it ran",
   },
 ];
 
@@ -34,21 +29,44 @@ export function GraphViewModeSwitch({
   value: GraphViewMode;
   onChange: (mode: GraphViewMode) => void;
 }) {
+  const { t } = useTranslation("traces");
   return (
     <div className="bg-background/80 rounded-md backdrop-blur">
       <Tabs
         value={value}
         onValueChange={(mode) => onChange(mode as GraphViewMode)}
       >
-        <Tabs.List variant="inset" size="md" aria-label="Graph mode">
-          {MODES.map(({ mode, icon: Icon, label, title }) => (
-            <Tabs.Trigger key={mode} value={mode} title={title}>
-              <Icon aria-hidden="true" size="base" />
-              {/* Icons only on narrow canvases so the switch never collides
-                  with the zoom stack. */}
-              <span className="@max-[340px]/graphcanvas:sr-only">{label}</span>
-            </Tabs.Trigger>
-          ))}
+        <Tabs.List
+          variant="inset"
+          size="md"
+          aria-label={t("graph.modeAria", { defaultValue: "Graph mode" })}
+        >
+          {MODES.map(({ mode, icon: Icon }) => {
+            const label =
+              mode === "aggregated"
+                ? t("graph.aggregated", { defaultValue: "Aggregated" })
+                : t("graph.expanded", { defaultValue: "Expanded" });
+            const title =
+              mode === "aggregated"
+                ? t("graph.aggregatedTitle", {
+                    defaultValue:
+                      "Repeated steps grouped into one node — the overall shape",
+                  })
+                : t("graph.expandedTitle", {
+                    defaultValue:
+                      "Every call as its own node, in the order it ran",
+                  });
+            return (
+              <Tabs.Trigger key={mode} value={mode} title={title}>
+                <Icon aria-hidden="true" size="base" />
+                {/* Icons only on narrow canvases so the switch never collides
+                    with the zoom stack. */}
+                <span className="@max-[340px]/graphcanvas:sr-only">
+                  {label}
+                </span>
+              </Tabs.Trigger>
+            );
+          })}
         </Tabs.List>
       </Tabs>
     </div>
