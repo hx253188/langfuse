@@ -9,6 +9,7 @@ import useLocalStorage from "@/src/components/useLocalStorage";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { Rows3, Rows2, Rows4 } from "@langfuse/icons";
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { useRowHeightRendering } from "./RowHeightRenderingProvider";
 
 const ROW_HEIGHT_OPTIONS = [
@@ -433,16 +434,17 @@ export const DataTableRowHeightSwitch = ({
   customRowHeight?: CustomRowHeightControl;
 }) => {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("nav");
   const customActive = customRowHeight?.active === true;
   return (
     <DropdownMenu
-      title="Row height"
+      title={t("Row height", { defaultValue: "Row height" })}
       items={[
         ...ROW_HEIGHT_OPTIONS.map(
           ({ id, label }): DropdownMenuItemDefinition => ({
             type: "checkbox",
             id,
-            title: label,
+            title: t(`rowHeight.${label}`, { defaultValue: label }),
             checked: !customActive && rowHeight === id,
             closeOnCheckedChange: false,
             onCheckedChange: () => {
@@ -483,7 +485,11 @@ export const DataTableRowHeightSwitch = ({
           {...getTriggerProps()}
           variant="ghost"
           size="icon"
-          title={customActive ? "Row height: Custom" : "Row height"}
+          title={
+            customActive
+              ? t("Row height: Custom", { defaultValue: "Row height: Custom" })
+              : t("Row height", { defaultValue: "Row height" })
+          }
         >
           <Rows3 size="base" color="default" />
         </Button>

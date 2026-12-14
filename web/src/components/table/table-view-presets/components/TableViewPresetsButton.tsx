@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ComponentProps } from "react";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 import { Button } from "@/src/components/ui/button";
@@ -25,7 +26,9 @@ export function TableViewPresetsButton({
   count,
   ...props
 }: TableViewPresetsButtonProps) {
-  const label = selectedView?.name ?? "My Views";
+  const { t } = useTranslation("nav");
+  const label =
+    selectedView?.name ?? t("My Views", { defaultValue: "My Views" });
   const title = selectedView?.defaultLabel
     ? `${label} (${selectedView.defaultLabel})`
     : label;

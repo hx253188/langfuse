@@ -42,5 +42,31 @@
   "Infrastructure": "基础设施",
   "preset.Quality": "质量",
   "preset.Slow": "慢查询",
-  "preset.Cost": "成本"
+  "preset.Cost": "成本",
+  "Update": "更新",
+  "Action required": "需要处理",
+  "Cloud status": "云状态",
+  "My Views": "我的视图",
+  "Your default": "你的默认视图",
+  "Project default": "项目默认视图",
+  "Row height": "行高",
+  "Row height: Custom": "行高：自定义",
+  "Export": "导出",
+  "Export queued": "导出已加入队列",
+  "exportAs": "导出 {{format}}",
+  "Table": "表格",
+  "Chart": "图表",
+  "badge.newDataTitle": "新数据约 15 分钟后可见",
+  "badge.upgradeV4": "升级到 v4 获取实时数据",
+  "badge.updateSdk": "更新 SDK 以获取实时数据",
+  "badge.updateOtel": "更新 OTel 埋点以获取实时数据",
+  "badge.upgradeInstrumentation": "升级埋点以获取实时数据",
+  "badge.learnDocs": "详见文档",
+  "Columns": "列",
+  "showHideColumns": "显示/隐藏列",
+  "rowHeight": {
+    "Small": "小",
+    "Medium": "中",
+    "Large": "大"
+  }
 }

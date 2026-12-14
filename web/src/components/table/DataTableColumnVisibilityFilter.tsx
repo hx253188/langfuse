@@ -1,4 +1,5 @@
 /* eslint-disable @repo/no-length-as-boolean */
+import { useTranslation } from "react-i18next";
 import React, {
   useCallback,
   useMemo,
@@ -370,6 +371,7 @@ export function DataTableColumnVisibilityFilter<TData, TValue>({
   onColumnGroupToggle,
 }: ColumnVisibilityProps<TData, TValue>) {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("nav");
   const [openGroups, setOpenGroups] = React.useState<Record<string, boolean>>(
     {},
   );
@@ -674,8 +676,12 @@ export function DataTableColumnVisibilityFilter<TData, TValue>({
     >
       {({ Trigger }) => (
         <Trigger asChild>
-          <Button variant="ghost" size={triggerSize} title="Show/hide columns">
-            <span>Columns</span>
+          <Button
+            variant="ghost"
+            size={triggerSize}
+            title={t("showHideColumns", { defaultValue: "Show/hide columns" })}
+          >
+            <span>{t("Columns", { defaultValue: "Columns" })}</span>
             <div className="bg-input ml-1 rounded-sm px-1 text-xs">{`${count}/${total}`}</div>
           </Button>
         </Trigger>

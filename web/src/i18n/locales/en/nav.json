@@ -42,5 +42,31 @@
   "Infrastructure": "Infrastructure",
   "preset.Quality": "Quality",
   "preset.Slow": "Slow",
-  "preset.Cost": "Cost"
+  "preset.Cost": "Cost",
+  "Update": "Update",
+  "Action required": "Action required",
+  "Cloud status": "Cloud status",
+  "My Views": "My Views",
+  "Your default": "Your default",
+  "Project default": "Project default",
+  "Row height": "Row height",
+  "Row height: Custom": "Row height: Custom",
+  "Export": "Export",
+  "Export queued": "Export queued",
+  "exportAs": "As {{format}}",
+  "Table": "Table",
+  "Chart": "Chart",
+  "badge.newDataTitle": "New data in ~15 min",
+  "badge.upgradeV4": "Upgrade to v4 for real-time data",
+  "badge.updateSdk": "Update your SDK for real-time data",
+  "badge.updateOtel": "Update your OTel instrumentation for real-time data",
+  "badge.upgradeInstrumentation": "Upgrade your instrumentation for real-time data",
+  "badge.learnDocs": "Learn more in the docs",
+  "Columns": "Columns",
+  "showHideColumns": "Show/hide columns",
+  "rowHeight": {
+    "Small": "Small",
+    "Medium": "Medium",
+    "Large": "Large"
+  }
 }

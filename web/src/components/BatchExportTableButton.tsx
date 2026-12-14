@@ -10,6 +10,7 @@ import {
   BatchTableNames,
 } from "@langfuse/shared";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 
@@ -27,6 +28,7 @@ export const BatchExportTableButton: React.FC<BatchExportTableButtonProps> = (
   props,
 ) => {
   const [isExporting, setIsExporting] = React.useState(false);
+  const { t } = useTranslation("nav");
   const createExport = api.batchExport.create.useMutation({
     onSettled: () => {
       setIsExporting(false);
@@ -34,7 +36,7 @@ export const BatchExportTableButton: React.FC<BatchExportTableButtonProps> = (
     onSuccess: () => {
       showSuccessToast({
         operation: "export.queue",
-        title: "Export queued",
+        title: t("Export queued", { defaultValue: "Export queued" }),
         description: "You will receive an email when the export is ready.",
         duration: 10000,
         link: {
@@ -82,7 +84,7 @@ export const BatchExportTableButton: React.FC<BatchExportTableButtonProps> = (
 
   return (
     <DropdownMenu
-      title="Export"
+      title={t("Export", { defaultValue: "Export" })}
       description={warningMessage ?? undefined}
       emptyText={props.disabledReason}
       width="wide"
@@ -92,7 +94,10 @@ export const BatchExportTableButton: React.FC<BatchExportTableButtonProps> = (
           : Object.entries(exportOptions).map(([key, options]) => ({
               type: "item",
               id: key,
-              title: `As ${options.label}`,
+              title: t("exportAs", {
+                defaultValue: "As {{format}}",
+                format: options.label,
+              }),
               onClick: () => handleExport(key as BatchExportFileFormat),
             }))
       }
@@ -102,7 +107,7 @@ export const BatchExportTableButton: React.FC<BatchExportTableButtonProps> = (
           {...getTriggerProps()}
           variant="ghost"
           size="icon"
-          title="Export"
+          title={t("Export", { defaultValue: "Export" })}
           className="hidden md:inline-flex"
         >
           {isExporting ? (

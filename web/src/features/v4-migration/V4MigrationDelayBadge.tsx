@@ -6,6 +6,7 @@ import {
   useV4UpgradeUiFlag,
 } from "@/src/features/v4-migration/useV4UpgradeUiEnabled";
 import { useForceV3Experience } from "@/src/features/v4-migration/useForceV3Experience";
+import { useTranslation } from "react-i18next";
 import { PARTNER_INTEGRATION_FAQ_URL } from "@/src/features/v4-migration/partnerIntegrationDocs";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { useQueryProject } from "@/src/features/projects/hooks";
@@ -111,6 +112,8 @@ export function V4MigrationDelayBadge({
     };
   }, [visible]);
 
+  const { t } = useTranslation("nav");
+
   if (!visible || !project) {
     return null;
   }
@@ -154,15 +157,23 @@ export function V4MigrationDelayBadge({
   // multiple delayed paths get the generic clause.
   const description = (() => {
     if (actionablePaths > 1) {
-      return "Upgrade to v4 for real-time data";
+      return t("badge.upgradeV4", {
+        defaultValue: "Upgrade to v4 for real-time data",
+      });
     }
     if (sdkActionable) {
-      return "Update your SDK for real-time data";
+      return t("badge.updateSdk", {
+        defaultValue: "Update your SDK for real-time data",
+      });
     }
     if (otelActionable) {
-      return "Update your OTel instrumentation for real-time data";
+      return t("badge.updateOtel", {
+        defaultValue: "Update your OTel instrumentation for real-time data",
+      });
     }
-    return "Upgrade your instrumentation for real-time data";
+    return t("badge.upgradeInstrumentation", {
+      defaultValue: "Upgrade your instrumentation for real-time data",
+    });
   })();
 
   return (
@@ -170,7 +181,7 @@ export function V4MigrationDelayBadge({
       onClick={handleClick}
       onHoverStart={handleHoverStart}
       onHoverEnd={handleHoverEnd}
-      title="New data in ~15 min"
+      title={t("badge.newDataTitle", { defaultValue: "New data in ~15 min" })}
       description={forceV3 ? "Learn more in the docs" : description}
     />
   );
