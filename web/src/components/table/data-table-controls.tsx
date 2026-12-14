@@ -249,9 +249,18 @@ export function DataTableControls({
   }, []);
 
   const orderedFilters = orderFacets(queryFilter.filters, facetOrder);
+  // Facet labels: `column` stays the grammar id; the displayed label resolves
+  // through the nav catalog (`facet.*` keys), falling back to the config
+  // label for columns without a zh entry.
+  const translatedFilters = orderedFilters.map((filter) => ({
+    ...filter,
+    label: t(`facet.${filter.column}`, {
+      defaultValue: filter.label as string,
+    }) as string,
+  }));
   const displayedFilters = showOnlyActive
-    ? orderedFilters.filter(isPromoted)
-    : orderedFilters;
+    ? translatedFilters.filter(isPromoted)
+    : translatedFilters;
 
   // Facet-NAME search over a long catalog. Two surfaces search the same names:
   // this list, and the active-only "Add filter" picker below.
@@ -300,7 +309,7 @@ export function DataTableControls({
   ).length;
 
   const addableFilters = showOnlyActive
-    ? orderedFilters
+    ? translatedFilters
         .filter(
           (filter) =>
             !filter.isActive && !revealedColumns.includes(filter.column),
