@@ -173,5 +173,9 @@
   "webhookSecret": "Webhook 密钥",
   "webhookSecretDescriptionPrefix": "使用此密钥验证 Webhook 签名。它包含在 ",
   "webhookSecretNotShownAgain": "此密钥不会再次显示。",
-  "copySecret": "复制密钥"
+  "copySecret": "复制密钥",
+  "deleteAlertQuestion": "删除告警？",
+  "deleteAlertPermission": "你没有删除此告警的权限。",
+  "deleteAlertPrompt": "此操作无法撤销。它将停止所有评估并删除该告警的历史记录。",
+  "alertDeletedDescription": "该告警已成功删除"
 }

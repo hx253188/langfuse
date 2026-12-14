@@ -70,9 +70,11 @@ export const BillingSettings = () => {
 
   if (!hasAccess) {
     return (
-      <Banner title="Access denied">
-        You do not have permission to view the billing settings of this
-        organization.
+      <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+        {t("billingAccessDeniedDescription", {
+          defaultValue:
+            "You do not have permission to view the billing settings of this organization.",
+        })}
       </Banner>
     );
   }
@@ -110,14 +112,21 @@ export const BillingSettings = () => {
         />
         {organization?.plan === "cloud:enterprise-trial" &&
           organization.cloudConfig?.enterpriseTrial && (
-            <Banner variant="info" title="Enterprise trial">
-              {`Your enterprise trial ends on ${new Date(
-                organization.cloudConfig.enterpriseTrial.endsAt,
-              ).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}. Upgrade to a paid plan to keep Enterprise features and ingest without the trial limit.`}
+            <Banner
+              variant="info"
+              title={t("enterpriseTrial", { defaultValue: "Enterprise trial" })}
+            >
+              {t("enterpriseTrialBannerText", {
+                defaultValue:
+                  "Your enterprise trial ends on {{date}}. Upgrade to a paid plan to keep Enterprise features and ingest without the trial limit.",
+                date: new Date(
+                  organization.cloudConfig.enterpriseTrial.endsAt,
+                ).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                }),
+              })}
             </Banner>
           )}
         {usage.data !== null && (

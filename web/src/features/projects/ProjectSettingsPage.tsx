@@ -135,10 +135,14 @@ const getProjectSettingsPages = ({
         <RenameProject />
         {showRetentionSettings && <ConfigureRetention />}
         <div>
-          <Header title="Debug Information" />
+          <Header
+            title={t("Debug Information", {
+              defaultValue: "Debug Information",
+            })}
+          />
           <Card className="mb-4 p-3">
             <JSONView
-              title="Metadata"
+              title={t("Metadata", { defaultValue: "Metadata" })}
               json={{
                 project: {
                   name: project.name,
@@ -161,9 +165,13 @@ const getProjectSettingsPages = ({
         <SettingsDangerZone
           items={[
             {
-              title: "Transfer ownership",
-              description:
-                "Transfer this project to another organization where you have the ability to create projects.",
+              title: t("transferOwnershipTitle", {
+                defaultValue: "Transfer ownership",
+              }),
+              description: t("transferOwnershipDescription", {
+                defaultValue:
+                  "Transfer this project to another organization where you have the ability to create projects.",
+              }),
               button: (
                 <TransferProjectDialogController
                   project={project}
@@ -175,16 +183,22 @@ const getProjectSettingsPages = ({
                       disabled={disabled !== undefined}
                       onClick={openDialog}
                     >
-                      Transfer Project
+                      {t("transferProject", {
+                        defaultValue: "Transfer Project",
+                      })}
                     </Button>
                   )}
                 </TransferProjectDialogController>
               ),
             },
             {
-              title: "Delete this project",
-              description:
-                "Once you delete a project, there is no going back. Deletion time scales with project size and can take multiple days for very large projects.",
+              title: t("deleteProjectTitle", {
+                defaultValue: "Delete this project",
+              }),
+              description: t("deleteProjectDescription", {
+                defaultValue:
+                  "Once you delete a project, there is no going back. Deletion time scales with project size and can take multiple days for very large projects.",
+              }),
               button: (
                 <DeleteProjectDialogController>
                   {({ hasAccess, openDialog }) => (
@@ -193,7 +207,7 @@ const getProjectSettingsPages = ({
                       disabled={!hasAccess}
                       onClick={openDialog}
                     >
-                      Delete Project
+                      {t("deleteProject", { defaultValue: "Delete Project" })}
                     </Button>
                   )}
                 </DeleteProjectDialogController>
@@ -451,6 +465,7 @@ function ProjectMembersSettings({
 }
 
 const Integrations = (props: { projectId: string }) => {
+  const { t } = useTranslation("settings");
   const hasAccess = useHasProjectAccess({
     projectId: props.projectId,
     scope: "integrations:CRUD",
@@ -470,7 +485,7 @@ const Integrations = (props: { projectId: string }) => {
 
   return (
     <div>
-      <Header title="Integrations" />
+      <Header title={t("Integrations", { defaultValue: "Integrations" })} />
       <div className="space-y-6">
         <Card className="p-3">
           <IntegrationCardHeader
@@ -481,8 +496,10 @@ const Integrations = (props: { projectId: string }) => {
             <PostHogLogo className="text-foreground w-40" />
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            We have teamed up with PostHog (OSS product analytics) to make
-            Langfuse Events/Metrics available in your Posthog Dashboards.
+            {t("posthogIntegrationDescription", {
+              defaultValue:
+                "We have teamed up with PostHog (OSS product analytics) to make Langfuse Events/Metrics available in your Posthog Dashboards.",
+            })}
           </p>
           <div className="flex items-center gap-2">
             <ActionButton
@@ -490,14 +507,14 @@ const Integrations = (props: { projectId: string }) => {
               hasAccess={hasAccess}
               href={`/project/${props.projectId}/settings/integrations/posthog`}
             >
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
             </ActionButton>
             <Button asChild variant="ghost">
               <Link
                 href="https://langfuse.com/integrations/analytics/posthog"
                 target="_blank"
               >
-                Integration Docs ↗
+                {t("integrationDocs", { defaultValue: "Integration Docs ↗" })}
               </Link>
             </Button>
           </div>
@@ -512,8 +529,10 @@ const Integrations = (props: { projectId: string }) => {
             <MixpanelLogo className="text-foreground w-20" />
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            Integrate with Mixpanel to sync your Langfuse traces, generations,
-            and scores for advanced product analytics and insights.
+            {t("mixpanelIntegrationDescription", {
+              defaultValue:
+                "Integrate with Mixpanel to sync your Langfuse traces, generations, and scores for advanced product analytics and insights.",
+            })}
           </p>
           <div className="flex items-center gap-2">
             <ActionButton
@@ -521,14 +540,14 @@ const Integrations = (props: { projectId: string }) => {
               hasAccess={hasAccess}
               href={`/project/${props.projectId}/settings/integrations/mixpanel`}
             >
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
             </ActionButton>
             <Button asChild variant="ghost">
               <Link
                 href="https://langfuse.com/integrations/analytics/mixpanel"
                 target="_blank"
               >
-                Integration Docs ↗
+                {t("integrationDocs", { defaultValue: "Integration Docs ↗" })}
               </Link>
             </Button>
           </div>
@@ -543,10 +562,10 @@ const Integrations = (props: { projectId: string }) => {
             <span className="font-bold">Blob Storage</span>
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            Configure scheduled exports of your trace data to S3 compatible
-            storages, Azure Blob Storage, or Google Cloud Storage. Set up a
-            scheduled export to your own storage for data analysis or backup
-            purposes.
+            {t("blobStorageIntegrationDescription", {
+              defaultValue:
+                "Configure scheduled exports of your trace data to S3 compatible storages, Azure Blob Storage, or Google Cloud Storage. Set up a scheduled export to your own storage for data analysis or backup purposes.",
+            })}
           </p>
           <div className="flex items-center gap-2">
             <ActionButton
@@ -560,14 +579,14 @@ const Integrations = (props: { projectId: string }) => {
               }
               href={`/project/${props.projectId}/settings/integrations/blobstorage`}
             >
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
             </ActionButton>
             <Button asChild variant="ghost">
               <Link
                 href="https://langfuse.com/docs/query-traces#blob-storage"
                 target="_blank"
               >
-                Integration Docs ↗
+                {t("integrationDocs", { defaultValue: "Integration Docs ↗" })}
               </Link>
             </Button>
           </div>
@@ -597,8 +616,10 @@ const Integrations = (props: { projectId: string }) => {
             <span className="font-bold">Slack</span>
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            Connect a Slack workspace and create channel automations to receive
-            Langfuse alerts natively in Slack.
+            {t("slackIntegrationDescription", {
+              defaultValue:
+                "Connect a Slack workspace and create channel automations to receive Langfuse alerts natively in Slack.",
+            })}
           </p>
           <div className="flex items-center gap-2">
             <ActionButton
@@ -606,7 +627,7 @@ const Integrations = (props: { projectId: string }) => {
               hasAccess={hasAccess}
               href={`/project/${props.projectId}/settings/integrations/slack`}
             >
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
             </ActionButton>
           </div>
         </Card>
@@ -621,15 +642,17 @@ const Integrations = (props: { projectId: string }) => {
             <span className="font-bold">Web Callouts</span>
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            Send backend callouts from trace, observation, and session detail
-            views to your own application.
+            {t("webCalloutsIntegrationDescription", {
+              defaultValue:
+                "Send backend callouts from trace, observation, and session detail views to your own application.",
+            })}
           </p>
           <ActionButton
             variant="secondary"
             hasAccess={hasAccess}
             href={`/project/${props.projectId}/settings/integrations/web-callouts`}
           >
-            Configure
+            {t("configure", { defaultValue: "Configure" })}
           </ActionButton>
         </Card>
       </div>

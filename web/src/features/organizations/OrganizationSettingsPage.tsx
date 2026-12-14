@@ -262,18 +262,34 @@ const getOrganizationSettingsPages = ({
           }}
           toolbarContent={
             <div className="flex items-center gap-1">
-              <Header title="Organization LLM Connections" className="mb-0!" />
+              <Header
+                title={t("Organization LLM Connections", {
+                  defaultValue: "Organization LLM Connections",
+                })}
+                className="mb-0!"
+              />
               <InfoHint
-                label="About organization connections"
-                content="Connections are available to all current and future projects. Project connections with the same provider take precedence."
+                label={t("orgLlmConnectionsInfoLabel", {
+                  defaultValue: "About organization connections",
+                })}
+                content={t("orgLlmConnectionsInfoContent", {
+                  defaultValue:
+                    "Connections are available to all current and future projects. Project connections with the same provider take precedence.",
+                })}
               />
             </div>
           }
           emptyState={
             <LlmConnectionEmptyState
               icon={Building2}
-              title="No organization connections"
-              description={`Organization connections are shared with every project in ${organization.name}.`}
+              title={t("orgLlmConnectionsEmptyTitle", {
+                defaultValue: "No organization connections",
+              })}
+              description={t("orgLlmConnectionsEmptyDescription", {
+                defaultValue:
+                  "Organization connections are shared with every project in {{organization}}.",
+                organization: organization.name,
+              })}
             />
           }
         />
@@ -320,7 +336,7 @@ const getOrganizationSettingsPages = ({
     cmdKKeywords: ["usage", "units", "traces", "observations", "scores"],
     content: (
       <div>
-        <Header title="Usage" />
+        <Header title={t("Usage", { defaultValue: "Usage" })} />
         <OrganizationUsageBreakdown orgId={organization.id} />
       </div>
     ),

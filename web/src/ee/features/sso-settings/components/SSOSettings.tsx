@@ -34,9 +34,11 @@ export const SSOSettings = ({ orgId }: { orgId: string }) => {
         <VerifiedDomainsSettings orgId={orgId} />
         <div>
           {heading}
-          <Banner title="Not available">
-            Enterprise SSO is not available on your plan. Please upgrade to
-            access this feature.
+          <Banner title={t("notAvailable", { defaultValue: "Not available" })}>
+            {t("ssoNotAvailableDescription", {
+              defaultValue:
+                "Enterprise SSO is not available on your plan. Please upgrade to access this feature.",
+            })}
           </Banner>
         </div>
       </div>
@@ -49,8 +51,11 @@ export const SSOSettings = ({ orgId }: { orgId: string }) => {
         <VerifiedDomainsSettings orgId={orgId} />
         <div>
           {heading}
-          <Banner title="Access denied">
-            You do not have permission to configure SSO for this organization.
+          <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+            {t("ssoAccessDeniedDescription", {
+              defaultValue:
+                "You do not have permission to configure SSO for this organization.",
+            })}
           </Banner>
         </div>
       </div>

@@ -173,5 +173,9 @@
   "webhookSecret": "Webhook secret",
   "webhookSecretDescriptionPrefix": "Use this secret to verify webhook signatures. It is included in the ",
   "webhookSecretNotShownAgain": "This will not be shown again.",
-  "copySecret": "Copy secret"
+  "copySecret": "Copy secret",
+  "deleteAlertQuestion": "Delete alert?",
+  "deleteAlertPermission": "You don't have permission to delete this alert.",
+  "deleteAlertPrompt": "This action cannot be undone. It stops all evaluations and removes its alert history.",
+  "alertDeletedDescription": "The alert has been deleted successfully"
 }

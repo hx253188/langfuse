@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { DownloadIcon } from "@langfuse/icons";
 
 import { Card } from "@/src/components/ui/card";
@@ -55,6 +56,13 @@ const GRANULARITY_LABELS: Record<UsageBreakdown["granularity"], string> = {
   week: "weekly",
   month: "monthly",
 };
+
+const GRANULARITY_LABEL_KEYS = {
+  hour: "granularityHourly",
+  day: "granularityDaily",
+  week: "granularityWeekly",
+  month: "granularityMonthly",
+} as const satisfies Record<UsageBreakdown["granularity"], string>;
 
 /**
  * Turns the breakdown rows into one series per project or unit type. Every
@@ -138,6 +146,7 @@ const toCsvFileName = (breakdown: UsageBreakdown, from: Date, to: Date) => {
 };
 
 export const OrganizationUsageBreakdown = ({ orgId }: { orgId: string }) => {
+  const { t } = useTranslation("settings");
   const [timeRange, setTimeRange] = useState<TimeRange>({
     range: "last30Days",
   });
@@ -183,7 +192,12 @@ export const OrganizationUsageBreakdown = ({ orgId }: { orgId: string }) => {
   });
   const content: Visualization = (() => {
     if (breakdown.isError)
-      return { type: "error", message: "Failed to load usage breakdown" };
+      return {
+        type: "error",
+        message: t("usageBreakdownError", {
+          defaultValue: "Failed to load usage breakdown",
+        }),
+      };
     if (chart && chart.total > 0) {
       if (shouldWarn)
         return { ...LARGE_DATASET_CONFIRMATION, onConfirm: proceed };
@@ -198,11 +212,26 @@ export const OrganizationUsageBreakdown = ({ orgId }: { orgId: string }) => {
     <Card className="flex flex-col gap-3 p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-bold">Usage breakdown</h3>
+          <h3 className="font-bold">
+            {t("usageBreakdownTitle", { defaultValue: "Usage breakdown" })}
+          </h3>
           <p className="text-muted-foreground text-sm">
             {chart && breakdown.data
-              ? `${numberFormatter(chart.total, 0)} units, ${GRANULARITY_LABELS[breakdown.data.granularity]} buckets (UTC)`
-              : "Units (traces, observations, scores)"}
+              ? t("usageBreakdownSummary", {
+                  defaultValue:
+                    "{{units}} units, {{granularity}} buckets (UTC)",
+                  units: numberFormatter(chart.total, 0),
+                  granularity: t(
+                    GRANULARITY_LABEL_KEYS[breakdown.data.granularity],
+                    {
+                      defaultValue:
+                        GRANULARITY_LABELS[breakdown.data.granularity],
+                    },
+                  ),
+                })
+              : t("usageBreakdownUnitsPlaceholder", {
+                  defaultValue: "Units (traces, observations, scores)",
+                })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -210,9 +239,23 @@ export const OrganizationUsageBreakdown = ({ orgId }: { orgId: string }) => {
             value={groupBy}
             onValueChange={(value) => setGroupBy(value as GroupBy)}
           >
-            <Tabs.List variant="inset" size="md" aria-label="Group usage by">
-              <Tabs.Trigger value="project" label="By project" />
-              <Tabs.Trigger value="type" label="By type" />
+            <Tabs.List
+              variant="inset"
+              size="md"
+              aria-label={t("usageBreakdownGroupBy", {
+                defaultValue: "Group usage by",
+              })}
+            >
+              <Tabs.Trigger
+                value="project"
+                label={t("usageBreakdownByProject", {
+                  defaultValue: "By project",
+                })}
+              />
+              <Tabs.Trigger
+                value="type"
+                label={t("usageBreakdownByType", { defaultValue: "By type" })}
+              />
             </Tabs.List>
           </Tabs>
           <TimeRangePicker
@@ -221,12 +264,18 @@ export const OrganizationUsageBreakdown = ({ orgId }: { orgId: string }) => {
             timeRangePresets={TIME_RANGE_PRESETS}
             maxRangeMs={USAGE_BREAKDOWN_MAX_RANGE_MS}
           />
-          <Tooltip label="Download as CSV">
+          <Tooltip
+            label={t("usageBreakdownDownload", {
+              defaultValue: "Download as CSV",
+            })}
+          >
             {({ getTriggerProps }) => (
               <IconButton
                 {...getTriggerProps()}
                 icon={DownloadIcon}
-                label="Download usage breakdown as CSV"
+                label={t("usageBreakdownDownloadAria", {
+                  defaultValue: "Download usage breakdown as CSV",
+                })}
                 variant="outline"
                 disabled={!chart || chart.total === 0}
                 onClick={() => {
@@ -252,13 +301,15 @@ export const OrganizationUsageBreakdown = ({ orgId }: { orgId: string }) => {
         absoluteTimeRange &&
         absoluteTimeRange.from < new Date(breakdown.data.usageRecordedFrom) && (
           <p className="text-muted-foreground text-xs">
-            Usage is recorded from{" "}
-            {formatLocalIsoDate(
-              new Date(breakdown.data.usageRecordedFrom),
-              true,
-              "day",
-            )}{" "}
-            (UTC). Earlier periods show no usage.
+            {t("usageBreakdownRecordedFrom", {
+              defaultValue:
+                "Usage is recorded from {{date}} (UTC). Earlier periods show no usage.",
+              date: formatLocalIsoDate(
+                new Date(breakdown.data.usageRecordedFrom),
+                true,
+                "day",
+              ),
+            })}
           </p>
         )}
     </Card>

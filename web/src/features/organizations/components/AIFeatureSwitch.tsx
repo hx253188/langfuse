@@ -186,20 +186,37 @@ export default function AIFeatureSwitch() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm AI Features Change</DialogTitle>
+            <DialogTitle>
+              {t("confirmAiFeaturesTitle", {
+                defaultValue: "Confirm AI Features Change",
+              })}
+            </DialogTitle>
           </DialogHeader>
           <DialogBody>
             <span className="text-sm">
-              You are about to{" "}
+              {t("confirmAiFeaturesIntro", {
+                defaultValue: "You are about to",
+              })}{" "}
               <strong>
-                {isAIFeatureSwitchEnabled ? "enable " : "disable"}
+                {isAIFeatureSwitchEnabled
+                  ? t("confirmAiFeaturesEnable", { defaultValue: "enable" })
+                  : t("confirmAiFeaturesDisable", { defaultValue: "disable" })}
               </strong>{" "}
-              AI features for your organization. When enabled, relevant data can
-              be sent{" "}
+              {t("confirmAiFeaturesBodyMiddle", {
+                defaultValue:
+                  "AI features for your organization. When enabled, relevant data can be sent",
+              })}{" "}
               {isLangfuseCloud
-                ? "to AWS Bedrock in your data region"
-                : "to the model provider configured by your instance administrator"}{" "}
-              for processing.
+                ? t("confirmAiFeaturesCloudDestination", {
+                    defaultValue: "to AWS Bedrock in your data region",
+                  })
+                : t("confirmAiFeaturesSelfHostedDestination", {
+                    defaultValue:
+                      "to the model provider configured by your instance administrator",
+                  })}{" "}
+              {t("confirmAiFeaturesBodyEnd", {
+                defaultValue: "for processing.",
+              })}
               {isLangfuseCloud && (
                 <>
                   <br />
@@ -210,14 +227,18 @@ export default function AIFeatureSwitch() {
                     rel="noopener noreferrer"
                     className="text-primary inline-flex items-center gap-1 hover:underline"
                   >
-                    Learn more in the docs.
+                    {t("learnMoreInDocs", {
+                      defaultValue: "Learn more in the docs.",
+                    })}
                     <SquareArrowOutUpRight size="sm" />
                   </a>
                 </>
               )}
             </span>
             <p className="text-muted-foreground mt-3 text-sm">
-              Are you sure you want to proceed?
+              {t("confirmAiFeaturesQuestion", {
+                defaultValue: "Are you sure you want to proceed?",
+              })}
             </p>
           </DialogBody>
           <DialogFooter>
@@ -228,14 +249,14 @@ export default function AIFeatureSwitch() {
                 disabled={updateAIFeatures.isPending}
                 onClick={handleCancel}
               >
-                Cancel
+                {t("cancel", { defaultValue: "Cancel" })}
               </Button>
               <Button
                 type="submit"
                 onClick={handleConfirm}
                 loading={updateAIFeatures.isPending}
               >
-                Confirm
+                {t("confirm", { defaultValue: "Confirm" })}
               </Button>
             </div>
           </DialogFooter>
