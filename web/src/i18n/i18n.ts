@@ -13,6 +13,7 @@ export const I18N_NAMESPACES = [
   "prompts",
   "datasets",
   "settings",
+  "monitors",
   "notifications",
 ] as const;
 
