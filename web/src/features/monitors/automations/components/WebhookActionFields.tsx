@@ -1,4 +1,6 @@
 import { useFieldArray, type UseFormReturn } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 import { Lock, LockOpen, Plus, X } from "@langfuse/icons";
 
 import {
@@ -46,12 +48,15 @@ function WebhookUrlField({
 }: {
   form: UseFormReturn<MonitorAutomationFormValues>;
 }) {
+  const { t } = useTranslation("monitors");
   return (
     <Form.InputField
       control={form.control}
       name="webhook.url"
-      label="Webhook URL"
-      description="Called whenever the severity changes."
+      label={t("webhookUrl", { defaultValue: "Webhook URL" })}
+      description={t("webhookUrlDescription", {
+        defaultValue: "Called whenever the severity changes.",
+      })}
       transformValue={stripUrlScheme}
       prefix={{ label: "POST" }}
       valuePrefix="https://"
@@ -67,6 +72,7 @@ function WebhookHeadersField({
 }: {
   form: UseFormReturn<MonitorAutomationFormValues>;
 }) {
+  const { t } = useTranslation("monitors");
   const headers = useFieldArray({
     control: form.control,
     name: "webhook.headers",
@@ -74,18 +80,31 @@ function WebhookHeadersField({
 
   return (
     <Form.CompositeField
-      label="Headers"
-      sublabel="Default headers are automatically added by Langfuse."
+      label={t("headers", { defaultValue: "Headers" })}
+      sublabel={t("headersDescription", {
+        defaultValue: "Default headers are automatically added by Langfuse.",
+      })}
     >
       <div className="flex flex-col gap-2">
         {defaultHeaders.map((header) => (
           <div key={header.name} className="grid grid-cols-2 gap-2">
-            <Input aria-label="Header name" value={header.name} disabled />
-            <Input aria-label="Header value" value={header.value} disabled />
+            <Input
+              aria-label={t("headerName", { defaultValue: "Header name" })}
+              value={header.name}
+              disabled
+            />
+            <Input
+              aria-label={t("headerValue", { defaultValue: "Header value" })}
+              value={header.value}
+              disabled
+            />
           </div>
         ))}
         <p className="text-muted-foreground pt-2 text-sm">
-          Optional custom headers to include in the webhook request:
+          {t("optionalCustomHeaders", {
+            defaultValue:
+              "Optional custom headers to include in the webhook request:",
+          })}
         </p>
         {headers.fields.map((header, index) => (
           <CustomHeaderRow
@@ -99,7 +118,9 @@ function WebhookHeadersField({
           <Button
             type="button"
             variant="secondary"
-            text="Add custom header"
+            text={t("addCustomHeader", {
+              defaultValue: "Add custom header",
+            })}
             icon={Plus}
             onClick={() =>
               headers.append({ name: "", value: "", isSecret: false })
@@ -121,6 +142,7 @@ function CustomHeaderRow({
   index: number;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation("monitors");
   const isSecret = form.watch(`webhook.headers.${index}.isSecret`);
   const nameError = form.formState.errors.webhook?.headers?.[index]?.name;
   const valueError = form.formState.errors.webhook?.headers?.[index]?.value;
@@ -130,14 +152,14 @@ function CustomHeaderRow({
     <div className="flex flex-col gap-1">
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
         <Input
-          aria-label="Header name"
-          placeholder="Header name"
+          aria-label={t("headerName", { defaultValue: "Header name" })}
+          placeholder={t("headerName", { defaultValue: "Header name" })}
           error={!!nameError}
           {...form.register(`webhook.headers.${index}.name`)}
         />
         <Input
-          aria-label="Header value"
-          placeholder="Value"
+          aria-label={t("headerValue", { defaultValue: "Header value" })}
+          placeholder={t("value", { defaultValue: "Value" })}
           type={headerValueInputType(isSecret)}
           error={!!valueError}
           {...form.register(`webhook.headers.${index}.value`)}
@@ -145,13 +167,17 @@ function CustomHeaderRow({
         <div className="flex items-center gap-1">
           <IconButton
             icon={lockIcon(isSecret)}
-            label={lockLabel(isSecret)}
+            label={lockLabel(isSecret, t)}
             aria-pressed={isSecret}
             onClick={() =>
               form.setValue(`webhook.headers.${index}.isSecret`, !isSecret)
             }
           />
-          <IconButton icon={X} label="Remove header" onClick={onRemove} />
+          <IconButton
+            icon={X}
+            label={t("removeHeader", { defaultValue: "Remove header" })}
+            onClick={onRemove}
+          />
         </div>
       </div>
       {errorMessage && <Form.Error message={errorMessage} />}
@@ -172,7 +198,8 @@ function lockIcon(isSecret: boolean) {
 }
 
 /** lockLabel names what the lock toggle will do. */
-function lockLabel(isSecret: boolean): string {
-  if (isSecret) return "Make header public";
-  return "Make header secret";
+function lockLabel(isSecret: boolean, t: TFunction<"monitors">): string {
+  if (isSecret)
+    return t("makeHeaderPublic", { defaultValue: "Make header public" });
+  return t("makeHeaderSecret", { defaultValue: "Make header secret" });
 }

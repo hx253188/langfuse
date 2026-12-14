@@ -5,6 +5,7 @@ import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import React, { useMemo, useRef } from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { type IconComponent, Plus } from "@langfuse/icons";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 import { useForm, useWatch } from "react-hook-form";
@@ -82,8 +83,10 @@ import { MonitorSeverityBadge } from "./MonitorSeverityBadge";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import {
+  operatorLabelKeys,
   operatorLabels,
   operatorSymbol,
+  windowLabelKeys,
   windowLabels,
 } from "../helpers/monitorLabels";
 import { renderNamePlaceholder } from "../helpers/renderMonitorLabels";
@@ -174,6 +177,7 @@ export const MonitorForm = ({
   /** secondaryAction renders left of the submit button, e.g. the edit page's delete button. */
   secondaryAction?: React.ReactNode;
 }) => {
+  const { t } = useTranslation("monitors");
   /** router is the Next router used to redirect after a successful create. */
   const router = useRouter();
   const capture = usePostHogClientCapture();
@@ -232,7 +236,9 @@ export const MonitorForm = ({
       generatedName = await generateNameSuggestion();
     } catch (error) {
       showErrorToast(
-        "Couldn't generate an alert title",
+        t("couldNotGenerateAlertTitle", {
+          defaultValue: "Couldn't generate an alert title",
+        }),
         "Please enter a title manually.",
         classifyTrpcToastError(error, "monitor_title.generate"),
       );
@@ -240,7 +246,9 @@ export const MonitorForm = ({
     }
     if (!generatedName) {
       showErrorToast(
-        "Couldn't generate an alert title",
+        t("couldNotGenerateAlertTitle", {
+          defaultValue: "Couldn't generate an alert title",
+        }),
         "Please enter a title manually.",
         {
           operation: "monitor_title.generate",
@@ -267,14 +275,14 @@ export const MonitorForm = ({
       );
       showSuccessToast({
         operation: "monitor.create",
-        title: "Alert created",
+        title: t("alertCreated", { defaultValue: "Alert created" }),
         description: `"${variables.name}" is now active.`,
       });
       router.replace(`/project/${projectId}/alerts`);
     },
     onError: (e) =>
       showErrorToast(
-        "Failed to create alert",
+        t("failedToCreateAlert", { defaultValue: "Failed to create alert" }),
         e.message,
         classifyTrpcToastError(e, "monitor.create"),
       ),
@@ -286,14 +294,14 @@ export const MonitorForm = ({
       await utils.monitors.invalidate();
       showSuccessToast({
         operation: "monitor.update",
-        title: "Alert saved",
+        title: t("alertSaved", { defaultValue: "Alert saved" }),
         description: `Your changes to "${variables.name}" have been applied.`,
       });
       router.replace(`/project/${projectId}/alerts`);
     },
     onError: (e) =>
       showErrorToast(
-        "Failed to save alert",
+        t("failedToSaveAlert", { defaultValue: "Failed to save alert" }),
         e.message,
         classifyTrpcToastError(e, "monitor.update"),
       ),
@@ -312,7 +320,9 @@ export const MonitorForm = ({
         });
       } catch (error) {
         showErrorToast(
-          "Couldn't generate an alert title",
+          t("couldNotGenerateAlertTitle", {
+            defaultValue: "Couldn't generate an alert title",
+          }),
           "Please enter a title manually and try again.",
           classifyTrpcToastError(error, "monitor_title.generate"),
         );
@@ -320,7 +330,9 @@ export const MonitorForm = ({
       }
       if (nameResolution.status === "generation-failed") {
         showErrorToast(
-          "Couldn't generate an alert title",
+          t("couldNotGenerateAlertTitle", {
+            defaultValue: "Couldn't generate an alert title",
+          }),
           "Please enter a title manually and try again.",
           {
             operation: "monitor_title.generate",
@@ -332,7 +344,9 @@ export const MonitorForm = ({
       }
       if (nameResolution.status === "validation-failed") {
         showErrorToast(
-          "Couldn't generate an alert title",
+          t("couldNotGenerateAlertTitle", {
+            defaultValue: "Couldn't generate an alert title",
+          }),
           "Please enter a title manually and try again.",
           {
             operation: isEdit ? "monitor.update" : "monitor.create",
@@ -429,7 +443,9 @@ export const MonitorForm = ({
   );
   /** saveBlockedReason blocks Save while a numeric metadata filter is hidden by the view, matching the widget editor. */
   const saveBlockedReason = unsupportedFilters.some(isNumericMetadataFilter)
-    ? `${UNSUPPORTED_NUMERIC_METADATA_REASON} Remove them before saving this alert.`
+    ? `${UNSUPPORTED_NUMERIC_METADATA_REASON}${t("saveBlockedSuffix", {
+        defaultValue: " Remove them before saving this alert.",
+      })}`
     : null;
 
   /** formError is a typed view onto react-hook-form's flat error map. */
@@ -471,7 +487,13 @@ export const MonitorForm = ({
                 aria-hidden
                 className="from-background pointer-events-none sticky top-0 z-20 -mb-3 h-3 bg-linear-to-b to-transparent"
               />
-              <Section title="Metric Definition" step={1} hasNextStep>
+              <Section
+                title={t("metricDefinition", {
+                  defaultValue: "Metric Definition",
+                })}
+                step={1}
+                hasNextStep
+              >
                 <MonitorMetricDefinition
                   form={form}
                   view={(watched.view ?? "observations") as MonitorView}
@@ -490,14 +512,22 @@ export const MonitorForm = ({
                 )}
               </Section>
 
-              <Section title="Alert Conditions" step={2} hasNextStep>
+              <Section
+                title={t("alertConditions", {
+                  defaultValue: "Alert Conditions",
+                })}
+                step={2}
+                hasNextStep
+              >
                 <FormField
                   control={form.control}
                   name="thresholdOperator"
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center gap-2 space-y-0">
                       <span className="text-muted-foreground text-sm whitespace-nowrap">
-                        Trigger when the value is
+                        {t("triggerWhenValueIs", {
+                          defaultValue: "Trigger when the value is",
+                        })}
                       </span>
                       <Select
                         value={field.value}
@@ -523,7 +553,9 @@ export const MonitorForm = ({
                         <SelectContent>
                           {MonitorThresholdOperatorSchema.options.map((op) => (
                             <SelectItem key={op} value={op}>
-                              {operatorLabels[op]}
+                              {t(operatorLabelKeys[op], {
+                                defaultValue: operatorLabels[op],
+                              })}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -541,7 +573,7 @@ export const MonitorForm = ({
                           severity={MonitorSeveritySchema.enum.ALERT}
                         />
                         <span className="hidden text-sm whitespace-nowrap @sm:inline">
-                          Threshold
+                          {t("threshold", { defaultValue: "Threshold" })}
                         </span>
                         <span className="mr-1.5 ml-1 font-mono text-xs font-bold">
                           {
@@ -584,7 +616,7 @@ export const MonitorForm = ({
                           severity={MonitorSeveritySchema.enum.WARNING}
                         />
                         <span className="hidden text-sm whitespace-nowrap @sm:inline">
-                          Threshold
+                          {t("threshold", { defaultValue: "Threshold" })}
                         </span>
                         <span className="mr-1.5 ml-1 font-mono text-xs font-bold">
                           {
@@ -598,7 +630,9 @@ export const MonitorForm = ({
                         <FormControl>
                           <ThresholdInput
                             unit={thresholdUnitLabel}
-                            placeholder="optional"
+                            placeholder={t("optional", {
+                              defaultValue: "optional",
+                            })}
                             value={field.value ?? ""}
                             onChange={(e) => {
                               const raw = e.target.value;
@@ -623,7 +657,7 @@ export const MonitorForm = ({
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center gap-2 space-y-0">
                       <span className="text-muted-foreground text-sm whitespace-nowrap">
-                        Over the past
+                        {t("overThePast", { defaultValue: "Over the past" })}
                       </span>
                       <Select
                         value={field.value}
@@ -638,7 +672,9 @@ export const MonitorForm = ({
                         <SelectContent>
                           {MonitorWindowSchema.options.map((w) => (
                             <SelectItem key={w} value={w}>
-                              {windowLabels[w]}
+                              {t(windowLabelKeys[w], {
+                                defaultValue: windowLabels[w],
+                              })}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -651,7 +687,9 @@ export const MonitorForm = ({
                     <AccordionPrimitive.Header className="flex">
                       <AccordionPrimitive.Trigger className="flex flex-1 items-center justify-start gap-2 py-2 text-sm font-bold transition-all hover:underline [&>svg]:order-first [&>svg]:-rotate-90 [&[data-state=open]>svg]:rotate-0">
                         <DropdownIndicator nudge />
-                        Advanced Options
+                        {t("advancedOptions", {
+                          defaultValue: "Advanced Options",
+                        })}
                       </AccordionPrimitive.Trigger>
                     </AccordionPrimitive.Header>
                     <AccordionPrimitive.Content className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm transition-all">
@@ -690,13 +728,20 @@ export const MonitorForm = ({
                 </AccordionPrimitive.Root>
               </Section>
 
-              <Section title="Notifications" step={3}>
+              <Section
+                title={t("notificationsSection", {
+                  defaultValue: "Notifications",
+                })}
+                step={3}
+              >
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Title</FormLabel>
+                      <FormLabel>
+                        {t("title", { defaultValue: "Title" })}
+                      </FormLabel>
                       <FormControl>
                         <AIAssistedInput
                           id="monitor-title"
@@ -754,7 +799,7 @@ export const MonitorForm = ({
                               className="gap-1"
                             >
                               <Plus size="base" />
-                              Add tag
+                              {t("addTag", { defaultValue: "Add tag" })}
                             </Button>
                           }
                         />
@@ -768,10 +813,15 @@ export const MonitorForm = ({
                   name="triggerIds"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Automations</FormLabel>
+                      <FormLabel>
+                        {t("automations", { defaultValue: "Automations" })}
+                      </FormLabel>
                       <FormMessage />
                       <FormDescription>
-                        Send Alerts to Slack, Webhooks, and GitHub Actions.
+                        {t("sendAlertsTo", {
+                          defaultValue:
+                            "Send Alerts to Slack, Webhooks, and GitHub Actions.",
+                        })}
                       </FormDescription>
                       <FormControl>
                         <MonitorAutomationsPanel
@@ -800,9 +850,13 @@ export const MonitorForm = ({
               <div className="flex w-full items-center justify-end gap-2 pt-4">
                 {!isEdit && (
                   <ConfirmationDialogController
-                    title="Discard this alert?"
-                    text="Your changes to this alert will be lost."
-                    confirmLabel="Discard"
+                    title={t("discardAlertTitle", {
+                      defaultValue: "Discard this alert?",
+                    })}
+                    text={t("discardAlertText", {
+                      defaultValue: "Your changes to this alert will be lost.",
+                    })}
+                    confirmLabel={t("discard", { defaultValue: "Discard" })}
                     variant="destructive"
                     onConfirm={async () => {
                       await router.push(`/project/${projectId}/alerts`);
@@ -814,7 +868,7 @@ export const MonitorForm = ({
                         variant="outline"
                         onClick={openDialog}
                       >
-                        Cancel
+                        {t("cancel", { defaultValue: "Cancel" })}
                       </Button>
                     )}
                   </ConfirmationDialogController>
@@ -830,7 +884,9 @@ export const MonitorForm = ({
                   aria-disabled={isIncomplete || undefined}
                   disabled={!hasAccess || submitting || !!saveBlockedReason}
                 >
-                  {isEdit ? "Save Alert" : "Create Alert"}
+                  {isEdit
+                    ? t("saveAlert", { defaultValue: "Save Alert" })
+                    : t("createAlert", { defaultValue: "Create Alert" })}
                 </Button>
               </div>
             </CardFooter>
@@ -863,15 +919,27 @@ export const MonitorForm = ({
 
 /** FormHeading titles the form: the alert being edited, or a description of a new one. */
 function FormHeading({ isEdit, name }: { isEdit: boolean; name: string }) {
+  const { t } = useTranslation("monitors");
   if (isEdit) {
-    return <CardTitle>Edit Alert &ldquo;{name}&rdquo;</CardTitle>;
+    return (
+      <CardTitle>
+        {t("editAlertNamed", {
+          defaultValue: `Edit Alert “${name}”`,
+          name,
+        })}
+      </CardTitle>
+    );
   }
   return (
     <>
-      <CardTitle>Alert Configuration</CardTitle>
+      <CardTitle>
+        {t("alertConfiguration", { defaultValue: "Alert Configuration" })}
+      </CardTitle>
       <CardDescription>
-        Receive notifications when a metric crosses a threshold. (eg.
-        &ldquo;sudden cost increase&rdquo;, &ldquo;accuracy has dropped&rdquo;)
+        {t("alertConfigurationDescription", {
+          defaultValue:
+            "Receive notifications when a metric crosses a threshold. (eg. “sudden cost increase”, “accuracy has dropped”)",
+        })}
       </CardDescription>
     </>
   );
@@ -966,87 +1034,106 @@ const NoDataField = ({
   value: MonitorNoData;
   onChange: (next: MonitorNoData) => void;
   disabled?: boolean;
-}) => (
-  <div className="space-y-2">
-    <Label>When there is no data</Label>
-    <Select
-      value={value.mode}
-      onValueChange={(mode) =>
-        onChange(
-          mode === MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA
-            ? {
+}) => {
+  const { t } = useTranslation("monitors");
+  return (
+    <div className="space-y-2">
+      <Label>
+        {t("whenNoData", { defaultValue: "When there is no data" })}
+      </Label>
+      <Select
+        value={value.mode}
+        onValueChange={(mode) =>
+          onChange(
+            mode === MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA
+              ? {
+                  mode: MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA,
+                  intervalMinutes: 60,
+                }
+              : {
+                  mode: mode as Exclude<
+                    MonitorNoData["mode"],
+                    "NOTIFY_NO_DATA"
+                  >,
+                },
+          )
+        }
+        disabled={disabled}
+      >
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={MonitorNoDataModeSchema.enum.SUBSTITUTE_ZERO}>
+            <span className="inline-flex items-center gap-1.5">
+              {t("treatMissingDataAs", {
+                defaultValue: "Treat missing data as",
+              })}
+              <code className="bg-secondary rounded border px-0.5">0</code>
+            </span>
+          </SelectItem>
+          <SelectItem value={MonitorNoDataModeSchema.enum.SUBSTITUTE_OK}>
+            <span className="inline-flex items-center gap-1.5">
+              {t("treatMissingDataAs", {
+                defaultValue: "Treat missing data as",
+              })}
+              <MonitorSeverityBadge severity={MonitorSeveritySchema.enum.OK} />
+            </span>
+          </SelectItem>
+          <SelectItem value={MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA}>
+            <span className="inline-flex items-center gap-1.5">
+              {t("notify", { defaultValue: "Notify" })}
+              <MonitorSeverityBadge
+                severity={MonitorSeveritySchema.enum.NO_DATA}
+              />
+            </span>
+          </SelectItem>
+          <SelectItem value={MonitorNoDataModeSchema.enum.SHOW_NO_DATA}>
+            <span className="inline-flex items-center gap-1.5">
+              {t("silence", { defaultValue: "Silence" })}
+              <MonitorSeverityBadge
+                severity={MonitorSeveritySchema.enum.NO_DATA}
+              />
+            </span>
+          </SelectItem>
+          <SelectItem value={MonitorNoDataModeSchema.enum.LAST_SEVERITY}>
+            <span className="inline-flex items-center gap-1.5">
+              {t("keepPrevious", { defaultValue: "Keep the previous" })}
+              <Badge
+                color="inverted"
+                text={t("severityShort", { defaultValue: "SEVERITY" })}
+              />
+            </span>
+          </SelectItem>
+        </SelectContent>
+      </Select>
+      {value.mode === MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA && (
+        <div className="flex items-center gap-2">
+          <Label className="text-muted-foreground text-xs">
+            {t("notifyAfter", { defaultValue: "Notify after" })}
+          </Label>
+          <Input
+            type="number"
+            min={1}
+            max={60 * 24}
+            value={value.intervalMinutes}
+            onChange={(e) =>
+              onChange({
                 mode: MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA,
-                intervalMinutes: 60,
-              }
-            : {
-                mode: mode as Exclude<MonitorNoData["mode"], "NOTIFY_NO_DATA">,
-              },
-        )
-      }
-      disabled={disabled}
-    >
-      <SelectTrigger>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={MonitorNoDataModeSchema.enum.SUBSTITUTE_ZERO}>
-          <span className="inline-flex items-center gap-1.5">
-            Treat missing data as
-            <code className="bg-secondary rounded border px-0.5">0</code>
-          </span>
-        </SelectItem>
-        <SelectItem value={MonitorNoDataModeSchema.enum.SUBSTITUTE_OK}>
-          <span className="inline-flex items-center gap-1.5">
-            Treat missing data as
-            <MonitorSeverityBadge severity={MonitorSeveritySchema.enum.OK} />
-          </span>
-        </SelectItem>
-        <SelectItem value={MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA}>
-          <span className="inline-flex items-center gap-1.5">
-            Notify
-            <MonitorSeverityBadge
-              severity={MonitorSeveritySchema.enum.NO_DATA}
-            />
-          </span>
-        </SelectItem>
-        <SelectItem value={MonitorNoDataModeSchema.enum.SHOW_NO_DATA}>
-          <span className="inline-flex items-center gap-1.5">
-            Silence
-            <MonitorSeverityBadge
-              severity={MonitorSeveritySchema.enum.NO_DATA}
-            />
-          </span>
-        </SelectItem>
-        <SelectItem value={MonitorNoDataModeSchema.enum.LAST_SEVERITY}>
-          <span className="inline-flex items-center gap-1.5">
-            Keep the previous
-            <Badge color="inverted" text="SEVERITY" />
-          </span>
-        </SelectItem>
-      </SelectContent>
-    </Select>
-    {value.mode === MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA && (
-      <div className="flex items-center gap-2">
-        <Label className="text-muted-foreground text-xs">Notify after</Label>
-        <Input
-          type="number"
-          min={1}
-          max={60 * 24}
-          value={value.intervalMinutes}
-          onChange={(e) =>
-            onChange({
-              mode: MonitorNoDataModeSchema.enum.NOTIFY_NO_DATA,
-              intervalMinutes: Math.max(1, Number(e.target.value) || 1),
-            })
-          }
-          disabled={disabled}
-          className="w-24"
-        />
-        <Label className="text-muted-foreground text-xs">minutes</Label>
-      </div>
-    )}
-  </div>
-);
+                intervalMinutes: Math.max(1, Number(e.target.value) || 1),
+              })
+            }
+            disabled={disabled}
+            className="w-24"
+          />
+          <Label className="text-muted-foreground text-xs">
+            {t("minutes", { defaultValue: "minutes" })}
+          </Label>
+        </div>
+      )}
+    </div>
+  );
+};
 
 /** RenotifyField renders the renotify mode picker plus its interval input. */
 const RenotifyField = ({
@@ -1057,51 +1144,64 @@ const RenotifyField = ({
   value: MonitorRenotify;
   onChange: (next: MonitorRenotify) => void;
   disabled?: boolean;
-}) => (
-  <div className="space-y-2">
-    <Label>Renotify</Label>
-    <Select
-      value={value.mode}
-      onValueChange={(mode) =>
-        onChange(
-          mode === "EVERY"
-            ? { mode: "EVERY", intervalMinutes: 60 }
-            : { mode: "OFF" },
-        )
-      }
-      disabled={disabled}
-    >
-      <SelectTrigger>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="OFF">Off (alert only on transitions)</SelectItem>
-        <SelectItem value="EVERY">Re-alert at a regular interval</SelectItem>
-      </SelectContent>
-    </Select>
-    {value.mode === "EVERY" && (
-      <div className="flex items-center gap-2">
-        <Label className="text-muted-foreground text-xs">
-          Re-alert every (minutes)
-        </Label>
-        <Input
-          type="number"
-          min={1}
-          max={60 * 24 * 7}
-          value={value.intervalMinutes}
-          onChange={(e) =>
-            onChange({
-              mode: "EVERY",
-              intervalMinutes: Math.max(1, Number(e.target.value) || 1),
-            })
-          }
-          disabled={disabled}
-          className="w-32"
-        />
-      </div>
-    )}
-  </div>
-);
+}) => {
+  const { t } = useTranslation("monitors");
+  return (
+    <div className="space-y-2">
+      <Label>{t("renotify", { defaultValue: "Renotify" })}</Label>
+      <Select
+        value={value.mode}
+        onValueChange={(mode) =>
+          onChange(
+            mode === "EVERY"
+              ? { mode: "EVERY", intervalMinutes: 60 }
+              : { mode: "OFF" },
+          )
+        }
+        disabled={disabled}
+      >
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="OFF">
+            {t("renotifyOff", {
+              defaultValue: "Off (alert only on transitions)",
+            })}
+          </SelectItem>
+          <SelectItem value="EVERY">
+            {t("renotifyEveryDescription", {
+              defaultValue: "Re-alert at a regular interval",
+            })}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+      {value.mode === "EVERY" && (
+        <div className="flex items-center gap-2">
+          <Label className="text-muted-foreground text-xs">
+            {t("realertEveryMinutes", {
+              defaultValue: "Re-alert every (minutes)",
+            })}
+          </Label>
+          <Input
+            type="number"
+            min={1}
+            max={60 * 24 * 7}
+            value={value.intervalMinutes}
+            onChange={(e) =>
+              onChange({
+                mode: "EVERY",
+                intervalMinutes: Math.max(1, Number(e.target.value) || 1),
+              })
+            }
+            disabled={disabled}
+            className="w-32"
+          />
+        </div>
+      )}
+    </div>
+  );
+};
 
 /** @internal */
 export const __test = {

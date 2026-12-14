@@ -1,4 +1,6 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 
 import { type ActionTypes } from "@langfuse/shared";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -80,6 +82,7 @@ function ConnectedNewMonitorAutomationDialogController({
     openDialog: (draft?: NewMonitorAutomationDraft) => void;
   }) => ReactNode;
 }) {
+  const { t } = useTranslation("monitors");
   return (
     <DialogController<NewMonitorAutomationDraft>
       renderDialog={({ state, closeDialog }) => (
@@ -89,7 +92,7 @@ function ConnectedNewMonitorAutomationDialogController({
           onCreated={(automation) => {
             closeDialog();
             onCreated?.(automation.automationId);
-            announceCreated(automation, openSecretDialog);
+            announceCreated(automation, openSecretDialog, t);
           }}
         />
       )}
@@ -105,6 +108,7 @@ function ConnectedNewMonitorAutomationDialogController({
 function announceCreated(
   automation: CreatedMonitorAutomation,
   showSecret: (secret: CreatedWebhookSecret) => void,
+  t: TFunction<"monitors">,
 ) {
   if (automation.webhookSecret) {
     showSecret({
@@ -115,7 +119,7 @@ function announceCreated(
   }
   showSuccessToast({
     operation: "automation.create",
-    title: "Automation Created",
+    title: t("automationCreated", { defaultValue: "Automation Created" }),
     description: `Successfully created automation "${automation.name}".`,
   });
 }

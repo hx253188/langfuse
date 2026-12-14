@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "react-responsive";
 
 import { DeleteMonitorButton } from "@/src/components/deleteButton";
@@ -40,6 +41,7 @@ import {
   type ListMonitorFilter,
   ListMonitorFilterSchema,
   type Monitor,
+  type MonitorSeverity,
   MonitorSeveritySchema,
   type UpdateMonitor,
 } from "@langfuse/shared/monitors";
@@ -69,8 +71,19 @@ type MonitorRow = RouterOutputs["monitors"]["all"]["monitors"][number];
 /** MonitorsOrderBy is the order-by argument accepted by the `monitors.all` tRPC query. */
 type MonitorsOrderBy = RouterInputs["monitors"]["all"]["orderBy"];
 
+/** severityFilterLabelKeys maps severity facet values to their catalog keys. */
+const severityFilterLabelKeys = {
+  UNKNOWN: "severityPending",
+  NO_DATA: "severityNoData",
+  PAUSED: "severityPaused",
+  OK: "severityOk",
+  WARNING: "severityWarning",
+  ALERT: "severityAlert",
+} as const satisfies Record<MonitorSeverity, string>;
+
 /** MonitorsTable renders the project's monitors as a sortable, filterable, paginated table with row navigation to the edit page. */
 export function MonitorsTable() {
+  const { t } = useTranslation("monitors");
   const router = useRouter();
   const projectId = useProjectIdFromURL() ?? "";
   const utils = api.useUtils();
@@ -89,7 +102,10 @@ export function MonitorsTable() {
       showSuccessToast({
         operation:
           variables.status === "PAUSED" ? "monitor.pause" : "monitor.resume",
-        title: variables.status === "PAUSED" ? "Alert paused" : "Alert resumed",
+        title:
+          variables.status === "PAUSED"
+            ? t("alertPaused", { defaultValue: "Alert paused" })
+            : t("alertResumed", { defaultValue: "Alert resumed" }),
         description:
           variables.status === "PAUSED"
             ? "Evaluations are halted until you resume."
@@ -98,7 +114,9 @@ export function MonitorsTable() {
     },
     onError: (e) =>
       showErrorToast(
-        "Failed to update alert status",
+        t("failedToUpdateAlertStatus", {
+          defaultValue: "Failed to update alert status",
+        }),
         e.message,
         classifyTrpcToastError(e, "monitor.status_update"),
       ),
@@ -139,12 +157,14 @@ export function MonitorsTable() {
         .toReversed()
         .map((value) => ({
           value,
-          displayValue: value.replace(/_/g, " "),
+          displayValue: t(severityFilterLabelKeys[value], {
+            defaultValue: value.replace(/_/g, " "),
+          }),
         })),
-      tags: filterOptions.data?.tags.map((t) => ({ value: t.value })) ?? [],
+      tags: filterOptions.data?.tags.map((tag) => ({ value: tag.value })) ?? [],
       evaluatorId: filterOptions.data?.evaluators ?? [],
     }),
-    [filterOptions.data],
+    [filterOptions.data, t],
   );
 
   const monitorFilterConfig = useMemo(
@@ -192,7 +212,7 @@ export function MonitorsTable() {
   const columns: LangfuseColumnDef<MonitorRow>[] = [
     {
       accessorKey: "severity",
-      header: "Severity",
+      header: t("severity", { defaultValue: "Severity" }),
       id: "severity",
       enableSorting: true,
       enableResizing: false,
@@ -206,7 +226,7 @@ export function MonitorsTable() {
     },
     {
       accessorKey: "name",
-      header: "Name",
+      header: t("name", { defaultValue: "Name" }),
       id: "name",
       enableSorting: true,
       enableResizing: false,
@@ -226,7 +246,7 @@ export function MonitorsTable() {
       ? [
           {
             accessorKey: "tags",
-            header: "Tags",
+            header: t("tags", { defaultValue: "Tags" }),
             id: "tags",
             enableSorting: false,
             enableResizing: false,
@@ -252,7 +272,7 @@ export function MonitorsTable() {
       : []),
     {
       accessorKey: "actions",
-      header: "Actions",
+      header: t("actions", { defaultValue: "Actions" }),
       id: "actions",
       enableSorting: false,
       enableResizing: false,
@@ -417,6 +437,7 @@ function MonitorRowActions({
   /** onToggleStatus flips the monitor between ACTIVE and PAUSED. */
   onToggleStatus: () => void;
 }) {
+  const { t } = useTranslation("monitors");
   const isPaused = monitor.status === "PAUSED";
 
   const editButton = (
@@ -425,8 +446,8 @@ function MonitorRowActions({
       variant="ghost"
       size={collapsed ? "default" : "icon"}
       disabled={!hasCUDAccess}
-      aria-label="Edit alert"
-      title="Edit"
+      aria-label={t("editAlertAction", { defaultValue: "Edit alert" })}
+      title={t("edit", { defaultValue: "Edit" })}
       className={cn(!collapsed && rowActionIconColors)}
     >
       <Link
@@ -434,7 +455,9 @@ function MonitorRowActions({
         onClick={(e) => e.stopPropagation()}
       >
         <SquarePen size="base" color="default" aria-hidden="true" />
-        {collapsed ? <span className="ml-2">Edit</span> : null}
+        {collapsed ? (
+          <span className="ml-2">{t("edit", { defaultValue: "Edit" })}</span>
+        ) : null}
       </Link>
     </Button>
   );
@@ -444,8 +467,16 @@ function MonitorRowActions({
       variant="ghost"
       size={collapsed ? "default" : "icon"}
       disabled={!hasCUDAccess || isStatusPending}
-      aria-label={isPaused ? "Resume alert" : "Pause alert"}
-      title={isPaused ? "Resume" : "Pause"}
+      aria-label={
+        isPaused
+          ? t("resumeAlert", { defaultValue: "Resume alert" })
+          : t("pauseAlert", { defaultValue: "Pause alert" })
+      }
+      title={
+        isPaused
+          ? t("resume", { defaultValue: "Resume" })
+          : t("pause", { defaultValue: "Pause" })
+      }
       className={cn(!collapsed && rowActionIconColors)}
       onClick={(e) => {
         e.stopPropagation();
@@ -458,7 +489,11 @@ function MonitorRowActions({
         <PauseCircle size="lg" color="default" aria-hidden="true" />
       )}
       {collapsed ? (
-        <span className="ml-2">{isPaused ? "Resume" : "Pause"}</span>
+        <span className="ml-2">
+          {isPaused
+            ? t("resume", { defaultValue: "Resume" })
+            : t("pause", { defaultValue: "Pause" })}
+        </span>
       ) : null}
     </Button>
   );
@@ -470,7 +505,7 @@ function MonitorRowActions({
       isTableAction
       icon={!collapsed}
       variant="ghost"
-      title="Delete"
+      title={t("delete", { defaultValue: "Delete" })}
       className={cn(!collapsed && rowActionIconColors)}
     />
   );
@@ -480,7 +515,11 @@ function MonitorRowActions({
       <div onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="xs" variant="ghost" aria-label="Alert actions">
+            <Button
+              size="xs"
+              variant="ghost"
+              aria-label={t("alertActions", { defaultValue: "Alert actions" })}
+            >
               <MoreVertical size="sm" color="default" />
             </Button>
           </DropdownMenuTrigger>

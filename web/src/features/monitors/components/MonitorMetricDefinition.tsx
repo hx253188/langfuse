@@ -1,6 +1,8 @@
 import { type ComponentProps, useMemo, useState } from "react";
 import { startCase } from "lodash";
 import { type UseFormReturn } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 
 import {
   FormControl,
@@ -22,7 +24,7 @@ import {
   MonitorViewSchema,
   type UpdateMonitor,
 } from "@langfuse/shared/monitors";
-import { viewLabels } from "../helpers/monitorLabels";
+import { viewLabelKeys, viewLabels } from "../helpers/monitorLabels";
 import { aggregationLabel } from "../helpers/renderMonitorLabels";
 
 /** countMeasure is the row-count measure, shown as "All" and only offered with the count aggregation. */
@@ -44,6 +46,7 @@ export const MonitorMetricDefinition = ({
   filterOptionsLookbackFrom: Date;
   disabled: boolean;
 }) => {
+  const { t } = useTranslation("monitors");
   const measuresByAggregation = useMemo(
     () => getMeasuresByAggregation(view),
     [view],
@@ -83,7 +86,9 @@ export const MonitorMetricDefinition = ({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col">
-        <Label className="mb-2">Metric</Label>
+        <Label className="mb-2">
+          {t("metric", { defaultValue: "Metric" })}
+        </Label>
         <div className="flex items-start gap-1.5">
           <FormField
             control={form.control}
@@ -99,8 +104,10 @@ export const MonitorMetricDefinition = ({
                     }}
                     value={field.value as MonitorView}
                     onValueChange={changeView}
-                    options={MonitorViewSchema.options.map(viewOption)}
-                    aria-label="View"
+                    options={MonitorViewSchema.options.map((option) =>
+                      viewOption(option, t),
+                    )}
+                    aria-label={t("view", { defaultValue: "View" })}
                     disabled={disabled}
                   >
                     {({ getTriggerProps, selectedLabel }) => (
@@ -134,7 +141,9 @@ export const MonitorMetricDefinition = ({
                       value: a,
                       label: aggregationLabel(a),
                     }))}
-                    aria-label="Aggregation"
+                    aria-label={t("aggregation", {
+                      defaultValue: "Aggregation",
+                    })}
                     disabled={disabled}
                   >
                     {({ getTriggerProps, selectedLabel }) => (
@@ -165,8 +174,9 @@ export const MonitorMetricDefinition = ({
                     options={measureOptions(
                       measuresByAggregation.get(aggregation) ?? [],
                       view,
+                      t,
                     )}
-                    aria-label="Measure"
+                    aria-label={t("measure", { defaultValue: "Measure" })}
                     disabled={disabled}
                   >
                     {({ getTriggerProps, selectedLabel }) => (
@@ -190,7 +200,7 @@ export const MonitorMetricDefinition = ({
         name="filters"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Filters</FormLabel>
+            <FormLabel>{t("filters", { defaultValue: "Filters" })}</FormLabel>
             <FormControl>
               <ConnectedMetricsFilterBuilder
                 version="v2"
@@ -218,17 +228,30 @@ function MeasureValue({
   measure: string;
   label: string | undefined;
 }) {
+  const { t } = useTranslation("monitors");
   if (measure !== countMeasure) return label;
-  return <span className="text-muted-foreground">All</span>;
+  return (
+    <span className="text-muted-foreground">
+      {t("all", { defaultValue: "All" })}
+    </span>
+  );
+}
+
+/** viewTranslation returns the translated label for a monitor view. */
+function viewTranslation(view: MonitorView, t: TFunction<"monitors">): string {
+  return t(viewLabelKeys[view], { defaultValue: viewLabels[view] });
 }
 
 /** viewOption is a view's dropdown option, explained by its description. */
-function viewOption(view: MonitorView): SelectDropdownOption<MonitorView> {
+function viewOption(
+  view: MonitorView,
+  t: TFunction<"monitors">,
+): SelectDropdownOption<MonitorView> {
   return {
     value: view,
-    label: viewLabels[view],
+    label: viewTranslation(view, t),
     explanation: {
-      title: viewLabels[view],
+      title: viewTranslation(view, t),
       description: viewDeclarations.v2[view]?.description ?? undefined,
     },
   };
@@ -238,13 +261,19 @@ function viewOption(view: MonitorView): SelectDropdownOption<MonitorView> {
 function measureOptions(
   measureNames: string[],
   view: MonitorView,
+  t: TFunction<"monitors">,
 ): SelectDropdownNode<string>[] {
-  const options = measureNames.map((name) => measureOption(name, view));
+  const options = measureNames.map((name) => measureOption(name, view, t));
   const [first, ...rest] = options;
   if (measureNames[0] !== countMeasure || rest.length === 0) return options;
   return [
     first,
-    { type: "group", id: "fields", label: "Fields", options: rest },
+    {
+      type: "group",
+      id: "fields",
+      label: t("fields", { defaultValue: "Fields" }),
+      options: rest,
+    },
   ];
 }
 
@@ -252,23 +281,32 @@ function measureOptions(
 function measureOption(
   name: string,
   view: MonitorView,
+  t: TFunction<"monitors">,
 ): SelectDropdownOption<string> {
   const definition = viewDeclarations.v2[view]?.measures[name];
-  const label = measureLabel(name, view);
+  const label = measureLabel(name, view, t);
   return {
     value: name,
     label,
     explanation: {
       title: label,
       description: definition?.description,
-      badges: measureBadges(definition),
+      badges: measureBadges(definition, t),
     },
   };
 }
 
 /** measureLabel renders a measure name, with the row count as "All <view>", e.g. "All observations". */
-function measureLabel(measure: string, view: MonitorView): string {
-  if (measure === countMeasure) return `All ${viewLabels[view].toLowerCase()}`;
+function measureLabel(
+  measure: string,
+  view: MonitorView,
+  t: TFunction<"monitors">,
+): string {
+  if (measure === countMeasure)
+    return t("measureAll", {
+      defaultValue: `All ${viewLabels[view].toLowerCase()}`,
+      view: viewTranslation(view, t),
+    });
   return startCase(measure);
 }
 
@@ -298,10 +336,19 @@ function aggregationsForMeasure(
 /** measureBadges lists a measure's unit and type for its explanation. */
 function measureBadges(
   definition: { unit?: string; type?: string } | undefined,
+  t: TFunction<"monitors">,
 ): { label: string; value: string }[] {
   const badges: { label: string; value: string }[] = [];
-  if (definition?.unit) badges.push({ label: "Unit", value: definition.unit });
-  if (definition?.type) badges.push({ label: "Type", value: definition.type });
+  if (definition?.unit)
+    badges.push({
+      label: t("unit", { defaultValue: "Unit" }),
+      value: definition.unit,
+    });
+  if (definition?.type)
+    badges.push({
+      label: t("type", { defaultValue: "Type" }),
+      value: definition.type,
+    });
   return badges;
 }
 

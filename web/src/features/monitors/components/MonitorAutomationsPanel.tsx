@@ -1,4 +1,5 @@
 import { useMemo, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Check,
   Github,
@@ -41,6 +42,7 @@ export function MonitorAutomationsPanel({
   onTriggerIdsChange: (next: string[]) => void;
   hasAccess?: boolean;
 }) {
+  const { t } = useTranslation("monitors");
   const utils = api.useUtils();
   const { data, isPending } = api.automations.getAutomations.useQuery(
     {
@@ -83,8 +85,10 @@ export function MonitorAutomationsPanel({
         <CardContent className="space-y-3 pt-4">
           {isEmpty ? (
             <p className="text-muted-foreground px-4 py-6 text-center text-base">
-              Set up Slack, Webhook, and Github Action Automations to Receive
-              Alerts
+              {t("setupAutomationsEmpty", {
+                defaultValue:
+                  "Set up Slack, Webhook, and Github Action Automations to Receive Alerts",
+              })}
             </p>
           ) : (
             <MonitorAutomationsSelectableList
@@ -253,6 +257,7 @@ function AddAutomationDropdown({
   isDisabled?: boolean;
   onAutomationCreated: (automationId: string) => void;
 }) {
+  const { t } = useTranslation("monitors");
   const actionTypes = ActionTypeSchema.options;
 
   return (
@@ -282,7 +287,7 @@ function AddAutomationDropdown({
               {...getTriggerProps()}
             >
               <Plus size="base" color="default" />
-              Automation
+              {t("automation", { defaultValue: "Automation" })}
             </Button>
           )}
         </DropdownMenu>

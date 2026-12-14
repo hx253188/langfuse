@@ -18,6 +18,20 @@ export const windowLabels: Record<MonitorWindow, string> = {
   "1w": "1 week",
 };
 
+/** windowLabelKeys maps each MonitorWindow to its monitors-namespace catalog key. */
+export const windowLabelKeys = {
+  "5m": "window5m",
+  "10m": "window10m",
+  "15m": "window15m",
+  "30m": "window30m",
+  "1h": "window1h",
+  "2h": "window2h",
+  "4h": "window4h",
+  "1d": "window1d",
+  "2d": "window2d",
+  "1w": "window1w",
+} as const satisfies Record<MonitorWindow, string>;
+
 /** operatorLabels maps each MonitorThresholdOperator to a natural-language label. */
 export const operatorLabels: Record<MonitorThresholdOperator, string> = {
   GT: "above",
@@ -27,6 +41,16 @@ export const operatorLabels: Record<MonitorThresholdOperator, string> = {
   EQ: "equal to",
   NEQ: "not equal to",
 };
+
+/** operatorLabelKeys maps each MonitorThresholdOperator to its monitors-namespace catalog key. */
+export const operatorLabelKeys = {
+  GT: "operatorAbove",
+  GTE: "operatorAboveOrEqual",
+  LT: "operatorBelow",
+  LTE: "operatorBelowOrEqual",
+  EQ: "operatorEqualTo",
+  NEQ: "operatorNotEqualTo",
+} as const satisfies Record<MonitorThresholdOperator, string>;
 
 /** operatorSymbol maps each MonitorThresholdOperator to a single math glyph. */
 export const operatorSymbol: Record<MonitorThresholdOperator, string> = {
@@ -46,3 +70,12 @@ export const viewLabels: Record<MonitorView, string> = {
   "scores-categorical": "Scores (categorical)",
   "billable-units": "Billable units",
 };
+
+/** viewLabelKeys maps each MonitorView to its monitors-namespace catalog key. */
+export const viewLabelKeys = {
+  observations: "viewObservations",
+  "scores-numeric": "viewScoresNumeric",
+  "scores-boolean": "viewScoresBoolean",
+  "scores-categorical": "viewScoresCategorical",
+  "billable-units": "viewBillableUnits",
+} as const satisfies Record<MonitorView, string>;

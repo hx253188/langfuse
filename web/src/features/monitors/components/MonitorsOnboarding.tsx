@@ -1,5 +1,6 @@
 import { Github, Plus, Slack, Webhook } from "@langfuse/icons";
 import { SiPagerduty } from "@langfuse/icons/si";
+import { useTranslation } from "react-i18next";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 
 import { ActionButton } from "@/src/components/ActionButton";
@@ -40,6 +41,14 @@ const channels: OnboardingChannel[] = [
   },
 ];
 
+/** channelLabelKeys maps each onboarding channel's action type to its catalog key. */
+const channelLabelKeys = {
+  SLACK: "connectSlack",
+  WEBHOOK: "connectWebhooks",
+  GITHUB_DISPATCH: "connectGithubActions",
+  PAGERDUTY: "connectPagerDuty",
+} as const satisfies Record<ActionTypes, string>;
+
 /** MonitorsOnboarding renders the splash shown on /monitors when the project has no monitors yet. */
 export function MonitorsOnboarding({
   projectId,
@@ -48,24 +57,39 @@ export function MonitorsOnboarding({
   projectId: string;
   hasCUDAccess: boolean;
 }) {
+  const { t } = useTranslation("monitors");
+
   return (
     <div className="mx-auto w-full max-w-xl pt-12">
       <SplashScreen
-        title="Catch issues before they impact your users"
-        description="Get notified when cost, quality, latency, or other key metrics move outside of expected ranges."
+        title={t("onboardingTitle", {
+          defaultValue: "Catch issues before they impact your users",
+        })}
+        description={t("onboardingDescription", {
+          defaultValue:
+            "Get notified when cost, quality, latency, or other key metrics move outside of expected ranges.",
+        })}
         steps={[
           {
-            title: "Choose where alerts should go",
-            description:
-              "Send alerts to Slack, Webhooks, GitHub Actions, or PagerDuty so your team and your workflows can respond automatically.",
+            title: t("onboardingStep1Title", {
+              defaultValue: "Choose where alerts should go",
+            }),
+            description: t("onboardingStep1Description", {
+              defaultValue:
+                "Send alerts to Slack, Webhooks, GitHub Actions, or PagerDuty so your team and your workflows can respond automatically.",
+            }),
             content: (
               <ChannelButtons projectId={projectId} channels={channels} />
             ),
           },
           {
-            title: "Decide what to monitor",
-            description:
-              "Create alerts for sudden cost spikes, quality drops, latency changes, or other important changes.",
+            title: t("onboardingStep2Title", {
+              defaultValue: "Decide what to monitor",
+            }),
+            description: t("onboardingStep2Description", {
+              defaultValue:
+                "Create alerts for sudden cost spikes, quality drops, latency changes, or other important changes.",
+            }),
             content: (
               <ActionButton
                 hasAccess={hasCUDAccess}
@@ -74,7 +98,7 @@ export function MonitorsOnboarding({
                 variant="default"
                 size="lg"
               >
-                Create Alert
+                {t("createAlert", { defaultValue: "Create Alert" })}
               </ActionButton>
             ),
           },
@@ -92,6 +116,7 @@ function ChannelButtons({
   projectId: string;
   channels: OnboardingChannel[];
 }) {
+  const { t } = useTranslation("monitors");
   const hasAutomationAccess = useHasProjectAccess({
     projectId,
     scope: "automations:CUD",
@@ -112,7 +137,9 @@ function ChannelButtons({
             >
               <span className="flex items-center gap-2">
                 {channel.icon}
-                {channel.label}
+                {t(channelLabelKeys[channel.actionType], {
+                  defaultValue: channel.label,
+                })}
               </span>
               <DropdownIndicator direction="right" />
             </Button>

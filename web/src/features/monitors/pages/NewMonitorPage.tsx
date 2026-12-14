@@ -1,4 +1,5 @@
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 
 import Page from "@/src/components/layouts/Page";
 import { MonitorForm } from "@/src/features/monitors/components/MonitorForm";
@@ -23,6 +24,8 @@ const alertAnalyticsSource = (alert: string | string[] | undefined) => {
 
 /** NewMonitorPage renders the create-monitor form for a project. */
 export default function NewMonitorPage() {
+  const { t } = useTranslation("monitors");
+  const { t: tNav } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const prefill = router.isReady ? getMonitorPrefill(router.query) : undefined;
@@ -42,10 +45,13 @@ export default function NewMonitorPage() {
       <Page
         withPadding
         headerProps={{
-          title: "New Alert",
+          title: t("newAlert", { defaultValue: "New Alert" }),
           hideTitleRow: true,
           breadcrumb: [
-            { name: "Alerts", href: `/project/${projectId}/alerts` },
+            {
+              name: tNav("Alerts", { defaultValue: "Alerts" }),
+              href: `/project/${projectId}/alerts`,
+            },
           ],
         }}
       >
