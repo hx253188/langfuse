@@ -32,6 +32,8 @@ import useSessionStorage from "@/src/components/useSessionStorage";
 import { api } from "@/src/utils/api";
 import { ConnectedLLMApiKeySettingsTable } from "@/src/features/public-api/components/LLMApiKeySettingsTable/ConnectedLLMApiKeySettingsTable";
 import { OrganizationModelsSettings } from "@/src/features/models/components/OrganizationModelsSettings";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 
 type OrganizationSettingsPage = {
   title: string;
@@ -42,6 +44,7 @@ type OrganizationSettingsPage = {
 } & ({ content: React.ReactNode } | { href: string });
 
 export function useOrganizationSettingsPages(): OrganizationSettingsPage[] {
+  const { t } = useTranslation("settings");
   const { organization } = useQueryProjectOrOrganization();
   const showBillingSettings = useHasEntitlement("cloud-billing");
   const hasAdminApiEntitlement = useHasEntitlement("admin-api");
@@ -104,6 +107,7 @@ export function useOrganizationSettingsPages(): OrganizationSettingsPage[] {
     showOrganizationModels: canReadOrganizationModels,
     showFeaturePreviews:
       canUpdateOrganization && organization.id !== env.NEXT_PUBLIC_DEMO_ORG_ID,
+    t,
   });
 }
 
@@ -122,6 +126,7 @@ const getOrganizationSettingsPages = ({
   showOrganizationLlmConnections,
   showOrganizationModels,
   showFeaturePreviews,
+  t,
 }: {
   organization: {
     id: string;
@@ -147,9 +152,10 @@ const getOrganizationSettingsPages = ({
   showOrganizationLlmConnections: boolean;
   showOrganizationModels: boolean;
   showFeaturePreviews: boolean;
+  t: TFunction<"settings">;
 }): OrganizationSettingsPage[] => [
   {
-    title: "General",
+    title: t("General", { defaultValue: "General" }),
     slug: "index",
     section: "Organization",
     cmdKKeywords: ["name", "id", "delete", "sharing", "public"],
@@ -157,10 +163,14 @@ const getOrganizationSettingsPages = ({
       <div className="flex flex-col gap-6">
         <RenameOrganization />
         <div>
-          <Header title="Debug Information" />
+          <Header
+            title={t("Debug Information", {
+              defaultValue: "Debug Information",
+            })}
+          />
           <Card className="mb-4 p-3">
             <JSONView
-              title="Metadata"
+              title={t("Metadata", { defaultValue: "Metadata" })}
               json={{
                 name: organization.name,
                 id: organization.id,
@@ -182,9 +192,13 @@ const getOrganizationSettingsPages = ({
         <SettingsDangerZone
           items={[
             {
-              title: "Delete this organization",
-              description:
-                "Once you delete an organization, there is no going back. Please be certain.",
+              title: t("Delete this organization", {
+                defaultValue: "Delete this organization",
+              }),
+              description: t("deleteOrgDescription", {
+                defaultValue:
+                  "Once you delete an organization, there is no going back. Please be certain.",
+              }),
               button: (
                 <DeleteOrganizationDialogController>
                   {({ disabled, openDialog }) => {
@@ -194,7 +208,9 @@ const getOrganizationSettingsPages = ({
                         disabled={disabled !== undefined}
                         onClick={openDialog}
                       >
-                        Delete Organization
+                        {t("Delete Organization", {
+                          defaultValue: "Delete Organization",
+                        })}
                       </Button>
                     );
                     if (!disabled) return button;
@@ -214,7 +230,7 @@ const getOrganizationSettingsPages = ({
     show: showGeneralSettings,
   },
   {
-    title: "Feature Previews",
+    title: t("Feature Previews", { defaultValue: "Feature Previews" }),
     slug: "feature-previews",
     section: "Organization",
     cmdKKeywords: ["feature", "preview", "flags", "beta"],
@@ -222,7 +238,7 @@ const getOrganizationSettingsPages = ({
     show: showFeaturePreviews,
   },
   {
-    title: "API Keys",
+    title: t("API Keys", { defaultValue: "API Keys" }),
     slug: "api-keys",
     section: "Organization",
     content: (
@@ -233,7 +249,7 @@ const getOrganizationSettingsPages = ({
     show: showOrgApiKeySettings,
   },
   {
-    title: "LLM Connections",
+    title: t("LLM Connections", { defaultValue: "LLM Connections" }),
     slug: "llm-connections",
     section: "Organization",
     cmdKKeywords: ["llm", "models", "providers", "credentials"],
@@ -266,7 +282,7 @@ const getOrganizationSettingsPages = ({
     show: showOrganizationLlmConnections,
   },
   {
-    title: "Models",
+    title: t("Models", { defaultValue: "Models" }),
     slug: "models",
     section: "Organization",
     cmdKKeywords: ["models", "pricing", "prices", "tokenizer"],
@@ -274,7 +290,7 @@ const getOrganizationSettingsPages = ({
     show: showOrganizationModels,
   },
   {
-    title: "Members",
+    title: t("Members", { defaultValue: "Members" }),
     slug: "members",
     section: "Organization",
     cmdKKeywords: ["invite", "user", "rbac"],
@@ -282,7 +298,7 @@ const getOrganizationSettingsPages = ({
     show: showMembers,
   },
   {
-    title: "Groups",
+    title: t("Groups", { defaultValue: "Groups" }),
     slug: "groups",
     section: "Organization",
     cmdKKeywords: ["scim", "groups", "okta", "entra", "azure", "idp"],
@@ -290,7 +306,7 @@ const getOrganizationSettingsPages = ({
     show: showGroups,
   },
   {
-    title: "Audit Logs",
+    title: t("Audit Logs", { defaultValue: "Audit Logs" }),
     slug: "audit-logs",
     section: "Organization",
     cmdKKeywords: ["audit", "logs", "history", "changes"],
@@ -298,7 +314,7 @@ const getOrganizationSettingsPages = ({
     show: showAuditLogs,
   },
   {
-    title: "Usage",
+    title: t("Usage", { defaultValue: "Usage" }),
     slug: "usage",
     section: "Organization",
     cmdKKeywords: ["usage", "units", "traces", "observations", "scores"],
@@ -311,7 +327,7 @@ const getOrganizationSettingsPages = ({
     show: showUsageSettings,
   },
   {
-    title: "Billing",
+    title: t("Billing", { defaultValue: "Billing" }),
     slug: "billing",
     section: "Organization",
     cmdKKeywords: ["payment", "subscription", "plan", "invoice"],
@@ -319,7 +335,7 @@ const getOrganizationSettingsPages = ({
     show: showBillingSettings,
   },
   {
-    title: "SSO",
+    title: t("SSO", { defaultValue: "SSO" }),
     slug: "sso",
     section: "Organization",
     cmdKKeywords: [
@@ -338,14 +354,14 @@ const getOrganizationSettingsPages = ({
     show: showSsoSettings,
   },
   {
-    title: "Projects",
+    title: t("Projects", { defaultValue: "Projects" }),
     slug: "projects",
     section: "Organization",
     href: `/organization/${organization.id}`,
     show: showProjects,
   },
   {
-    title: "V4 migration",
+    title: t("V4 migration", { defaultValue: "V4 migration" }),
     slug: "v4-migration",
     section: "Organization",
     href: "/v4-migration",
@@ -354,6 +370,7 @@ const getOrganizationSettingsPages = ({
 ];
 
 function OrganizationMembersSettings({ orgId }: { orgId: string }) {
+  const { t } = useTranslation("settings");
   const [invitesPagination, setInvitesPagination] = useSessionStorage(
     `orgInvites_${orgId}_pagination`,
     { pageIndex: 0, pageSize: 10 },
@@ -376,7 +393,11 @@ function OrganizationMembersSettings({ orgId }: { orgId: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Header title="Organization Members" />
+        <Header
+          title={t("Organization Members", {
+            defaultValue: "Organization Members",
+          })}
+        />
         <ConnectedMembersSettingsTable orgId={orgId} />
       </div>
       {hasViewAccess && (
@@ -385,7 +406,11 @@ function OrganizationMembersSettings({ orgId }: { orgId: string }) {
             membershipInvites.data?.totalCount === 0 ? "hidden" : undefined
           }
         >
-          <Header title="Membership Invites" />
+          <Header
+            title={t("Membership Invites", {
+              defaultValue: "Membership Invites",
+            })}
+          />
           <ConnectedMembershipInvitesSettingsTable
             orgId={orgId}
             query={membershipInvites}

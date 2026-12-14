@@ -33,6 +33,8 @@ import { showSuccessToast } from "@/src/features/notifications/showSuccessToast"
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 
 const displayNameSchema = z.object({
   name: StringNoHTML.min(1, "Name cannot be empty").max(
@@ -42,6 +44,7 @@ const displayNameSchema = z.object({
 });
 
 function UpdateDisplayName() {
+  const { t } = useTranslation("settings");
   const { data: session, update: updateSession } = useSession();
   const utils = api.useUtils();
 
@@ -72,20 +75,23 @@ function UpdateDisplayName() {
 
   return (
     <div>
-      <Header title="Display Name" />
+      <Header title={t("Display Name", { defaultValue: "Display Name" })} />
       <Card className="p-3">
         {form.getValues().name !== "" ? (
           <p className="text-primary mb-4 text-sm">
-            Your display name will be updated from &quot;
-            {session?.user?.name ?? ""}
-            &quot; to &quot;
-            <b>{form.watch().name}</b>&quot;.
+            {t("displayNamePreview", {
+              defaultValue:
+                'Your display name will be updated from "{{current}}" to "{{next}}".',
+              current: session?.user?.name ?? "",
+              next: form.watch().name,
+            })}
           </p>
         ) : (
           <p className="text-primary mb-4 text-sm">
-            Your display name is currently &quot;
-            <b>{session?.user?.name ?? ""}</b>
-            &quot;.
+            {t("displayNameCurrent", {
+              defaultValue: 'Your display name is currently "{{name}}".',
+              name: session?.user?.name ?? "",
+            })}
           </p>
         )}
         <Form {...form}>
@@ -113,7 +119,7 @@ function UpdateDisplayName() {
               disabled={form.getValues().name === ""}
               className="mt-4"
             >
-              Save
+              {t("Save", { defaultValue: "Save" })}
             </Button>
           </form>
         </Form>
@@ -123,6 +129,7 @@ function UpdateDisplayName() {
 }
 
 function DeleteAccountButton() {
+  const { t } = useTranslation("settings");
   const { data: session } = useSession();
   const userEmail = session?.user?.email ?? "";
 
@@ -169,19 +176,23 @@ function DeleteAccountButton() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="destructive-secondary">Delete Account</Button>
+        <Button variant="destructive-secondary">
+          {t("Delete Account", { defaultValue: "Delete Account" })}
+        </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">
-            Delete Account
+            {t("Delete Account", { defaultValue: "Delete Account" })}
           </DialogTitle>
           <DialogDescription>
             {!canDelete && blockingOrganizations.length > 0 ? (
               <div>
                 <p className="mb-2">
-                  You cannot delete your account because you are the last owner
-                  of the following organization(s):
+                  {t("cannotDeleteLastOwner", {
+                    defaultValue:
+                      "You cannot delete your account because you are the last owner of the following organization(s):",
+                  })}
                 </p>
                 <ul className="list-inside list-disc space-y-1">
                   {blockingOrganizations.map((org) => (
@@ -196,12 +207,18 @@ function DeleteAccountButton() {
                   ))}
                 </ul>
                 <p className="mt-2">
-                  Please add another owner or delete these organizations before
-                  deleting your account.
+                  {t("addAnotherOwnerFirst", {
+                    defaultValue:
+                      "Please add another owner or delete these organizations before deleting your account.",
+                  })}
                 </p>
               </div>
             ) : (
-              `To confirm, type your email address "${userEmail}" in the input box`
+              t("confirmTypeEmail", {
+                defaultValue:
+                  'To confirm, type your email address "{{email}}" in the input box',
+                email: userEmail,
+              })
             )}
           </DialogDescription>
         </DialogHeader>
@@ -242,6 +259,7 @@ function DeleteAccountButton() {
 }
 
 function SignOutAllSessionsButton() {
+  const { t } = useTranslation("settings");
   const signOutAllSessions = api.userAccount.signOutAllSessions.useMutation();
 
   const onConfirm = async () => {
@@ -273,16 +291,25 @@ function SignOutAllSessionsButton() {
 
   return (
     <ConfirmationDialogController
-      title="Sign Out of All Sessions"
-      text="This will sign you out on this device and every other device where you are currently signed in. You will need to sign in again."
-      confirmLabel="Sign Out of All Sessions"
+      title={t("Sign Out of All Sessions", {
+        defaultValue: "Sign Out of All Sessions",
+      })}
+      text={t("signOutAllSessionsDialogText", {
+        defaultValue:
+          "This will sign you out on this device and every other device where you are currently signed in. You will need to sign in again.",
+      })}
+      confirmLabel={t("Sign Out of All Sessions", {
+        defaultValue: "Sign Out of All Sessions",
+      })}
       variant="destructive"
       loading={signOutAllSessions.isPending}
       onConfirm={onConfirm}
     >
       {({ openDialog }) => (
         <Button variant="destructive-secondary" onClick={openDialog}>
-          Sign Out of All Sessions
+          {t("Sign Out of All Sessions", {
+            defaultValue: "Sign Out of All Sessions",
+          })}
         </Button>
       )}
     </ConfirmationDialogController>
@@ -297,19 +324,22 @@ type AccountSettingsPage = {
 } & ({ content: React.ReactNode } | { href: string });
 
 export function useAccountSettingsPages(): AccountSettingsPage[] {
+  const { t } = useTranslation("settings");
   const { data: session } = useSession();
   const userEmail = session?.user?.email ?? "";
 
-  return getAccountSettingsPages({ userEmail });
+  return getAccountSettingsPages({ userEmail, t });
 }
 
 const getAccountSettingsPages = ({
   userEmail,
+  t,
 }: {
   userEmail: string;
+  t: TFunction<"settings">;
 }): AccountSettingsPage[] => [
   {
-    title: "General",
+    title: t("General", { defaultValue: "General" }),
     slug: "index",
     cmdKKeywords: [
       "account",
@@ -325,38 +355,53 @@ const getAccountSettingsPages = ({
     content: (
       <div className="flex flex-col gap-6">
         <div>
-          <Header title="Email" />
+          <Header title={t("Email", { defaultValue: "Email" })} />
           <Card className="p-3">
             <p className="text-primary text-sm">
-              Your email address: <b>{userEmail}</b>
+              {t("yourEmailAddress", {
+                defaultValue: "Your email address:",
+              })}{" "}
+              <b>{userEmail}</b>
             </p>
           </Card>
         </div>
         <UpdateDisplayName />
         <div>
-          <Header title="Password" />
+          <Header title={t("Password", { defaultValue: "Password" })} />
           <Card className="p-3">
             <p className="text-primary mb-4 text-sm">
-              To change your password, we will email a one-time code to your
-              address. Enter the code together with your new password.
+              {t("passwordDescription", {
+                defaultValue:
+                  "To change your password, we will email a one-time code to your address. Enter the code together with your new password.",
+              })}
             </p>
             <Button asChild variant="secondary">
-              <Link href="/auth/reset-password">Change Password</Link>
+              <Link href="/auth/reset-password">
+                {t("Change Password", { defaultValue: "Change Password" })}
+              </Link>
             </Button>
           </Card>
         </div>
         <SettingsDangerZone
           items={[
             {
-              title: "Sign out of all sessions",
-              description:
-                "Invalidate every active session for your account, including this device. You will need to sign in again.",
+              title: t("Sign out of all sessions", {
+                defaultValue: "Sign out of all sessions",
+              }),
+              description: t("signOutAllSessionsDescription", {
+                defaultValue:
+                  "Invalidate every active session for your account, including this device. You will need to sign in again.",
+              }),
               button: <SignOutAllSessionsButton />,
             },
             {
-              title: "Delete your account",
-              description:
-                "You can delete your account if you are not the last owner of any organization. If you are the last owner, please add another owner or delete the organization and all projects first.",
+              title: t("Delete your account", {
+                defaultValue: "Delete your account",
+              }),
+              description: t("deleteAccountDescription", {
+                defaultValue:
+                  "You can delete your account if you are not the last owner of any organization. If you are the last owner, please add another owner or delete the organization and all projects first.",
+              }),
               button: <DeleteAccountButton />,
             },
           ]}

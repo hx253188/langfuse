@@ -23,8 +23,10 @@ import { api } from "@/src/utils/api";
 import { OrganizationUsageBreakdown } from "@/src/features/organization-usage/components/OrganizationUsageBreakdown";
 import { MAX_EVENTS_FREE_PLAN } from "@/src/ee/features/billing/constants";
 import { ENTERPRISE_TRIAL_UNIT_LIMIT } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 
 export const BillingSettings = () => {
+  const { t } = useTranslation("settings");
   const router = useRouter();
   const orgId = router.query.organizationId as string | undefined;
   const hasAccess = useHasOrganizationAccess({
@@ -91,7 +93,9 @@ export const BillingSettings = () => {
         />
       ) : null}
 
-      <Header title="Usage & Billing" />
+      <Header
+        title={t("Usage & Billing", { defaultValue: "Usage & Billing" })}
+      />
       <div className="space-y-6">
         {chbCheckoutActivation && (
           <ChbCheckoutActivationBanner activation={chbCheckoutActivation} />

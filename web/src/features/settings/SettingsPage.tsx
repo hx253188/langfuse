@@ -12,6 +12,7 @@ import { useAccountSettingsPages } from "@/src/features/account/AccountSettingsP
 import { useQueryOrganization } from "@/src/features/organizations/hooks";
 import { useOrganizationSettingsPages } from "@/src/features/organizations/OrganizationSettingsPage";
 import { accountSettingsPath } from "@/src/features/settings/accountSettingsPath";
+import { useTranslation } from "react-i18next";
 
 type SettingsScope = "account" | "organization";
 
@@ -25,6 +26,7 @@ const ACCOUNT_SECTION = "Account Settings";
 const ORGANIZATION_SECTION = "Organization";
 
 export function SettingsPage({ scope }: SettingsPageProps) {
+  const { t } = useTranslation("settings");
   const router = useRouter();
   const organization = useQueryOrganization();
   const accountPages = useAccountSettingsPages();
@@ -35,6 +37,9 @@ export function SettingsPage({ scope }: SettingsPageProps) {
     organizationId: organization?.id,
     accountPages,
     organizationPages,
+    accountSection: t("Account Settings", {
+      defaultValue: "Account Settings",
+    }),
   });
 
   const activeSlug =
@@ -42,7 +47,9 @@ export function SettingsPage({ scope }: SettingsPageProps) {
 
   if (scope === "organization" && !organization) {
     return (
-      <ContainerPage headerProps={{ title: "Settings" }}>
+      <ContainerPage
+        headerProps={{ title: t("Settings", { defaultValue: "Settings" }) }}
+      >
         <div className="flex h-3/4 min-h-36 w-full items-center justify-center rounded-md">
           <div className="bg-skeleton h-full w-full rounded-md" />
         </div>
@@ -51,7 +58,9 @@ export function SettingsPage({ scope }: SettingsPageProps) {
   }
 
   return (
-    <ContainerPage headerProps={{ title: "Settings" }}>
+    <ContainerPage
+      headerProps={{ title: t("Settings", { defaultValue: "Settings" }) }}
+    >
       <PagedSettingsContainer
         activeSlug={activeSlug}
         pages={pages}
@@ -63,6 +72,7 @@ export function SettingsPage({ scope }: SettingsPageProps) {
 
 /** Labels the org section; offers an org picker only when no org is in context */
 function OrganizationSectionHeader() {
+  const { t } = useTranslation("settings");
   const session = useSession();
   const organization = useQueryOrganization();
   const organizations = session.data?.user?.organizations;
@@ -70,7 +80,7 @@ function OrganizationSectionHeader() {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-foreground flex h-8 items-center px-2 text-xs font-bold">
-        Org Settings
+        {t("Org Settings", { defaultValue: "Org Settings" })}
       </span>
       {organization ? null : (
         <OrganizationDropdownMenu
@@ -86,7 +96,11 @@ function OrganizationSectionHeader() {
               className="border-border bg-background text-foreground hover:bg-muted flex h-8 w-full items-center justify-between gap-1 rounded-md border px-2 text-sm whitespace-nowrap"
               {...getTriggerProps()}
             >
-              <span>Select organization</span>
+              <span>
+                {t("Select organization", {
+                  defaultValue: "Select organization",
+                })}
+              </span>
               <DropdownIndicator size="sm" nudge />
             </button>
           )}
@@ -110,19 +124,21 @@ export function buildSettingsPages({
   organizationId,
   accountPages,
   organizationPages,
+  accountSection = ACCOUNT_SECTION,
 }: {
   scope: SettingsScope;
   organizationId: string | undefined;
   accountPages: SettingsPageEntry[];
   organizationPages: SettingsPageEntry[];
+  accountSection?: string;
 }): SettingsPageEntry[] {
   const account = accountPages.map((page): SettingsPageEntry => {
-    const base = { ...page, section: ACCOUNT_SECTION };
+    const base = { ...page, section: accountSection };
     if (scope === "account" || !("content" in page)) return base;
     return {
       title: page.title,
       slug: page.slug,
-      section: ACCOUNT_SECTION,
+      section: accountSection,
       show: page.show,
       href: accountSettingsPath(organizationId),
       internal: true,

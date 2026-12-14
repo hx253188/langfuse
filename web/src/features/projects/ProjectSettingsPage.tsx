@@ -48,6 +48,8 @@ import { useExternalMediaStorage } from "@/src/ee/features/external-media-storag
 import { ExternalMediaStorageIntegrationCard } from "@/src/ee/features/external-media-storage/components/ExternalMediaStorageIntegrationCard/ExternalMediaStorageIntegrationCard";
 import { useSlackIntegration } from "@/src/features/slack/hooks/useSlackIntegration";
 import { ProjectGroupsSettings } from "@/src/features/groups/components/ProjectGroupsSettings";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 
 type ProjectSettingsPageEntry = {
   title: string;
@@ -57,6 +59,7 @@ type ProjectSettingsPageEntry = {
 } & ({ content: React.ReactNode } | { href: string });
 
 export function useProjectSettingsPages(): ProjectSettingsPageEntry[] {
+  const { t } = useTranslation("settings");
   const router = useRouter();
   const { project, organization } = useQueryProject();
   const showBillingSettings = useHasEntitlement("cloud-billing");
@@ -93,6 +96,7 @@ export function useProjectSettingsPages(): ProjectSettingsPageEntry[] {
     showScoreConfigSettings,
     showV4Migration,
     showGroups,
+    t,
   });
 }
 
@@ -107,6 +111,7 @@ const getProjectSettingsPages = ({
   showScoreConfigSettings,
   showV4Migration,
   showGroups,
+  t,
 }: {
   project: { id: string; name: string; metadata: Record<string, unknown> };
   organization: { id: string; name: string; metadata: Record<string, unknown> };
@@ -118,9 +123,10 @@ const getProjectSettingsPages = ({
   showScoreConfigSettings: boolean;
   showV4Migration: boolean;
   showGroups: boolean;
+  t: TFunction<"settings">;
 }): ProjectSettingsPageEntry[] => [
   {
-    title: "General",
+    title: t("General", { defaultValue: "General" }),
     slug: "index",
     cmdKKeywords: ["name", "id", "delete", "transfer", "ownership"],
     content: (
@@ -199,7 +205,7 @@ const getProjectSettingsPages = ({
     ),
   },
   {
-    title: "API Keys",
+    title: t("API Keys", { defaultValue: "API Keys" }),
     slug: "api-keys",
     cmdKKeywords: ["auth", "public key", "secret key"],
     content: (
@@ -209,7 +215,7 @@ const getProjectSettingsPages = ({
     ),
   },
   {
-    title: "MCP & CLI",
+    title: t("MCP & CLI", { defaultValue: "MCP & CLI" }),
     slug: "developer-tools",
     cmdKKeywords: [
       "mcp",
@@ -224,7 +230,7 @@ const getProjectSettingsPages = ({
     content: <DeveloperToolsSettings projectId={project.id} />,
   },
   {
-    title: "LLM Connections",
+    title: t("LLM Connections", { defaultValue: "LLM Connections" }),
     slug: "llm-connections",
     cmdKKeywords: [
       "llm",
@@ -250,27 +256,27 @@ const getProjectSettingsPages = ({
     show: showLLMConnectionsSettings,
   },
   {
-    title: "Model Definitions",
+    title: t("Model Definitions", { defaultValue: "Model Definitions" }),
     slug: "models",
     cmdKKeywords: ["cost", "token"],
     content: <ModelsSettings projectId={project.id} />,
   },
   {
-    title: "Protected Labels",
+    title: t("Protected Labels", { defaultValue: "Protected Labels" }),
     slug: "protected-prompt-labels",
     cmdKKeywords: ["prompt", "skill", "label", "protect", "lock"],
     content: <ProtectedLabelsSettings projectId={project.id} />,
     show: showProtectedLabelsSettings,
   },
   {
-    title: "Scores Configs",
+    title: t("Scores Configs", { defaultValue: "Scores Configs" }),
     slug: "scores",
     cmdKKeywords: ["config"],
     content: <ScoreConfigSettings projectId={project.id} />,
     show: showScoreConfigSettings,
   },
   {
-    title: "Members",
+    title: t("Members", { defaultValue: "Members" }),
     slug: "members",
     cmdKKeywords: ["invite", "user"],
     content: (
@@ -281,38 +287,38 @@ const getProjectSettingsPages = ({
     ),
   },
   {
-    title: "Groups",
+    title: t("Groups", { defaultValue: "Groups" }),
     slug: "groups",
     cmdKKeywords: ["scim", "groups", "okta", "entra", "idp"],
     content: <ProjectGroupsSettings projectId={project.id} />,
     show: showGroups,
   },
   {
-    title: "Integrations",
+    title: t("Integrations", { defaultValue: "Integrations" }),
     slug: "integrations",
     cmdKKeywords: ["posthog", "mixpanel", "analytics", "callback", "webhook"],
     content: <Integrations projectId={project.id} />,
   },
   {
-    title: "Exports",
+    title: t("Exports", { defaultValue: "Exports" }),
     slug: "exports",
     cmdKKeywords: ["csv", "download", "json", "batch"],
     content: <BatchExportsSettingsPage projectId={project.id} />,
   },
   {
-    title: "Batch Actions",
+    title: t("Batch Actions", { defaultValue: "Batch Actions" }),
     slug: "batch-actions",
     cmdKKeywords: ["bulk", "batch", "action", "dataset", "delete"],
     content: <BatchActionsSettingsPage projectId={project.id} />,
   },
   {
-    title: "Audit Logs",
+    title: t("Audit Logs", { defaultValue: "Audit Logs" }),
     slug: "audit-logs",
     cmdKKeywords: ["trail"],
     content: <AuditLogsSettingsPage projectId={project.id} />,
   },
   {
-    title: "Notifications",
+    title: t("Notifications", { defaultValue: "Notifications" }),
     slug: "notifications",
     cmdKKeywords: ["inbox", "email", "mention", "alert", "slack", "webhook"],
     content: (
@@ -325,18 +331,20 @@ const getProjectSettingsPages = ({
     ),
   },
   {
-    title: "Billing",
+    title: t("Billing", { defaultValue: "Billing" }),
     slug: "billing",
     href: `/organization/${organization.id}/settings/billing`,
     show: showBillingSettings,
   },
   {
-    title: "Organization Settings",
+    title: t("Organization Settings", {
+      defaultValue: "Organization Settings",
+    }),
     slug: "organization",
     href: `/organization/${organization.id}/settings`,
   },
   {
-    title: "V4 migration",
+    title: t("V4 migration", { defaultValue: "V4 migration" }),
     slug: "v4-migration",
     href: "/v4-migration",
     show: showV4Migration,
@@ -344,6 +352,7 @@ const getProjectSettingsPages = ({
 ];
 
 export default function ProjectSettingsPage() {
+  const { t } = useTranslation("settings");
   const { project, organization } = useQueryProject();
   const router = useRouter();
   const pages = useProjectSettingsPages();
@@ -352,7 +361,7 @@ export default function ProjectSettingsPage() {
     return (
       <ContainerPage
         headerProps={{
-          title: "Project Settings",
+          title: t("Project Settings", { defaultValue: "Project Settings" }),
         }}
       >
         <div className="flex h-3/4 min-h-36 w-full items-center justify-center rounded-md">
@@ -365,7 +374,7 @@ export default function ProjectSettingsPage() {
   return (
     <ContainerPage
       headerProps={{
-        title: "Project Settings",
+        title: t("Project Settings", { defaultValue: "Project Settings" }),
       }}
     >
       <PagedSettingsContainer
@@ -383,6 +392,7 @@ function ProjectMembersSettings({
   orgId: string;
   project: { id: string; name: string };
 }) {
+  const { t } = useTranslation("settings");
   const [invitesPagination, setInvitesPagination] = useSessionStorage(
     `projectInvites_${project.id}_pagination`,
     { pageIndex: 0, pageSize: 10 },
@@ -411,7 +421,9 @@ function ProjectMembersSettings({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Header title="Project Members" />
+        <Header
+          title={t("Project Members", { defaultValue: "Project Members" })}
+        />
         <ConnectedMembersSettingsTable orgId={orgId} project={project} />
       </div>
       {hasProjectViewAccess && (
@@ -420,7 +432,11 @@ function ProjectMembersSettings({
             membershipInvites.data?.totalCount === 0 ? "hidden" : undefined
           }
         >
-          <Header title="Membership Invites" />
+          <Header
+            title={t("Membership Invites", {
+              defaultValue: "Membership Invites",
+            })}
+          />
           <ConnectedMembershipInvitesSettingsTable
             orgId={orgId}
             projectId={project.id}

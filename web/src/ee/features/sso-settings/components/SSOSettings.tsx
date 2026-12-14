@@ -4,8 +4,10 @@ import { useHasEntitlement } from "@/src/features/entitlements/hooks";
 import { useHasOrganizationAccess } from "@/src/features/rbac/utils/checkOrganizationAccess";
 import { VerifiedDomainsSettings } from "@/src/ee/features/verified-domains/components/VerifiedDomainsSettings";
 import { ConnectedSsoConfigsTable } from "./SsoConfigsTable/ConnectedSsoConfigsTable";
+import { useTranslation } from "react-i18next";
 
 export const SSOSettings = ({ orgId }: { orgId: string }) => {
+  const { t } = useTranslation("settings");
   const hasEntitlement = useHasEntitlement("cloud-multi-tenant-sso");
   const hasAccess = useHasOrganizationAccess({
     organizationId: orgId,
@@ -14,10 +16,14 @@ export const SSOSettings = ({ orgId }: { orgId: string }) => {
 
   const heading = (
     <>
-      <Header title="SSO Configuration" />
+      <Header
+        title={t("SSO Configuration", { defaultValue: "SSO Configuration" })}
+      />
       <p className="text-muted-foreground mb-4 text-sm">
-        Configure Single Sign-On per verified domain. Once active, every user
-        signing in with that domain is redirected to your identity provider.
+        {t("ssoDescription", {
+          defaultValue:
+            "Configure Single Sign-On per verified domain. Once active, every user signing in with that domain is redirected to your identity provider.",
+        })}
       </p>
     </>
   );
