@@ -1,5 +1,6 @@
 import { useRouter } from "next/router";
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
@@ -17,6 +18,7 @@ export function DuplicateDatasetDialogController({
   datasetId: string;
   projectId: string;
 }) {
+  const { t } = useTranslation("datasets");
   const router = useRouter();
   const hasAccess = useHasProjectAccess({
     projectId,
@@ -26,13 +28,22 @@ export function DuplicateDatasetDialogController({
 
   const disabled = hasAccess
     ? undefined
-    : { reason: "You don't have permission to duplicate this dataset." };
+    : {
+        reason: t("duplicate.noPermission", {
+          defaultValue: "You don't have permission to duplicate this dataset.",
+        }),
+      };
 
   return (
     <ConfirmationDialogController
-      title="Duplicate dataset?"
-      text="This creates a copy of the dataset and all of its items."
-      confirmLabel="Duplicate dataset"
+      title={t("duplicate.title", { defaultValue: "Duplicate dataset?" })}
+      text={t("duplicate.text", {
+        defaultValue:
+          "This creates a copy of the dataset and all of its items.",
+      })}
+      confirmLabel={t("duplicate.confirm", {
+        defaultValue: "Duplicate dataset",
+      })}
       variant="default"
       disabled={!hasAccess}
       loading={duplicateDataset.isPending}

@@ -50,6 +50,7 @@ import { TableActionMenu } from "@/src/features/table/components/TableActionMenu
 import type { TableAction } from "@/src/features/table/types";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { Pen, Trash } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 type DatasetTableRow = {
   id: string;
@@ -115,6 +116,7 @@ function DatasetsMultiSelectActionMenu({
   searchQuery: string | null;
   store: DatasetsTableStore;
 }) {
+  const { t } = useTranslation("datasets");
   const selectAll = useStore(store, (state) => state.selectAll);
   const selectedCount = useStore(
     store,
@@ -134,9 +136,11 @@ function DatasetsMultiSelectActionMenu({
     onSuccess: () => {
       showSuccessToast({
         operation: "dataset.bulk_delete",
-        title: "Datasets deleted",
-        description:
-          "Selected datasets will be deleted. Associated run items and media links are cleaned up asynchronously.",
+        title: t("table.bulkDeleteTitle", { defaultValue: "Datasets deleted" }),
+        description: t("table.bulkDeleteDescription", {
+          defaultValue:
+            "Selected datasets will be deleted. Associated run items and media links are cleaned up asynchronously.",
+        }),
       });
     },
     onSettled: () => {
@@ -150,9 +154,11 @@ function DatasetsMultiSelectActionMenu({
     {
       id: ActionId.DatasetDelete,
       type: BatchActionType.Delete,
-      label: "Delete",
-      description:
-        "This action cannot be undone. Selected folders delete all datasets contained in them.",
+      label: t("table.delete", { defaultValue: "Delete" }),
+      description: t("table.deleteDescription", {
+        defaultValue:
+          "This action cannot be undone. Selected folders delete all datasets contained in them.",
+      }),
       accessCheck: {
         scope: "datasets:CUD",
       },
@@ -272,6 +278,7 @@ function DatasetsTableToolbar({
 }
 
 export function DatasetsTable(props: { projectId: string }) {
+  const { t } = useTranslation("datasets");
   const { setDetailPageList } = useDetailPageLists();
   const [rowHeight, setRowHeight, rowHeights] = useRowHeightLocalStorage(
     "datasets",
@@ -473,7 +480,7 @@ export function DatasetsTable(props: { projectId: string }) {
               {({ disabled, openDialog }) => (
                 <IconOnlyButton
                   icon={<Pen size="base" />}
-                  label="Edit"
+                  label={t("table.edit", { defaultValue: "Edit" })}
                   aria-label="edit"
                   disabledReason={disabled?.reason}
                   variant="ghost"
@@ -494,7 +501,7 @@ export function DatasetsTable(props: { projectId: string }) {
               {({ disabled, openDialog }) => (
                 <IconOnlyButton
                   icon={<Trash size="base" />}
-                  label="Delete"
+                  label={t("table.deleteRow", { defaultValue: "Delete" })}
                   aria-label="delete"
                   disabledReason={disabled?.reason}
                   variant="ghost"

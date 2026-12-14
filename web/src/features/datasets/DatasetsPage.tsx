@@ -12,7 +12,8 @@ import { LockIcon, PlusIcon } from "@langfuse/icons";
 import { useQueryParam, StringParam } from "use-query-params";
 
 export default function DatasetsPage() {
-  const { t } = useTranslation("nav");
+  const { t: tNav } = useTranslation("nav");
+  const { t } = useTranslation("datasets");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const [currentFolderPath] = useQueryParam("folder", StringParam);
@@ -36,7 +37,7 @@ export default function DatasetsPage() {
     return (
       <Page
         headerProps={{
-          title: t("nav:Datasets", { defaultValue: "Datasets" }),
+          title: tNav("nav:Datasets", { defaultValue: "Datasets" }),
           help: {
             description:
               "Datasets in Langfuse are a collection of inputs (and expected outputs) of an LLM application. They are used to benchmark new releases before deployment to production. See docs to learn more.",
@@ -53,7 +54,7 @@ export default function DatasetsPage() {
   return (
     <Page
       headerProps={{
-        title: t("nav:Datasets", { defaultValue: "Datasets" }),
+        title: tNav("nav:Datasets", { defaultValue: "Datasets" }),
         help: {
           description:
             "Datasets in Langfuse are a collection of inputs (and expected outputs) of an LLM application. They are used to benchmark new releases before deployment to production. See docs to learn more.",
@@ -76,7 +77,7 @@ export default function DatasetsPage() {
                   onClick={openDialog}
                   variant="default"
                   icon={disabled === undefined ? PlusIcon : LockIcon}
-                  text="New dataset"
+                  text={t("newDataset", { defaultValue: "New dataset" })}
                 />
               </DialogTrigger>
             )}

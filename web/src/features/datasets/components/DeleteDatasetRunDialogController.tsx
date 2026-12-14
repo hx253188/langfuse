@@ -3,6 +3,7 @@ import { ConfirmationDialogController } from "@/src/components/design-system/Con
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { api } from "@/src/utils/api";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import type * as React from "react";
 
 export const DeleteDatasetRunDialogController = ({
@@ -21,6 +22,7 @@ export const DeleteDatasetRunDialogController = ({
     openDialog: () => void;
   }) => React.ReactNode;
 }) => {
+  const { t } = useTranslation("datasets");
   const capture = usePostHogClientCapture();
   const hasAccess = useHasProjectAccess({
     projectId: projectId,
@@ -36,9 +38,14 @@ export const DeleteDatasetRunDialogController = ({
 
   return (
     <ConfirmationDialogController
-      title="Please confirm"
-      text="This action cannot be undone. Traces linked to this run must be deleted manually."
-      confirmLabel="Delete Dataset Run"
+      title={t("runs.deleteRunTitle", { defaultValue: "Please confirm" })}
+      text={t("runs.deleteRunText", {
+        defaultValue:
+          "This action cannot be undone. Traces linked to this run must be deleted manually.",
+      })}
+      confirmLabel={t("runs.deleteRunConfirm", {
+        defaultValue: "Delete Dataset Run",
+      })}
       variant="destructive"
       disabled={!hasAccess}
       loading={mutDelete.isPending}

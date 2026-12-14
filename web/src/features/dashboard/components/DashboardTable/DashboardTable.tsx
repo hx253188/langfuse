@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Edit, Trash2 } from "@langfuse/icons";
 
 import {
@@ -43,6 +44,7 @@ export function DashboardTable({
   onEdit: (dashboard: DashboardTableRow) => void;
   projectId: string;
 }) {
+  const { t } = useTranslation("dashboards");
   const columns = useMemo<LangfuseColumnDef<DashboardTableRow>[]>(
     () => [
       createLinkTableColumn<DashboardTableRow>({
@@ -103,21 +105,29 @@ export function DashboardTable({
       {
         id: "edit",
         type: "item",
-        title: "Edit",
+        title: t("actions.edit", { defaultValue: "Edit" }),
         icon: Edit,
         disabled: hasAccess
           ? undefined
-          : { reason: "You do not have permission to edit dashboards" },
+          : {
+              reason: t("actions.editNoPermission", {
+                defaultValue: "You do not have permission to edit dashboards",
+              }),
+            },
         onClick: () => onEdit(dashboard),
       },
       {
         id: "clone",
         type: "item",
-        title: "Clone",
+        title: t("actions.clone", { defaultValue: "Clone" }),
         icon: Copy,
         disabled: hasAccess
           ? undefined
-          : { reason: "You do not have permission to clone dashboards" },
+          : {
+              reason: t("actions.cloneNoPermission", {
+                defaultValue: "You do not have permission to clone dashboards",
+              }),
+            },
         onClick: () => onClone(dashboard),
       },
       ...(dashboard.owner === "PROJECT"
@@ -126,20 +136,23 @@ export function DashboardTable({
             {
               id: "delete",
               type: "item" as const,
-              title: "Delete",
+              title: t("actions.delete", { defaultValue: "Delete" }),
               icon: Trash2,
               variant: "destructive" as const,
               disabled: hasAccess
                 ? undefined
                 : {
-                    reason: "You do not have permission to delete dashboards",
+                    reason: t("actions.deleteNoPermission", {
+                      defaultValue:
+                        "You do not have permission to delete dashboards",
+                    }),
                   },
               onClick: () => onDelete(dashboard),
             },
           ]
         : []),
     ],
-    [hasAccess, onClone, onDelete, onEdit],
+    [hasAccess, onClone, onDelete, onEdit, t],
   );
 
   return (
@@ -147,6 +160,7 @@ export function DashboardTable({
       tableName="dashboards"
       columns={columns}
       actions={actions}
+      noResultsMessage={t("table.noResults", { defaultValue: "No results." })}
       {...tableProps}
     />
   );

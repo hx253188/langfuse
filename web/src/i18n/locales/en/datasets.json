@@ -1,0 +1,90 @@
+{
+  "newDataset": "New dataset",
+  "onboarding": {
+    "title": "Get Started with Datasets & Experiments",
+    "description": "Datasets in Langfuse are collections of inputs (and expected outputs) for your LLM application. You can run Experiments against these datasets to test new releases before deployment to production.",
+    "continuousTitle": "Continuous improvement",
+    "continuousDescription": "Create datasets from production edge cases to improve your application",
+    "preDeploymentTitle": "Pre-deployment testing",
+    "preDeploymentDescription": "Benchmark new releases before deploying to production",
+    "structuredTitle": "Structured testing",
+    "structuredDescription": "Run experiments on collections of inputs and expected outputs",
+    "customTitle": "Custom workflows",
+    "customDescription": "Build custom workflows around your datasets via the API and SDKs, e.g. for fine-tuning, few-shotting",
+    "createDataset": "Create Dataset",
+    "learnMore": "Learn More"
+  },
+  "create": {
+    "title": "Create new dataset"
+  },
+  "update": {
+    "title": "Update dataset"
+  },
+  "form": {
+    "name": "Name",
+    "descriptionOptional": "Description (optional)",
+    "metadataOptional": "Metadata (optional)",
+    "inputSchema": "Input schema",
+    "expectedOutputSchema": "Expected output schema",
+    "back": "Back",
+    "create": "Create dataset",
+    "update": "Update dataset"
+  },
+  "table": {
+    "delete": "Delete",
+    "deleteDescription": "This action cannot be undone. Selected folders delete all datasets contained in them.",
+    "bulkDeleteTitle": "Datasets deleted",
+    "bulkDeleteDescription": "Selected datasets will be deleted. Associated run items and media links are cleaned up asynchronously.",
+    "edit": "Edit",
+    "deleteRow": "Delete"
+  },
+  "actions": {
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "manageEvaluators": "Manage Evaluators"
+  },
+  "delete": {
+    "title": "Please confirm",
+    "text": "This action cannot be undone and removes all the data associated with this dataset.",
+    "confirm": "Delete dataset"
+  },
+  "duplicate": {
+    "title": "Duplicate dataset?",
+    "text": "This creates a copy of the dataset and all of its items.",
+    "confirm": "Duplicate dataset",
+    "noPermission": "You don't have permission to duplicate this dataset."
+  },
+  "runs": {
+    "confirmTitle": "Please confirm",
+    "deleteSelectedText": "This action cannot be undone and removes all the data associated with {{runCount}} dataset run{{suffix}}.",
+    "deleteExperiments": "Delete Experiments",
+    "compare": "Compare",
+    "delete": "Delete",
+    "actionsSelected": "Actions ({{selectedCount}} selected)",
+    "chartNoData": "No chart data available for the selected runs.",
+    "dropdownActions": "Actions",
+    "deleteRunTitle": "Please confirm",
+    "deleteRunText": "This action cannot be undone. Traces linked to this run must be deleted manually.",
+    "deleteRunConfirm": "Delete Dataset Run"
+  },
+  "experiments": {
+    "runExperiment": "Run experiment",
+    "toastTitle": "Experiment triggered successfully",
+    "toastDescription": "Waiting for experiment to complete...",
+    "viewExperiment": "View experiment",
+    "editEvaluator": "Edit Evaluator",
+    "configureEvaluator": "Configure Evaluator"
+  },
+  "run": {
+    "breadcrumbExperiments": "Experiments",
+    "compare": "Compare",
+    "delete": "Delete",
+    "noDeletePermission": "Missing permission to delete this run",
+    "details": "Experiment run details",
+    "datasetVersion": "Dataset Version",
+    "description": "Description",
+    "metadata": "Metadata",
+    "noDetails": "No description or metadata for this run"
+  }
+}

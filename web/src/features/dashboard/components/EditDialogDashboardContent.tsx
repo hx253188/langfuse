@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import {
   DialogHeader,
@@ -29,6 +30,7 @@ export function EditDialogDashboardContent({
   initialName,
   initialDescription,
 }: EditDialogDashboardContentProps) {
+  const { t } = useTranslation("dashboards");
   const [name, setName] = useState(initialName);
   const [description, setDescription] = useState(initialDescription);
   const utils = api.useUtils();
@@ -40,7 +42,7 @@ export function EditDialogDashboardContent({
     },
     onError: (e) => {
       showErrorToast(
-        "Failed to update dashboard",
+        t("edit.updateFailed", { defaultValue: "Failed to update dashboard" }),
         e.message,
         classifyTrpcToastError(e, "dashboard.update"),
       );
@@ -68,26 +70,36 @@ export function EditDialogDashboardContent({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Edit Dashboard</DialogTitle>
+        <DialogTitle>
+          {t("edit.title", { defaultValue: "Edit Dashboard" })}
+        </DialogTitle>
       </DialogHeader>
       <DialogBody>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">
+              {t("edit.name", { defaultValue: "Name" })}
+            </Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Dashboard name"
+              placeholder={t("edit.namePlaceholder", {
+                defaultValue: "Dashboard name",
+              })}
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">
+              {t("edit.description", { defaultValue: "Description" })}
+            </Label>
             <Textarea
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Dashboard description"
+              placeholder={t("edit.descriptionPlaceholder", {
+                defaultValue: "Dashboard description",
+              })}
               rows={3}
             />
           </div>
@@ -96,14 +108,14 @@ export function EditDialogDashboardContent({
       <DialogFooter>
         <div className="flex gap-2">
           <Button onClick={closeDialog} variant="outline" type="button">
-            Cancel
+            {t("edit.cancel", { defaultValue: "Cancel" })}
           </Button>
           <Button
             onClick={handleSave}
             type="button"
             loading={updateDashboard.isPending}
           >
-            Save Changes
+            {t("edit.save", { defaultValue: "Save Changes" })}
           </Button>
         </div>
       </DialogFooter>

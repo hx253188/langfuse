@@ -23,6 +23,7 @@ import {
 } from "@langfuse/shared";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { useUniqueNameValidation } from "@/src/hooks/useUniqueNameValidation";
 import { DialogBody, DialogFooter } from "@/src/components/ui/dialog";
 import { DatasetSchemaInput } from "./DatasetSchemaInput";
@@ -112,6 +113,7 @@ const formSchema = z.object({
 });
 
 export const DatasetForm = (props: DatasetFormProps) => {
+  const { t } = useTranslation("datasets");
   const [pending, setPending] = useState(false);
   const submissionPending = useRef(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -276,7 +278,9 @@ export const DatasetForm = (props: DatasetFormProps) => {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>
+                    {t("form.name", { defaultValue: "Name" })}
+                  </FormLabel>
                   <FormDescription>
                     Use slashes &apos;/&apos; in dataset names to organize them
                     into <em>folders</em>.
@@ -293,7 +297,11 @@ export const DatasetForm = (props: DatasetFormProps) => {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description (optional)</FormLabel>
+                  <FormLabel>
+                    {t("form.descriptionOptional", {
+                      defaultValue: "Description (optional)",
+                    })}
+                  </FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -306,7 +314,11 @@ export const DatasetForm = (props: DatasetFormProps) => {
               name="metadata"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Metadata (optional)</FormLabel>
+                  <FormLabel>
+                    {t("form.metadataOptional", {
+                      defaultValue: "Metadata (optional)",
+                    })}
+                  </FormLabel>
                   <FormControl>
                     <CodeMirrorEditor
                       mode="json"
@@ -327,7 +339,9 @@ export const DatasetForm = (props: DatasetFormProps) => {
               render={({ field }) => (
                 <DatasetSchemaInput
                   disabled={pending}
-                  label="Input schema"
+                  label={t("form.inputSchema", {
+                    defaultValue: "Input schema",
+                  })}
                   description="Validate dataset item inputs against a JSON Schema. All new and existing items must conform to this schema."
                   value={field.value}
                   onChange={field.onChange}
@@ -341,7 +355,9 @@ export const DatasetForm = (props: DatasetFormProps) => {
               render={({ field }) => (
                 <DatasetSchemaInput
                   disabled={pending}
-                  label="Expected output schema"
+                  label={t("form.expectedOutputSchema", {
+                    defaultValue: "Expected output schema",
+                  })}
                   description="Validate dataset item expected outputs against a JSON Schema. All new and existing items must conform to this schema."
                   value={field.value}
                   onChange={field.onChange}
@@ -370,7 +386,7 @@ export const DatasetForm = (props: DatasetFormProps) => {
         <DialogFooter>
           {props.onCancel && (
             <Button variant="ghost" onClick={props.onCancel} disabled={pending}>
-              Back
+              {t("form.back", { defaultValue: "Back" })}
             </Button>
           )}
           <Button
@@ -378,7 +394,9 @@ export const DatasetForm = (props: DatasetFormProps) => {
             disabled={!!form.formState.errors.name}
             loading={pending}
           >
-            {props.mode === "create" ? "Create dataset" : "Update dataset"}
+            {props.mode === "create"
+              ? t("form.create", { defaultValue: "Create dataset" })
+              : t("form.update", { defaultValue: "Update dataset" })}
           </Button>
         </DialogFooter>
       </form>

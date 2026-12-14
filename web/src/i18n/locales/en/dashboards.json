@@ -1,0 +1,47 @@
+{
+  "newDashboard": "New dashboard",
+  "dialog": {
+    "title": "New dashboard",
+    "startFromTemplate": "Start from a template",
+    "startFromScratch": "Start from scratch",
+    "blankDashboard": "Blank dashboard",
+    "cancel": "Cancel",
+    "deleteDashboard": "Delete dashboard",
+    "deleteDashboardText": "This action cannot be undone. It permanently deletes this dashboard.",
+    "deleteDashboardConfirm": "Delete dashboard"
+  },
+  "actions": {
+    "edit": "Edit",
+    "clone": "Clone",
+    "delete": "Delete",
+    "editNoPermission": "You do not have permission to edit dashboards",
+    "cloneNoPermission": "You do not have permission to clone dashboards",
+    "deleteNoPermission": "You do not have permission to delete dashboards"
+  },
+  "toast": {
+    "cloned": "Dashboard cloned",
+    "cloneDescription": "The dashboard has been cloned successfully",
+    "cloneFailed": "Failed to clone dashboard",
+    "deleted": "Dashboard deleted",
+    "deleteDescription": "The dashboard has been deleted successfully",
+    "deleteFailed": "Failed to delete dashboard"
+  },
+  "edit": {
+    "title": "Edit Dashboard",
+    "updateFailed": "Failed to update dashboard",
+    "name": "Name",
+    "namePlaceholder": "Dashboard name",
+    "description": "Description",
+    "descriptionPlaceholder": "Dashboard description",
+    "cancel": "Cancel",
+    "save": "Save Changes"
+  },
+  "clone": {
+    "title": "Clone dashboard",
+    "action": "Clone",
+    "openExisting": "Open existing clone"
+  },
+  "table": {
+    "noResults": "No results."
+  }
+}

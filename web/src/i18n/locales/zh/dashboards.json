@@ -1,0 +1,47 @@
+{
+  "newDashboard": "新建仪表盘",
+  "dialog": {
+    "title": "新建仪表盘",
+    "startFromTemplate": "从模板开始",
+    "startFromScratch": "从空白开始",
+    "blankDashboard": "空白仪表盘",
+    "cancel": "取消",
+    "deleteDashboard": "删除仪表盘",
+    "deleteDashboardText": "此操作不可撤销，将永久删除该仪表盘。",
+    "deleteDashboardConfirm": "删除仪表盘"
+  },
+  "actions": {
+    "edit": "编辑",
+    "clone": "克隆",
+    "delete": "删除",
+    "editNoPermission": "你没有编辑仪表盘的权限",
+    "cloneNoPermission": "你没有克隆仪表盘的权限",
+    "deleteNoPermission": "你没有删除仪表盘的权限"
+  },
+  "toast": {
+    "cloned": "仪表盘已克隆",
+    "cloneDescription": "仪表盘已成功克隆",
+    "cloneFailed": "克隆仪表盘失败",
+    "deleted": "仪表盘已删除",
+    "deleteDescription": "仪表盘已成功删除",
+    "deleteFailed": "删除仪表盘失败"
+  },
+  "edit": {
+    "title": "编辑仪表盘",
+    "updateFailed": "更新仪表盘失败",
+    "name": "名称",
+    "namePlaceholder": "仪表盘名称",
+    "description": "描述",
+    "descriptionPlaceholder": "仪表盘描述",
+    "cancel": "取消",
+    "save": "保存更改"
+  },
+  "clone": {
+    "title": "克隆仪表盘",
+    "action": "克隆",
+    "openExisting": "打开已有克隆"
+  },
+  "table": {
+    "noResults": "无结果。"
+  }
+}

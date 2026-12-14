@@ -4,6 +4,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/src/components/ui/dialog";
+import { useTranslation } from "react-i18next";
 import { DatasetForm } from "@/src/features/datasets/components/DatasetForm";
 import { type Prisma } from "@langfuse/shared";
 
@@ -25,10 +26,13 @@ export function UpdateDatasetDialogContent({
   onFormSuccess,
   ...props
 }: UpdateDatasetDialogContentProps) {
+  const { t } = useTranslation("datasets");
   return (
     <DialogContent className="max-h-[90vh] sm:max-w-2xl md:max-w-3xl">
       <DialogHeader>
-        <DialogTitle>Update dataset</DialogTitle>
+        <DialogTitle>
+          {t("update.title", { defaultValue: "Update dataset" })}
+        </DialogTitle>
       </DialogHeader>
       <DatasetForm
         mode="update"

@@ -1,5 +1,6 @@
 import { Bot, Copy, Edit, LockIcon, Trash } from "@langfuse/icons";
 import { type ComponentProps, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { DropdownMenu } from "@/src/components/design-system/DropdownMenu/DropdownMenu";
 import { DeleteDatasetDialogController } from "@/src/features/datasets/components/DeleteDatasetDialogController";
@@ -32,12 +33,13 @@ function DatasetActionDropdown({
   manageEvaluatorsHref?: string;
   updateControl: ActionControl;
 }) {
+  const { t } = useTranslation("datasets");
   const items = useMemo<ComponentProps<typeof DropdownMenu>["items"]>(
     () => [
       {
         type: "item",
         id: "edit",
-        title: "Edit",
+        title: t("actions.edit", { defaultValue: "Edit" }),
         icon: updateControl.disabled ? LockIcon : Edit,
         disabled: updateControl.disabled,
         onClick: updateControl.openDialog,
@@ -45,7 +47,7 @@ function DatasetActionDropdown({
       {
         type: "item",
         id: "duplicate",
-        title: "Duplicate",
+        title: t("actions.duplicate", { defaultValue: "Duplicate" }),
         icon: duplicateControl.disabled ? LockIcon : Copy,
         disabled: duplicateControl.disabled,
         onClick: duplicateControl.openDialog,
@@ -53,7 +55,7 @@ function DatasetActionDropdown({
       {
         type: "item",
         id: "delete",
-        title: "Delete",
+        title: t("actions.delete", { defaultValue: "Delete" }),
         icon: deleteControl.disabled ? LockIcon : Trash,
         disabled: deleteControl.disabled,
         onClick: deleteControl.openDialog,
@@ -63,14 +65,16 @@ function DatasetActionDropdown({
             {
               type: "item" as const,
               id: "manage-evaluators",
-              title: "Manage Evaluators",
+              title: t("actions.manageEvaluators", {
+                defaultValue: "Manage Evaluators",
+              }),
               icon: Bot,
               href: manageEvaluatorsHref,
             },
           ]
         : []),
     ],
-    [deleteControl, duplicateControl, manageEvaluatorsHref, updateControl],
+    [deleteControl, duplicateControl, manageEvaluatorsHref, updateControl, t],
   );
 
   return (

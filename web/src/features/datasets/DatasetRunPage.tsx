@@ -8,6 +8,7 @@ import { Columns3, MoreVertical, Trash } from "@langfuse/icons";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import Page from "@/src/components/layouts/Page";
 import { DropdownMenu } from "@/src/components/design-system/DropdownMenu/DropdownMenu";
 import {
@@ -22,6 +23,7 @@ import { singleRunToExperimentsUrl } from "@/src/features/experiments/utils/expe
 import { buildLocalIsoDatePresentation } from "@/src/utils/dates";
 
 function DatasetRunLegacy() {
+  const { t } = useTranslation("datasets");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const datasetId = router.query.datasetId as string;
@@ -54,7 +56,9 @@ function DatasetRunLegacy() {
         breadcrumb: [
           ...breadcrumb,
           {
-            name: "Experiments",
+            name: t("run.breadcrumbExperiments", {
+              defaultValue: "Experiments",
+            }),
             href: `/project/${projectId}/datasets/${datasetId}/experiments`,
           },
         ],
@@ -68,7 +72,7 @@ function DatasetRunLegacy() {
             >
               <Button>
                 <Columns3 size="base" color="default" __rawClassName="mr-2" />
-                <span>Compare</span>
+                <span>{t("run.compare", { defaultValue: "Compare" })}</span>
               </Button>
             </Link>
             <DetailPageNav
@@ -90,10 +94,15 @@ function DatasetRunLegacy() {
                     {
                       type: "item",
                       id: "delete",
-                      title: "Delete",
+                      title: t("run.delete", { defaultValue: "Delete" }),
                       icon: Trash,
                       disabled: disabled
-                        ? { reason: "Missing permission to delete this run" }
+                        ? {
+                            reason: t("run.noDeletePermission", {
+                              defaultValue:
+                                "Missing permission to delete this run",
+                            }),
+                          }
                         : undefined,
                       onClick: openDialog,
                     },
@@ -125,11 +134,15 @@ function DatasetRunLegacy() {
           />
         </div>
         <SidePanel
-          mobileTitle="Experiment run details"
+          mobileTitle={t("run.details", {
+            defaultValue: "Experiment run details",
+          })}
           id="experiment-run-details"
         >
           <SidePanelHeader>
-            <SidePanelTitle>Experiment run details</SidePanelTitle>
+            <SidePanelTitle>
+              {t("run.details", { defaultValue: "Experiment run details" })}
+            </SidePanelTitle>
           </SidePanelHeader>
           <SidePanelContent>
             {run.isPending ? (
@@ -138,7 +151,11 @@ function DatasetRunLegacy() {
               <>
                 {run.data?.datasetVersion && preparedDate && (
                   <div className="flex flex-col gap-2 p-1">
-                    <span className="text-sm font-bold">Dataset Version</span>
+                    <span className="text-sm font-bold">
+                      {t("run.datasetVersion", {
+                        defaultValue: "Dataset Version",
+                      })}
+                    </span>
                     <Link
                       href={`/project/${projectId}/datasets/${datasetId}/items?version=${run.data.datasetVersion.toISOString()}`}
                       className="text-link hover:text-link-hover text-sm"
@@ -152,20 +169,24 @@ function DatasetRunLegacy() {
                 {!!run.data?.description && (
                   <JSONView
                     json={run.data.description}
-                    title="Description"
+                    title={t("run.description", {
+                      defaultValue: "Description",
+                    })}
                     className="w-full overflow-y-auto"
                   />
                 )}
                 {!!run.data?.metadata && (
                   <JSONView
                     json={run.data.metadata}
-                    title="Metadata"
+                    title={t("run.metadata", { defaultValue: "Metadata" })}
                     className="w-full overflow-y-auto"
                   />
                 )}
                 {!run.data?.description && !run.data?.metadata && (
                   <div className="text-muted-foreground mt-1 px-1 text-sm">
-                    No description or metadata for this run
+                    {t("run.noDetails", {
+                      defaultValue: "No description or metadata for this run",
+                    })}
                   </div>
                 )}
               </>

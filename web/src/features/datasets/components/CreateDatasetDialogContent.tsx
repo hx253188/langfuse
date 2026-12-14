@@ -4,6 +4,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/src/components/ui/dialog";
+import { useTranslation } from "react-i18next";
 import { DatasetForm } from "@/src/features/datasets/components/DatasetForm";
 
 type CreateDatasetTarget =
@@ -24,10 +25,13 @@ export function CreateDatasetDialogContent({
   target,
   onFormSuccess,
 }: CreateDatasetDialogContentProps) {
+  const { t } = useTranslation("datasets");
   return (
     <DialogContent className="max-h-[90vh] sm:max-w-2xl md:max-w-3xl">
       <DialogHeader>
-        <DialogTitle>Create new dataset</DialogTitle>
+        <DialogTitle>
+          {t("create.title", { defaultValue: "Create new dataset" })}
+        </DialogTitle>
       </DialogHeader>
       <DatasetForm
         mode="create"

@@ -1,0 +1,45 @@
+{
+  "newPrompt": "New prompt",
+  "export": "Export",
+  "exporting": "Exporting…",
+  "import": "Import",
+  "onboarding": {
+    "title": "Get Started with Prompt Management",
+    "description": "Langfuse Prompt Management helps you centrally manage, version control, and collaboratively iterate on your prompts. Start using prompt management to improve your LLM application's performance and maintainability.",
+    "decoupledTitle": "Decoupled from code",
+    "decoupledDescription": "Deploy new prompts without application redeployment, making updates faster and easier",
+    "editTitle": "Edit in UI or programmatically",
+    "editDescription": "Non-technical users can easily edit prompts in the UI. Developers can optionally update prompts programmatically via the API and SDKs",
+    "performanceTitle": "Performance optimized",
+    "performanceDescription": "Client-side caching prevents latency or availability issues for your applications",
+    "metricsTitle": "Compare metrics",
+    "metricsDescription": "Track latency, cost, and evaluation metrics across different prompt versions",
+    "createPrompt": "Create Prompt",
+    "learnMore": "Learn More"
+  },
+  "new": {
+    "breadcrumbPrompts": "Prompts",
+    "breadcrumbNewPrompt": "New prompt",
+    "breadcrumbNewVersion": "New version",
+    "versionTitle": "{{name}} — New version",
+    "createTitle": "Create new prompt",
+    "helpDescription": "Manage and version your prompts in Langfuse. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
+    "immutableNotice": "Prompts are immutable in Langfuse. To update a prompt, create a new version."
+  },
+  "delete": {
+    "title": "Please confirm",
+    "text": "This action permanently deletes this prompt. All requests to fetch prompt \"{{name}}\" will error.",
+    "confirm": "Delete Prompt"
+  },
+  "deleteFolder": {
+    "title": "Delete All Prompts in Folder",
+    "promptsToDelete": "Prompts to delete:",
+    "failedToLoad": "Failed to load prompts:",
+    "andMore": "And {{moreCount}} more prompts...",
+    "noPrompts": "No prompts found in this folder.",
+    "confirmInstruction": "To confirm, type the full path of the folder to delete:",
+    "placeholder": "folder to delete (full path)",
+    "cancel": "Cancel",
+    "confirm": "Delete Folder"
+  }
+}

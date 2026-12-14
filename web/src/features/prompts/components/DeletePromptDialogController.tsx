@@ -2,6 +2,7 @@ import { ConfirmationDialogController } from "@/src/components/design-system/Con
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import { api } from "@/src/utils/api";
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import useProjectIdFromURL from "@/src/hooks/useProjectIdFromURL";
 
 export function DeletePromptDialogController({
@@ -11,6 +12,7 @@ export function DeletePromptDialogController({
   promptName: string;
   children: (controls: { disabled: boolean; onClick: () => void }) => ReactNode;
 }) {
+  const { t } = useTranslation("prompts");
   const projectId = useProjectIdFromURL();
   const utils = api.useUtils();
   const [error, setError] = useState<string | null>(null);
@@ -30,9 +32,13 @@ export function DeletePromptDialogController({
 
   return (
     <ConfirmationDialogController
-      title="Please confirm"
-      text={`This action permanently deletes this prompt. All requests to fetch prompt "${promptName}" will error.`}
-      confirmLabel="Delete Prompt"
+      title={t("delete.title", { defaultValue: "Please confirm" })}
+      text={t("delete.text", {
+        defaultValue:
+          'This action permanently deletes this prompt. All requests to fetch prompt "{{name}}" will error.',
+        name: promptName,
+      })}
+      confirmLabel={t("delete.confirm", { defaultValue: "Delete Prompt" })}
       variant="destructive"
       disabled={disabled}
       loading={mutDeletePrompt.isPending}

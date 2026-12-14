@@ -12,7 +12,8 @@ import {
 } from "@/src/features/navigation/utils/dashboard-tabs";
 
 export default function DashboardsPage() {
-  const { t } = useTranslation("nav");
+  const { t: tNav } = useTranslation("nav");
+  const { t } = useTranslation("dashboards");
   const router = useRouter();
   const { projectId } = router.query as { projectId: string };
   const hasCUDAccess = useHasProjectAccess({
@@ -25,7 +26,7 @@ export default function DashboardsPage() {
       {({ openDialog }) => (
         <Page
           headerProps={{
-            title: t("nav:Dashboards", { defaultValue: "Dashboards" }),
+            title: tNav("nav:Dashboards", { defaultValue: "Dashboards" }),
             help: {
               description: "Manage and create dashboards for your project.",
               href: "https://langfuse.com/docs/metrics/features/custom-dashboards",
@@ -44,7 +45,7 @@ export default function DashboardsPage() {
                 trackingEventName="dashboard:new_dashboard_form_open"
                 variant="default"
               >
-                New dashboard
+                {t("newDashboard", { defaultValue: "New dashboard" })}
               </ActionButton>
             ),
           }}

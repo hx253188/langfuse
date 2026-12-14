@@ -3,6 +3,7 @@ import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import useProjectIdFromURL from "@/src/hooks/useProjectIdFromURL";
 import { useOrderByState } from "@/src/features/orderBy/hooks/useOrderByState";
 import { NumberParam, useQueryParams, withDefault } from "use-query-params";
@@ -22,6 +23,7 @@ import { DashboardTable, type DashboardTableRow } from "./DashboardTable";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 
 export function ConnectedDashboardTable() {
+  const { t } = useTranslation("dashboards");
   const projectId = useProjectIdFromURL() as string;
   const { setDetailPageList } = useDetailPageLists();
   const router = useRouter();
@@ -35,13 +37,15 @@ export function ConnectedDashboardTable() {
       utils.dashboard.invalidate();
       showSuccessToast({
         operation: "dashboard.clone",
-        title: "Dashboard cloned",
-        description: "The dashboard has been cloned successfully",
+        title: t("toast.cloned", { defaultValue: "Dashboard cloned" }),
+        description: t("toast.cloneDescription", {
+          defaultValue: "The dashboard has been cloned successfully",
+        }),
       });
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to clone dashboard",
+        t("toast.cloneFailed", { defaultValue: "Failed to clone dashboard" }),
         error.message,
         classifyTrpcToastError(error, "dashboard.clone"),
       );
@@ -52,14 +56,16 @@ export function ConnectedDashboardTable() {
       capture("dashboard:delete_dashboard_button_click");
       showSuccessToast({
         operation: "dashboard.delete",
-        title: "Dashboard deleted",
-        description: "The dashboard has been deleted successfully",
+        title: t("toast.deleted", { defaultValue: "Dashboard deleted" }),
+        description: t("toast.deleteDescription", {
+          defaultValue: "The dashboard has been deleted successfully",
+        }),
       });
       utils.dashboard.invalidate();
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to delete dashboard",
+        t("toast.deleteFailed", { defaultValue: "Failed to delete dashboard" }),
         error.message,
         classifyTrpcToastError(error, "dashboard.delete"),
       );
@@ -154,9 +160,16 @@ export function ConnectedDashboardTable() {
         >
           {({ openDialog: openEditDialog }) => (
             <ConfirmationDialogController
-              title="Delete dashboard"
-              text="This action cannot be undone. It permanently deletes this dashboard."
-              confirmLabel="Delete dashboard"
+              title={t("dialog.deleteDashboard", {
+                defaultValue: "Delete dashboard",
+              })}
+              text={t("dialog.deleteDashboardText", {
+                defaultValue:
+                  "This action cannot be undone. It permanently deletes this dashboard.",
+              })}
+              confirmLabel={t("dialog.deleteDashboardConfirm", {
+                defaultValue: "Delete dashboard",
+              })}
               variant="destructive"
               loading={deleteDashboard.isPending}
               onConfirm={async () => {

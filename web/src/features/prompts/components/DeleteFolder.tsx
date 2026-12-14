@@ -5,6 +5,7 @@ import { Button } from "@/src/components/ui/button";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import { api } from "@/src/utils/api";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -20,6 +21,7 @@ import { Trash, Folder, FileText } from "@langfuse/icons";
 import { Spinner } from "@/src/components/design-system/Spinner/Spinner";
 
 export function DeleteFolder({ folderPath }: { folderPath: string }) {
+  const { t } = useTranslation("prompts");
   const projectId = useProjectIdFromURL();
   const utils = api.useUtils();
   const [isOpen, setIsOpen] = useState(false);
@@ -74,7 +76,10 @@ export function DeleteFolder({ folderPath }: { folderPath: string }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="break-all">
-            Delete All Prompts in Folder &quot;
+            {t("deleteFolder.title", {
+              defaultValue: "Delete All Prompts in Folder",
+            })}{" "}
+            &quot;
             <i className="font-normal">{folderName}</i>&quot;
           </DialogTitle>
         </DialogHeader>
@@ -90,14 +95,21 @@ export function DeleteFolder({ folderPath }: { folderPath: string }) {
           </p>
 
           <div className="bg-muted/50 rounded-md border p-4">
-            <h4 className="mb-2 text-sm font-bold">Prompts to delete:</h4>
+            <h4 className="mb-2 text-sm font-bold">
+              {t("deleteFolder.promptsToDelete", {
+                defaultValue: "Prompts to delete:",
+              })}
+            </h4>
             {prompts.isLoading ? (
               <div className="flex items-center justify-center py-4">
                 <Spinner size="sm" variant="muted" />
               </div>
             ) : prompts.isError ? (
               <div className="py-2 text-xs text-red-500">
-                Failed to load prompts: {prompts.error.message}
+                {t("deleteFolder.failedToLoad", {
+                  defaultValue: "Failed to load prompts:",
+                })}{" "}
+                {prompts.error.message}
               </div>
             ) : (
               <ul className="max-h-32 space-y-1 overflow-y-auto text-xs">
@@ -118,12 +130,17 @@ export function DeleteFolder({ folderPath }: { folderPath: string }) {
                 ))}
                 {(prompts.data?.totalCount ?? 0) > 100 && (
                   <li className="text-muted-foreground pt-1 italic">
-                    And {(prompts.data?.totalCount ?? 0) - 100} more prompts...
+                    {t("deleteFolder.andMore", {
+                      defaultValue: "And {{moreCount}} more prompts...",
+                      moreCount: (prompts.data?.totalCount ?? 0) - 100,
+                    })}
                   </li>
                 )}
                 {prompts.data?.prompts.length === 0 && (
                   <li className="text-muted-foreground italic">
-                    No prompts found in this folder.
+                    {t("deleteFolder.noPrompts", {
+                      defaultValue: "No prompts found in this folder.",
+                    })}
                   </li>
                 )}
               </ul>
@@ -132,12 +149,17 @@ export function DeleteFolder({ folderPath }: { folderPath: string }) {
 
           <div className="space-y-2">
             <label className="text-sm font-bold">
-              To confirm, type the full path of the folder to delete:
+              {t("deleteFolder.confirmInstruction", {
+                defaultValue:
+                  "To confirm, type the full path of the folder to delete:",
+              })}
             </label>
             <Input
               value={confirmName}
               onChange={(e) => setConfirmName(e.target.value)}
-              placeholder="folder to delete (full path)"
+              placeholder={t("deleteFolder.placeholder", {
+                defaultValue: "folder to delete (full path)",
+              })}
               className="h-9"
             />
           </div>
@@ -154,7 +176,7 @@ export function DeleteFolder({ folderPath }: { folderPath: string }) {
             variant="ghost"
             onClick={() => setIsOpen(false)}
           >
-            Cancel
+            {t("deleteFolder.cancel", { defaultValue: "Cancel" })}
           </Button>
           <Button
             type="button"
@@ -169,7 +191,7 @@ export function DeleteFolder({ folderPath }: { folderPath: string }) {
               });
             }}
           >
-            Delete Folder
+            {t("deleteFolder.confirm", { defaultValue: "Delete Folder" })}
           </Button>
         </DialogFooter>
       </DialogContent>
