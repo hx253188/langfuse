@@ -6,6 +6,11 @@ import type nav from "./locales/en/nav.json";
 import type auth from "./locales/en/auth.json";
 import type table from "./locales/en/table.json";
 import type traces from "./locales/en/traces.json";
+import type sessions from "./locales/en/sessions.json";
+import type dashboards from "./locales/en/dashboards.json";
+import type prompts from "./locales/en/prompts.json";
+import type datasets from "./locales/en/datasets.json";
+import type settings from "./locales/en/settings.json";
 import type notifications from "./locales/en/notifications.json";
 
 declare module "i18next" {
@@ -17,6 +22,11 @@ declare module "i18next" {
       auth: typeof auth;
       table: typeof table;
       traces: typeof traces;
+      sessions: typeof sessions;
+      dashboards: typeof dashboards;
+      prompts: typeof prompts;
+      datasets: typeof datasets;
+      settings: typeof settings;
       notifications: typeof notifications;
     };
   }

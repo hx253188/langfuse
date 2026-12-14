@@ -8,6 +8,11 @@ export const I18N_NAMESPACES = [
   "auth",
   "table",
   "traces",
+  "sessions",
+  "dashboards",
+  "prompts",
+  "datasets",
+  "settings",
   "notifications",
 ] as const;
 

@@ -8,12 +8,22 @@ import navEn from "./locales/en/nav.json";
 import authEn from "./locales/en/auth.json";
 import tableEn from "./locales/en/table.json";
 import tracesEn from "./locales/en/traces.json";
+import sessionsEn from "./locales/en/sessions.json";
+import dashboardsEn from "./locales/en/dashboards.json";
+import promptsEn from "./locales/en/prompts.json";
+import datasetsEn from "./locales/en/datasets.json";
+import settingsEn from "./locales/en/settings.json";
 import notificationsEn from "./locales/en/notifications.json";
 import commonZh from "./locales/zh/common.json";
 import navZh from "./locales/zh/nav.json";
 import authZh from "./locales/zh/auth.json";
 import tableZh from "./locales/zh/table.json";
 import tracesZh from "./locales/zh/traces.json";
+import sessionsZh from "./locales/zh/sessions.json";
+import dashboardsZh from "./locales/zh/dashboards.json";
+import promptsZh from "./locales/zh/prompts.json";
+import datasetsZh from "./locales/zh/datasets.json";
+import settingsZh from "./locales/zh/settings.json";
 import notificationsZh from "./locales/zh/notifications.json";
 
 export const resources = {
@@ -23,6 +33,11 @@ export const resources = {
     auth: authEn,
     table: tableEn,
     traces: tracesEn,
+    sessions: sessionsEn,
+    dashboards: dashboardsEn,
+    prompts: promptsEn,
+    datasets: datasetsEn,
+    settings: settingsEn,
     notifications: notificationsEn,
   },
   zh: {
@@ -31,6 +46,11 @@ export const resources = {
     auth: authZh,
     table: tableZh,
     traces: tracesZh,
+    sessions: sessionsZh,
+    dashboards: dashboardsZh,
+    prompts: promptsZh,
+    datasets: datasetsZh,
+    settings: settingsZh,
     notifications: notificationsZh,
   },
 } as const;
