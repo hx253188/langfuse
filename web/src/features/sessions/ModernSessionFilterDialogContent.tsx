@@ -2,6 +2,7 @@
 import { type FilterState } from "@langfuse/shared";
 import { type FilterBuilderColumn } from "@/src/components/design-system/ControlledFilterBuilderEditor/ControlledFilterBuilderEditor";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/src/components/ui/button";
 import {
@@ -43,12 +44,17 @@ export function ModernSessionFilterDialogContent({
   onCancel,
   onApplyFilters,
 }: ModernSessionFilterDialogContentProps) {
+  const { t } = useTranslation("sessions");
   const [filters, setFilters] = useState(initialFilters);
 
   return (
     <DialogContent size="lg">
       <DialogHeader>
-        <DialogTitle>Filter observations</DialogTitle>
+        <DialogTitle>
+          {t("filters.filterObservationsTitle", {
+            defaultValue: "Filter observations",
+          })}
+        </DialogTitle>
       </DialogHeader>
       <DialogBody className="overflow-y-auto">
         <ScopedPopoverLayer>
@@ -61,14 +67,14 @@ export function ModernSessionFilterDialogContent({
       </DialogBody>
       <DialogFooter>
         <Button variant="outline" onClick={onCancel}>
-          Cancel
+          {t("filters.cancel", { defaultValue: "Cancel" })}
         </Button>
         {viewActions.type !== "none" ? (
           <Button
             variant="outline"
             onClick={() => viewActions.onCreate(filters)}
           >
-            Save as new view
+            {t("filters.saveAsNewView", { defaultValue: "Save as new view" })}
           </Button>
         ) : null}
         {viewActions.type === "update" ? (
@@ -77,10 +83,15 @@ export function ModernSessionFilterDialogContent({
             loading={viewActions.isUpdating}
             onClick={() => viewActions.onUpdate(filters)}
           >
-            Update &quot;{viewActions.viewName}&quot;
+            {t("filters.updateView", {
+              defaultValue: 'Update "{{name}}"',
+              name: viewActions.viewName,
+            })}
           </Button>
         ) : null}
-        <Button onClick={() => onApplyFilters(filters)}>Apply filters</Button>
+        <Button onClick={() => onApplyFilters(filters)}>
+          {t("filters.applyFilters", { defaultValue: "Apply filters" })}
+        </Button>
       </DialogFooter>
     </DialogContent>
   );

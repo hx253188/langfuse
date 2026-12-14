@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode, type SyntheticEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Plus } from "@langfuse/icons";
 import { assertUnreachable } from "@/src/utils/types";
 import { type HeaderMetric } from "@/src/components/ObservabilityEntityDetailHeader/ObservabilityEntityDetailHeader";
@@ -35,6 +36,7 @@ function MetadataEditor({
   onClose: () => void;
   onSave: (path: string) => void;
 }) {
+  const { t } = useTranslation("sessions");
   const [draftPath, setDraftPath] = useState("");
   const path = draftPath.trim();
   const resolution = resolveAgainstSource(metadataJsonPaths.source, path);
@@ -48,24 +50,42 @@ function MetadataEditor({
     onClose();
   };
   const preview = (() => {
-    if (!path) return "Enter a JSONPath to preview metadata.";
-    if (isDuplicate) return "This JSONPath is already shown.";
+    if (!path)
+      return t("metadata.enterJsonPath", {
+        defaultValue: "Enter a JSONPath to preview metadata.",
+      });
+    if (isDuplicate)
+      return t("metadata.duplicateJsonPath", {
+        defaultValue: "This JSONPath is already shown.",
+      });
     if (resolution.state === "match") return resolution.displayValue;
     if (resolution.state === "invalid") return resolution.message;
     if (resolution.state === "loading" || resolution.state === "idle")
-      return "Loading first visible observation…";
+      return t("metadata.loadingFirstObservation", {
+        defaultValue: "Loading first visible observation…",
+      });
     if (resolution.state === "error")
-      return "Could not load the first visible observation.";
+      return t("metadata.couldNotLoadFirstObservation", {
+        defaultValue: "Could not load the first visible observation.",
+      });
     if (resolution.state === "empty")
-      return "No observation matches the current view.";
+      return t("metadata.noObservationMatches", {
+        defaultValue: "No observation matches the current view.",
+      });
     if (resolution.state === "no-match")
-      return "No match on the first visible observation.";
+      return t("metadata.noMatchOnFirstObservation", {
+        defaultValue: "No match on the first visible observation.",
+      });
     return assertUnreachable(resolution);
   })();
   return (
     <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="session-metadata-jsonpath">Metadata JSONPath</Label>
+        <Label htmlFor="session-metadata-jsonpath">
+          {t("metadata.metadataJsonPath", {
+            defaultValue: "Metadata JSONPath",
+          })}
+        </Label>
         <Input
           id="session-metadata-jsonpath"
           value={draftPath}
@@ -76,12 +96,16 @@ function MetadataEditor({
         />
       </div>
       <div className="bg-muted/40 flex min-h-14 flex-col gap-1 rounded-md border p-2 text-xs">
-        <span className="text-muted-foreground font-bold">Preview</span>
+        <span className="text-muted-foreground font-bold">
+          {t("metadata.preview", { defaultValue: "Preview" })}
+        </span>
         <span className="font-mono break-all">{preview}</span>
         {metadataJsonPaths.source.state === "ready" &&
           metadataJsonPaths.source.metadataTruncated && (
             <span className="text-amber-600 dark:text-amber-500">
-              Metadata is truncated in this session preview.
+              {t("metadata.truncated", {
+                defaultValue: "Metadata is truncated in this session preview.",
+              })}
             </span>
           )}
       </div>
@@ -90,10 +114,15 @@ function MetadataEditor({
           type="button"
           variant="ghost"
           size="sm"
-          text="Cancel"
+          text={t("metadata.cancel", { defaultValue: "Cancel" })}
           onClick={onClose}
         />
-        <Button type="submit" size="sm" text="Save" disabled={!isValid} />
+        <Button
+          type="submit"
+          size="sm"
+          text={t("metadata.save", { defaultValue: "Save" })}
+          disabled={!isValid}
+        />
       </div>
     </form>
   );
@@ -126,6 +155,7 @@ export function SessionHeaderMetricsControl({
   metadataJsonPaths: SessionMetadataJsonPathState;
   children: (metrics: HeaderMetric[]) => ReactNode;
 }) {
+  const { t } = useTranslation("sessions");
   const capture = usePostHogClientCapture();
   const [isEditorOpen, setEditorOpen] = useState(false);
   const editorTriggerRef = useRef<HTMLElement | null>(null);
@@ -180,7 +210,10 @@ export function SessionHeaderMetricsControl({
       title: path,
       searchText: `metadata ${path} ${label} ${text}`,
       remove: {
-        label: `Remove metadata JSONPath ${path}`,
+        label: t("metadata.removeMetadataJsonPath", {
+          defaultValue: "Remove metadata JSONPath {{path}}",
+          path,
+        }),
         onClick: () => {
           metadataJsonPaths.onRemove(path);
           capture("session_detail:metadata_jsonpath_config_changed", {
@@ -206,7 +239,9 @@ export function SessionHeaderMetricsControl({
         <div
           {...floatingProps}
           className="ph-no-capture bg-popover text-popover-foreground w-96 rounded-md border p-4 shadow-md outline-hidden"
-          aria-label="Add metadata JSONPath"
+          aria-label={t("metadata.addMetadataJsonPath", {
+            defaultValue: "Add metadata JSONPath",
+          })}
         >
           <MetadataEditor
             metadataJsonPaths={metadataJsonPaths}
@@ -222,7 +257,9 @@ export function SessionHeaderMetricsControl({
           {
             id: "edit-metadata",
             type: "action",
-            label: "Edit Metadata",
+            label: t("metadata.editMetadata", {
+              defaultValue: "Edit Metadata",
+            }),
             icon: Plus,
             onClick: () => handleEditorOpenChange(!isEditorOpen),
             // FloatingController supplies an HTMLElement ref; useInteractions types it as unknown.

@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Search } from "@langfuse/icons";
 import { Input } from "@/src/components/ui/input";
 
@@ -21,6 +22,7 @@ export function SessionSidebar({
   isListScrolled?: boolean;
   sidebarToggle?: ReactNode;
 }) {
+  const { t } = useTranslation("sessions");
   return (
     <div
       role="complementary"
@@ -42,8 +44,12 @@ export function SessionSidebar({
                 disabled={search.disabled}
                 value={search.search}
                 onChange={(event) => search.onSearchChange(event.target.value)}
-                aria-label="Search session"
-                placeholder="Search session"
+                aria-label={t("sidebar.searchSession", {
+                  defaultValue: "Search session",
+                })}
+                placeholder={t("sidebar.searchSession", {
+                  defaultValue: "Search session",
+                })}
                 className="h-8 rounded-sm bg-transparent pl-7 font-mono text-xs"
               />
             </div>

@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import useSessionStorage from "@/src/components/useSessionStorage";
 import { PanelLeftClose, PanelLeftOpen, Search } from "@langfuse/icons";
 import { Button as IconButton } from "@/src/components/ui/button";
@@ -31,6 +32,7 @@ export function SessionViewLayout({
   children: ReactNode;
   sidebarMode: "fixed" | "collapsible";
 }) {
+  const { t } = useTranslation("sessions");
   const [isSidebarOpen, setIsSidebarOpen] = useSessionStorage(
     "annotation-session-conversation-sidebar:open",
     true,
@@ -44,7 +46,15 @@ export function SessionViewLayout({
   });
   const sidebarToggle = (
     <Tooltip
-      label={isSidebarOpen ? "Hide session sidebar" : "Show session sidebar"}
+      label={
+        isSidebarOpen
+          ? t("sidebar.hideSidebar", {
+              defaultValue: "Hide session sidebar",
+            })
+          : t("sidebar.showSidebar", {
+              defaultValue: "Show session sidebar",
+            })
+      }
       placement={isSidebarOpen ? "top" : "right"}
     >
       {({ getTriggerProps }) => (
@@ -54,7 +64,13 @@ export function SessionViewLayout({
           size="icon"
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
           aria-label={
-            isSidebarOpen ? "Hide session sidebar" : "Show session sidebar"
+            isSidebarOpen
+              ? t("sidebar.hideSidebar", {
+                  defaultValue: "Hide session sidebar",
+                })
+              : t("sidebar.showSidebar", {
+                  defaultValue: "Show session sidebar",
+                })
           }
           aria-expanded={isSidebarOpen}
           className="h-6 w-6 shrink-0"
@@ -77,7 +93,12 @@ export function SessionViewLayout({
         <div className="flex shrink-0 items-center gap-1 border-b px-2 py-2.5">
           <DialogController
             renderDialog={({ closeDialog }) => (
-              <Dialog title="Search session" closeOnInteractionOutside>
+              <Dialog
+                title={t("sidebar.searchSession", {
+                  defaultValue: "Search session",
+                })}
+                closeOnInteractionOutside
+              >
                 <div className="min-h-0 flex-1 sm:h-[60dvh] sm:flex-none">
                   {renderSidebar(closeDialog)}
                 </div>
@@ -90,7 +111,12 @@ export function SessionViewLayout({
                   disabled={isLoading}
                   onClick={() => openDialog()}
                   icon={Search}
-                  text={search || "Search session"}
+                  text={
+                    search ||
+                    t("sidebar.searchSession", {
+                      defaultValue: "Search session",
+                    })
+                  }
                   size="default"
                   variant="outline"
                 />
@@ -155,7 +181,12 @@ export function SessionViewLayout({
             </ResizablePanel>
           )}
           {showSidebar && (
-            <ResizableHandle withHandle aria-label="Resize session sidebar" />
+            <ResizableHandle
+              withHandle
+              aria-label={t("sidebar.resizeSidebar", {
+                defaultValue: "Resize session sidebar",
+              })}
+            />
           )}
           <ResizablePanel id="timeline" minSize={showSidebar ? "300px" : "0%"}>
             {children}

@@ -11,6 +11,7 @@ import {
 import { CommentDrawerController } from "@/src/features/comments/CommentDrawerController";
 import { AnnotationQueueObjectType } from "@langfuse/shared";
 import { MessageSquare, Plus, SquarePen } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 export function ConnectedSessionDetailHeader({
   projectId,
@@ -33,6 +34,7 @@ export function ConnectedSessionDetailHeader({
   metrics: readonly HeaderMetric[];
   isLoading?: boolean;
 }) {
+  const { t } = useTranslation("sessions");
   return (
     <ConnectedAnnotationQueueSubmenuItemController
       projectId={projectId}
@@ -55,7 +57,9 @@ export function ConnectedSessionDetailHeader({
                       {
                         id: "add-to",
                         type: "dropdown",
-                        label: "Add to",
+                        label: t("detailHeader.addTo", {
+                          defaultValue: "Add to",
+                        }),
                         icon: Plus,
                         items: [item],
                         count: totalCount,
@@ -64,7 +68,9 @@ export function ConnectedSessionDetailHeader({
                       {
                         id: "annotate",
                         type: "button",
-                        label: "Annotate",
+                        label: t("detailHeader.annotate", {
+                          defaultValue: "Annotate",
+                        }),
                         count: annotationCount,
                         icon: SquarePen,
                         disabled: annotationDisabled || isLoading,
@@ -73,7 +79,14 @@ export function ConnectedSessionDetailHeader({
                       {
                         id: "comment",
                         type: "button",
-                        label: commentCount > 0 ? "Comments" : "Comment",
+                        label:
+                          commentCount > 0
+                            ? t("detailHeader.comments", {
+                                defaultValue: "Comments",
+                              })
+                            : t("detailHeader.comment", {
+                                defaultValue: "Comment",
+                              }),
                         count: commentCount,
                         icon: MessageSquare,
                         disabled: commentDisabled || isLoading,

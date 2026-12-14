@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/design-system/Button/Button";
 
 export function SessionFiltersBanner({
@@ -11,6 +12,7 @@ export function SessionFiltersBanner({
   onSave?: () => void;
   message: string;
 }) {
+  const { t } = useTranslation("sessions");
   return (
     <div
       role="status"
@@ -21,19 +23,26 @@ export function SessionFiltersBanner({
         <Button
           variant="ghost"
           size="sm"
-          text="Edit filters"
+          text={t("filters.editFilters", { defaultValue: "Edit filters" })}
           onClick={onEdit}
         />
         {onClear && (
           <Button
             variant="ghost"
             size="sm"
-            text="Clear filters"
+            text={t("filters.clearFilters", {
+              defaultValue: "Clear filters",
+            })}
             onClick={onClear}
           />
         )}
         {onSave && (
-          <Button variant="ghost" size="sm" text="Save view" onClick={onSave} />
+          <Button
+            variant="ghost"
+            size="sm"
+            text={t("filters.saveView", { defaultValue: "Save view" })}
+            onClick={onSave}
+          />
         )}
       </div>
     </div>

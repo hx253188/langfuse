@@ -9,6 +9,7 @@ import { useReadPath } from "@/src/features/events/hooks/useReadPath";
 
 export default function SessionsPage() {
   const { t } = useTranslation("nav");
+  const { t: tSessions } = useTranslation("sessions");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const { isV4 } = useReadPath();
@@ -52,9 +53,10 @@ export default function SessionsPage() {
         help: {
           description: (
             <>
-              A session is a collection of related traces, such as a
-              conversation or thread. To begin, add a sessionId to the trace.
-              See{" "}
+              {tSessions("page.sessionsHelpPrefix", {
+                defaultValue:
+                  "A session is a collection of related traces, such as a conversation or thread. To begin, add a sessionId to the trace. See",
+              })}{" "}
               <a
                 href="https://langfuse.com/docs/observability/features/sessions"
                 target="_blank"
@@ -62,9 +64,9 @@ export default function SessionsPage() {
                 className="decoration-primary/30 hover:decoration-primary underline"
                 onClick={(e) => e.stopPropagation()}
               >
-                docs
+                {tSessions("page.docs", { defaultValue: "docs" })}
               </a>{" "}
-              to learn more.
+              {tSessions("page.learnMore", { defaultValue: "to learn more." })}
             </>
           ),
           href: "https://langfuse.com/docs/observability/features/sessions",

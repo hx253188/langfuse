@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { api } from "@/src/utils/api";
 import { RouteParamsPendingFallback } from "@/src/components/RouteParamsPendingFallback/RouteParamsPendingFallback";
@@ -38,8 +39,14 @@ function UserDetailView({
   projectId: string;
   userId: string;
 }) {
+  const { t } = useTranslation("sessions");
   const router = useRouter();
   const { isV4 } = useReadPath();
+  const tabLabels: Record<(typeof tabs)[number], string> = {
+    Traces: t("userDetail.tabs.traces", { defaultValue: "Traces" }),
+    Sessions: t("userDetail.tabs.sessions", { defaultValue: "Sessions" }),
+    Scores: t("userDetail.tabs.scores", { defaultValue: "Scores" }),
+  };
 
   const userV3 = api.users.byId.useQuery(
     {
@@ -101,7 +108,12 @@ function UserDetailView({
     <Page
       headerProps={{
         title: userId,
-        breadcrumb: [{ name: "Users", href: `/project/${projectId}/users` }],
+        breadcrumb: [
+          {
+            name: t("breadcrumb.users", { defaultValue: "Users" }),
+            href: `/project/${projectId}/users`,
+          },
+        ],
         itemType: "USER",
         actionButtonsRight: (
           <>
@@ -110,7 +122,7 @@ function UserDetailView({
               variant="secondary"
               icon={<LayoutDashboard size="base" color="default" />}
             >
-              Dashboard
+              {t("userDetail.dashboard", { defaultValue: "Dashboard" })}
             </ActionButton>
             <DetailPageNav
               currentId={encodeURIComponent(userId)}
@@ -128,29 +140,46 @@ function UserDetailView({
           <div className="flex flex-wrap gap-2 px-4 py-4">
             <Badge
               color="outline"
-              text={`Observations: ${compactNumberFormatter(user.data.totalObservations)}`}
+              text={t("userDetail.badge.observations", {
+                defaultValue: "Observations: {{value}}",
+                value: compactNumberFormatter(user.data.totalObservations),
+              })}
             />
             <Badge
               color="outline"
-              text={`Traces: ${compactNumberFormatter(user.data.totalTraces)}`}
+              text={t("userDetail.badge.traces", {
+                defaultValue: "Traces: {{value}}",
+                value: compactNumberFormatter(user.data.totalTraces),
+              })}
             />
             <Badge
               color="outline"
-              text={`Total Tokens: ${compactNumberFormatter(user.data.totalTokens)}`}
+              text={t("userDetail.badge.totalTokens", {
+                defaultValue: "Total Tokens: {{value}}",
+                value: compactNumberFormatter(user.data.totalTokens),
+              })}
             />
             <Badge
               color="outline"
-              text={`Total Cost: ${usdFormatter(user.data.sumCalculatedTotalCost)}`}
+              text={t("userDetail.badge.totalCost", {
+                defaultValue: "Total Cost: {{value}}",
+                value: usdFormatter(user.data.sumCalculatedTotalCost),
+              })}
             />
             <Badge
               color="outline"
-              text={`Active: ${
-                user.data.firstTrace
+              text={t("userDetail.badge.active", {
+                defaultValue: "Active: {{value}}",
+                value: user.data.firstTrace
                   ? `${user.data.firstTrace.toLocaleString()} - ${user.data.lastTrace?.toLocaleString()}`
                   : isV4
-                    ? "No activity yet"
-                    : "No traces yet"
-              }`}
+                    ? t("userDetail.noActivityYet", {
+                        defaultValue: "No activity yet",
+                      })
+                    : t("userDetail.noTracesYet", {
+                        defaultValue: "No traces yet",
+                      }),
+              })}
             />
           </div>
         )}
@@ -160,7 +189,7 @@ function UserDetailView({
         <div>
           <div className="sm:hidden">
             <label htmlFor="tabs" className="sr-only">
-              Select a tab
+              {t("userDetail.selectTab", { defaultValue: "Select a tab" })}
             </label>
             <select
               id="tabs"
@@ -170,7 +199,7 @@ function UserDetailView({
               onChange={(e) => handleTabChange(e.currentTarget.value)}
             >
               {tabs.map((tab) => (
-                <option key={tab}>{tab}</option>
+                <option key={tab}>{tabLabels[tab]}</option>
               ))}
             </select>
           </div>
@@ -189,7 +218,7 @@ function UserDetailView({
                     aria-current={tab === currentTab ? "page" : undefined}
                     onClick={() => handleTabChange(tab)}
                   >
-                    {tab}
+                    {tabLabels[tab]}
                   </button>
                 ))}
               </nav>
