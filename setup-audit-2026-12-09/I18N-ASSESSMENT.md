@@ -105,7 +105,8 @@
 | **壳层导航汉化（追加，2026-12-11）** | ✅ 侧边栏全部导航项 + 用户菜单 + Projects 页（标题/新建项目按钮/卡片文案）→ 新增 `nav` 命名空间（44 key，标题即键）。**踩坑记录：i18next 27 对 `ns:含空格键` 形式的查找会 miss（`nav:Gateway keys` 返回键原文，`nav:Budgets` 正常），必须用 `useTranslation("nav")` 绑定后的 t 直接查键（无前缀）；含点号键（"Go to..."）会被 keySeparator 拆解，需专用平键 `goTo`**。menuNode 类项（BookACallButton/SupportButton/CommandMenuTrigger）的 label 在组件内部，需进组件内翻译 | 截图 `logs/audit-shell-zh-v4.png`：侧栏全部中文、新建项目按钮、最近 trace 插值正常；typecheck 0 / lint 0 |
 | **批次三（追加，2026-12-11）** | ✅ 16 个主页面标题汉化（追踪/会话/用户/仪表盘/提示词/数据集/评分/评估器/主题/实验/调试场/技能/标注队列/告警），复用 nav 词表仅新增 1 键；Topics 页模块级 loadingPage 常量重构进消费组件 | 截图 `logs/audit-batch3-traces-zh.png`；typecheck 0 / lint 0 / format 0 |
 | **批次四·部分（追加，2026-12-11）** | ✅ 侧栏组标题（可观测性/上下文管理/评估/基础设施）+ trace 预设 chips（质量/慢查询/成本，键 `preset.*`）。**提交 `1d0ec1687`** | 截图 `logs/audit-batch4-traces-zh.png` |
-| **批次五清单（未做）** | 工具栏控件（My Views/Columns/Row height/Export/Table-Chart tabs——分散在 TableViewPresetsButton/data-table-row-height-switch/BatchExport 等组件）、筛选器标签（需给设计系统加 DI prop，见 §7-12）、搜索框语法示例（保留英文合理）、"New data in ~15 min"提示、Update 徽章、Settings/Dashboards/Playground 页面内部文案 | — |
+| **批次六（追加，2026-12-14）** | ✅ 筛选面板 facet 标签全中文（41 列，键 `facet.<column>`，table ns）：元数据/Trace 标签/状态/上报模型名/延迟/Scores 系列/SDK 系列等。实现：DataTableControls 的 orderedFilters 一次性映射翻译，column 语法 id 不动。**提交 `46fbade1a`**。侧栏残留："Action required"（menuNode 项，键已备） | 截图 `logs/audit-batch6-facets-zh.png`；typecheck 0 / lint 0 |
+| **批次六清单（未做）** | 工具栏控件（My Views/Columns/Row height/Export/Table-Chart tabs——分散在 TableViewPresetsButton/data-table-row-height-switch/BatchExport 等组件）、筛选器标签（需给设计系统加 DI prop，见 §7-12）、搜索框语法示例（保留英文合理）、"New data in ~15 min"提示、Update 徽章、Settings/Dashboards/Playground 页面内部文案 | — |
 | 提取工具 | ✅ `pnpm --filter web run i18n:extract`（bin 名是 `i18next` 非 `i18next-parser`）；en 为 key master、zh 纯手工 | 5785 文件解析 |
 | typecheck/lint | ✅ exit=0 / exit=0 | — |
 | client 测试 | ✅ **5941/5941 全绿**（含新增 I18nProvider 3 测试） | testclient2.log |
