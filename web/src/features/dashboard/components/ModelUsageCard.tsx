@@ -20,6 +20,7 @@ import { WidgetChartCard } from "@/src/features/widgets/components/WidgetChartCa
 import { timeSeriesToDataPoints } from "@/src/features/dashboard/lib/chart-data-adapters";
 import { useScheduledDashboardExecuteQuery } from "@/src/features/dashboard/hooks/DashboardQuerySchedulerProvider";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 export const ModelUsageCard = ({
   actions,
@@ -56,6 +57,7 @@ export const ModelUsageCard = ({
     onActiveKeyChange: (key: string | undefined) => void;
   };
 }) => {
+  const { t } = useTranslation("dashboards");
   const {
     allModels,
     selectedModels,
@@ -316,38 +318,38 @@ export const ModelUsageCard = ({
 
   const data = [
     {
-      tabTitle: "Cost by model",
+      tabTitle: t("costByModel", { defaultValue: "Cost by model" }),
       data: costByModel,
       totalMetric: costFormatter(totalCost),
-      metricDescription: `Cost`,
+      metricDescription: t("costLabel", { defaultValue: "Cost" }),
       chartMetricLabel: "USD",
       chartUnit: "USD",
     },
     {
-      tabTitle: "Cost by type",
+      tabTitle: t("costByType", { defaultValue: "Cost by type" }),
       data: costByType,
       totalMetric: costFormatter(totalCost),
-      metricDescription: `Cost`,
+      metricDescription: t("costLabel", { defaultValue: "Cost" }),
       chartMetricLabel: "USD",
       chartUnit: "USD",
     },
     {
-      tabTitle: "Usage by model",
+      tabTitle: t("usageByModel", { defaultValue: "Usage by model" }),
       data: unitsByModel,
       totalMetric: totalTokens
         ? compactNumberFormatter(totalTokens)
         : compactNumberFormatter(0),
-      metricDescription: `Units`,
+      metricDescription: t("unitsLabel", { defaultValue: "Units" }),
       chartMetricLabel: "Tokens",
       chartUnit: "tokens",
     },
     {
-      tabTitle: "Usage by type",
+      tabTitle: t("usageByType", { defaultValue: "Usage by type" }),
       data: unitsByType,
       totalMetric: totalTokens
         ? compactNumberFormatter(totalTokens)
         : compactNumberFormatter(0),
-      metricDescription: `Units`,
+      metricDescription: t("unitsLabel", { defaultValue: "Units" }),
       chartMetricLabel: "Tokens",
       chartUnit: "tokens",
     },
@@ -369,7 +371,7 @@ export const ModelUsageCard = ({
             activeTab: tabs.value,
           }) ?? actions
         }
-        title="Model Usage"
+        title={t("modelUsageTitle", { defaultValue: "Model Usage" })}
         tabs={tabs}
         content={
           isLoading ||
@@ -382,17 +384,21 @@ export const ModelUsageCard = ({
           {
             type: "multiselect",
             id: "models",
-            label: "Models",
+            label: t("modelsLabel", { defaultValue: "Models" }),
             value: selectedModels,
             options: allModels.map(({ model }) => ({
               value: model,
-              label: model || "none",
+              label: model || t("noModelLabel", { defaultValue: "none" }),
             })),
             onValueChange: setSelectedModels,
-            placeholder: "Select models",
-            searchPlaceholder: "Search models...",
-            emptyMessage: "No model found.",
-            selectAllLabel: "Select All",
+            placeholder: t("selectModels", { defaultValue: "Select models" }),
+            searchPlaceholder: t("searchModels", {
+              defaultValue: "Search models...",
+            }),
+            emptyMessage: t("noModelFound", {
+              defaultValue: "No model found.",
+            }),
+            selectAllLabel: t("selectAll", { defaultValue: "Select All" }),
           },
         ]}
         metric={{

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { type DataCardActions } from "@/src/components/design-system/DataCard/DataCard";
 import { type ScoreDataTypeType, type FilterState } from "@langfuse/shared";
 import {
@@ -36,6 +37,7 @@ export function ScoresCard(props: {
     onActiveKeyChange: (key: string | undefined) => void;
   };
 }) {
+  const { t } = useTranslation("dashboards");
   const scoresQuery = dashboardQuery(props.metricsVersion, "scores-numeric", {
     dimensions: [{ field: "name" }, { field: "dataType" }, { field: "source" }],
     metrics: [{ measure: "value", aggregation: "avg" }],
@@ -111,8 +113,10 @@ export function ScoresCard(props: {
       <WidgetChartCard
         chartType="LINE_TIME_SERIES"
         actions={props.actions}
-        title="Scores"
-        description="Moving average per score"
+        title={t("scoresTitle", { defaultValue: "Scores" })}
+        description={t("movingAveragePerScore", {
+          defaultValue: "Moving average per score",
+        })}
         content={(() => {
           if (props.isLoading || scores.isPending)
             return { type: "loading", progress: { type: "spinner" } };

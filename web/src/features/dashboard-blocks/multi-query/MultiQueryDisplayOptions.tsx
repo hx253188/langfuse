@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type MultiQueryTab } from "@langfuse/shared/dashboards";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
 import { SelectInput } from "@/src/components/design-system/fields/SelectInput/SelectInput";
@@ -13,14 +14,17 @@ export function MultiQueryDisplayOptions({
   onChange: (tab: MultiQueryTab) => void;
   track: (action: string, count?: number) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const display = (next: Partial<MultiQueryTab["display"]>) =>
     onChange({ ...tab, display: { ...tab.display, ...next } });
   return (
     <div className="flex flex-col gap-2">
       {tab.display.chartType === "HISTOGRAM" && (
-        <EditorFieldRow label="Bins">
+        <EditorFieldRow label={t("binsLabel", { defaultValue: "Bins" })}>
           <Input
-            aria-label="Histogram bins"
+            aria-label={t("histogramBinsAria", {
+              defaultValue: "Histogram bins",
+            })}
             type="number"
             min={1}
             max={100}
@@ -30,15 +34,27 @@ export function MultiQueryDisplayOptions({
         </EditorFieldRow>
       )}
       {tab.display.chartType === "PIVOT_TABLE" && (
-        <EditorFieldRow label="No value">
+        <EditorFieldRow label={t("noValueLabel", { defaultValue: "No value" })}>
           <div className="min-w-0 flex-1">
             <SelectInput
-              aria-label="Missing breakdown values"
-              placeholder="Choose visibility"
+              aria-label={t("missingBreakdownValuesAria", {
+                defaultValue: "Missing breakdown values",
+              })}
+              placeholder={t("chooseVisibility", {
+                defaultValue: "Choose visibility",
+              })}
               value={tab.display.hideUnattributedRows ? "hide" : "show"}
               options={[
-                { value: "show", label: "Show as Unknown" },
-                { value: "hide", label: "Hide rows" },
+                {
+                  value: "show",
+                  label: t("showAsUnknown", {
+                    defaultValue: "Show as Unknown",
+                  }),
+                },
+                {
+                  value: "hide",
+                  label: t("hideRows", { defaultValue: "Hide rows" }),
+                },
               ]}
               onValueChange={(value) => {
                 display({ hideUnattributedRows: value === "hide" });

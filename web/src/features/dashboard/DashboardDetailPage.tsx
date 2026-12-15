@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   widgetDefinitionSchema,
   toEditableWidgetDefinition,
@@ -178,6 +179,7 @@ function DashboardDetailView({
   readPath: ResolvedReadPath;
   copyHomeWidget: (request: CopyHomeWidgetRequest) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const router = useRouter();
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
@@ -313,7 +315,9 @@ function DashboardDetailView({
       },
       onError: (error) => {
         showErrorToast(
-          "Error updating dashboard",
+          t("dashboardUpdateError", {
+            defaultValue: "Error updating dashboard",
+          }),
           error.message,
           classifyTrpcToastError(error, "dashboard.update"),
         );
@@ -335,7 +339,9 @@ function DashboardDetailView({
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to update home dashboard",
+        t("homeDashboardUpdateFailed", {
+          defaultValue: "Failed to update home dashboard",
+        }),
         error.message,
         classifyTrpcToastError(error, "dashboard_home.update"),
       );
@@ -351,7 +357,9 @@ function DashboardDetailView({
       onError: (error) => {
         utils.dashboard.getDashboard.invalidate({ projectId, dashboardId });
         showErrorToast(
-          "Error renaming dashboard",
+          t("dashboardRenameError", {
+            defaultValue: "Error renaming dashboard",
+          }),
           error.message,
           classifyTrpcToastError(error, "dashboard.update"),
         );
@@ -382,7 +390,7 @@ function DashboardDetailView({
       },
       onError: (error) => {
         showErrorToast(
-          "Error saving filters",
+          t("filtersSaveError", { defaultValue: "Error saving filters" }),
           error.message,
           classifyTrpcToastError(error, "dashboard_filters.update"),
         );
@@ -654,8 +662,12 @@ function DashboardDetailView({
         });
       } catch (e) {
         showErrorToast(
-          "Failed to duplicate widget",
-          e instanceof Error ? e.message : "Unknown error",
+          t("widgetDuplicateFailed", {
+            defaultValue: "Failed to duplicate widget",
+          }),
+          e instanceof Error
+            ? e.message
+            : t("unknownError", { defaultValue: "Unknown error" }),
           classifyTrpcToastError(e, "widget.clone"),
         );
       }
@@ -688,7 +700,7 @@ function DashboardDetailView({
           dashboard_id: dashboardId,
         });
         showErrorToast(
-          "Cannot paste widget",
+          t("cannotPasteWidget", { defaultValue: "Cannot paste widget" }),
           parsed.reason,
           {
             operation: "widget.paste",
@@ -740,7 +752,9 @@ function DashboardDetailView({
         });
         if (parsed.removedFilters) {
           showErrorToast(
-            "Widget filters were adjusted",
+            t("widgetFiltersAdjusted", {
+              defaultValue: "Widget filters were adjusted",
+            }),
             "Some pasted filters were removed because they are not available in this view.",
             {
               operation: "widget.paste",
@@ -752,8 +766,10 @@ function DashboardDetailView({
         }
       } catch (e) {
         showErrorToast(
-          "Failed to paste widget",
-          e instanceof Error ? e.message : "Unknown error",
+          t("widgetPasteFailed", { defaultValue: "Failed to paste widget" }),
+          e instanceof Error
+            ? e.message
+            : t("unknownError", { defaultValue: "Unknown error" }),
           classifyTrpcToastError(e, "widget.paste"),
         );
       }
@@ -777,7 +793,7 @@ function DashboardDetailView({
       const text = await readTextFromClipboard();
       if (text === null) {
         showErrorToast(
-          "Clipboard unavailable",
+          t("clipboardUnavailable", { defaultValue: "Clipboard unavailable" }),
           "Your browser did not allow reading the clipboard. Paste with Cmd/Ctrl+V on the dashboard instead.",
           {
             operation: "widget.paste",
@@ -802,7 +818,7 @@ function DashboardDetailView({
             dashboard_id: dashboardId,
           });
           showErrorToast(
-            "Cannot paste card",
+            t("cannotPasteCard", { defaultValue: "Cannot paste card" }),
             preset.reason,
             {
               operation: "dashboard_card.paste",
@@ -819,7 +835,7 @@ function DashboardDetailView({
           dashboard_id: dashboardId,
         });
         showErrorToast(
-          "No widget in clipboard",
+          t("noWidgetInClipboard", { defaultValue: "No widget in clipboard" }),
           "The clipboard does not contain a Langfuse widget JSON. Copy one via a widget's ⋯ menu first.",
           {
             operation: "widget.paste",
@@ -866,7 +882,7 @@ function DashboardDetailView({
             dashboard_id: dashboardId,
           });
           showErrorToast(
-            "Cannot paste card",
+            t("cannotPasteCard", { defaultValue: "Cannot paste card" }),
             preset.reason,
             {
               operation: "dashboard_card.paste",
@@ -1025,14 +1041,18 @@ function DashboardDetailView({
 
         showSuccessToast({
           operation: "dashboard.import",
-          title: "Dashboard imported",
+          title: t("dashboardImportedTitle", {
+            defaultValue: "Dashboard imported",
+          }),
           description: `Added ${newPlacements.length} widget${
             newPlacements.length === 1 ? "" : "s"
           } from "${imported.name}".`,
         });
         if (imported.removedFilters) {
           showErrorToast(
-            "Widget filters were adjusted",
+            t("widgetFiltersAdjusted", {
+              defaultValue: "Widget filters were adjusted",
+            }),
             "Some imported filters were removed because they are not available in this view.",
             {
               operation: "dashboard.import",
@@ -1044,7 +1064,7 @@ function DashboardDetailView({
         }
         if (imported.skippedPresetCount > 0) {
           showErrorToast(
-            "Some cards were skipped",
+            t("someCardsSkipped", { defaultValue: "Some cards were skipped" }),
             `${imported.skippedPresetCount} preset card(s) in the file are not available in this Langfuse version.`,
             {
               operation: "dashboard.import",
@@ -1057,7 +1077,9 @@ function DashboardDetailView({
       } catch (e) {
         showErrorToast(
           "Failed to import dashboard",
-          e instanceof Error ? e.message : "Unknown error",
+          e instanceof Error
+            ? e.message
+            : t("unknownError", { defaultValue: "Unknown error" }),
           classifyTrpcToastError(e, "dashboard.import"),
         );
       }
@@ -1142,7 +1164,7 @@ function DashboardDetailView({
           dashboard_id: dashboardId,
         });
         showErrorToast(
-          "Unsupported file",
+          t("unsupportedFile", { defaultValue: "Unsupported file" }),
           "Only Langfuse dashboard or widget JSON files can be dropped here.",
           {
             operation: "dashboard.import",
@@ -1304,7 +1326,7 @@ function DashboardDetailView({
     if (dashboardDefinition && widgetToAdd.data && addWidgetId) {
       if (widgetToAdd.data.invalid) {
         showErrorToast(
-          "Cannot add widget",
+          t("cannotAddWidget", { defaultValue: "Cannot add widget" }),
           "Repair this widget's configuration before adding it to a dashboard.",
           {
             operation: "widget.create",
@@ -1353,7 +1375,7 @@ function DashboardDetailView({
     },
     onError: (e) => {
       showErrorToast(
-        "Failed to clone dashboard",
+        t("toast.cloneFailed", { defaultValue: "Failed to clone dashboard" }),
         e.message,
         classifyTrpcToastError(e, "dashboard.clone"),
       );
@@ -1518,7 +1540,9 @@ function DashboardDetailView({
                       rename:
                         hasCUDAccess && dashboard.data
                           ? {
-                              label: "Dashboard name",
+                              label: t("edit.namePlaceholder", {
+                                defaultValue: "Dashboard name",
+                              }),
                               onRename: renameDashboard,
                             }
                           : undefined,
@@ -1531,7 +1555,9 @@ function DashboardDetailView({
                       help: {
                         description:
                           dashboard.data?.description ||
-                          "No description available",
+                          t("noDescriptionAvailable", {
+                            defaultValue: "No description available",
+                          }),
                       },
                       actionButtonsLeft: (
                         <>
@@ -1574,13 +1600,19 @@ function DashboardDetailView({
                               variant="outline"
                             >
                               {updateDashboardFilters.isPending
-                                ? "Saving..."
-                                : "Save Filters"}
+                                ? t("savingLabel", {
+                                    defaultValue: "Saving...",
+                                  })
+                                : t("saveFiltersAction", {
+                                    defaultValue: "Save Filters",
+                                  })}
                             </Button>
                           )}
                           {hasRbacCUDAccess && !showEmptyState && (
                             <DashboardBlocksAddMenu
-                              text="Add widget"
+                              text={t("addWidgetAction", {
+                                defaultValue: "Add widget",
+                              })}
                               onExistingWidget={handleAddWidget}
                             />
                           )}
@@ -1730,7 +1762,9 @@ function DashboardDetailView({
                           No widgets yet
                         </p>
                         <DashboardBlocksAddMenu
-                          text="Add your first widget"
+                          text={t("addFirstWidgetAction", {
+                            defaultValue: "Add your first widget",
+                          })}
                           onExistingWidget={handleAddWidget}
                         />
                       </div>

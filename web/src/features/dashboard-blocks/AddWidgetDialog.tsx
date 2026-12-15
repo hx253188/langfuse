@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { LayoutGrid, LayoutTemplate } from "@langfuse/icons";
 import { type ComponentProps, useId, useState } from "react";
@@ -127,9 +128,14 @@ export function AddWidgetDialog({
     | { type: "loading" }
     | { type: "unavailable"; message: string; onRetry?: () => void };
 }) {
+  const { t } = useTranslation("dashboards");
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog title="Add widget" size="lg" noCapture>
+      <Dialog
+        title={t("addWidgetDialogTitle", { defaultValue: "Add widget" })}
+        size="lg"
+        noCapture
+      >
         {availability ? (
           <Dialog.Body separators="both">
             {availability.type === "loading" ? (
@@ -142,7 +148,7 @@ export function AddWidgetDialog({
                 {availability.onRetry && (
                   <Button
                     variant="outline"
-                    text="Try again"
+                    text={t("tryAgainAction", { defaultValue: "Try again" })}
                     onClick={availability.onRetry}
                   />
                 )}
@@ -180,6 +186,7 @@ function AddWidgetContent({
   onSelectWidget,
   onOpenList,
 }: AddWidgetContentProps & { onHaloSubmitted: () => void }) {
+  const { t } = useTranslation("dashboards");
   const [list, setList] = useState<AddWidgetList | null>(null);
   const [query, setQuery] = useState("");
   const listId = useId();
@@ -208,14 +215,18 @@ function AddWidgetContent({
           <div className="flex flex-col gap-2 md:flex-row">
             <ListCard
               icon={LayoutTemplate}
-              title="Start from a template"
+              title={t("startFromTemplate", {
+                defaultValue: "Start from a template",
+              })}
               detail={countLabel(templates?.length, "template")}
               disclosure={{ expanded: list === "home-cards", controls: listId }}
               onClick={() => toggle("home-cards")}
             />
             <ListCard
               icon={LayoutGrid}
-              title="Add one of your widgets"
+              title={t("addOneOfYourWidgets", {
+                defaultValue: "Add one of your widgets",
+              })}
               detail={countLabel(widgets?.length, "widget")}
               disclosure={{ expanded: list === "project", controls: listId }}
               onClick={() => toggle("project")}
@@ -233,7 +244,9 @@ function AddWidgetContent({
                 onChange={setQuery}
                 onSubmit={setQuery}
                 placeholder={
-                  list === "home-cards" ? "Search templates" : "Search widgets"
+                  list === "home-cards"
+                    ? t("searchTemplates", { defaultValue: "Search templates" })
+                    : t("searchWidgets", { defaultValue: "Search widgets" })
                 }
               />
               {list === "project" && error ? (

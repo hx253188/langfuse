@@ -7,7 +7,7 @@ export function DashboardBlocksAddControl({
   capabilitiesPending,
   onAdd,
 }: {
-  text: "Add widget" | "Add your first widget";
+  text: string;
   capabilitiesPending: boolean;
   onAdd: () => void;
 }) {

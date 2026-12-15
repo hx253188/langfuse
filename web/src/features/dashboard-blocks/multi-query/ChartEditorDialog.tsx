@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "@langfuse/icons";
 import { useRef, useState, type ReactNode } from "react";
@@ -26,6 +27,7 @@ export function ChartEditorDialog({
   isSaving: boolean;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("dashboards");
   const container = useLayerContainer("modal");
   const [popoverContainer, setPopoverContainer] =
     useState<HTMLDivElement | null>(null);
@@ -73,8 +75,12 @@ export function ChartEditorDialog({
                 {onNameChange ? (
                   <InlineNameField
                     size="lg"
-                    label="Widget name"
-                    placeholder="Widget name"
+                    label={t("widgetNameLabel", {
+                      defaultValue: "Widget name",
+                    })}
+                    placeholder={t("widgetNamePlaceholder", {
+                      defaultValue: "Widget name",
+                    })}
                     value={name ?? ""}
                     onChange={onNameChange}
                   />
@@ -87,7 +93,9 @@ export function ChartEditorDialog({
               {onDescriptionChange && (
                 <InlineNameField
                   secondary
-                  label="Widget description"
+                  label={t("widgetDescriptionLabel", {
+                    defaultValue: "Widget description",
+                  })}
                   placeholder="Description"
                   maxLength={10000}
                   value={description ?? ""}
@@ -97,7 +105,12 @@ export function ChartEditorDialog({
             </div>
             {!isSaving && (
               <DialogPrimitive.Close asChild>
-                <IconButton icon={X} label="Close" size="md" tabIndex={-1} />
+                <IconButton
+                  icon={X}
+                  label={t("closeAction", { defaultValue: "Close" })}
+                  size="md"
+                  tabIndex={-1}
+                />
               </DialogPrimitive.Close>
             )}
           </header>

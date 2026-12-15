@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-length-as-boolean */
 /* eslint-disable @repo/no-style-props */
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { cn } from "@/src/utils/tailwind";
 import { Card } from "@/src/components/design-system/Card/Card";
@@ -48,6 +49,7 @@ export function ScoreAnalytics(props: {
   };
 }) {
   // Stale score selections in localStorage are ignored as we only show scores that exist in scoreAnalyticsOptions
+  const { t } = useTranslation("dashboards");
   const [selectedDashboardScoreKeys, setSelectedDashboardScoreKeys] =
     useLocalStorage<string[]>(
       `selectedDashboardScoreKeys-${props.projectId}`,
@@ -135,7 +137,9 @@ export function ScoreAnalytics(props: {
             <div className="flex min-h-5 min-w-0 items-center justify-between gap-3">
               <h3
                 className="truncate text-base leading-5 font-bold tracking-tight"
-                title="Scores analytics"
+                title={t("scoresAnalyticsTitle", {
+                  defaultValue: "Scores analytics",
+                })}
               >
                 Scores analytics
               </h3>
@@ -155,13 +159,19 @@ export function ScoreAnalytics(props: {
             Boolean(scoreSelectorOptions.length) && (
               <div className="w-full max-w-80">
                 <MultiSelectTagInput
-                  aria-label="Scores"
+                  aria-label={t("scoresTitle", { defaultValue: "Scores" })}
                   value={scoreAnalyticsValues.map(({ key }) => key)}
                   options={scoreSelectorOptions}
                   onValueChange={setSelectedDashboardScoreKeys}
-                  placeholder="Select scores"
-                  searchPlaceholder="Search scores..."
-                  emptyMessage="No scores found."
+                  placeholder={t("selectScores", {
+                    defaultValue: "Select scores",
+                  })}
+                  searchPlaceholder={t("searchScores", {
+                    defaultValue: "Search scores...",
+                  })}
+                  emptyMessage={t("noScoresFound", {
+                    defaultValue: "No scores found.",
+                  })}
                 />
               </div>
             )}
@@ -188,8 +198,10 @@ export function ScoreAnalytics(props: {
                 content={{
                   type: "empty",
                   message: scoreSelectorOptions.length
-                    ? "Select a score to view analytics"
-                    : "No data",
+                    ? t("selectScoreToViewAnalytics", {
+                        defaultValue: "Select a score to view analytics",
+                      })
+                    : t("noData", { defaultValue: "No data" }),
                 }}
               />
             )}

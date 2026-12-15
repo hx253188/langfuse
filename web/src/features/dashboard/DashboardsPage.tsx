@@ -28,7 +28,9 @@ export default function DashboardsPage() {
           headerProps={{
             title: tNav("nav:Dashboards", { defaultValue: "Dashboards" }),
             help: {
-              description: "Manage and create dashboards for your project.",
+              description: t("dashboardsHelpDescription", {
+                defaultValue: "Manage and create dashboards for your project.",
+              }),
               href: "https://langfuse.com/docs/metrics/features/custom-dashboards",
             },
             tabsProps: {

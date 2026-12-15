@@ -241,9 +241,16 @@ const HOME_PRESETS: Record<
   ),
 };
 
+/** Catalog keys for the preset display metadata, resolved by the consumer. */
+type HomePresetMetadataKey =
+  | `homePreset.${HomeDashboardPresetId}.name`
+  | `homePreset.${HomeDashboardPresetId}.description`
+  | "homePreset.home-latency-table-traces.v2Name"
+  | "homePreset.home-latency-table-traces.v2Description";
+
 type HomePresetMetadata = {
-  name: string;
-  description: string;
+  nameKey: HomePresetMetadataKey;
+  descriptionKey: HomePresetMetadataKey;
   illustration: string;
 };
 
@@ -255,71 +262,71 @@ type HomePresetMetadata = {
 const HOME_PRESET_METADATA: Record<
   HomeDashboardPresetId,
   HomePresetMetadata & {
-    v2?: Pick<HomePresetMetadata, "name" | "description">;
+    v2?: Pick<HomePresetMetadata, "nameKey" | "descriptionKey">;
   }
 > = {
   "home-traces": {
-    name: "Traces",
-    description: "Total traces with the top trace names",
+    nameKey: "homePreset.home-traces.name",
+    descriptionKey: "homePreset.home-traces.description",
     illustration: "HORIZONTAL_BAR",
   },
   "home-model-costs": {
-    name: "Model costs",
-    description: "Cost and token usage per model",
+    nameKey: "homePreset.home-model-costs.name",
+    descriptionKey: "homePreset.home-model-costs.description",
     illustration: "PIVOT_TABLE",
   },
   "home-scores-table": {
-    name: "Scores",
-    description: "Score counts and averages by name",
+    nameKey: "homePreset.home-scores-table.name",
+    descriptionKey: "homePreset.home-scores-table.description",
     illustration: "PIVOT_TABLE",
   },
   "home-traces-obs-time-series": {
-    name: "Traces and observations over time",
-    description: "Traffic volume by day",
+    nameKey: "homePreset.home-traces-obs-time-series.name",
+    descriptionKey: "homePreset.home-traces-obs-time-series.description",
     illustration: "BAR_TIME_SERIES",
   },
   "home-model-usage": {
-    name: "Model usage",
-    description: "Cost and usage over time, by model or by type",
+    nameKey: "homePreset.home-model-usage.name",
+    descriptionKey: "homePreset.home-model-usage.description",
     illustration: "AREA_TIME_SERIES",
   },
   "home-users": {
-    name: "User consumption",
-    description: "Token cost and trace counts per user",
+    nameKey: "homePreset.home-users.name",
+    descriptionKey: "homePreset.home-users.description",
     illustration: "HORIZONTAL_BAR",
   },
   "home-chart-scores": {
-    name: "Scores over time",
-    description: "Moving average per score",
+    nameKey: "homePreset.home-chart-scores.name",
+    descriptionKey: "homePreset.home-chart-scores.description",
     illustration: "LINE_TIME_SERIES",
   },
   "home-latency-table-traces": {
-    name: "Trace latency percentiles",
-    description: "p50–p99 latencies per trace name",
+    nameKey: "homePreset.home-latency-table-traces.name",
+    descriptionKey: "homePreset.home-latency-table-traces.description",
     illustration: "PIVOT_TABLE",
     v2: {
-      name: "Root observation latency percentiles",
-      description: "p50–p99 root observation latencies per trace name",
+      nameKey: "homePreset.home-latency-table-traces.v2Name",
+      descriptionKey: "homePreset.home-latency-table-traces.v2Description",
     },
   },
   "home-latency-table-generations": {
-    name: "Generation latency percentiles",
-    description: "p50–p99 latencies per generation name",
+    nameKey: "homePreset.home-latency-table-generations.name",
+    descriptionKey: "homePreset.home-latency-table-generations.description",
     illustration: "PIVOT_TABLE",
   },
   "home-latency-table-observations": {
-    name: "Observation latency percentiles",
-    description: "p50–p99 latencies per observation type and name",
+    nameKey: "homePreset.home-latency-table-observations.name",
+    descriptionKey: "homePreset.home-latency-table-observations.description",
     illustration: "PIVOT_TABLE",
   },
   "home-generation-latency": {
-    name: "Model latencies",
-    description: "Latency percentiles per model",
+    nameKey: "homePreset.home-generation-latency.name",
+    descriptionKey: "homePreset.home-generation-latency.description",
     illustration: "LINE_TIME_SERIES",
   },
   "home-score-analytics": {
-    name: "Score analytics",
-    description: "Per-score charts and distributions for selected scores",
+    nameKey: "homePreset.home-score-analytics.name",
+    descriptionKey: "homePreset.home-score-analytics.description",
     illustration: "HISTOGRAM",
   },
 };

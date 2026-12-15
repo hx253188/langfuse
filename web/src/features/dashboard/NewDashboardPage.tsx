@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import Page from "@/src/components/layouts/Page";
 import { Button } from "@/src/components/ui/button";
@@ -26,19 +27,24 @@ export default function NewDashboardPage() {
   });
 
   // Mutation for creating a new dashboard
+  const { t } = useTranslation("dashboards");
   const createDashboard = api.dashboard.createDashboard.useMutation({
     onSuccess: (data) => {
       showSuccessToast({
         operation: "dashboard.create",
-        title: "Dashboard created",
-        description: "Your new dashboard has been created successfully",
+        title: t("dashboardCreatedTitle", {
+          defaultValue: "Dashboard created",
+        }),
+        description: t("dashboardCreatedDescription", {
+          defaultValue: "Your new dashboard has been created successfully",
+        }),
       });
       // Navigate to the newly created dashboard
       router.push(`/project/${projectId}/dashboards/${data.id}`);
     },
     onError: (error) => {
       showErrorToast(
-        "Error creating dashboard",
+        t("dashboardCreateError", { defaultValue: "Error creating dashboard" }),
         error.message,
         classifyTrpcToastError(error, "dashboard.create"),
       );
@@ -54,11 +60,17 @@ export default function NewDashboardPage() {
         description: dashboardDescription,
       });
     } else {
-      showErrorToast("Validation error", "Dashboard name is required", {
-        operation: "dashboard.create",
-        errorOrigin: "frontend",
-        errorCategory: "user_input",
-      });
+      showErrorToast(
+        t("validationError", { defaultValue: "Validation error" }),
+        t("dashboardNameRequired", {
+          defaultValue: "Dashboard name is required",
+        }),
+        {
+          operation: "dashboard.create",
+          errorOrigin: "frontend",
+          errorCategory: "user_input",
+        },
+      );
     }
   };
 
@@ -66,9 +78,11 @@ export default function NewDashboardPage() {
     <Page
       withPadding
       headerProps={{
-        title: "Create Dashboard",
+        title: t("createDashboardTitle", { defaultValue: "Create Dashboard" }),
         help: {
-          description: "Create a new dashboard for your project",
+          description: t("createDashboardHelpDescription", {
+            defaultValue: "Create a new dashboard for your project",
+          }),
         },
         actionButtonsRight: (
           <>
@@ -76,7 +90,7 @@ export default function NewDashboardPage() {
               variant="outline"
               onClick={() => router.push(`/project/${projectId}/dashboards`)}
             >
-              Cancel
+              {t("edit.cancel", { defaultValue: "Cancel" })}
             </Button>
             <Button
               onClick={handleCreateDashboard}
@@ -87,7 +101,7 @@ export default function NewDashboardPage() {
               }
               loading={createDashboard.isPending}
             >
-              Create
+              {t("createAction", { defaultValue: "Create" })}
             </Button>
           </>
         ),
@@ -95,35 +109,46 @@ export default function NewDashboardPage() {
     >
       <div className="mx-auto my-8 max-w-xl space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="dashboard-name">Dashboard Name</Label>
+          <Label htmlFor="dashboard-name">
+            {t("edit.namePlaceholder", { defaultValue: "Dashboard name" })}
+          </Label>
           <Input
             id="dashboard-name"
             value={dashboardName}
             onChange={(e) => {
               setDashboardName(e.target.value);
             }}
-            placeholder="Enter dashboard name"
+            placeholder={t("enterDashboardName", {
+              defaultValue: "Enter dashboard name",
+            })}
             required
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="dashboard-description">Description</Label>
+          <Label htmlFor="dashboard-description">
+            {t("edit.description", { defaultValue: "Description" })}
+          </Label>
           <Textarea
             id="dashboard-description"
             value={dashboardDescription}
             onChange={(e) => {
               setDashboardDescription(e.target.value);
             }}
-            placeholder="Describe the purpose of this dashboard. Optional, but very helpful."
+            placeholder={t("dashboardDescriptionPlaceholder", {
+              defaultValue:
+                "Describe the purpose of this dashboard. Optional, but very helpful.",
+            })}
             rows={4}
           />
         </div>
 
         <div className="text-muted-foreground text-sm">
           <p>
-            After creating the dashboard, you can add widgets to visualize your
-            data.
+            {t("afterCreateHint", {
+              defaultValue:
+                "After creating the dashboard, you can add widgets to visualize your data.",
+            })}
           </p>
         </div>
       </div>

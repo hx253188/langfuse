@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { DashboardBlockEditor } from "./DashboardBlockEditor";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -44,6 +45,7 @@ export function DashboardBlocksProvider({
     | { status: "error"; retry: () => void };
   children: ReactNode;
 }) {
+  const { t } = useTranslation("dashboards");
   const capture = usePostHogClientCapture();
   const conversion = useRef<
     { sourceKind: "home_card" | "saved_widget"; chartCount: number } | undefined
@@ -132,12 +134,17 @@ export function DashboardBlocksProvider({
       renderDialog={({ state: request, closeDialog }) => {
         if (dashboardError)
           return (
-            <Dialog title="Widget unavailable" noCapture>
+            <Dialog
+              title={t("widgetUnavailable", {
+                defaultValue: "Widget unavailable",
+              })}
+              noCapture
+            >
               <Dialog.Body>
                 <div className="flex flex-col items-start gap-4">
                   <p role="alert">{dashboardError}</p>
                   <Button
-                    text="Try again"
+                    text={t("tryAgainAction", { defaultValue: "Try again" })}
                     variant="outline"
                     onClick={retryCapabilities}
                   />
@@ -154,7 +161,10 @@ export function DashboardBlocksProvider({
         ) {
           if (capabilitiesPending)
             return (
-              <Dialog title="Opening widget" noCapture>
+              <Dialog
+                title={t("openingWidget", { defaultValue: "Opening widget" })}
+                noCapture
+              >
                 <Dialog.Body>
                   <div className="bg-skeleton h-64 w-full rounded-md" />
                 </Dialog.Body>
@@ -170,7 +180,11 @@ export function DashboardBlocksProvider({
               placement.presetId !== preset.source.presetId)
           )
             return (
-              <Dialog title="Edit widget" closeLabel="Close" noCapture>
+              <Dialog
+                title={t("editWidgetTitle", { defaultValue: "Edit widget" })}
+                closeLabel={t("closeAction", { defaultValue: "Close" })}
+                noCapture
+              >
                 <Dialog.Body>
                   This copy no longer contains the selected widget.
                 </Dialog.Body>

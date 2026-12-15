@@ -51,11 +51,17 @@ export function EditDialogDashboardContent({
 
   const handleSave = () => {
     if (!name.trim()) {
-      showErrorToast("Validation error", "Dashboard name is required", {
-        operation: "dashboard.update",
-        errorOrigin: "frontend",
-        errorCategory: "user_input",
-      });
+      showErrorToast(
+        t("validationError", { defaultValue: "Validation error" }),
+        t("dashboardNameRequired", {
+          defaultValue: "Dashboard name is required",
+        }),
+        {
+          operation: "dashboard.update",
+          errorOrigin: "frontend",
+          errorCategory: "user_input",
+        },
+      );
       return;
     }
 

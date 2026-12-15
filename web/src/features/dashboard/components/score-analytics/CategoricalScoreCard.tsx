@@ -5,6 +5,7 @@ import {
   dashboardDateRangeAggregationSettings,
 } from "@/src/utils/date-range-utils";
 import React, { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { DashboardCategoricalScoreAdapter } from "@/src/features/scores/adapters/index";
 import type { ScoreData } from "@/src/features/scores/types";
 import { dashboardQuery, type ViewVersion } from "@langfuse/shared/query";
@@ -30,6 +31,7 @@ export function CategoricalScoreCard(props: {
   metricsVersion: ViewVersion;
   schedulerId?: string;
 }) {
+  const { t } = useTranslation("dashboards");
   const scoresQuery = dashboardQuery(
     props.metricsVersion,
     "scores-categorical",
@@ -113,7 +115,9 @@ export function CategoricalScoreCard(props: {
         : [],
   });
   const card = {
-    title: props.agg ? "Scores over time" : "Total aggregate scores",
+    title: props.agg
+      ? t("scoresOverTime", { defaultValue: "Scores over time" })
+      : t("totalAggregateScores", { defaultValue: "Total aggregate scores" }),
   };
 
   if (scores.isPending)
@@ -129,7 +133,9 @@ export function CategoricalScoreCard(props: {
         {...card}
         content={{
           type: "error",
-          message: scores.error ?? "Failed to load scores",
+          message:
+            scores.error ??
+            t("failedToLoadScores", { defaultValue: "Failed to load scores" }),
         }}
       />
     );

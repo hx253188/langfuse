@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 import {
   flattenMultiQueryTab,
@@ -20,6 +21,7 @@ export function HomeCardConversionDialog({
   onConvert: (definitions: EditableWidgetDefinition[]) => void;
   onOpened: (chartCount: number) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current) return;
@@ -37,7 +39,7 @@ export function HomeCardConversionDialog({
     );
   return (
     <Dialog
-      title="Convert widget"
+      title={t("convertWidgetTitle", { defaultValue: "Convert widget" })}
       noCapture
       requireExplicitClose={pending}
       actions={[
