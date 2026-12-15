@@ -1,4 +1,5 @@
 import { clsx } from "clsx";
+import { useTranslation } from "react-i18next";
 import { cva } from "class-variance-authority";
 import { useEffect, useState, type ComponentProps } from "react";
 import { SLOW_QUERY_HINT_TEXT, truncate } from "@langfuse/shared";
@@ -83,6 +84,7 @@ type SeriesOverflowProps = {
 };
 
 export function VisualizationFrame({ content }: { content: Visualization }) {
+  const { t } = useTranslation("common");
   const seriesOverflow =
     content.type === "line" ||
     content.type === "area" ||
@@ -116,8 +118,11 @@ export function VisualizationFrame({ content }: { content: Visualization }) {
       {seriesOverflow &&
         seriesOverflow.totalCount > seriesOverflow.visibleCount && (
           <p className="text-muted-foreground shrink-0 pb-1 text-right text-xs">
-            Showing top {seriesOverflow.visibleCount} of{" "}
-            {seriesOverflow.totalCount} series
+            {t("chart.showingTopSeries", {
+              defaultValue: "Showing top {{visible}} of {{total}} series",
+              visible: seriesOverflow.visibleCount,
+              total: seriesOverflow.totalCount,
+            })}
           </p>
         )}
       <div className="flex min-h-0 flex-1 flex-col">{renderedContent}</div>
@@ -130,13 +135,19 @@ function ChartStatusState({
 }: {
   content: Extract<Visualization, { type: "empty" | "error" | "confirmation" }>;
 }) {
+  const { t } = useTranslation("common");
   const layout = content.type === "error" ? content.layout : "default";
   const isTight = layout === "tight";
   const title = (() => {
     if (content.type === "confirmation") return content.title;
     if (content.type === "error")
-      return content.title ?? "Query needs attention";
-    return content.message ?? "No data";
+      return (
+        content.title ??
+        t("chart.queryNeedsAttention", {
+          defaultValue: "Query needs attention",
+        })
+      );
+    return content.message ?? t("chart.noData", { defaultValue: "No data" });
   })();
   const description =
     content.type === "error" ? content.message : content.description;
@@ -326,7 +337,7 @@ function ChartLoadingStateContent({
   skeleton = "chart",
   columns,
   collapse,
-  spinnerLabel = "Loading chart data",
+  spinnerLabel,
   compactYAxis,
   hideXAxisLabels,
   hintText = SLOW_QUERY_HINT_TEXT,
@@ -335,6 +346,10 @@ function ChartLoadingStateContent({
   progress,
   layout = "default",
 }: ChartLoadingStateProps) {
+  const { t } = useTranslation("common");
+  const resolvedSpinnerLabel =
+    spinnerLabel ??
+    t("chart.loadingChartData", { defaultValue: "Loading chart data" });
   const [showHint, setShowHint] = useState(false);
   const [showProgressPhase, setShowProgressPhase] = useState(false);
   const shouldShowProgress = progress.type !== "spinner";
@@ -358,7 +373,7 @@ function ChartLoadingStateContent({
       <div
         role="status"
         aria-live="polite"
-        aria-label={spinnerLabel}
+        aria-label={resolvedSpinnerLabel}
         className="text-muted-foreground relative flex h-full w-full items-center justify-center"
       >
         {
@@ -398,7 +413,7 @@ function ChartLoadingStateContent({
     <div
       role="status"
       aria-live="polite"
-      aria-label={spinnerLabel}
+      aria-label={resolvedSpinnerLabel}
       className="text-muted-foreground flex h-full min-h-0 w-full flex-col overflow-hidden"
     >
       <div
@@ -470,6 +485,7 @@ function DataTableContent({
   collapse,
   loading = false,
 }: DataTableProps & { loading?: boolean }) {
+  const { t } = useTranslation("common");
   const [isExpanded, setExpanded] = useState(false);
   const { containerRef, rowCount } = useFitRowCount({
     rowHeightPx: TABLE_ROW_HEIGHT,
@@ -620,10 +636,13 @@ function DataTableContent({
             onExpandedChange={setExpanded}
             label={
               rows.length > expandedCount
-                ? `Show top ${expandedCount}`
-                : "Show all"
+                ? t("chart.showTopRows", {
+                    defaultValue: "Show top {{count}}",
+                    count: expandedCount,
+                  })
+                : t("chart.showAll", { defaultValue: "Show all" })
             }
-            expandedLabel="See less"
+            expandedLabel={t("chart.seeLess", { defaultValue: "See less" })}
           />
         </div>
       )}

@@ -1,6 +1,7 @@
 import { type CellContext, type RowData } from "@tanstack/react-table";
 import { MoreVertical } from "@langfuse/icons";
 
+import { getColumnTranslate } from "@/src/components/design-system/table/columns/utils/getColumnTranslation";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
 // eslint-disable-next-line boundaries/dependencies -- Existing row action menu controller.
 import { DropdownMenuController } from "@/src/components/ui/dropdown-menu";
@@ -21,6 +22,7 @@ export function createDropdownTableColumn<
     context: CellContext<TData, TValue | null | undefined>,
   ) => React.ReactNode;
 }) {
+  const t = getColumnTranslate("table");
   return createTableColumn<TData, TValue>({
     ...options,
     loadingCell: <div className="bg-skeleton h-8 w-8 shrink-0 rounded-md" />,
@@ -33,7 +35,10 @@ export function createDropdownTableColumn<
           <DropdownMenuController align="end" renderMenu={() => items}>
             {({ Trigger }) => (
               <Trigger asChild>
-                <IconButton icon={MoreVertical} label="Open menu" />
+                <IconButton
+                  icon={MoreVertical}
+                  label={t("openMenu", { defaultValue: "Open menu" })}
+                />
               </Trigger>
             )}
           </DropdownMenuController>

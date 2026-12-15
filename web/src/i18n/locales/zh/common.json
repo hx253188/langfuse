@@ -8,5 +8,39 @@
     "collapse": "收起",
     "learnMore": "在文档中了解更多。"
   },
+  "chart": {
+    "barChartAriaLabel": "柱状图",
+    "groupedBarChartAriaLabel": "分组柱状图",
+    "stackedBarChartAriaLabel": "堆叠柱状图",
+    "areaChartAriaLabel": "面积图",
+    "lineChartAriaLabel": "折线图",
+    "pieChartAriaLabel": "饼图",
+    "clickToCopy": "点击复制",
+    "total": "总计",
+    "showAllSeries": "显示全部系列",
+    "showOnlySeries": "仅显示 {{label}}",
+    "showSeries": "显示 {{label}}",
+    "hideSeries": "隐藏 {{label}}",
+    "additionalSeries": "更多系列",
+    "selectAll": "全选",
+    "deselectAll": "取消全选",
+    "showingTopSeries": "显示前 {{visible}} 个，共 {{total}} 个系列",
+    "queryNeedsAttention": "查询需要关注",
+    "noData": "暂无数据",
+    "loadingChartData": "正在加载图表数据",
+    "showTopRows": "显示前 {{count}} 行",
+    "showAll": "显示全部",
+    "seeLess": "收起"
+  },
+  "codeblock": {
+    "plainText": "纯文本",
+    "copyCode": "复制代码",
+    "languageAria": "{{label}} 语言",
+    "autoLanguage": "自动（{{detected}}）",
+    "highlightingDisabledTooltip": "超过 10,000 字符的值已停用语法高亮。",
+    "highlightingDisabled": "语法高亮已停用",
+    "prettyPrintJson": "格式化 JSON"
+  },
+  "copied": "已复制",
   "copyId": "复制 ID"
 }

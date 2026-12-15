@@ -1,6 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
+import { useTranslation } from "react-i18next";
 import { type ReactNode, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 
@@ -117,6 +118,7 @@ function LegendOverflow({
   hiddenItems: readonly ChartLegendItem[];
   selection?: ChartLegendSelection;
 }) {
+  const { t } = useTranslation("common");
   const [open, setOpen] = useState(false);
   const hasHover = useMediaQuery({ query: "(hover: hover)" });
   return (
@@ -128,11 +130,15 @@ function LegendOverflow({
       content={
         <div
           role="group"
-          aria-label="Additional series"
+          aria-label={t("chart.additionalSeries", {
+            defaultValue: "Additional series",
+          })}
           className="ph-no-capture flex max-h-72 w-64 flex-col p-1"
         >
           <div className="text-muted-foreground px-2 pt-1.5 pb-1 text-xs font-bold">
-            Additional series
+            {t("chart.additionalSeries", {
+              defaultValue: "Additional series",
+            })}
           </div>
           <div className="min-h-0 overflow-y-auto overscroll-contain">
             {selection && (
@@ -144,7 +150,9 @@ function LegendOverflow({
                     selection.onAllSelectedChange(!selection.allSelected)
                   }
                 >
-                  {selection.allSelected ? "Deselect all" : "Select all"}
+                  {selection.allSelected
+                    ? t("chart.deselectAll", { defaultValue: "Deselect all" })
+                    : t("chart.selectAll", { defaultValue: "Select all" })}
                 </button>
                 <div role="separator" className="bg-border -mx-1 my-1 h-px" />
               </>

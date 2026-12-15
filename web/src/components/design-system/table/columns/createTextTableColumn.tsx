@@ -2,6 +2,7 @@ import { SkeletonText } from "@/src/components/design-system/SkeletonText/Skelet
 import { type CellContext, type RowData } from "@tanstack/react-table";
 import { Check, Copy, InfoIcon, type IconComponent } from "@langfuse/icons";
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
@@ -236,6 +237,7 @@ function CopyableText({
   value: string;
   onAfterCopy: () => void;
 }) {
+  const { t } = useTranslation("table");
   const { copy, isCopied } = useCopyToClipboard();
 
   return (
@@ -245,9 +247,13 @@ function CopyableText({
         <span className="inline-flex translate-y-px">
           <IconButton
             icon={isCopied ? Check : Copy}
-            label={isCopied ? "Copied" : "Copy to clipboard"}
+            label={
+              isCopied
+                ? t("copied", { defaultValue: "Copied" })
+                : t("copyToClipboard", { defaultValue: "Copy to clipboard" })
+            }
             size="xs"
-            title="Copy to clipboard"
+            title={t("copyToClipboard", { defaultValue: "Copy to clipboard" })}
             onClick={async (event) => {
               const button = event.currentTarget;
               try {

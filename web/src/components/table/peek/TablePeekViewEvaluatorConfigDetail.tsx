@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary -- Legacy UI usage retained during migration to design-system components. */
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import { CardDescription } from "@/src/components/ui/card";
 import {
@@ -37,6 +38,7 @@ const PeekViewEvaluatorConfigDetail = ({
   projectId: string;
   readOnly: boolean;
 }) => {
+  const { t } = useTranslation("table");
   const router = useRouter();
   const peekId = router.query.peek as string | undefined;
   const [isEditMode, setIsEditMode] = useState(false);
@@ -232,16 +234,28 @@ const PeekViewEvaluatorConfigDetail = ({
                 utils.evals.invalidate();
                 showSuccessToast({
                   operation: "evaluator.update",
-                  title: "Running Evaluator updated",
-                  description: "The evaluator configuration has been updated.",
+                  title: t("runningEvaluatorUpdated", {
+                    defaultValue: "Running Evaluator updated",
+                  }),
+                  description: t("evaluatorConfigUpdated", {
+                    defaultValue:
+                      "The evaluator configuration has been updated.",
+                  }),
                 });
               }}
             />
           ) : null
         ) : (
-          <Banner variant="warning" title="Referenced evaluator unavailable">
-            This legacy rule no longer has an evaluator attached, so its
-            evaluator configuration cannot be displayed.
+          <Banner
+            variant="warning"
+            title={t("referencedEvaluatorUnavailable", {
+              defaultValue: "Referenced evaluator unavailable",
+            })}
+          >
+            {t("referencedEvaluatorUnavailableDescription", {
+              defaultValue:
+                "This legacy rule no longer has an evaluator attached, so its evaluator configuration cannot be displayed.",
+            })}
           </Banner>
         )}
       </div>

@@ -2,6 +2,7 @@
 "use client";
 
 import { useId, useMemo, useState, type PointerEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { scaleLinear, scalePoint, scaleUtc } from "d3-scale";
 import { area, line } from "d3-shape";
 
@@ -284,6 +285,7 @@ const getThresholdRegions = (
 export function SeriesChartCore(
   props: LineChartProps & { areaVariant?: boolean; areaStacked?: boolean },
 ) {
+  const { t } = useTranslation("common");
   const {
     data,
     series,
@@ -352,11 +354,20 @@ export function SeriesChartCore(
             const hidden = hiddenSeriesIds.has(item.id);
             const focused = highlightedSeriesId === item.id;
             const toggleLabel = hidden
-              ? `Show ${item.label}`
-              : `Hide ${item.label}`;
+              ? t("chart.showSeries", {
+                  defaultValue: "Show {{label}}",
+                  label: item.label,
+                })
+              : t("chart.hideSeries", {
+                  defaultValue: "Hide {{label}}",
+                  label: item.label,
+                });
             const highlightLabel = focused
-              ? "Show all series"
-              : `Show only ${item.label}`;
+              ? t("chart.showAllSeries", { defaultValue: "Show all series" })
+              : t("chart.showOnlySeries", {
+                  defaultValue: "Show only {{label}}",
+                  label: item.label,
+                });
             const label =
               legend.interaction === "toggle" ? toggleLabel : highlightLabel;
             return {
@@ -425,7 +436,7 @@ function LineChartContent(
     areaVariant,
     areaStacked = false,
     thresholds = [],
-    ariaLabel = areaVariant ? "Area chart" : "Line chart",
+    ariaLabel,
     sync,
     onActiveSeriesChange,
     width,
@@ -435,6 +446,12 @@ function LineChartContent(
     maxYTicks,
     plotForTicks,
   } = props;
+  const { t } = useTranslation("common");
+  const resolvedAriaLabel =
+    ariaLabel ??
+    (areaVariant
+      ? t("chart.areaChartAriaLabel", { defaultValue: "Area chart" })
+      : t("chart.lineChartAriaLabel", { defaultValue: "Line chart" }));
   const [hoveredIndex, setHoveredIndex] = useState<number>();
   const [hoveredSeriesId, setHoveredSeriesId] = useState<string>();
   const areaGradientId = useId();
@@ -801,7 +818,7 @@ function LineChartContent(
         <CartesianChart
           width={width}
           height={height}
-          ariaLabel={ariaLabel}
+          ariaLabel={resolvedAriaLabel}
           plot={plot}
           yTicks={yTicks}
           y={yScale}

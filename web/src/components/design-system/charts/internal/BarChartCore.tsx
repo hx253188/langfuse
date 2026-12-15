@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { scaleLinear } from "d3-scale";
 
 import { ChartContainer } from "@/src/components/design-system/charts/internal/ChartContainer";
@@ -98,12 +99,15 @@ function SingleBarChart({
   color = "hsl(var(--chart-fill-1))",
   hideXAxisLabels = false,
   zeroBaseline = true,
-  ariaLabel = "Bar chart",
+  ariaLabel,
   legend,
   tooltipHeading,
   tooltipValueLabel,
   barSpacing,
 }: SingleBarChartCoreProps) {
+  const { t } = useTranslation("common");
+  const resolvedAriaLabel =
+    ariaLabel ?? t("chart.barChartAriaLabel", { defaultValue: "Bar chart" });
   const firstColor = data[0]?.color ?? color;
   const hasDistinctColors = data.some(
     (datum) => (datum.color ?? color) !== firstColor,
@@ -202,7 +206,7 @@ function SingleBarChart({
                       <CartesianChart
                         width={width}
                         height={height}
-                        ariaLabel={ariaLabel}
+                        ariaLabel={resolvedAriaLabel}
                         overflow="hidden"
                         plot={plot}
                         yTicks={yTicks}
@@ -272,7 +276,9 @@ function SingleBarChart({
                             value: valueFormatter(datum.value ?? 0),
                             heading: tooltipHeading?.(datum.label),
                             color: hasDistinctColors ? barColor : undefined,
-                            hint: "Click to copy",
+                            hint: t("chart.clickToCopy", {
+                              defaultValue: "Click to copy",
+                            }),
                             copyLabel: datum.label,
                           };
                           const { onPointerLeave, ...referenceProps } =
@@ -363,6 +369,7 @@ function MultiSeriesBarChart({
   legend,
   layout,
 }: MultiSeriesBarChartCoreProps) {
+  const { t } = useTranslation("common");
   const [hoveredIndex, setHoveredIndex] = useState<number>();
   const clipId = useId();
   const summaries = useMemo(
@@ -603,8 +610,12 @@ function MultiSeriesBarChart({
                         height={height}
                         ariaLabel={
                           layout === "grouped"
-                            ? "Grouped bar chart"
-                            : "Stacked bar chart"
+                            ? t("chart.groupedBarChartAriaLabel", {
+                                defaultValue: "Grouped bar chart",
+                              })
+                            : t("chart.stackedBarChartAriaLabel", {
+                                defaultValue: "Stacked bar chart",
+                              })
                         }
                         plot={plot}
                         yTicks={yTicks}
@@ -904,10 +915,24 @@ function MultiSeriesBarChart({
           items={series.map((item) => {
             const hidden = hiddenIds.has(item.id);
             const focused = highlightedId === item.id;
-            let label = `Show only ${item.label}`;
+            let label: string = t("chart.showOnlySeries", {
+              defaultValue: "Show only {{label}}",
+              label: item.label,
+            });
             if (legend.interaction === "toggle")
-              label = hidden ? `Show ${item.label}` : `Hide ${item.label}`;
-            else if (focused) label = "Show all series";
+              label = hidden
+                ? t("chart.showSeries", {
+                    defaultValue: "Show {{label}}",
+                    label: item.label,
+                  })
+                : t("chart.hideSeries", {
+                    defaultValue: "Hide {{label}}",
+                    label: item.label,
+                  });
+            else if (focused)
+              label = t("chart.showAllSeries", {
+                defaultValue: "Show all series",
+              });
             const summary = summaries.get(item.id);
             return {
               id: item.id,

@@ -1,6 +1,7 @@
 /* eslint-disable @repo/no-length-as-boolean */
 /* eslint-disable no-nested-ternary, @repo/component-file-structure, @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { Button } from "@/src/components/ui/button";
+import { useTranslation } from "react-i18next";
 import { X, Plus, Link, MoreVertical, Pen, Lock } from "@langfuse/icons";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { LangfuseIcon } from "@/src/components/design-system/LangfuseIcon/LangfuseIcon";
@@ -23,6 +24,7 @@ import {
   CommandItem,
 } from "@/src/components/ui/command";
 import { useViewMutations } from "@/src/components/table/table-view-presets/hooks/useViewMutations";
+import { getColumnTranslate } from "@/src/components/design-system/table/columns/utils/getColumnTranslation";
 import { cn } from "@/src/utils/tailwind";
 import { Avatar } from "@/src/components/design-system/Avatar/Avatar";
 import {
@@ -94,18 +96,28 @@ export const isSystemPresetId = (id: string | undefined | null): boolean =>
   !!id?.startsWith(SYSTEM_PRESET_ID_PREFIX);
 
 const copyPermalinkAndToast = (href: string) => {
+  const t = getColumnTranslate("table");
   copyTextToClipboard(href)
     .then(() =>
       showSuccessToast({
         operation: "saved_view.permalink_copy",
-        title: "Permalink copied to clipboard",
-        description: "You can now share the permalink with others",
+        title: t("permalinkCopiedTitle", {
+          defaultValue: "Permalink copied to clipboard",
+        }),
+        description: t("permalinkCopiedDescription", {
+          defaultValue: "You can now share the permalink with others",
+        }),
       }),
     )
     .catch(() =>
       showErrorToast(
-        "Failed to copy permalink",
-        "Could not write to the clipboard. Please copy the page URL manually.",
+        t("failedToCopyPermalink", {
+          defaultValue: "Failed to copy permalink",
+        }),
+        t("clipboardWriteFailed", {
+          defaultValue:
+            "Could not write to the clipboard. Please copy the page URL manually.",
+        }),
         {
           operation: "saved_view.permalink_copy",
           errorOrigin: "frontend",
@@ -244,6 +256,7 @@ export function TableViewPresetsDrawer({
   systemFilterPresets,
   triggerId,
 }: TableViewPresetsDrawerProps) {
+  const { t } = useTranslation("table");
   const { tableName, projectId, controllers } = viewConfig;
   const { TableViewPresetsList, defaultAssignments } =
     useTableViewPresetsDrawerData({ tableName, projectId });
@@ -274,10 +287,12 @@ export function TableViewPresetsDrawer({
                   name: selectedView.name,
                   defaultLabel:
                     selectedView.id === defaultAssignments?.userDefaultViewId
-                      ? "Your default"
+                      ? t("yourDefault", { defaultValue: "Your default" })
                       : selectedView.id ===
                           defaultAssignments?.projectDefaultViewId
-                        ? "Project default"
+                        ? t("projectDefault", {
+                            defaultValue: "Project default",
+                          })
                         : null,
                 }
               : null
@@ -323,6 +338,7 @@ function TableViewPresetsDrawerContentBody({
   defaultAssignments,
 }: TableViewPresetsDrawerContentProps &
   ReturnType<typeof useTableViewPresetsDrawerData>) {
+  const { t } = useTranslation("table");
   const [searchQuery, setSearchQueryLocal] = useState("");
   const { tableName, projectId, controllers } = viewConfig;
   const {
@@ -397,7 +413,9 @@ function TableViewPresetsDrawerContentBody({
     currentName: form.watch("name"),
     allNames: allViewNames,
     form,
-    errorMessage: "View name already exists.",
+    errorMessage: t("viewNameAlreadyExists", {
+      defaultValue: "View name already exists.",
+    }),
   });
 
   const handleSelectView = (view: TableViewPresetState & { id: string }) => {
@@ -578,8 +596,13 @@ function TableViewPresetsDrawerContentBody({
       });
     } else {
       showErrorToast(
-        "Failed to generate permalink",
-        "Please reach out to langfuse support and report this issue.",
+        t("failedToGeneratePermalink", {
+          defaultValue: "Failed to generate permalink",
+        }),
+        t("contactSupportPermalink", {
+          defaultValue:
+            "Please reach out to langfuse support and report this issue.",
+        }),
         {
           operation: "saved_view.permalink_generate",
           errorOrigin: "frontend",
@@ -615,13 +638,17 @@ function TableViewPresetsDrawerContentBody({
 
           <Command className="h-fit rounded-none border-none pb-1 shadow-none">
             <CommandInput
-              placeholder="Search views..."
+              placeholder={t("searchViews", {
+                defaultValue: "Search views...",
+              })}
               value={searchQuery}
               onValueChange={setSearchQueryLocal}
               className="h-9 border-none focus:ring-0"
             />
             <CommandList className="max-h-[calc(100vh-150px)]">
-              <CommandEmpty>No views found</CommandEmpty>
+              <CommandEmpty>
+                {t("noViewsFound", { defaultValue: "No views found" })}
+              </CommandEmpty>
               <CommandGroup className="pb-0">
                 {/* System Preset: Langfuse Default - hidden when page-specific presets exist */}
                 {!systemFilterPresets?.length && (
@@ -706,8 +733,20 @@ function TableViewPresetsDrawerContentBody({
                             {isSystemView && <LangfuseIcon size={14} />}
                             {view.name}
                           </span>
-                          {isUserDefault && <Badge text="Your default" />}
-                          {isProjectDefault && <Badge text="Project default" />}
+                          {isUserDefault && (
+                            <Badge
+                              text={t("yourDefault", {
+                                defaultValue: "Your default",
+                              })}
+                            />
+                          )}
+                          {isProjectDefault && (
+                            <Badge
+                              text={t("projectDefault", {
+                                defaultValue: "Project default",
+                              })}
+                            />
+                          )}
                         </div>
                         {isSystemView ? (
                           view.description ? (
@@ -839,7 +878,11 @@ function TableViewPresetsDrawerContentBody({
                                             name="name"
                                             render={({ field }) => (
                                               <FormItem>
-                                                <FormLabel>View name</FormLabel>
+                                                <FormLabel>
+                                                  {t("viewName", {
+                                                    defaultValue: "View name",
+                                                  })}
+                                                </FormLabel>
                                                 <FormControl>
                                                   <Input
                                                     defaultValue={view.name}
@@ -861,7 +904,9 @@ function TableViewPresetsDrawerContentBody({
                                                 !!form.formState.errors.name
                                               }
                                             >
-                                              Save
+                                              {t("save", {
+                                                defaultValue: "Save",
+                                              })}
                                             </Button>
                                           </div>
                                         </form>
@@ -885,9 +930,17 @@ function TableViewPresetsDrawerContentBody({
                               disabled={isSettingDefault}
                             >
                               {isUserDefault ? (
-                                <>Remove as my default</>
+                                <>
+                                  {t("removeAsMyDefault", {
+                                    defaultValue: "Remove as my default",
+                                  })}
+                                </>
                               ) : (
-                                <>Set as my default</>
+                                <>
+                                  {t("setAsMyDefault", {
+                                    defaultValue: "Set as my default",
+                                  })}
+                                </>
                               )}
                             </DropdownMenuItem>
                             {/* Set as project default - requires write access */}
@@ -904,9 +957,17 @@ function TableViewPresetsDrawerContentBody({
                               disabled={!hasWriteAccess || isSettingDefault}
                             >
                               {isProjectDefault ? (
-                                <>Remove as project default</>
+                                <>
+                                  {t("removeAsProjectDefault", {
+                                    defaultValue: "Remove as project default",
+                                  })}
+                                </>
                               ) : (
-                                <>Set as project default</>
+                                <>
+                                  {t("setAsProjectDefault", {
+                                    defaultValue: "Set as project default",
+                                  })}
+                                </>
                               )}
                               {!hasWriteAccess && (
                                 <Lock
@@ -1000,7 +1061,11 @@ function TableViewPresetsDrawerContentBody({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Save Current Table View</DialogTitle>
+            <DialogTitle>
+              {t("saveCurrentTableView", {
+                defaultValue: "Save Current Table View",
+              })}
+            </DialogTitle>
           </DialogHeader>
           <Form {...form}>
             <form
@@ -1013,7 +1078,9 @@ function TableViewPresetsDrawerContentBody({
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>View name</FormLabel>
+                      <FormLabel>
+                        {t("viewName", { defaultValue: "View name" })}
+                      </FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -1023,18 +1090,35 @@ function TableViewPresetsDrawerContentBody({
                 />
 
                 <div className="text-muted-foreground mt-4 text-sm">
-                  <p>This will save the current:</p>
+                  <p>
+                    {t("willSaveCurrent", {
+                      defaultValue: "This will save the current:",
+                    })}
+                  </p>
                   <ul className="mt-2 list-disc pl-5">
                     <li>
-                      Column arrangement ({currentState.columnOrder.length}{" "}
-                      columns)
+                      {t("columnArrangement", {
+                        defaultValue: "Column arrangement ({{count}} columns)",
+                        count: currentState.columnOrder.length,
+                      })}
                     </li>
-                    <li>Filters ({currentState.filters.length} active)</li>
                     <li>
-                      Sort order ({formatOrderBy(currentState.orderBy)}{" "}
-                      criteria)
+                      {t("filtersActive", {
+                        defaultValue: "Filters ({{count}} active)",
+                        count: currentState.filters.length,
+                      })}
                     </li>
-                    {currentState.searchQuery && <li>Search term</li>}
+                    <li>
+                      {t("sortOrder", {
+                        defaultValue: "Sort order ({{count}} criteria)",
+                        count: formatOrderBy(currentState.orderBy).length,
+                      })}
+                    </li>
+                    {currentState.searchQuery && (
+                      <li>
+                        {t("searchTerm", { defaultValue: "Search term" })}
+                      </li>
+                    )}
                   </ul>
                 </div>
               </DialogBody>

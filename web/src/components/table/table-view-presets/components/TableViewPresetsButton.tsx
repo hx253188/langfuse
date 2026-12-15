@@ -16,7 +16,7 @@ type TableViewPresetsButtonProps = Pick<
 > & {
   selectedView: {
     name: string;
-    defaultLabel: "Your default" | "Project default" | null;
+    defaultLabel: string | null;
   } | null;
   count: number;
 };

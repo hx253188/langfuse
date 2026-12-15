@@ -11,5 +11,39 @@
     "collapse": "Collapse",
     "learnMore": "Learn more in the documentation."
   },
+  "chart": {
+    "barChartAriaLabel": "Bar chart",
+    "groupedBarChartAriaLabel": "Grouped bar chart",
+    "stackedBarChartAriaLabel": "Stacked bar chart",
+    "areaChartAriaLabel": "Area chart",
+    "lineChartAriaLabel": "Line chart",
+    "pieChartAriaLabel": "Pie chart",
+    "clickToCopy": "Click to copy",
+    "total": "Total",
+    "showAllSeries": "Show all series",
+    "showOnlySeries": "Show only {{label}}",
+    "showSeries": "Show {{label}}",
+    "hideSeries": "Hide {{label}}",
+    "additionalSeries": "Additional series",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
+    "showingTopSeries": "Showing top {{visible}} of {{total}} series",
+    "queryNeedsAttention": "Query needs attention",
+    "noData": "No data",
+    "loadingChartData": "Loading chart data",
+    "showTopRows": "Show top {{count}}",
+    "showAll": "Show all",
+    "seeLess": "See less"
+  },
+  "codeblock": {
+    "plainText": "Plain text",
+    "copyCode": "Copy code",
+    "languageAria": "{{label}} language",
+    "autoLanguage": "Auto ({{detected}})",
+    "highlightingDisabledTooltip": "Syntax highlighting is disabled for values over 10,000 characters.",
+    "highlightingDisabled": "Syntax highlighting disabled",
+    "prettyPrintJson": "Pretty-print JSON"
+  },
+  "copied": "Copied",
   "copyId": "Copy ID"
 }

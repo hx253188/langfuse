@@ -1,6 +1,7 @@
 import { type RowData } from "@tanstack/react-table";
 import { Bot, KeyRound } from "@langfuse/icons";
 
+import { getColumnTranslate } from "@/src/components/design-system/table/columns/utils/getColumnTranslation";
 import {
   UserTableCell,
   type UserTableColumnValue,
@@ -27,13 +28,16 @@ export type TableActor =
 export function createActorTableColumn<TData extends RowData>({
   variant,
   emptyValue = "—",
-  unknownUserValue = "Unknown user",
+  unknownUserValue,
   ...options
 }: TableColumnOptions<TData, TableActor> & {
   variant: "avatar" | "text";
   emptyValue?: string;
   unknownUserValue?: string;
 }) {
+  const t = getColumnTranslate("table");
+  const resolvedUnknownUserValue =
+    unknownUserValue ?? t("unknownUser", { defaultValue: "Unknown user" });
   return createTableColumn<TData, TableActor>({
     ...options,
     loadingCell: <UserTableCell variant="loading" presentation={variant} />,
@@ -41,11 +45,15 @@ export function createActorTableColumn<TData extends RowData>({
       if (!actor) return <span>{emptyValue}</span>;
 
       if (actor.type === "SYSTEM") {
-        const label = actor.body.name ?? "System";
+        const label =
+          actor.body.name ?? t("system", { defaultValue: "System" });
         return (
           <span
             className="flex min-w-0 items-center gap-2"
-            title={`System: ${label}`}
+            title={t("systemActorTitle", {
+              defaultValue: "System: {{label}}",
+              label,
+            })}
           >
             <Bot size="base" color="muted" aria-hidden="true" />
             <span className="truncate font-mono" title={label}>
@@ -60,7 +68,10 @@ export function createActorTableColumn<TData extends RowData>({
         return (
           <span
             className="flex min-w-0 items-center gap-2"
-            title={`API key ${label}`}
+            title={t("apiKeyActorTitle", {
+              defaultValue: "API key {{label}}",
+              label,
+            })}
           >
             <KeyRound size="base" color="muted" aria-hidden="true" />
             <span className="truncate font-mono" title={label}>
@@ -74,7 +85,7 @@ export function createActorTableColumn<TData extends RowData>({
         <UserTableCell
           user={actor.body}
           variant={variant}
-          emptyValue={unknownUserValue}
+          emptyValue={resolvedUnknownUserValue}
           avatarSize="sm"
         />
       );
