@@ -14,6 +14,7 @@ import {
 } from "../EvaluatorDefinitionView/EvaluatorDefinitionView";
 import type { JudgeModel } from "@/src/features/evals/v2/judgeModel";
 import type { EvaluatorVersion } from "../../types";
+import { useTranslation } from "react-i18next";
 
 function toEvaluatorDefinition(
   version: EvaluatorVersion,
@@ -75,6 +76,7 @@ export function EvaluatorVersionHistoryList({
   onRestoreVersion: (version: EvaluatorVersion) => void;
   isLoading: boolean;
 }) {
+  const { t } = useTranslation("evals");
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2">
@@ -86,7 +88,9 @@ export function EvaluatorVersionHistoryList({
 
   if (versions.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm">No saved versions found.</p>
+      <p className="text-muted-foreground text-sm">
+        {t("noSavedVersions", { defaultValue: "No saved versions found." })}
+      </p>
     );
   }
 
@@ -109,28 +113,46 @@ export function EvaluatorVersionHistoryList({
             disabled={false}
             triggerTitle={
               expandedVersionId === version.id
-                ? `Collapse version ${version.version}`
-                : `Show the definition saved as version ${version.version}`
+                ? t("collapseVersion", {
+                    defaultValue: `Collapse version ${version.version}`,
+                    version: version.version,
+                  })
+                : t("showVersionDefinition", {
+                    defaultValue: `Show the definition saved as version ${version.version}`,
+                    version: version.version,
+                  })
             }
             header={
               <>
                 <span className="shrink-0 font-bold">
-                  Version {version.version}
+                  {t("versionLabel", {
+                    defaultValue: `Version ${version.version}`,
+                    version: version.version,
+                  })}
                 </span>
                 {version.id === currentVersionId ? (
-                  <Badge color="success" text="Current" />
+                  <Badge
+                    color="success"
+                    text={t("current", { defaultValue: "Current" })}
+                  />
                 ) : null}
                 <span className="text-muted-foreground flex min-w-0 shrink-0 items-center gap-1 text-xs">
                   <span
                     className="min-w-0 truncate"
-                    title={`Created by ${author}`}
+                    title={t("createdByTitle", {
+                      defaultValue: `Created by ${author}`,
+                      author,
+                    })}
                   >
                     {author}
                   </span>
                   <span aria-hidden>·</span>
                   <span
                     className="shrink-0"
-                    title={`Saved ${version.createdAt.toLocaleString()}`}
+                    title={t("savedAtTitle", {
+                      defaultValue: `Saved ${version.createdAt.toLocaleString()}`,
+                      date: version.createdAt.toLocaleString(),
+                    })}
                   >
                     {saved}
                   </span>
@@ -144,8 +166,14 @@ export function EvaluatorVersionHistoryList({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={`Restore version ${version.version}`}
-                    title={`Restore version ${version.version}`}
+                    aria-label={t("restoreVersionButton", {
+                      defaultValue: `Restore version ${version.version}`,
+                      version: version.version,
+                    })}
+                    title={t("restoreVersionButton", {
+                      defaultValue: `Restore version ${version.version}`,
+                      version: version.version,
+                    })}
                     onClick={() => onRestoreVersion(version)}
                   >
                     <RotateCcw size="sm" color="default" />

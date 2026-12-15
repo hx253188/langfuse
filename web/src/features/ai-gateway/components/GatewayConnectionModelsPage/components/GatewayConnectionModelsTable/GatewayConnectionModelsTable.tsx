@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import { memo, type ReactNode, useMemo, useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Plus, Trash2, TriangleAlert } from "@langfuse/icons";
 import type { OrderByState } from "@langfuse/shared";
 
@@ -56,6 +58,7 @@ function GatewayConnectionModelNameCell({
   isSaving: boolean;
   onRemove: (model: string) => void;
 }) {
+  const { t } = useGatewayTranslation();
   function handleRemove() {
     onRemove(modelId);
   }
@@ -65,15 +68,28 @@ function GatewayConnectionModelNameCell({
       <span className="truncate" title={modelId}>
         {modelId}
       </span>
-      {custom ? <Badge text="Custom" color="blue" size="sm" /> : null}
+      {custom ? (
+        <Badge
+          text={t("custom", { defaultValue: "Custom" })}
+          color="blue"
+          size="sm"
+        />
+      ) : null}
       <CopyModelIdButton connectionName={connectionName} modelId={modelId} />
       {custom ? (
-        <Tooltip label="Remove custom model">
+        <Tooltip
+          label={t("removeCustomModel", {
+            defaultValue: "Remove custom model",
+          })}
+        >
           {({ getTriggerProps }) => (
             <IconButton
               {...getTriggerProps()}
               icon={Trash2}
-              label={`Remove ${modelId}`}
+              label={t("removeModel", {
+                defaultValue: "Remove {{model}}",
+                model: modelId,
+              })}
               size="xs"
               disabled={isSaving}
               onClick={handleRemove}
@@ -101,6 +117,7 @@ function GatewayConnectionModelPriceCell({
   modelPrices: GatewayTableModelPrices;
   onSetPrice?: (model: string) => void;
 }) {
+  const { t } = useGatewayTranslation();
   if (modelPrices === "loading") {
     return <SkeletonText length={12} />;
   }
@@ -124,13 +141,19 @@ function GatewayConnectionModelPriceCell({
         variant="outline"
         size="sm"
         icon={Plus}
-        text="Add price"
+        text={t("addPrice", { defaultValue: "Add price" })}
         onClick={handleSetPrice}
       />
     );
   }
 
-  return <Badge color="warning" leadingIcon={TriangleAlert} text="No price" />;
+  return (
+    <Badge
+      color="warning"
+      leadingIcon={TriangleAlert}
+      text={t("noPrice", { defaultValue: "No price" })}
+    />
+  );
 }
 
 function PriceColumnHeader({
@@ -138,13 +161,16 @@ function PriceColumnHeader({
 }: {
   isProviderReported: boolean;
 }) {
-  if (isProviderReported) return <span>Price</span>;
+  const { t } = useGatewayTranslation();
+  if (isProviderReported) {
+    return <span>{t("price", { defaultValue: "Price" })}</span>;
+  }
 
   return (
     <span className="inline-flex items-baseline gap-1.5">
-      <span>Price</span>
+      <span>{t("price", { defaultValue: "Price" })}</span>
       <span className="text-muted-foreground text-xs font-normal">
-        per 1M in / out
+        {t("pricePerMillionInOut", { defaultValue: "per 1M in / out" })}
       </span>
     </span>
   );
@@ -163,6 +189,7 @@ function createGatewayConnectionModelsColumns({
   modelPrices,
   removeCustomModel,
   onSetPrice,
+  t,
 }: {
   connectionName: string;
   provider: GatewayProvider;
@@ -171,12 +198,13 @@ function createGatewayConnectionModelsColumns({
   modelPrices?: GatewayTableModelPrices;
   removeCustomModel: (model: string) => void;
   onSetPrice?: (model: string) => void;
+  t: TFunction<"ai-gateway">;
 }): LangfuseColumnDef<GatewayConnectionModelRow>[] {
   return [
     createTableColumn<GatewayConnectionModelRow, string>({
       accessorFn: (row) => row.id,
       id: "name",
-      header: "Model",
+      header: t("columnModel", { defaultValue: "Model" }),
       size: 360,
       minSize: 180,
       enableSorting: true,
@@ -193,6 +221,7 @@ function createGatewayConnectionModelsColumns({
     }),
     createGatewayRoutesTableColumn<GatewayConnectionModelRow>({
       size: 220,
+      headerLabel: t("routes", { defaultValue: "Routes" }),
     }),
     ...(modelPrices !== undefined
       ? [
@@ -222,7 +251,7 @@ function createGatewayConnectionModelsColumns({
     createTableColumn<GatewayConnectionModelRow, string>({
       accessorFn: (row) => row.id,
       id: "status",
-      header: "Access",
+      header: t("columnAccess", { defaultValue: "Access" }),
       enableSorting: true,
       size: 90,
       minSize: 90,
@@ -284,6 +313,7 @@ export const GatewayConnectionModelsTable = memo(
     toolbarActions,
     onRemoveCustomModel,
   }: GatewayConnectionModelsTableProps) {
+    const { t } = useGatewayTranslation();
     const [search, setSearch] = useState("");
     const [selectedApiFormats, setSelectedApiFormats] = useState<ApiFormat[]>(
       [],
@@ -309,6 +339,7 @@ export const GatewayConnectionModelsTable = memo(
           modelPrices,
           removeCustomModel: onRemoveCustomModel,
           onSetPrice: onSetModelPrice,
+          t,
         }),
       [
         connectionName,
@@ -318,6 +349,7 @@ export const GatewayConnectionModelsTable = memo(
         modelPrices,
         onRemoveCustomModel,
         onSetModelPrice,
+        t,
       ],
     );
 
@@ -427,8 +459,10 @@ export const GatewayConnectionModelsTable = memo(
             {
               id: "apiFormats",
               type: "multi-select" as const,
-              label: "API formats",
-              placeholder: "All API formats",
+              label: t("apiFormats", { defaultValue: "API formats" }),
+              placeholder: t("allApiFormats", {
+                defaultValue: "All API formats",
+              }),
               options: apiFormatFilter.available.map((format) => ({
                 value: format,
                 label: format,
@@ -483,7 +517,7 @@ export const GatewayConnectionModelsTable = memo(
           setOrderBy={handleOrderByChange}
           search={{
             value: search,
-            placeholder: "Search models",
+            placeholder: t("searchModels", { defaultValue: "Search models" }),
             onChange: handleSearchChange,
           }}
           filters={tableFilters.length > 0 ? tableFilters : undefined}
@@ -498,7 +532,9 @@ export const GatewayConnectionModelsTable = memo(
             onChange: handlePaginationChange,
             pageSizeOptions: PAGE_SIZE_OPTIONS,
           }}
-          noResultsMessage="No models match the current filters."
+          noResultsMessage={t("noModelsMatchFilters", {
+            defaultValue: "No models match the current filters.",
+          })}
         />
       </div>
     );

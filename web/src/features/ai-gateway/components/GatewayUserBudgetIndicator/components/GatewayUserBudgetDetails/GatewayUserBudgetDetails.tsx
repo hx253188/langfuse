@@ -1,3 +1,6 @@
+import { type TFunction } from "i18next";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Progress } from "@/src/components/design-system/Progress/Progress";
 import type { GatewaySpendBudgetInterval } from "@/src/features/ai-gateway/constants/gatewaySpendBudgetIntervalOptions";
 import { formatGatewaySpendBudgetResetsAt } from "@/src/features/ai-gateway/fns/formatGatewaySpendBudgetResetsAt";
@@ -20,8 +23,11 @@ export function GatewayUserBudgetDetails({
   limitUsd,
   spentUsd,
 }: GatewayUserBudgetDetailsProps) {
-  const title = BUDGET_TITLE_BY_INTERVAL[interval];
-  const resetLabel = formatShortResetLabel(interval);
+  const { t } = useGatewayTranslation();
+  const title = t(`budgetTitleByInterval.${interval}`, {
+    defaultValue: BUDGET_TITLE_BY_INTERVAL[interval],
+  });
+  const resetLabel = formatShortResetLabel(interval, t);
   const fullResetAt = formatGatewaySpendBudgetResetsAt(interval);
   const usedPercent = getUsedPercent(spentUsd, limitUsd);
 
@@ -31,7 +37,14 @@ export function GatewayUserBudgetDetails({
         <span className="text-sm font-bold">{title}</span>
         <span
           className="text-muted-foreground text-xs"
-          title={fullResetAt ? `Resets ${fullResetAt}` : undefined}
+          title={
+            fullResetAt
+              ? t("resetsAt", {
+                  defaultValue: "Resets {{date}}",
+                  date: fullResetAt,
+                })
+              : undefined
+          }
         >
           {resetLabel}
         </span>
@@ -39,27 +52,38 @@ export function GatewayUserBudgetDetails({
       <Progress value={usedPercent} />
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-mono text-sm">
-          {usdFormatter(spentUsd, 2, 2)} spent
+          {t("spentAmount", {
+            defaultValue: "{{amount}} spent",
+            amount: usdFormatter(spentUsd, 2, 2),
+          })}
         </span>
         <span className="text-muted-foreground text-sm">
-          of {formatLimitUsd(limitUsd)}
+          {t("ofLimit", {
+            defaultValue: "of {{limit}}",
+            limit: formatLimitUsd(limitUsd),
+          })}
         </span>
       </div>
     </div>
   );
 }
 
-function formatShortResetLabel(interval: GatewaySpendBudgetInterval) {
+function formatShortResetLabel(
+  interval: GatewaySpendBudgetInterval,
+  t: TFunction<"ai-gateway">,
+) {
   const resetsAt = getGatewaySpendLimitWindowEnd(
     interval,
     getGatewaySpendLimitWindowStart(interval),
   );
-  if (!resetsAt) return "Never resets";
+  if (!resetsAt) {
+    return t("neverResets", { defaultValue: "Never resets" });
+  }
   const formatted = resetsAt.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
   });
-  return `Resets ${formatted}`;
+  return t("resetsAt", { defaultValue: "Resets {{date}}", date: formatted });
 }
 
 function getUsedPercent(spentUsd: number, limitUsd: number) {

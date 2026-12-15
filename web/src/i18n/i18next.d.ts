@@ -14,6 +14,7 @@ import type settings from "./locales/en/settings.json";
 import type monitors from "./locales/en/monitors.json";
 import type evals from "./locales/en/evals.json";
 import type experiments from "./locales/en/experiments.json";
+import type aiGateway from "./locales/en/ai-gateway.json";
 import type notifications from "./locales/en/notifications.json";
 
 declare module "i18next" {
@@ -33,6 +34,7 @@ declare module "i18next" {
       monitors: typeof monitors;
       evals: typeof evals;
       experiments: typeof experiments;
+      "ai-gateway": typeof aiGateway;
       notifications: typeof notifications;
     };
   }

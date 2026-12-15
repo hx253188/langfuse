@@ -31,10 +31,7 @@ export type TestResultPanelState =
     }
   | { status: "decision-success"; results: DecisionModelQuestionResult[] };
 
-export type TestResultPanelTitle =
-  | "LLM Output"
-  | "Code Output"
-  | "Decision Model Output";
+export type TestResultPanelTitle = string;
 
 /** One measurement of the test call in the header strip. */
 function ResultStat({

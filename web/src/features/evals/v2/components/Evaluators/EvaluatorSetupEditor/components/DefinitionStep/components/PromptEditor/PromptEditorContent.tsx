@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary -- Legacy UI usage retained during migration to design-system components. */
 import { Fragment, useState, type CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Check,
   ChevronDown,
@@ -57,10 +58,14 @@ import { useEvalOnboardingAnalytics } from "@/src/features/evals/v2/contexts/Eva
 import { cn } from "@/src/utils/tailwind";
 import type { EvaluatorPromptMessage } from "@langfuse/shared";
 
-const ROLES: Array<{ value: EvaluatorPromptMessage["role"]; label: string }> = [
-  { value: "system", label: "System" },
-  { value: "user", label: "User" },
-  { value: "assistant", label: "Assistant" },
+const ROLES: Array<{
+  value: EvaluatorPromptMessage["role"];
+  labelKey: "roleSystem" | "roleUser" | "roleAssistant";
+  defaultLabel: string;
+}> = [
+  { value: "system", labelKey: "roleSystem", defaultLabel: "System" },
+  { value: "user", labelKey: "roleUser", defaultLabel: "User" },
+  { value: "assistant", labelKey: "roleAssistant", defaultLabel: "Assistant" },
 ];
 
 type PreparedPromptEditorState = ReturnType<typeof preparePromptEditorState>;
@@ -73,6 +78,7 @@ export function PromptEditorContent({
 }: {
   sampleObject: Record<string, unknown> | null;
 }) {
+  const { t } = useTranslation("evals");
   const state = useEvaluatorSetupStore(
     useShallow((state) => ({
       promptMessages: state.promptMessages,
@@ -178,7 +184,7 @@ export function PromptEditorContent({
           ))}
         </SortableContext>
         <TextActionButton
-          text="Add message"
+          text={t("addMessage", { defaultValue: "Add message" })}
           width="fill"
           onClick={() => {
             state.actions.setPromptPreviewEnabled(false);
@@ -199,16 +205,26 @@ export function PromptEditorContent({
             <Badge
               color="filled"
               size="md"
-              text={
-                ROLES.find((role) => role.value === activeMessage.role)
-                  ?.label ?? ""
-              }
+              text={(() => {
+                const activeRole = ROLES.find(
+                  (role) => role.value === activeMessage.role,
+                );
+                return activeRole
+                  ? t(activeRole.labelKey, {
+                      defaultValue: activeRole.defaultLabel,
+                    })
+                  : "";
+              })()}
             />
             <span
               className="min-w-0 truncate text-xs"
-              title={activeMessage.content || "Empty message"}
+              title={
+                activeMessage.content ||
+                t("emptyMessage", { defaultValue: "Empty message" })
+              }
             >
-              {activeMessage.content || "Empty message"}
+              {activeMessage.content ||
+                t("emptyMessage", { defaultValue: "Empty message" })}
             </span>
           </div>
         ) : null}
@@ -240,10 +256,15 @@ function SortablePromptMessage({
   onChange: (message: EvaluatorPromptMessage) => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const [expanded, setExpanded] = useState(true);
   const { copy } = useCopyToClipboard();
   const hasEmptyContent = message.content.trim().length === 0;
   const hasInvalidSystemRole = index > 0 && message.role === "system";
+  const roleEntry = ROLES.find((role) => role.value === message.role);
+  const roleLabel = roleEntry
+    ? t(roleEntry.labelKey, { defaultValue: roleEntry.defaultLabel })
+    : message.role;
   const warningReason = [
     hasEmptyContent ? EMPTY_PROMPT_MESSAGE_ERROR : null,
     hasInvalidSystemRole ? INVALID_SYSTEM_PROMPT_MESSAGE_ERROR : null,
@@ -258,12 +279,16 @@ function SortablePromptMessage({
           __rawClassName="text-dark-yellow"
           aria-label={
             hasEmptyContent
-              ? "Empty prompt message"
-              : "Invalid system message position"
+              ? t("emptyPromptMessageAria", {
+                  defaultValue: "Empty prompt message",
+                })
+              : t("invalidSystemMessageAria", {
+                  defaultValue: "Invalid system message position",
+                })
           }
         />
       ) : null}
-      {ROLES.find((role) => role.value === message.role)?.label}
+      {roleLabel}
     </BadgeShell>
   );
   const {
@@ -292,8 +317,13 @@ function SortablePromptMessage({
         <button
           type="button"
           className="text-muted-foreground hover:text-foreground absolute inset-y-0 right-full flex w-7 cursor-grab touch-none items-start justify-center pt-2 opacity-0 transition-opacity group-hover/prompt-message:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
-          aria-label={`Reorder ${message.role} prompt message`}
-          title="Drag to reorder message"
+          aria-label={t("reorderMessageAria", {
+            defaultValue: `Reorder ${roleLabel} prompt message`,
+            role: roleLabel,
+          })}
+          title={t("dragToReorder", {
+            defaultValue: "Drag to reorder message",
+          })}
           {...attributes}
           {...listeners}
         >
@@ -321,8 +351,26 @@ function SortablePromptMessage({
               size="icon-xs"
               className="shrink-0"
               aria-expanded={expanded}
-              aria-label={`${expanded ? "Collapse" : "Expand"} ${message.role} prompt message`}
-              title={`${expanded ? "Collapse" : "Expand"} prompt message`}
+              aria-label={
+                expanded
+                  ? t("collapseRolePromptMessage", {
+                      defaultValue: `Collapse ${roleLabel} prompt message`,
+                      role: roleLabel,
+                    })
+                  : t("expandRolePromptMessage", {
+                      defaultValue: `Expand ${roleLabel} prompt message`,
+                      role: roleLabel,
+                    })
+              }
+              title={
+                expanded
+                  ? t("collapsePromptMessage", {
+                      defaultValue: "Collapse prompt message",
+                    })
+                  : t("expandPromptMessage", {
+                      defaultValue: "Expand prompt message",
+                    })
+              }
               onClick={() => setExpanded((current) => !current)}
             >
               <ChevronDown
@@ -354,9 +402,13 @@ function SortablePromptMessage({
             {!expanded ? (
               <span
                 className="text-muted-foreground min-w-0 flex-1 truncate px-1 text-xs leading-none"
-                title={message.content || "Empty message"}
+                title={
+                  message.content ||
+                  t("emptyMessage", { defaultValue: "Empty message" })
+                }
               >
-                {message.content || "Empty message"}
+                {message.content ||
+                  t("emptyMessage", { defaultValue: "Empty message" })}
               </span>
             ) : null}
           </>
@@ -369,15 +421,19 @@ function SortablePromptMessage({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Prompt message settings"
-                title="Prompt message settings"
+                aria-label={t("promptMessageSettings", {
+                  defaultValue: "Prompt message settings",
+                })}
+                title={t("promptMessageSettings", {
+                  defaultValue: "Prompt message settings",
+                })}
               >
                 <MoreVertical size="sm" color="default" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuLabel className="text-muted-foreground px-2 py-1 text-[10px] font-bold tracking-wider uppercase">
-                Role
+                {t("promptRoleLabel", { defaultValue: "Role" })}
               </DropdownMenuLabel>
               {ROLES.map((role) => {
                 const disabledReason =
@@ -392,7 +448,9 @@ function SortablePromptMessage({
                     title={disabledReason ?? undefined}
                     onSelect={() => onChange({ ...message, role: role.value })}
                   >
-                    <span className="flex-1">{role.label}</span>
+                    <span className="flex-1">
+                      {t(role.labelKey, { defaultValue: role.defaultLabel })}
+                    </span>
                     {message.role === role.value ? (
                       <Check size="base" color="default" />
                     ) : null}
@@ -406,7 +464,7 @@ function SortablePromptMessage({
                 }}
               >
                 <Copy size="base" color="default" __rawClassName="mr-2" />
-                Copy prompt
+                {t("copyPrompt", { defaultValue: "Copy prompt" })}
               </DropdownMenuItem>
               {messageCount > 1 ? (
                 <DropdownMenuItem
@@ -414,7 +472,7 @@ function SortablePromptMessage({
                   onSelect={onRemove}
                 >
                   <Trash2 size="base" __rawClassName="mr-2" />
-                  Delete message
+                  {t("deleteMessage", { defaultValue: "Delete message" })}
                 </DropdownMenuItem>
               ) : null}
             </DropdownMenuContent>

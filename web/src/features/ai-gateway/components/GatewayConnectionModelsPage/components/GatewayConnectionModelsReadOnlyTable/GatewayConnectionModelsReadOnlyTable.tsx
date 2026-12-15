@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type { OrderByState } from "@langfuse/shared";
 
 import {
@@ -34,46 +36,53 @@ type ReadOnlyModelRow = {
   apiFormats: ApiFormat[];
 };
 
-const columns: LangfuseColumnDef<ReadOnlyModelRow>[] = [
-  createTableColumn<ReadOnlyModelRow, string>({
-    accessorFn: (row) => row.id,
-    id: "name",
-    header: "Model",
-    size: 360,
-    minSize: 180,
-    enableSorting: true,
-    loadingCell: <SkeletonText length={16} />,
-    renderCell: (_id, { row }) => (
-      <div className="ph-no-capture flex min-w-0 items-center gap-2">
-        <span className="truncate" title={row.original.id}>
-          {row.original.id}
-        </span>
-        <CopyModelIdButton
-          connectionName={row.original.connectionName}
+function createColumns(
+  t: TFunction<"ai-gateway">,
+): LangfuseColumnDef<ReadOnlyModelRow>[] {
+  return [
+    createTableColumn<ReadOnlyModelRow, string>({
+      accessorFn: (row) => row.id,
+      id: "name",
+      header: t("columnModel", { defaultValue: "Model" }),
+      size: 360,
+      minSize: 180,
+      enableSorting: true,
+      loadingCell: <SkeletonText length={16} />,
+      renderCell: (_id, { row }) => (
+        <div className="ph-no-capture flex min-w-0 items-center gap-2">
+          <span className="truncate" title={row.original.id}>
+            {row.original.id}
+          </span>
+          <CopyModelIdButton
+            connectionName={row.original.connectionName}
+            modelId={row.original.id}
+          />
+        </div>
+      ),
+    }),
+    createGatewayRoutesTableColumn<ReadOnlyModelRow>({
+      size: 220,
+      headerLabel: t("routes", { defaultValue: "Routes" }),
+    }),
+    createTableColumn<ReadOnlyModelRow, boolean>({
+      accessorFn: (row) => row.enabled,
+      id: "status",
+      header: t("columnAccess", { defaultValue: "Access" }),
+      enableSorting: true,
+      size: 90,
+      minSize: 90,
+      maxSize: 90,
+      enableResizing: false,
+      loadingCell: <SkeletonText length={6} />,
+      renderCell: (_enabled, { row }) => (
+        <ModelAccessIndicator
+          available={row.original.enabled}
           modelId={row.original.id}
         />
-      </div>
-    ),
-  }),
-  createGatewayRoutesTableColumn<ReadOnlyModelRow>({ size: 220 }),
-  createTableColumn<ReadOnlyModelRow, boolean>({
-    accessorFn: (row) => row.enabled,
-    id: "status",
-    header: "Access",
-    enableSorting: true,
-    size: 90,
-    minSize: 90,
-    maxSize: 90,
-    enableResizing: false,
-    loadingCell: <SkeletonText length={6} />,
-    renderCell: (_enabled, { row }) => (
-      <ModelAccessIndicator
-        available={row.original.enabled}
-        modelId={row.original.id}
-      />
-    ),
-  }),
-];
+      ),
+    }),
+  ];
+}
 
 export type GatewayConnectionModelsReadOnlyTableProps = {
   connectionName: string;
@@ -95,6 +104,8 @@ export function GatewayConnectionModelsReadOnlyTable({
   enabledModels,
   filters,
 }: GatewayConnectionModelsReadOnlyTableProps) {
+  const { t } = useGatewayTranslation();
+  const columns = createColumns(t);
   const [search, setSearch] = useState("");
   const [selectedApiFormats, setSelectedApiFormats] = useState<ApiFormat[]>([]);
   const [accessFilter, setAccessFilter] =
@@ -177,8 +188,10 @@ export function GatewayConnectionModelsReadOnlyTable({
           {
             id: "apiFormats",
             type: "multi-select" as const,
-            label: "API formats",
-            placeholder: "All API formats",
+            label: t("apiFormats", { defaultValue: "API formats" }),
+            placeholder: t("allApiFormats", {
+              defaultValue: "All API formats",
+            }),
             options: apiFormatFilter.available.map((format) => ({
               value: format,
               label: format,
@@ -210,7 +223,7 @@ export function GatewayConnectionModelsReadOnlyTable({
       setOrderBy={handleOrderByChange}
       search={{
         value: search,
-        placeholder: "Search models",
+        placeholder: t("searchModels", { defaultValue: "Search models" }),
         onChange: handleSearchChange,
       }}
       filters={tableFilters.length > 0 ? tableFilters : undefined}
@@ -224,7 +237,9 @@ export function GatewayConnectionModelsReadOnlyTable({
         onChange: handlePaginationChange,
         pageSizeOptions: PAGE_SIZE_OPTIONS,
       }}
-      noResultsMessage="No models match the current filters."
+      noResultsMessage={t("noModelsMatchFilters", {
+        defaultValue: "No models match the current filters.",
+      })}
     />
   );
 }

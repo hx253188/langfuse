@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { TestRunButton } from "@/src/features/evals/v2/components/Evaluators/Testing/components/TestRunButton/TestRunButton";
 import { useEvaluatorTestAvailability } from "@/src/features/evals/v2/hooks/useEvaluatorTestAvailability";
 import { useEvaluatorSetupStore } from "@/src/features/evals/v2/store/evaluatorSetupStore/EvaluatorSetupStoreProvider";
@@ -9,6 +10,7 @@ export function TestRunCard({
   projectId: string;
   onRunTest: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const selectedSampleLabel = useEvaluatorSetupStore((state) => {
     const observation = state.selectedObservation;
     return observation
@@ -26,8 +28,14 @@ export function TestRunCard({
       />
       <p className="text-muted-foreground text-sm">
         {selectedSampleLabel
-          ? `Sample: ${selectedSampleLabel}. Select a different row above to change it.`
-          : "Select an observation above to use it as the test sample."}
+          ? t("sampleSelectedHint", {
+              defaultValue: `Sample: ${selectedSampleLabel}. Select a different row above to change it.`,
+              sample: selectedSampleLabel,
+            })
+          : t("selectObservationHint", {
+              defaultValue:
+                "Select an observation above to use it as the test sample.",
+            })}
       </p>
     </div>
   );

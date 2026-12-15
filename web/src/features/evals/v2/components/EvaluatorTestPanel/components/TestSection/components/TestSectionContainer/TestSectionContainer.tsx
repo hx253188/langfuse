@@ -1,9 +1,6 @@
-import type { EvalTemplateType } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 
-import {
-  TestResultPanelView,
-  type TestResultPanelTitle,
-} from "@/src/features/evals/v2/components/Evaluators/Testing/components/TestResultPanelView/TestResultPanelView";
+import { TestResultPanelView } from "@/src/features/evals/v2/components/Evaluators/Testing/components/TestResultPanelView/TestResultPanelView";
 import { TestSection } from "@/src/features/evals/v2/components/EvaluatorTestPanel/components/TestSection/TestSection";
 import { TestRerunAction } from "@/src/features/evals/v2/components/EvaluatorTestPanel/components/TestSection/components/TestRerunAction/TestRerunAction";
 import { TestResultActions } from "@/src/features/evals/v2/components/EvaluatorTestPanel/components/TestSection/components/TestResultActions/TestResultActions";
@@ -11,15 +8,6 @@ import { TestRunCard } from "@/src/features/evals/v2/components/EvaluatorTestPan
 import { toTestResultPanelState } from "@/src/features/evals/v2/fns/evaluatorTesting/toTestResultPanelState";
 import { useSampleTracePeekNavigation } from "@/src/features/evals/v2/hooks/useSampleTracePeekNavigation";
 import { useEvaluatorSetupStore } from "@/src/features/evals/v2/store/evaluatorSetupStore/EvaluatorSetupStoreProvider";
-
-const RESULT_TITLES: Record<
-  Exclude<EvalTemplateType, "FACET">,
-  TestResultPanelTitle
-> = {
-  LLM_AS_JUDGE: "LLM Output",
-  CODE: "Code Output",
-  DECISION_MODEL: "Decision Model Output",
-};
 
 export function TestSectionContainer({
   projectId,
@@ -32,7 +20,19 @@ export function TestSectionContainer({
   testPending: boolean;
   onRunTest: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const type = useEvaluatorSetupStore((state) => state.type);
+  const resultTitle = (() => {
+    if (type === "CODE") {
+      return t("resultTitleCodeOutput", { defaultValue: "Code Output" });
+    }
+    if (type === "DECISION_MODEL") {
+      return t("resultTitleDecisionModelOutput", {
+        defaultValue: "Decision Model Output",
+      });
+    }
+    return t("resultTitleLlmOutput", { defaultValue: "LLM Output" });
+  })();
   const rawResultOpen = useEvaluatorSetupStore((state) => state.rawResultOpen);
   const setRawResultOpen = useEvaluatorSetupStore(
     (state) => state.actions.setRawResultOpen,
@@ -55,7 +55,7 @@ export function TestSectionContainer({
           <TestRunCard projectId={projectId} onRunTest={onRunTest} />
         ) : (
           <TestResultPanelView
-            title={RESULT_TITLES[type]}
+            title={resultTitle}
             result={toTestResultPanelState({
               type,
               isPending: testPending,

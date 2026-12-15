@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import { useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import type { TeamInviteFieldsProps } from "@/src/features/ai-gateway/components/TeamInviteFields/TeamInviteFields";
 import { getInviteeKind } from "@/src/features/ai-gateway/fns/getInviteeKind";
@@ -35,6 +37,19 @@ function getRecipientCount({
  * Mirrors the server's name or email match, so results still showing for an
  * older search are neither offered nor picked by Enter.
  */
+function getNotifyLabel(recipientCount: number, t: TFunction<"ai-gateway">) {
+  if (recipientCount === 0) {
+    return t("notifyPeople", { defaultValue: "Notify people" });
+  }
+  if (recipientCount === 1) {
+    return t("notifyOnePerson", { defaultValue: "Notify 1 person" });
+  }
+  return t("notifyNPeople", {
+    defaultValue: "Notify {{peopleCount}} people",
+    peopleCount: recipientCount,
+  });
+}
+
 function matchesSearch(
   member: { name: string | null; email: string },
   search: string,
@@ -43,12 +58,6 @@ function matchesSearch(
   return [member.name, member.email].some((value) =>
     value?.toLowerCase().includes(term),
   );
-}
-
-function getNotifyLabel(recipientCount: number) {
-  if (recipientCount === 0) return "Notify people";
-  if (recipientCount === 1) return "Notify 1 person";
-  return `Notify ${recipientCount} people`;
 }
 
 /**
@@ -62,6 +71,7 @@ export function useTeamNotifyForm({
   invitees,
   inviteeMembers,
 }: ReturnType<typeof useTeamRecipients>) {
+  const { t } = useGatewayTranslation();
   const [isAllSelected, setIsAllSelected] = useState(false);
   // Retrying failed invites must not announce the gateway to every member again.
   const [haveMembersBeenNotified, setHaveMembersBeenNotified] = useState(false);
@@ -126,7 +136,7 @@ export function useTeamNotifyForm({
   return {
     fieldsProps,
     failures: invitees.failures,
-    sendLabel: getNotifyLabel(recipientCount),
+    sendLabel: getNotifyLabel(recipientCount, t),
     canSend: invitees.isValid && recipientCount > 0,
     send,
   };

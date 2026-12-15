@@ -1,3 +1,6 @@
+import { type TFunction } from "i18next";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { CustomTooltip } from "@/src/components/design-system/CustomTooltip/CustomTooltip";
 import { formatGatewayBudgetUsd } from "@/src/features/ai-gateway/fns/formatGatewayBudgetUsd";
 import { formatGatewaySpendBudget } from "@/src/features/ai-gateway/fns/formatGatewaySpendBudget";
@@ -12,6 +15,8 @@ const requestsBySubject = {
   group: "Requests from members of this group",
   organization: "Requests in this organization",
 } as const;
+
+type Translate = TFunction<"ai-gateway">;
 
 type GatewaySpendBudgetBadgeProps = {
   /** What the budget caps: one key, all keys of a user, or the whole organization. */
@@ -29,14 +34,18 @@ export function GatewaySpendBudgetBadge({
   spentUsd,
   format = "withInterval",
 }: GatewaySpendBudgetBadgeProps) {
+  const { t } = useGatewayTranslation();
   const limit =
     format === "amounts"
       ? formatGatewayBudgetUsd(spendLimit.limitUsd)
-      : formatGatewaySpendBudget(spendLimit);
+      : formatGatewaySpendBudget(spendLimit, t);
   const { title, description } = describeBudget(
     spendLimit,
     spentUsd,
-    requestsBySubject[subject],
+    t(`requestsBySubject.${subject}`, {
+      defaultValue: requestsBySubject[subject],
+    }),
+    t,
   );
 
   const status =
@@ -75,31 +84,53 @@ function describeBudget(
   { interval, limitUsd }: GatewaySpendBudgetBadgeProps["spendLimit"],
   spentUsd: number | undefined,
   requests: string,
+  t: Translate,
 ) {
   if (spentUsd === undefined) {
     return {
-      title: "Spend unavailable",
-      description:
-        "Spend is counted only while gateway requests are recorded, so only the budget is shown.",
+      title: t("spendUnavailable", { defaultValue: "Spend unavailable" }),
+      description: t("spendUnavailableDescription", {
+        defaultValue:
+          "Spend is counted only while gateway requests are recorded, so only the budget is shown.",
+      }),
     };
   }
   const resetsAt = formatGatewaySpendBudgetResetsAt(interval);
   if (spentUsd >= limitUsd) {
     return {
-      title: "Budget reached",
+      title: t("budgetReached", { defaultValue: "Budget reached" }),
       description: resetsAt
-        ? `${requests} are rejected until the budget resets on ${resetsAt}.`
-        : `${requests} are rejected until an admin raises or removes the budget.`,
+        ? t("budgetReachedResetsDescription", {
+            defaultValue:
+              "{{requests}} are rejected until the budget resets on {{resetsAt}}.",
+            requests,
+            resetsAt,
+          })
+        : t("budgetReachedDescription", {
+            defaultValue:
+              "{{requests}} are rejected until an admin raises or removes the budget.",
+            requests,
+          }),
     };
   }
-  const used = `${Math.floor((spentUsd / limitUsd) * 100)}% of the budget is used.`;
+  const used = t("budgetUsedPercent", {
+    defaultValue: "{{percent}}% of the budget is used.",
+    percent: Math.floor((spentUsd / limitUsd) * 100),
+  });
   return {
     title:
       getGatewaySpendBudgetStatus(spentUsd, limitUsd) === "near"
-        ? "Budget nearly reached"
-        : "Within budget",
+        ? t("budgetNearlyReached", { defaultValue: "Budget nearly reached" })
+        : t("withinBudget", { defaultValue: "Within budget" }),
     description: resetsAt
-      ? `${used} It resets on ${resetsAt}.`
-      : `${used} It never resets.`,
+      ? t("budgetUsedResetsDescription", {
+          defaultValue: "{{used}} It resets on {{resetsAt}}.",
+          used,
+          resetsAt,
+        })
+      : t("budgetUsedDescription", {
+          defaultValue: "{{used}} It never resets.",
+          used,
+        }),
   };
 }

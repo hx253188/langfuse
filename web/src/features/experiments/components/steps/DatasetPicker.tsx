@@ -1,4 +1,5 @@
 import { CheckIcon } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 import { Button } from "@/src/components/ui/button";
@@ -24,6 +25,7 @@ export function DatasetPicker({
   selectedDatasetId,
   onSelect,
 }: DatasetPickerProps) {
+  const { t } = useTranslation("experiments");
   const selectedDataset = datasets.find(
     (dataset) => dataset.id === selectedDatasetId,
   );
@@ -37,12 +39,18 @@ export function DatasetPicker({
       renderContent={({ closePopover }) => (
         <InputCommand>
           <InputCommandInput
-            placeholder="Search datasets..."
+            placeholder={t("create.searchDatasets", {
+              defaultValue: "Search datasets...",
+            })}
             className="h-9"
             variant="bottom"
           />
           <InputCommandList>
-            <InputCommandEmpty>No dataset found.</InputCommandEmpty>
+            <InputCommandEmpty>
+              {t("create.noDatasetFound", {
+                defaultValue: "No dataset found.",
+              })}
+            </InputCommandEmpty>
             <InputCommandGroup>
               {datasets.map((dataset) => (
                 <InputCommandItem
@@ -87,7 +95,10 @@ export function DatasetPicker({
               className="min-w-0 flex-1 truncate text-left"
               title={selectedDataset?.name}
             >
-              {selectedDataset?.name ?? "Select a dataset"}
+              {selectedDataset?.name ??
+                t("create.selectDataset", {
+                  defaultValue: "Select a dataset",
+                })}
             </span>
             <DropdownIndicator />
           </Button>

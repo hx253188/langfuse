@@ -1,4 +1,5 @@
 import { TopicsTargetObject } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 
 import type { AbsoluteTimeRange } from "@/src/utils/date-range-utils";
 import { compactNumberFormatter } from "@/src/utils/numbers";
@@ -29,6 +30,7 @@ export function TraceSampleSelectorContainer({
   timeRange: AbsoluteTimeRange | null;
   onOpenTrace: (observation: SampleObservation) => void;
 }) {
+  const { t } = useTranslation("evals");
   const selectedObservationId = useEvaluatorSetupStore(
     (state) => state.selectedObservation?.id ?? null,
   );
@@ -52,14 +54,26 @@ export function TraceSampleSelectorContainer({
       leadingColumns={NO_LEADING_COLUMNS}
       resolveSelection={resolveSelection}
       getRowClassName={undefined}
-      filterDescription="A trace matches if at least one of its observations matches all filters. The rule you save uses these filters."
+      filterDescription={t("traceFilterDescription", {
+        defaultValue:
+          "A trace matches if at least one of its observations matches all filters. The rule you save uses these filters.",
+      })}
       filterTooltip={TRACE_FILTER_TOOLTIP}
       matchingDescription=""
       matchingTooltip=""
-      filterTitle="Filter traces"
-      formatCount={(count) =>
-        `${compactNumberFormatter(count)} ${count === 1 ? "match" : "matches"}`
-      }
+      filterTitle={t("traceFilterTitle", { defaultValue: "Filter traces" })}
+      formatCount={(count) => {
+        const formatted = compactNumberFormatter(count);
+        return count === 1
+          ? t("traceMatchSingular", {
+              defaultValue: `${formatted} match`,
+              count: formatted,
+            })
+          : t("traceMatchPlural", {
+              defaultValue: `${formatted} matches`,
+              count: formatted,
+            });
+      }}
       mapObservedOptions={preserveObservedOptions}
       samplePresentation="detail"
       targetObject={TopicsTargetObject}

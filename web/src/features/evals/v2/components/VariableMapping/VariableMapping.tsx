@@ -1,4 +1,5 @@
 import { Braces } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 import { evalVariableColumnLabel } from "@/src/features/evals/v2/fns/variableMapping/evalVariableColumnLabel";
 import type { VariableFieldState } from "@/src/features/evals/v2/types/variableMapping";
@@ -56,17 +57,27 @@ function ReadOnlyVariableMapping({
 }
 
 function EmptyVariableMapping({ mode }: Pick<VariableMappingProps, "mode">) {
+  const { t } = useTranslation("evals");
   return (
     <div className="border-border bg-muted/20 flex flex-col items-center justify-center gap-2 rounded-md border px-6 py-8 text-center">
       <div className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-full">
         <Braces size="base" aria-hidden />
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-bold">No variables to map</p>
+        <p className="text-sm font-bold">
+          {t("noVariablesToMapTitle", {
+            defaultValue: "No variables to map",
+          })}
+        </p>
         <p className="text-muted-foreground text-xs">
           {mode === "editable"
-            ? "Add a {{variable}} to the prompt to map evaluation data."
-            : "This prompt does not contain any variables."}
+            ? t("addVariableHint", {
+                defaultValue:
+                  "Add a {{variable}} to the prompt to map evaluation data.",
+              })
+            : t("noVariablesInPrompt", {
+                defaultValue: "This prompt does not contain any variables.",
+              })}
         </p>
       </div>
     </div>

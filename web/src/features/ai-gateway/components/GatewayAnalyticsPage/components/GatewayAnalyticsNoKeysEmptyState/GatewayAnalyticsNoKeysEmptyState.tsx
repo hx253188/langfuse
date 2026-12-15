@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import {
   CircleDollarSign,
   Code,
@@ -23,56 +24,98 @@ export function GatewayAnalyticsNoKeysEmptyState({
   gatewayKeysHref,
   docsHref,
 }: GatewayAnalyticsNoKeysEmptyStateProps) {
+  const { t } = useGatewayTranslation();
   return (
     <GatewayPlaceholder.Frame
-      title="Send your first request"
-      description="Cost and usage show up here once requests go through the AI Gateway. Add a gateway key, then point your LLM client at the gateway."
+      title={t("sendFirstRequest", { defaultValue: "Send your first request" })}
+      description={t("sendFirstRequestDescription", {
+        defaultValue:
+          "Cost and usage show up here once requests go through the AI Gateway. Add a gateway key, then point your LLM client at the gateway.",
+      })}
     >
       <GatewayPlaceholder.Actions>
-        <Button variant="outline" text="Read the docs" href={docsHref} />
-        <Button text="Add gateway key" icon={KeyRound} href={gatewayKeysHref} />
+        <Button
+          variant="outline"
+          text={t("readTheDocs", { defaultValue: "Read the docs" })}
+          href={docsHref}
+        />
+        <Button
+          text={t("addGatewayKey", { defaultValue: "Add gateway key" })}
+          icon={KeyRound}
+          href={gatewayKeysHref}
+        />
       </GatewayPlaceholder.Actions>
       <GatewayTrafficDiagram />
       <GatewayPlaceholder.Benefits>
         <GatewayPlaceholder.Benefit
           icon={KeyRound}
-          title="One key for every provider"
-          description="Use one key for Anthropic, OpenAI, Google, Bedrock, Azure and more."
+          title={t("benefitOneKeyTitle", {
+            defaultValue: "One key for every provider",
+          })}
+          description={t("benefitOneKeyDescription", {
+            defaultValue:
+              "Use one key for Anthropic, OpenAI, Google, Bedrock, Azure and more.",
+          })}
         />
         <GatewayPlaceholder.Benefit
           icon={CircleDollarSign}
-          title="Spend tracking"
-          description="Track spend by person, team, and key."
+          title={t("benefitSpendTitle", { defaultValue: "Spend tracking" })}
+          description={t("benefitSpendDescription", {
+            defaultValue: "Track spend by person, team, and key.",
+          })}
         />
         <GatewayPlaceholder.Benefit
           icon={ShieldCheck}
-          title="Model access"
-          description="Approve models for the whole company, then narrow access by group, user, or key."
+          title={t("benefitModelAccessTitle", {
+            defaultValue: "Model access",
+          })}
+          description={t("benefitModelAccessDescription", {
+            defaultValue:
+              "Approve models for the whole company, then narrow access by group, user, or key.",
+          })}
         />
         <GatewayPlaceholder.Benefit
           icon={TextAlignStart}
-          title="Full traces"
-          description="Record full traces, not just token counts."
+          title={t("benefitFullTracesTitle", { defaultValue: "Full traces" })}
+          description={t("benefitFullTracesDescription", {
+            defaultValue: "Record full traces, not just token counts.",
+          })}
         />
         <GatewayPlaceholder.Benefit
           icon={Gauge}
-          title="Budgets"
-          description="Cap spend per key, user, group, or organization, with warnings before the limit."
+          title={t("budgets", { defaultValue: "Budgets" })}
+          description={t("benefitBudgetsDescription", {
+            defaultValue:
+              "Cap spend per key, user, group, or organization, with warnings before the limit.",
+          })}
         />
         <GatewayPlaceholder.Benefit
           icon={ShieldAlert}
-          title="Guardrails"
-          description="Block, redact, or log PII and secrets in requests and responses."
+          title={t("guardrails", { defaultValue: "Guardrails" })}
+          description={t("benefitGuardrailsDescription", {
+            defaultValue:
+              "Block, redact, or log PII and secrets in requests and responses.",
+          })}
         />
         <GatewayPlaceholder.Benefit
           icon={Users}
-          title="Group policies"
-          description="Assign budgets, guardrails, and model access to groups, synced from your identity provider with SCIM."
+          title={t("benefitGroupPoliciesTitle", {
+            defaultValue: "Group policies",
+          })}
+          description={t("benefitGroupPoliciesDescription", {
+            defaultValue:
+              "Assign budgets, guardrails, and model access to groups, synced from your identity provider with SCIM.",
+          })}
         />
         <GatewayPlaceholder.Benefit
           icon={Code}
-          title="More endpoints"
-          description="Embeddings and decision-model APIs, plus a custom base URL for your own proxy."
+          title={t("benefitMoreEndpointsTitle", {
+            defaultValue: "More endpoints",
+          })}
+          description={t("benefitMoreEndpointsDescription", {
+            defaultValue:
+              "Embeddings and decision-model APIs, plus a custom base URL for your own proxy.",
+          })}
         />
       </GatewayPlaceholder.Benefits>
     </GatewayPlaceholder.Frame>

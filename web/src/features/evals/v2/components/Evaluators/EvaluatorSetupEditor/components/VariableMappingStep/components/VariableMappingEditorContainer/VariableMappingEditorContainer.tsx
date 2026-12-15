@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   isTextAdapterDecisionModel,
   TopicsTargetObject,
@@ -26,27 +27,32 @@ import { useEvaluatorSetupStore } from "@/src/features/evals/v2/store/evaluatorS
 
 const StableVariableMapping = memo(VariableMapping);
 
-const SOURCE_UNAVAILABLE_MESSAGE =
-  "Select a sample observation in the test panel to preview mapped values.";
-const TRACE_SOURCE_UNAVAILABLE_MESSAGE =
-  "Select a sample trace in the test panel to preview mapped values.";
-const TRACE_UNAVAILABLE_MESSAGES: Record<
-  TraceTranscriptUnavailableReason,
-  string
-> = {
-  no_messages:
-    "This trace has no messages. Pick another trace in the test panel.",
-  too_large:
-    "This trace exceeds the 1,000,000-character limit. Pick another trace in the test panel.",
-  too_many_observations:
-    "This trace has too many observations to preview. Pick another trace in the test panel.",
-};
-
 export function VariableMappingEditorContainer({
   projectId,
 }: {
   projectId: string;
 }) {
+  const { t } = useTranslation("evals");
+  const traceUnavailableMessage = (
+    reason: TraceTranscriptUnavailableReason,
+  ) => {
+    if (reason === "no_messages") {
+      return t("traceNoMessages", {
+        defaultValue:
+          "This trace has no messages. Pick another trace in the test panel.",
+      });
+    }
+    if (reason === "too_large") {
+      return t("traceTooLarge", {
+        defaultValue:
+          "This trace exceeds the 1,000,000-character limit. Pick another trace in the test panel.",
+      });
+    }
+    return t("traceTooManyObservations", {
+      defaultValue:
+        "This trace has too many observations to preview. Pick another trace in the test panel.",
+    });
+  };
   const resolvedSample = useEvaluatorSetupSample(projectId);
   const traceSample = useEvaluatorTraceSample(projectId);
   const sourceColumns = useEvalVariableSourceColumns();
@@ -100,13 +106,19 @@ export function VariableMappingEditorContainer({
       ? {
           displayedSample: traceSample.sourceObject,
           sourceUnavailableMessage: traceSample.unavailableReason
-            ? TRACE_UNAVAILABLE_MESSAGES[traceSample.unavailableReason]
-            : TRACE_SOURCE_UNAVAILABLE_MESSAGE,
+            ? traceUnavailableMessage(traceSample.unavailableReason)
+            : t("sourceUnavailableTrace", {
+                defaultValue:
+                  "Select a sample trace in the test panel to preview mapped values.",
+              }),
           sourceColumns: TRACE_TRANSCRIPT_SOURCE_COLUMNS,
         }
       : {
           displayedSample: resolvedSample ?? lastCompletedSample.current,
-          sourceUnavailableMessage: SOURCE_UNAVAILABLE_MESSAGE,
+          sourceUnavailableMessage: t("sourceUnavailableObservation", {
+            defaultValue:
+              "Select a sample observation in the test panel to preview mapped values.",
+          }),
           sourceColumns,
         };
 

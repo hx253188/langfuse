@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { TimeRangePicker } from "@/src/components/date-picker";
 import { PageHeaderControlsPortal } from "@/src/components/layouts/page-header-controls-slot";
 import { GatewayAnalyticsDashboard } from "@/src/features/ai-gateway/components/GatewayAnalyticsPage/components/GatewayAnalyticsDashboard/GatewayAnalyticsDashboard";
@@ -135,18 +136,29 @@ function AnalyticsNotRecorded({
 }: {
   canManageGateway: boolean;
 }) {
+  const { t } = useGatewayTranslation();
   return (
     <GatewayPlaceholder.Frame
-      title="Gateway requests aren’t recorded"
+      title={t("requestsNotRecorded", {
+        defaultValue: "Gateway requests aren’t recorded",
+      })}
       description={
         canManageGateway
-          ? "Analytics are built from the traces the gateway writes to its ingestion project. Turn on usage or full ingestion with the Ingestion button at the top right to see cost and usage here."
-          : "Ask your organization admin to turn on usage or full ingestion for the AI Gateway to see your cost and usage here."
+          ? t("analyticsNotRecordedManager", {
+              defaultValue:
+                "Analytics are built from the traces the gateway writes to its ingestion project. Turn on usage or full ingestion with the Ingestion button at the top right to see cost and usage here.",
+            })
+          : t("analyticsNotRecordedMember", {
+              defaultValue:
+                "Ask your organization admin to turn on usage or full ingestion for the AI Gateway to see your cost and usage here.",
+            })
       }
     >
       <Button
         variant="outline"
-        text="How gateway analytics work"
+        text={t("howAnalyticsWork", {
+          defaultValue: "How gateway analytics work",
+        })}
         href={GATEWAY_ANALYTICS_DOCS_URL}
       />
       <GatewayTrafficDiagram />

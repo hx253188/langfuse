@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import { useMemo } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
@@ -33,6 +35,7 @@ export type ManagedProvidersTabProps = {
 export function ManagedProvidersTab({
   organizationId,
 }: ManagedProvidersTabProps) {
+  const { t } = useGatewayTranslation();
   const {
     connections,
     hasMoreConnections,
@@ -153,16 +156,27 @@ export function ManagedProvidersTab({
         return (
           <div className="flex flex-col gap-4">
             <p className="text-muted-foreground text-sm">
-              {GATEWAY_SETUP.description}{" "}
+              {t("managedProvidersDescription", {
+                defaultValue: GATEWAY_SETUP.description,
+              })}{" "}
               <InlineButton
-                text="How to set up the gateway"
+                text={t("howToSetUpGateway", {
+                  defaultValue: "How to set up the gateway",
+                })}
                 href={GATEWAY_SETUP.docsUrl}
               />
             </p>
             <ConfirmationDialogController<GatewayConnection>
-              title="Delete connection"
-              text="Requests will immediately stop using this connection."
-              confirmLabel="Delete connection"
+              title={t("deleteConnection", {
+                defaultValue: "Delete connection",
+              })}
+              text={t("deleteConnectionText", {
+                defaultValue:
+                  "Requests will immediately stop using this connection.",
+              })}
+              confirmLabel={t("deleteConnection", {
+                defaultValue: "Delete connection",
+              })}
               variant="destructive"
               loading={remove.isPending}
               onConfirm={deleteConnection}
@@ -176,7 +190,7 @@ export function ManagedProvidersTab({
                       provider={connection.provider}
                       status={connection.status}
                       credential={connection.displaySecret}
-                      credentialLabel={getCredentialLabel(connection)}
+                      credentialLabel={getCredentialLabel(connection, t)}
                       modelCount={getModelCount(connection.id)}
                       unpricedModelCount={unpricedCounts?.[connection.id]}
                       unpricedModelsHref={buildGatewayModelsUrl(
@@ -210,7 +224,7 @@ export function ManagedProvidersTab({
                 loading={isLoadingMoreConnections}
                 onClick={loadMoreConnections}
               >
-                Load more
+                {t("loadMore", { defaultValue: "Load more" })}
               </Button>
             )}
           </div>
@@ -220,13 +234,18 @@ export function ManagedProvidersTab({
   );
 }
 
-function getCredentialLabel(connection: GatewayConnection): string | undefined {
-  if (connection.bedrockAuthMethod === "iam_role") return "Role ARN";
+function getCredentialLabel(
+  connection: GatewayConnection,
+  t: TFunction<"ai-gateway">,
+): string | undefined {
+  if (connection.bedrockAuthMethod === "iam_role") {
+    return t("roleArn", { defaultValue: "Role ARN" });
+  }
   if (
     connection.azureAuthMethod === "service_principal" ||
     connection.azureAuthMethod === "managed_identity"
   ) {
-    return "Authentication";
+    return t("authentication", { defaultValue: "Authentication" });
   }
   return undefined;
 }

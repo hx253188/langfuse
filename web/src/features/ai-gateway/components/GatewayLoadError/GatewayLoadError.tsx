@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 
 const loadErrorCopy = {
@@ -25,15 +27,21 @@ export type GatewayLoadErrorProps = {
 };
 
 export function GatewayLoadError({ kind, onRetry }: GatewayLoadErrorProps) {
+  const { t } = useGatewayTranslation();
   const copy = loadErrorCopy[kind];
 
   return (
     <Banner
       variant="error"
-      title={copy.title}
-      actions={[{ text: "Retry", onClick: onRetry }]}
+      title={t(`loadError.${kind}.title`, { defaultValue: copy.title })}
+      actions={[
+        {
+          text: t("retry", { defaultValue: "Retry" }),
+          onClick: onRetry,
+        },
+      ]}
     >
-      {copy.description}
+      {t(`loadError.${kind}.description`, { defaultValue: copy.description })}
     </Banner>
   );
 }

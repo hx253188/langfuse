@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Check, Copy } from "@langfuse/icons";
 
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
@@ -13,8 +14,17 @@ export function CopyModelIdButton({
   connectionName: string;
   modelId: string;
 }) {
+  const { t } = useGatewayTranslation();
   const { copy, isCopied } = useCopyToClipboard();
   const slug = formatGatewayModelSlug(connectionName, modelId);
+  const copiedLabel = t("copiedLabel", {
+    defaultValue: "Copied {{slug}}",
+    slug,
+  });
+  const copyLabel = t("copyLabel", {
+    defaultValue: "Copy {{slug}}",
+    slug,
+  });
 
   const handleCopy = async () => {
     try {
@@ -25,12 +35,18 @@ export function CopyModelIdButton({
   };
 
   return (
-    <Tooltip label={isCopied ? "Copied" : "Copy model ID"}>
+    <Tooltip
+      label={
+        isCopied
+          ? t("copied", { defaultValue: "Copied" })
+          : t("copyModelId", { defaultValue: "Copy model ID" })
+      }
+    >
       {({ getTriggerProps }) => (
         <IconButton
           {...getTriggerProps()}
           icon={isCopied ? Check : Copy}
-          label={isCopied ? `Copied ${slug}` : `Copy ${slug}`}
+          label={isCopied ? copiedLabel : copyLabel}
           variant="toolbar"
           size="xs"
           onClick={handleCopy}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import { useCaptureGatewayBudgetChange } from "@/src/features/ai-gateway/hooks/useCaptureGatewayBudgetChange";
@@ -39,6 +40,7 @@ export function GatewayDefaultBudgetDialogController({
   subject,
   children,
 }: GatewayDefaultBudgetDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   const { spendBudgetUnavailableReason } =
     useGatewaySettingsAccess(organizationId);
   const defaultBudget = useGatewayDefaultBudget(organizationId, subject);
@@ -68,19 +70,30 @@ export function GatewayDefaultBudgetDialogController({
       onDismiss={() => mutation.reset()}
       renderDialog={({ closeDialog }) => (
         <GatewayBudgetDialog
-          title={copyBySubject[subject].title}
-          description={copyBySubject[subject].description}
+          title={t(`defaultBudgetDialog.${subject}.title`, {
+            defaultValue: copyBySubject[subject].title,
+          })}
+          description={t(`defaultBudgetDialog.${subject}.description`, {
+            defaultValue: copyBySubject[subject].description,
+          })}
           subject={subject}
           spendLimit={defaultBudget ?? null}
-          saveLabel="Save default"
-          removeLabel={defaultBudget ? "Remove default" : undefined}
+          saveLabel={t("saveDefault", { defaultValue: "Save default" })}
+          removeLabel={
+            defaultBudget
+              ? t("removeDefault", { defaultValue: "Remove default" })
+              : undefined
+          }
           unavailableReason={spendBudgetUnavailableReason}
           modelsHref={buildGatewayPagePath(
             organizationId,
             GATEWAY_PAGE_SLUGS.models,
           )}
           errorMessage={
-            mutation.isError ? (mutation.error?.message ?? "Try again.") : null
+            mutation.isError
+              ? (mutation.error?.message ??
+                t("tryAgain", { defaultValue: "Try again." }))
+              : null
           }
           isSubmitting={mutation.isPending}
           onSubmit={(spendLimit) => save(spendLimit, closeDialog)}

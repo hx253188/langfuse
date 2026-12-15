@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Pencil, Trash2 } from "@langfuse/icons";
 
 import { OverviewSelectionBar } from "@/src/components/table/OverviewSelectionBar/OverviewSelectionBar";
@@ -26,6 +27,7 @@ export function GatewayBudgetsSelectionBar({
   onEdit,
   onRemove,
 }: GatewayBudgetsSelectionBarProps) {
+  const { t } = useGatewayTranslation();
   return (
     <OverviewSelectionBar selectedCount={selectedCount} onClear={onClear}>
       <Button
@@ -37,7 +39,7 @@ export function GatewayBudgetsSelectionBar({
         onClick={onEdit}
       >
         <Pencil size="base" color="default" __rawClassName="mr-2" />
-        Edit budget
+        {t("editBudget", { defaultValue: "Edit budget" })}
       </Button>
       <Button
         type="button"

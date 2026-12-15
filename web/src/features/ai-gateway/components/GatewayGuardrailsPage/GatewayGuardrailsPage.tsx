@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { LifeBuoy } from "@langfuse/icons";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
@@ -35,6 +36,7 @@ export type GatewayGuardrailsPageProps = {
 export function GatewayGuardrailsPage({
   organizationId,
 }: GatewayGuardrailsPageProps) {
+  const { t } = useGatewayTranslation();
   const {
     canManageGateway,
     isIngestionConfigured,
@@ -91,8 +93,14 @@ export function GatewayGuardrailsPage({
     (table.guardrails.data?.organizationCount ?? 0) >=
       GATEWAY_GUARDRAIL_MAX_PER_ORGANIZATION;
   const notRecordingMessage = canManageGateway
-    ? "Flagged request counts come from the traces the gateway writes to its ingestion project. Turn on usage or full ingestion on the Overview page to see counts here."
-    : "Ask your organization admin to turn on usage or full ingestion for the AI Gateway to see flagged request counts here.";
+    ? t("guardrailsNotRecordingManager", {
+        defaultValue:
+          "Flagged request counts come from the traces the gateway writes to its ingestion project. Turn on usage or full ingestion on the Overview page to see counts here.",
+      })
+    : t("guardrailsNotRecordingMember", {
+        defaultValue:
+          "Ask your organization admin to turn on usage or full ingestion for the AI Gateway to see flagged request counts here.",
+      });
 
   return (
     <>
@@ -109,23 +117,33 @@ export function GatewayGuardrailsPage({
         {isAtGuardrailLimit ? (
           <Banner
             variant="info"
-            title={`You’ve reached the limit of ${GATEWAY_GUARDRAIL_MAX_PER_ORGANIZATION} guardrails`}
+            title={t("guardrailLimitReachedTitle", {
+              defaultValue: "You’ve reached the limit of {{max}} guardrails",
+              max: GATEWAY_GUARDRAIL_MAX_PER_ORGANIZATION,
+            })}
             actions={[
               {
-                text: "Share feedback with support",
+                text: t("shareFeedbackWithSupport", {
+                  defaultValue: "Share feedback with support",
+                }),
                 icon: LifeBuoy,
                 onClick: () => openLimitFeedback("count"),
               },
             ]}
           >
-            Organizations can have up to{" "}
-            {GATEWAY_GUARDRAIL_MAX_PER_ORGANIZATION} guardrails in place. Need
-            more for your setup? Tell us what you’re building so we can learn
-            from your use case and help.
+            {t("guardrailLimitReachedDescription", {
+              defaultValue:
+                "Organizations can have up to {{max}} guardrails in place. Need more for your setup? Tell us what you’re building so we can learn from your use case and help.",
+              max: GATEWAY_GUARDRAIL_MAX_PER_ORGANIZATION,
+            })}
           </Banner>
         ) : null}
         {isRecording === false ? (
-          <Banner title="Gateway requests aren’t recorded">
+          <Banner
+            title={t("requestsNotRecorded", {
+              defaultValue: "Gateway requests aren’t recorded",
+            })}
+          >
             {notRecordingMessage}
           </Banner>
         ) : null}

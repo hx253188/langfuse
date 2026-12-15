@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { RefreshCw } from "@langfuse/icons";
 
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
@@ -9,14 +10,18 @@ export function RefreshModelsButton({
 }: {
   connectionModels: ReturnType<typeof useGatewayConnectionModels>;
 }) {
+  const { t } = useGatewayTranslation();
   const { connectionQuery, isRetrying, retryDiscovery } = connectionModels;
+  const label = t("refreshModelsForThisConnection", {
+    defaultValue: "Refresh models for this connection",
+  });
   return (
-    <Tooltip label="Refresh models for this connection">
+    <Tooltip label={label}>
       {({ getTriggerProps }) => (
         <IconButton
           {...getTriggerProps()}
           icon={RefreshCw}
-          label="Refresh models for this connection"
+          label={label}
           variant="outline"
           disabled={isRetrying || !connectionQuery.data}
           onClick={retryDiscovery}

@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Button } from "@/src/components/ui/button";
 import { IngestionDialogController } from "@/src/features/ai-gateway/components/GatewaySetupPage/components/IngestionDialogController/IngestionDialogController";
 import { useGatewayConfig } from "@/src/features/ai-gateway/components/GatewaySetupPage/hooks/useGatewayConfig";
@@ -14,6 +15,7 @@ export function GatewayIngestionHeaderAction({
   organizationId,
   projects,
 }: GatewayIngestionHeaderActionProps) {
+  const { t } = useGatewayTranslation();
   const gatewayConfig = useGatewayConfig(organizationId);
   if (gatewayConfig.status !== "success") {
     return <div className="bg-skeleton h-8 w-36 rounded-md" />;
@@ -35,10 +37,13 @@ export function GatewayIngestionHeaderAction({
           {ingestionMode ? (
             <>
               <ingestionMode.icon size="base" __rawClassName="mr-1.5" />
-              Ingestion: {ingestionMode.title}
+              {t("ingestionWithMode", {
+                defaultValue: "Ingestion: {{mode}}",
+                mode: ingestionMode.title,
+              })}
             </>
           ) : (
-            "Set up ingestion"
+            t("setUpIngestion", { defaultValue: "Set up ingestion" })
           )}
         </Button>
       )}

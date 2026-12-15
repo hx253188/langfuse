@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   FormControl,
   FormField,
@@ -14,12 +15,18 @@ import { StepHeader } from "@/src/features/experiments/components/shared/StepHea
 export const ExperimentDetailsStep: React.FC<ExperimentDetailsStepProps> = ({
   formState,
 }) => {
+  const { t } = useTranslation("experiments");
   const { form } = formState;
   return (
     <div className="space-y-6">
       <StepHeader
-        title="Experiment Run Details"
-        description="Provide a name and optional description for your experiment to help identify and track it."
+        title={t("form.detailsTitle", {
+          defaultValue: "Experiment Run Details",
+        })}
+        description={t("form.detailsDescription", {
+          defaultValue:
+            "Provide a name and optional description for your experiment to help identify and track it.",
+        })}
       />
 
       <FormField
@@ -27,11 +34,15 @@ export const ExperimentDetailsStep: React.FC<ExperimentDetailsStepProps> = ({
         name="name"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Experiment name</FormLabel>
+            <FormLabel>
+              {t("form.experimentName", { defaultValue: "Experiment name" })}
+            </FormLabel>
             <FormControl>
               <Input
                 {...field}
-                placeholder="Enter experiment name"
+                placeholder={t("form.experimentNamePlaceholder", {
+                  defaultValue: "Enter experiment name",
+                })}
                 className="w-full"
               />
             </FormControl>
@@ -45,11 +56,18 @@ export const ExperimentDetailsStep: React.FC<ExperimentDetailsStepProps> = ({
         name="description"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Description (optional)</FormLabel>
+            <FormLabel>
+              {t("form.descriptionOptional", {
+                defaultValue: "Description (optional)",
+              })}
+            </FormLabel>
             <FormControl>
               <Textarea
                 {...field}
-                placeholder="Describe the purpose or context of this experiment"
+                placeholder={t("form.descriptionPlaceholder", {
+                  defaultValue:
+                    "Describe the purpose or context of this experiment",
+                })}
                 className="min-h-[100px] w-full"
               />
             </FormControl>

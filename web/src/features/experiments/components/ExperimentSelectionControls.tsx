@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Checkbox } from "@/src/components/design-system/Checkbox/Checkbox";
 import { useRouter } from "next/router";
 import { type UrlUpdateType } from "use-query-params";
@@ -40,6 +41,7 @@ export function ExperimentSelectionControls({
   onBaselineClear,
   onComparisonIdsChange,
 }: ExperimentSelectionControlsProps) {
+  const { t } = useTranslation("experiments");
   const router = useRouter();
   const capture = usePostHogClientCapture();
   // The dataset each run belongs to, for `isSameDataset`. The picker reports its
@@ -144,7 +146,9 @@ export function ExperimentSelectionControls({
         <label
           htmlFor={autoSelectId}
           className="flex shrink-0 cursor-pointer items-center gap-2 text-xs whitespace-nowrap"
-          title="Auto-select a comparison experiment by default"
+          title={t("selection.autoSelectTooltip", {
+            defaultValue: "Auto-select a comparison experiment by default",
+          })}
         >
           <Checkbox
             id={autoSelectId}
@@ -162,7 +166,9 @@ export function ExperimentSelectionControls({
               setIsAutoSelectEnabled(isEnabled);
             }}
           />
-          Auto-select comparison
+          {t("selection.autoSelect", {
+            defaultValue: "Auto-select comparison",
+          })}
         </label>
       </div>
     </div>

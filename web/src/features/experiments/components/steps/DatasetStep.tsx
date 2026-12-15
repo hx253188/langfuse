@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   FormControl,
   FormField,
@@ -33,6 +34,7 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
   datasetState,
   promptInfo,
 }) => {
+  const { t } = useTranslation("experiments");
   const { form } = formState;
   const {
     datasets,
@@ -56,8 +58,11 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
   return (
     <div className="space-y-6">
       <StepHeader
-        title="Dataset Selection"
-        description="Choose the dataset to run your experiment on. The dataset structure must match the prompt template variables."
+        title={t("form.datasetTitle", { defaultValue: "Dataset Selection" })}
+        description={t("form.datasetDescription", {
+          defaultValue:
+            "Choose the dataset to run your experiment on. The dataset structure must match the prompt template variables.",
+        })}
       />
 
       <FormField
@@ -65,7 +70,9 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
         name="datasetId"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Dataset</FormLabel>
+            <FormLabel>
+              {t("create.dataset", { defaultValue: "Dataset" })}
+            </FormLabel>
             <div className="flex items-center gap-2">
               <DatasetPicker
                 datasets={datasets ?? []}
@@ -80,26 +87,41 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="h-8">
-                      Expected columns
+                      {t("form.expectedColumns", {
+                        defaultValue: "Expected columns",
+                      })}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-80">
                     <div className="space-y-2">
                       <h4 className="leading-none font-bold">
-                        Expected Dataset Structure
+                        {t("form.expectedDatasetStructure", {
+                          defaultValue: "Expected Dataset Structure",
+                        })}
                       </h4>
                       <p className="text-muted-foreground text-sm">
-                        Based on prompt {selectedPromptName} v
-                        {selectedPromptVersion}
+                        {t("form.basedOnPrompt", {
+                          defaultValue: `Based on prompt ${selectedPromptName} v${selectedPromptVersion}`,
+                          name: selectedPromptName,
+                          version: selectedPromptVersion,
+                        })}
                       </p>
                       <div className="space-y-1 pt-2">
-                        <p className="text-sm font-bold">Input variables:</p>
+                        <p className="text-sm font-bold">
+                          {t("form.inputVariables", {
+                            defaultValue: "Input variables:",
+                          })}
+                        </p>
                         <ul className="list-inside list-disc text-sm">
                           {expectedColumns.inputVariables.map((variable) => (
                             <li key={variable}>{variable}</li>
                           ))}
                         </ul>
-                        <p className="text-sm font-bold">Expected output:</p>
+                        <p className="text-sm font-bold">
+                          {t("form.expectedOutput", {
+                            defaultValue: "Expected output:",
+                          })}
+                        </p>
                         <ul className="list-inside list-disc text-sm">
                           <li>
                             {expectedColumns.outputVariableName} (
@@ -123,7 +145,11 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
           name="datasetVersion"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Dataset Version (Optional)</FormLabel>
+              <FormLabel>
+                {t("form.datasetVersionOptional", {
+                  defaultValue: "Dataset Version (Optional)",
+                })}
+              </FormLabel>
               <Select
                 onValueChange={(value) => {
                   if (value === "latest") {
@@ -136,12 +162,18 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Latest version" />
+                    <SelectValue
+                      placeholder={t("form.latestVersionPlaceholder", {
+                        defaultValue: "Latest version",
+                      })}
+                    />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   <SelectItem value="latest">
-                    Latest version (default)
+                    {t("form.latestVersionDefault", {
+                      defaultValue: "Latest version (default)",
+                    })}
                   </SelectItem>
                   {datasetVersions.map((version) => (
                     <SelectItem
@@ -154,8 +186,10 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
                 </SelectContent>
               </Select>
               <FormDescription>
-                Run the experiment using the dataset state at a specific point
-                in time. Defaults to the latest version.
+                {t("form.datasetVersionDescription", {
+                  defaultValue:
+                    "Run the experiment using the dataset state at a specific point in time. Defaults to the latest version.",
+                })}
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -166,13 +200,26 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
       {selectedDatasetId && (
         <>
           {validationResult?.isValid === false && (
-            <Banner variant="warning" title="Invalid configuration">
+            <Banner
+              variant="warning"
+              title={t("form.invalidConfiguration", {
+                defaultValue: "Invalid configuration",
+              })}
+            >
               {validationResult?.message}
             </Banner>
           )}
           {validationResult?.isValid === true && (
-            <Banner variant="success" title="Valid configuration">
-              Matches between dataset items and prompt variables/placeholders
+            <Banner
+              variant="success"
+              title={t("form.validConfiguration", {
+                defaultValue: "Valid configuration",
+              })}
+            >
+              {t("form.validConfigurationDescription", {
+                defaultValue:
+                  "Matches between dataset items and prompt variables/placeholders",
+              })}
               <ul className="my-2 ml-2 list-inside list-disc">
                 {Object.entries(validationResult.variablesMap ?? {}).map(
                   ([variable, count]) => (
@@ -185,8 +232,10 @@ export const DatasetStep: React.FC<DatasetStepProps> = ({
                   ),
                 )}
               </ul>
-              Items missing all required variables and placeholders will be
-              excluded from the dataset run.
+              {t("form.itemsMissingExcluded", {
+                defaultValue:
+                  "Items missing all required variables and placeholders will be excluded from the dataset run.",
+              })}
             </Banner>
           )}
         </>

@@ -1,5 +1,6 @@
 import { useRouter } from "next/router";
 import { useEffect } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import Page from "@/src/components/layouts/Page";
 import {
@@ -15,6 +16,7 @@ const GATEWAY_TITLE = "AI Gateway";
 
 /** An AI Gateway sub-page; the sidebar lists the sub-pages. */
 export function GatewayPage() {
+  const { t } = useGatewayTranslation();
   const router = useRouter();
   const organization = useQueryOrganization();
   const pages = useGatewayPages();
@@ -38,7 +40,12 @@ export function GatewayPage() {
 
   if (!organization || !page || redirectPath) {
     return (
-      <Page withPadding headerProps={{ title: GATEWAY_TITLE }}>
+      <Page
+        withPadding
+        headerProps={{
+          title: t("gatewayTitle", { defaultValue: GATEWAY_TITLE }),
+        }}
+      >
         <div className="flex h-3/4 min-h-36 w-full items-center justify-center rounded-md">
           <div className="bg-skeleton h-full w-full rounded-md" />
         </div>

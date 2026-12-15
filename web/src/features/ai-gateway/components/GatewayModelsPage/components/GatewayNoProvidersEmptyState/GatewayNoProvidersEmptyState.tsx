@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Plus } from "@langfuse/icons";
 
 import { GatewayCatalogEmptyState } from "@/src/features/ai-gateway/components/GatewayCatalogEmptyState/GatewayCatalogEmptyState";
@@ -18,30 +19,34 @@ export function GatewayNoProvidersEmptyState({
   onAddProvider,
   onConnectProvider,
 }: GatewayNoProvidersEmptyStateProps) {
+  const { t } = useGatewayTranslation();
   return (
     <GatewayCatalogEmptyState
-      title="No connections yet"
-      description="Your agents and apps send requests through the gateway to the providers you connect. It routes them and discovers each provider's models."
+      title={t("noConnectionsYet", { defaultValue: "No connections yet" })}
+      description={t("noConnectionsYetDescription", {
+        defaultValue:
+          "Your agents and apps send requests through the gateway to the providers you connect. It routes them and discovers each provider's models.",
+      })}
       actions={[
         {
           variant: "outline",
-          text: "Setup guide",
+          text: t("setupGuide", { defaultValue: "Setup guide" }),
           href: GATEWAY_SETUP_DOCS_URL,
         },
         {
-          text: "Add connection",
+          text: t("addConnection", { defaultValue: "Add connection" }),
           icon: Plus,
           onClick: onAddProvider,
         },
       ]}
-      optionsHeading="Connections"
+      optionsHeading={t("connections", { defaultValue: "Connections" })}
       requestNew="provider"
       options={GATEWAY_PROVIDER_OPTIONS.map(({ provider, hint }) => ({
         id: provider,
         title: providerLabels[provider],
-        hint,
+        hint: t(`providerHint.${provider}`, { defaultValue: hint }),
         icon: providerColorIcons[provider],
-        actionLabel: "Connect",
+        actionLabel: t("connect", { defaultValue: "Connect" }),
         onSelect: () => onConnectProvider(provider),
       }))}
     >

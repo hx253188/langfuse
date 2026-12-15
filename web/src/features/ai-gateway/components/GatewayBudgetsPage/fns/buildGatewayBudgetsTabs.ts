@@ -1,3 +1,4 @@
+import { type TFunction } from "i18next";
 import { Lock } from "@langfuse/icons";
 
 import type { PageTabsProps } from "@/src/components/layouts/PageTabs";
@@ -13,25 +14,40 @@ export function buildGatewayBudgetsTabs(
   organizationId: string,
   activeTab: GatewaySpendTab,
   hasGroupsEntitlement: boolean,
+  t: TFunction<"ai-gateway">,
 ): PageTabsProps {
   const href = buildGatewayPagePath(organizationId, GATEWAY_PAGE_SLUGS.budgets);
   return {
     activeTab,
     tabs: [
-      { value: "users", label: GATEWAY_SPEND_TABS.users.label, href },
+      {
+        value: "users",
+        label: t("spendTabUsers", {
+          defaultValue: GATEWAY_SPEND_TABS.users.label,
+        }),
+        href,
+      },
       {
         value: "groups",
-        label: GATEWAY_SPEND_TABS.groups.label,
+        label: t("spendTabGroups", {
+          defaultValue: GATEWAY_SPEND_TABS.groups.label,
+        }),
         href,
         querySelector: () => ({ tab: "groups" }),
         disabled: hasGroupsEntitlement
           ? undefined
-          : { disabledReason: GATEWAY_GROUPS_ENTITLEMENT_REASON },
+          : {
+              disabledReason: t("groupsEntitlementReason", {
+                defaultValue: GATEWAY_GROUPS_ENTITLEMENT_REASON,
+              }),
+            },
         icon: hasGroupsEntitlement ? undefined : Lock,
       },
       {
         value: "apiKeys",
-        label: GATEWAY_SPEND_TABS.apiKeys.label,
+        label: t("spendTabApiKeys", {
+          defaultValue: GATEWAY_SPEND_TABS.apiKeys.label,
+        }),
         href,
         querySelector: () => ({ tab: "apiKeys" }),
       },

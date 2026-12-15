@@ -16,6 +16,7 @@ import settingsEn from "./locales/en/settings.json";
 import monitorsEn from "./locales/en/monitors.json";
 import evalsEn from "./locales/en/evals.json";
 import experimentsEn from "./locales/en/experiments.json";
+import aiGatewayEn from "./locales/en/ai-gateway.json";
 import notificationsEn from "./locales/en/notifications.json";
 import commonZh from "./locales/zh/common.json";
 import navZh from "./locales/zh/nav.json";
@@ -30,6 +31,7 @@ import settingsZh from "./locales/zh/settings.json";
 import monitorsZh from "./locales/zh/monitors.json";
 import evalsZh from "./locales/zh/evals.json";
 import experimentsZh from "./locales/zh/experiments.json";
+import aiGatewayZh from "./locales/zh/ai-gateway.json";
 import notificationsZh from "./locales/zh/notifications.json";
 
 export const resources = {
@@ -47,6 +49,7 @@ export const resources = {
     monitors: monitorsEn,
     evals: evalsEn,
     experiments: experimentsEn,
+    "ai-gateway": aiGatewayEn,
     notifications: notificationsEn,
   },
   zh: {
@@ -63,6 +66,7 @@ export const resources = {
     monitors: monitorsZh,
     evals: evalsZh,
     experiments: experimentsZh,
+    "ai-gateway": aiGatewayZh,
     notifications: notificationsZh,
   },
 } as const;

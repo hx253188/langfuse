@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 
 export type GatewayModelAccessFilterValue = "all" | "available";
@@ -12,6 +14,7 @@ export function GatewayModelAccessFilter({
   value,
   onChange,
 }: GatewayModelAccessFilterProps) {
+  const { t } = useGatewayTranslation();
   function handleValueChange(nextValue: string) {
     if (nextValue === "all" || nextValue === "available") {
       onChange(nextValue);
@@ -20,9 +23,16 @@ export function GatewayModelAccessFilter({
 
   return (
     <Tabs value={value} onValueChange={handleValueChange}>
-      <Tabs.List variant="inset" size="md" aria-label="Access filter">
-        <Tabs.Trigger value="all" label="All" />
-        <Tabs.Trigger value="available" label="Available" />
+      <Tabs.List
+        variant="inset"
+        size="md"
+        aria-label={t("accessFilter", { defaultValue: "Access filter" })}
+      >
+        <Tabs.Trigger value="all" label={t("all", { defaultValue: "All" })} />
+        <Tabs.Trigger
+          value="available"
+          label={t("available", { defaultValue: "Available" })}
+        />
       </Tabs.List>
     </Tabs>
   );

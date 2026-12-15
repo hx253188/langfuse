@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type EvalTemplateSourceCodeLanguage,
   EvalTemplateTypeEnum,
@@ -63,6 +64,7 @@ function CodeEvaluatorDefinitionView({
 }: {
   definition: Extract<EvaluatorDefinition, { type: "CODE" }>;
 }) {
+  const { t } = useTranslation("evals");
   const { sourceCode, sourceCodeLanguage } = definition;
 
   return (
@@ -79,11 +81,16 @@ function CodeEvaluatorDefinitionView({
             disabled
           />
         ) : (
-          <Badge color="outline" text="Language unavailable" />
+          <Badge
+            color="outline"
+            text={t("languageUnavailable", {
+              defaultValue: "Language unavailable",
+            })}
+          />
         )}
       </EvaluationTypeConfiguration>
       <section className="flex flex-col gap-2">
-        <Label>Code</Label>
+        <Label>{t("code", { defaultValue: "Code" })}</Label>
         {/* The execution row above already names the language. */}
         <CodeBlock
           language={
@@ -107,6 +114,7 @@ function LlmEvaluatorDefinitionView({
 }: {
   definition: Extract<EvaluatorDefinition, { type: "LLM_AS_JUDGE" }>;
 }) {
+  const { t } = useTranslation("evals");
   const { variableMappings, promptMessages } = definition;
   const mappings =
     variableMappings.state === "visible" ? variableMappings.mappings : [];
@@ -154,7 +162,7 @@ function LlmEvaluatorDefinitionView({
         </JudgeModelPicker>
       </EvaluationTypeConfiguration>
       <section className="flex min-w-0 flex-col gap-2">
-        <Label>Prompt</Label>
+        <Label>{t("promptLabel", { defaultValue: "Prompt" })}</Label>
         {promptMessages.map((message, index) => (
           <PromptVariableEditor
             key={index}
@@ -180,7 +188,11 @@ function LlmEvaluatorDefinitionView({
       </section>
       {variableMappings.state === "visible" ? (
         <section className="flex flex-col gap-2">
-          <Label>Prompt variables</Label>
+          <Label>
+            {t("promptVariablesLabel", {
+              defaultValue: "Prompt variables",
+            })}
+          </Label>
           <VariableMapping
             mode="read-only"
             mappings={mappings.map((mapping) => ({
@@ -206,6 +218,7 @@ function DecisionModelDefinitionView({
 }: {
   definition: Extract<EvaluatorDefinition, { type: "DECISION_MODEL" }>;
 }) {
+  const { t } = useTranslation("evals");
   const questions = parseDecisionModelQuestions(definition.questions);
 
   return (
@@ -220,12 +233,12 @@ function DecisionModelDefinitionView({
           text={
             definition.selectedModel
               ? `${definition.selectedModel.provider}: ${definition.selectedModel.model}`
-              : "No model"
+              : t("noModel", { defaultValue: "No model" })
           }
         />
       </EvaluationTypeConfiguration>
       <section className="flex min-w-0 flex-col gap-2">
-        <Label>Questions</Label>
+        <Label>{t("questionsLabel", { defaultValue: "Questions" })}</Label>
         {questions.success ? (
           questions.data.map((question, index) => (
             <DecisionModelQuestionSummary
@@ -239,7 +252,7 @@ function DecisionModelDefinitionView({
         )}
       </section>
       <section className="flex flex-col gap-2">
-        <Label>State</Label>
+        <Label>{t("stateLabel", { defaultValue: "State" })}</Label>
         <VariableMapping
           mode="read-only"
           variableDisplay="stateKey"

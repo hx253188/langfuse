@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import type { ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import { GatewayBudgetDialog } from "@/src/features/ai-gateway/components/GatewayBudgetsPage/components/GatewayBudgetDialog/GatewayBudgetDialog";
@@ -47,6 +49,7 @@ export function GatewayEditBudgetDialogController({
   subject,
   children,
 }: GatewayEditBudgetDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   const { canManageGateway, spendBudgetUnavailableReason } =
     useGatewaySettingsAccess(organizationId);
   const modelsHref = canManageGateway
@@ -88,17 +91,20 @@ export function GatewayEditBudgetDialogController({
       onDismiss={() => mutation.reset()}
       renderDialog={({ state, closeDialog }) => (
         <GatewayBudgetDialog
-          title={getTitle(state)}
-          description={<EditedBudgetsDescription budgets={state} />}
-          warning={getReplaceWarning(state)}
+          title={getTitle(state, t)}
+          description={<EditedBudgetsDescription budgets={state} t={t} />}
+          warning={getReplaceWarning(state, t)}
           subject={getDialogSubject(state)}
           spendLimit={state.spendLimit}
-          saveLabel="Save changes"
-          removeLabel={getRemoveLabel(state, Boolean(defaultBudget))}
+          saveLabel={t("saveChanges", { defaultValue: "Save changes" })}
+          removeLabel={getRemoveLabel(state, Boolean(defaultBudget), t)}
           unavailableReason={spendBudgetUnavailableReason}
           modelsHref={modelsHref}
           errorMessage={
-            mutation.isError ? (mutation.error?.message ?? "Try again.") : null
+            mutation.isError
+              ? (mutation.error?.message ??
+                t("tryAgain", { defaultValue: "Try again." }))
+              : null
           }
           isSubmitting={mutation.isPending}
           onSubmit={(spendLimit) => save(state, spendLimit, closeDialog)}
@@ -116,89 +122,163 @@ function getDialogSubject(budgets: GatewayEditedBudgets) {
   return GATEWAY_SPEND_TABS[budgets.tab].subject;
 }
 
+type Translate = TFunction<"ai-gateway">;
+
 function EditedBudgetsDescription({
   budgets,
+  t,
 }: {
   budgets: GatewayEditedBudgets;
+  t: Translate;
 }) {
   const { subject } = GATEWAY_SPEND_TABS[budgets.tab];
+  const subjectLabel = t(`budgetSubjectLabel.${subject}`, {
+    defaultValue: subject,
+  });
   const isBulk = budgets.count > 1;
-  const applies = isBulk ? "Each budget applies" : "Applies";
+  const applies = isBulk
+    ? t("budgetAppliesEach", { defaultValue: "Each budget applies" })
+    : t("budgetApplies", { defaultValue: "Applies" });
   const name = (
     <span className="text-foreground font-bold">
-      {isBulk ? `${budgets.count} ${subject}s` : budgets.name}
+      {isBulk
+        ? t(`budgetSubject.${subject}.plural`, {
+            defaultValue: "{{count}} {{subject}}s",
+            count: budgets.count,
+            subject: subjectLabel,
+          })
+        : budgets.name}
     </span>
   );
   if (budgets.scope === "GROUP_MEMBER_DEFAULT") {
     return (
       <>
-        {applies} to every member of {name} who does not have a custom user
-        budget. Each member&apos;s spend is tracked separately.
+        {t("editGroupMemberDefaultPrefix", {
+          defaultValue: "{{applies}} to every member of ",
+          applies,
+        })}
+        {name}
+        {t("editGroupMemberDefaultSuffix", {
+          defaultValue:
+            " who does not have a custom user budget. Each member's spend is tracked separately.",
+        })}
       </>
     );
   }
   if (subject === "group") {
     return (
       <>
-        {isBulk ? "Each budget caps" : "Caps"} combined gateway spend across all
-        members of {name}.
+        {isBulk
+          ? t("editGroupBudgetCapsEach", {
+              defaultValue: "Each budget caps",
+            })
+          : t("editGroupBudgetCaps", { defaultValue: "Caps" })}{" "}
+        {t("editGroupBudgetCombinedPrefix", {
+          defaultValue: "combined gateway spend across all members of ",
+        })}
+        {name}.
       </>
     );
   }
   if (subject === "user") {
     return (
       <>
-        {applies} to every gateway key of {name}, in addition to each key&apos;s
-        own budget.
+        {t("editUserBudgetPrefix", {
+          defaultValue: "{{applies}} to every gateway key of ",
+          applies,
+        })}
+        {name}
+        {t("editUserBudgetSuffix", {
+          defaultValue: ", in addition to each key's own budget.",
+        })}
       </>
     );
   }
   return (
     <>
-      {applies} to requests with {name}.
+      {t("editKeyBudgetPrefix", {
+        defaultValue: "{{applies}} to requests with ",
+        applies,
+      })}
+      {name}.
     </>
   );
 }
 
-function getTitle(budgets: GatewayEditedBudgets) {
+function getTitle(budgets: GatewayEditedBudgets, t: Translate) {
   if (budgets.scope === "GROUP_MEMBER_DEFAULT") {
     return budgets.count > 1
-      ? `Edit ${budgets.count} member default budgets`
-      : "Edit member default budget";
+      ? t("editMemberDefaultBudgets", {
+          defaultValue: "Edit {{count}} member default budgets",
+          count: budgets.count,
+        })
+      : t("editMemberDefaultBudget", {
+          defaultValue: "Edit member default budget",
+        });
   }
   const { subject } = GATEWAY_SPEND_TABS[budgets.tab];
+  const subjectLabel = t(`budgetSubjectLabel.${subject}`, {
+    defaultValue: subject,
+  });
   return budgets.count > 1
-    ? `Edit ${budgets.count} ${subject} budgets`
-    : `Edit ${subject} budget`;
+    ? t("editSubjectBudgets", {
+        defaultValue: "Edit {{count}} {{subject}} budgets",
+        count: budgets.count,
+        subject: subjectLabel,
+      })
+    : t("editSubjectBudget", {
+        defaultValue: "Edit {{subject}} budget",
+        subject: subjectLabel,
+      });
 }
 
-function getReplaceWarning({
-  tab,
-  count,
-  existingBudgetCount,
-}: GatewayEditedBudgets) {
+function getReplaceWarning(budgets: GatewayEditedBudgets, t: Translate) {
+  const { tab, count, existingBudgetCount } = budgets;
   const { subject } = GATEWAY_SPEND_TABS[tab];
+  const subjectLabel = t(`budgetSubjectLabel.${subject}`, {
+    defaultValue: subject,
+  });
   if (count === 1) return undefined;
   if (existingBudgetCount === null) {
-    return `Selected ${subject}s that already have a budget get this one instead.`;
+    return t("replaceWarningSelected", {
+      defaultValue:
+        "Selected {{subject}}s that already have a budget get this one instead.",
+      subject: subjectLabel,
+    });
   }
   if (existingBudgetCount === 0) return undefined;
-  const pronoun = existingBudgetCount === 1 ? "it" : "them";
   if (existingBudgetCount === count) {
-    return `All selected ${subject}s already have a budget. Saving replaces ${pronoun} with this one.`;
+    return t("replaceWarningAll", {
+      defaultValue:
+        "All selected {{subject}}s already have a budget. Saving replaces them with this one.",
+      subject: subjectLabel,
+    });
   }
-  return `${existingBudgetCount} of the selected ${subject}s already have a budget. Saving replaces ${pronoun} with this one.`;
+  return t("replaceWarningSome", {
+    defaultValue:
+      "{{existingCount}} of the selected {{subject}}s already have a budget. Saving replaces them with this one.",
+    existingCount: existingBudgetCount,
+    subject: subjectLabel,
+  });
 }
 
 /** Removing a budget falls back to the default when one applies (keys, users, and group member defaults). */
-function getRemoveLabel(budgets: GatewayEditedBudgets, hasDefault: boolean) {
+function getRemoveLabel(
+  budgets: GatewayEditedBudgets,
+  hasDefault: boolean,
+  t: Translate,
+) {
   const isBulk = budgets.count > 1;
   if (!isBulk && budgets.existingBudgetCount === 0) return undefined;
   const fallsBackToDefault =
     hasDefault &&
     (budgets.tab !== "groups" || budgets.scope === "GROUP_MEMBER_DEFAULT");
   if (fallsBackToDefault) {
-    return isBulk ? "Use default budgets" : "Use default budget";
+    return isBulk
+      ? t("useDefaultBudgets", { defaultValue: "Use default budgets" })
+      : t("useDefaultBudget", { defaultValue: "Use default budget" });
   }
-  return isBulk ? "Remove budgets" : "Remove budget";
+  return isBulk
+    ? t("removeBudgets", { defaultValue: "Remove budgets" })
+    : t("removeBudget", { defaultValue: "Remove budget" });
 }

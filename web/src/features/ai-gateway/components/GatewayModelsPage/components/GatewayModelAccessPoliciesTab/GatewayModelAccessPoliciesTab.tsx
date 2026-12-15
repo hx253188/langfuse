@@ -1,4 +1,5 @@
 import { useStore } from "zustand";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
@@ -37,6 +38,7 @@ type DeleteConfirmationState = {
 export function GatewayModelAccessPoliciesTab({
   organizationId,
 }: GatewayModelAccessPoliciesTabProps) {
+  const { t } = useGatewayTranslation();
   const table = useGatewayModelAccessPoliciesTableState(organizationId);
   const invalidatePolicies =
     useInvalidateGatewayModelAccessPolicies(organizationId);
@@ -76,7 +78,7 @@ export function GatewayModelAccessPoliciesTab({
         <ConfirmationDialogController<DeleteConfirmationState>
           title={(state) => state.title}
           text={(state) => state.text}
-          confirmLabel="Delete"
+          confirmLabel={t("delete", { defaultValue: "Delete" })}
           variant="destructive"
           loading={deleteMutation.isPending}
           error={deleteMutation.error?.message}
@@ -105,8 +107,14 @@ export function GatewayModelAccessPoliciesTab({
             const handleDeletePolicy = (row: GatewayModelAccessPolicyRow) => {
               openDeleteDialog({
                 target: { type: "ids", ids: [row.id] },
-                title: `Delete "${row.name}"?`,
-                text: "Callers covered only by this policy will lose access to the models it granted unless another policy applies to them.",
+                title: t("deletePolicyTitle", {
+                  defaultValue: 'Delete "{{name}}"?',
+                  name: row.name,
+                }),
+                text: t("deletePolicyText", {
+                  defaultValue:
+                    "Callers covered only by this policy will lose access to the models it granted unless another policy applies to them.",
+                }),
                 clearAfterDelete: Boolean(
                   selectionStore.getState().rowSelection[row.id],
                 ),
@@ -116,9 +124,16 @@ export function GatewayModelAccessPoliciesTab({
             return (
               <div className="flex h-full min-h-0 flex-col gap-3">
                 {showNoDefaultBanner ? (
-                  <Banner variant="info" title="No default policy">
-                    Callers without a matching policy have no model access.
-                    Assign a policy to Everyone (default) to set a fallback.
+                  <Banner
+                    variant="info"
+                    title={t("noDefaultPolicy", {
+                      defaultValue: "No default policy",
+                    })}
+                  >
+                    {t("noDefaultPolicyDescription", {
+                      defaultValue:
+                        "Callers without a matching policy have no model access. Assign a policy to Everyone (default) to set a fallback.",
+                    })}
                   </Banner>
                 ) : null}
                 <div className="min-h-0 flex-1">
@@ -177,6 +192,7 @@ function ConnectedPoliciesSelectionBar({
   onOpenDialog: (state: ModelAccessPolicyDialogState) => void;
   onOpenDeleteDialog: (state: DeleteConfirmationState) => void;
 }) {
+  const { t } = useGatewayTranslation();
   const rowSelection = useStore(selectionStore, (s) => s.rowSelection);
   const selectAll = useStore(selectionStore, (s) => s.selectAll);
   const selectedIds = Object.keys(rowSelection).filter(
@@ -209,12 +225,21 @@ function ConnectedPoliciesSelectionBar({
   const handleDeleteSelected = () => {
     const label =
       selectedCount === 1
-        ? "1 selected policy"
-        : `${selectedCount} selected policies`;
+        ? t("oneSelectedPolicy", { defaultValue: "1 selected policy" })
+        : t("nSelectedPolicies", {
+            defaultValue: "{{policyCount}} selected policies",
+            policyCount: selectedCount,
+          });
     onOpenDeleteDialog({
       target,
-      title: `Delete ${label}?`,
-      text: "Callers covered only by these policies will lose access to the models they granted unless another policy applies to them.",
+      title: t("deleteSelectedTitle", {
+        defaultValue: "Delete {{label}}?",
+        label,
+      }),
+      text: t("deleteSelectedPoliciesText", {
+        defaultValue:
+          "Callers covered only by these policies will lose access to the models they granted unless another policy applies to them.",
+      }),
       clearAfterDelete: true,
     });
   };

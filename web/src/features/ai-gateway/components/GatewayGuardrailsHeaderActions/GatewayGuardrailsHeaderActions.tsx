@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Plus } from "@langfuse/icons";
 
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -14,6 +15,7 @@ export type GatewayGuardrailsHeaderActionsProps = {
 export function GatewayGuardrailsHeaderActions({
   organizationId,
 }: GatewayGuardrailsHeaderActionsProps) {
+  const { t } = useGatewayTranslation();
   const { guardrails } = useGatewayGuardrailsTableState(organizationId);
   const isAtLimit =
     (guardrails.data?.organizationCount ?? 0) >=
@@ -22,9 +24,17 @@ export function GatewayGuardrailsHeaderActions({
   if (isAtLimit) {
     return (
       <DisabledActionTooltip
-        label={`Organizations can have up to ${GATEWAY_GUARDRAIL_MAX_PER_ORGANIZATION} guardrails. Delete an existing guardrail or reach out to support if you need more.`}
+        label={t("guardrailLimitTooltip", {
+          defaultValue:
+            "Organizations can have up to {{max}} guardrails. Delete an existing guardrail or reach out to support if you need more.",
+          max: GATEWAY_GUARDRAIL_MAX_PER_ORGANIZATION,
+        })}
       >
-        <Button icon={Plus} text="Add guardrail" disabled />
+        <Button
+          icon={Plus}
+          text={t("addGuardrail", { defaultValue: "Add guardrail" })}
+          disabled
+        />
       </DisabledActionTooltip>
     );
   }
@@ -34,7 +44,11 @@ export function GatewayGuardrailsHeaderActions({
       {({ openDialog }) => {
         const handleAddClick = () => openDialog({ mode: "create" });
         return (
-          <Button icon={Plus} text="Add guardrail" onClick={handleAddClick} />
+          <Button
+            icon={Plus}
+            text={t("addGuardrail", { defaultValue: "Add guardrail" })}
+            onClick={handleAddClick}
+          />
         );
       }}
     </GatewayGuardrailDialogController>

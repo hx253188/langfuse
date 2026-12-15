@@ -1,4 +1,5 @@
 import { type ComponentProps, useMemo } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type { FilterState } from "@langfuse/shared";
 
 import { GATEWAY_ANALYTICS_WIDGET_SIZE_CLASSES } from "@/src/features/ai-gateway/components/GatewayAnalyticsPage/constants/gatewayAnalyticsWidgetSizeClasses";
@@ -38,6 +39,7 @@ export function GatewayAnalyticsWidgetCard({
   actions,
   displayError,
 }: GatewayAnalyticsWidgetCardProps) {
+  const { t } = useGatewayTranslation();
   const query = useMemo(
     () => buildGatewayAnalyticsQuery(widget, timeRange, filters, granularity),
     [widget, timeRange, filters, granularity],
@@ -52,8 +54,10 @@ export function GatewayAnalyticsWidgetCard({
       )}
     >
       <ConnectedWidgetChartCard
-        title={widget.name}
-        description={widget.description}
+        title={t(`widget.${widget.id}.name`, { defaultValue: widget.name })}
+        description={t(`widget.${widget.id}.description`, {
+          defaultValue: widget.description,
+        })}
         filter={filter}
         tabs={tabs}
         actions={actions}

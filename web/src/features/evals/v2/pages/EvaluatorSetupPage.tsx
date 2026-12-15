@@ -419,9 +419,13 @@ export function EvaluatorSetupPage(
     onSuccess: async () => {
       showSuccessToast({
         operation: "evaluator.reactivate",
-        title: "Evaluator reactivated",
-        description:
-          "The model test succeeded and the evaluator is active again.",
+        title: t("evaluatorReactivatedTitle", {
+          defaultValue: "Evaluator reactivated",
+        }),
+        description: t("evaluatorReactivatedDescription", {
+          defaultValue:
+            "The model test succeeded and the evaluator is active again.",
+        }),
       });
       if (initialEvaluator) {
         await utils.evalsV2.get.invalidate({
@@ -432,7 +436,7 @@ export function EvaluatorSetupPage(
     },
     onError: (error) => {
       showErrorToast(
-        "Reactivation failed",
+        t("reactivationFailedTitle", { defaultValue: "Reactivation failed" }),
         error.message,
         classifyTrpcToastError(error, "evaluator.reactivate"),
       );
@@ -448,8 +452,12 @@ export function EvaluatorSetupPage(
       });
       showSuccessToast({
         operation: "evaluator.delete",
-        title: "Evaluator deleted",
-        description: "The evaluator and all of its versions were deleted.",
+        title: t("evaluatorDeletedTitle", {
+          defaultValue: "Evaluator deleted",
+        }),
+        description: t("evaluatorDeletedDescription", {
+          defaultValue: "The evaluator and all of its versions were deleted.",
+        }),
       });
       await router.push(`/project/${projectId}/evals`);
     },
@@ -517,8 +525,12 @@ export function EvaluatorSetupPage(
       );
       if (!applied && showFailureToast) {
         showErrorToast(
-          "Couldn't generate an evaluator name",
-          "Please enter a name manually.",
+          t("nameSuggestionFailedTitle", {
+            defaultValue: "Couldn't generate an evaluator name",
+          }),
+          t("nameSuggestionFailedDescription", {
+            defaultValue: "Please enter a name manually.",
+          }),
           {
             operation: "evaluator_name.generate",
             errorOrigin: "backend",
@@ -529,8 +541,12 @@ export function EvaluatorSetupPage(
     } catch (error) {
       if (!showFailureToast) throw error;
       showErrorToast(
-        "Couldn't generate an evaluator name",
-        "Please enter a name manually.",
+        t("nameSuggestionFailedTitle", {
+          defaultValue: "Couldn't generate an evaluator name",
+        }),
+        t("nameSuggestionFailedDescription", {
+          defaultValue: "Please enter a name manually.",
+        }),
         classifyTrpcToastError(error, "evaluator_name.generate"),
       );
     }
@@ -546,15 +562,23 @@ export function EvaluatorSetupPage(
       if (applied) return;
     } catch (error) {
       showErrorToast(
-        "Couldn't generate an evaluator description",
-        "Please enter a description manually.",
+        t("descriptionSuggestionFailedTitle", {
+          defaultValue: "Couldn't generate an evaluator description",
+        }),
+        t("descriptionSuggestionFailedDescription", {
+          defaultValue: "Please enter a description manually.",
+        }),
         classifyTrpcToastError(error, "evaluator_description.generate"),
       );
       return;
     }
     showErrorToast(
-      "Couldn't generate an evaluator description",
-      "Please enter a description manually.",
+      t("descriptionSuggestionFailedTitle", {
+        defaultValue: "Couldn't generate an evaluator description",
+      }),
+      t("descriptionSuggestionFailedDescription", {
+        defaultValue: "Please enter a description manually.",
+      }),
       {
         operation: "evaluator_description.generate",
         errorOrigin: "backend",
@@ -617,8 +641,13 @@ export function EvaluatorSetupPage(
       });
       if (!metadata) {
         showErrorToast(
-          "Evaluator name required",
-          "We couldn't generate a name. Please enter one manually and try again.",
+          t("evaluatorNameRequiredTitle", {
+            defaultValue: "Evaluator name required",
+          }),
+          t("evaluatorNameRequiredDescription", {
+            defaultValue:
+              "We couldn't generate a name. Please enter one manually and try again.",
+          }),
           {
             operation: "evaluator.save",
             errorOrigin: "frontend",
@@ -700,8 +729,10 @@ export function EvaluatorSetupPage(
         });
         showSuccessToast({
           operation: "evaluator.save",
-          title: "Evaluator saved",
-          description: "Your evaluator changes are saved.",
+          title: t("evaluatorSavedTitle", { defaultValue: "Evaluator saved" }),
+          description: t("evaluatorSavedDescription", {
+            defaultValue: "Your evaluator changes are saved.",
+          }),
         });
         initialSnapshot.current = getCurrentSnapshot(state);
         utils.evalsV2.get.setData(
@@ -1141,9 +1172,15 @@ export function EvaluatorSetupPage(
                   />
                 )}
                 <ConfirmationDialogController
-                  title="Discard unsaved changes?"
-                  text="Your evaluator changes will be lost."
-                  confirmLabel="Discard changes"
+                  title={t("discardUnsavedChangesTitle", {
+                    defaultValue: "Discard unsaved changes?",
+                  })}
+                  text={t("discardUnsavedChangesText", {
+                    defaultValue: "Your evaluator changes will be lost.",
+                  })}
+                  confirmLabel={t("discardChangesConfirm", {
+                    defaultValue: "Discard changes",
+                  })}
                   variant="destructive"
                   onConfirm={close}
                 >

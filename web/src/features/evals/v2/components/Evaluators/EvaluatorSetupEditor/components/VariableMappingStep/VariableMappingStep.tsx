@@ -1,15 +1,7 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Stepper } from "@/src/components/design-system/Stepper/Stepper";
-
-const COPY = {
-  variables: {
-    title: "Map variables",
-  },
-  state: {
-    title: "Build the state",
-  },
-} as const;
 
 export function VariableMappingStep({
   open,
@@ -21,13 +13,18 @@ export function VariableMappingStep({
   onOpenChange: (open: boolean) => void;
   mappingEditor: ReactNode;
   /** Prompt variables of an LLM judge, or the state of a decision model. */
-  variant?: keyof typeof COPY;
+  variant?: "variables" | "state";
 }) {
+  const { t } = useTranslation("evals");
   return (
     <Stepper
       number={2}
       size="md"
-      title={COPY[variant].title}
+      title={
+        variant === "state"
+          ? t("buildStateStep", { defaultValue: "Build the state" })
+          : t("mapVariablesStep", { defaultValue: "Map variables" })
+      }
       open={open}
       onOpenChange={onOpenChange}
     >

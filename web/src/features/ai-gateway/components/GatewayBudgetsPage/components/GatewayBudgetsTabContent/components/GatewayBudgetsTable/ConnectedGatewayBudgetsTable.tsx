@@ -1,3 +1,5 @@
+import { type TFunction } from "i18next";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { ArrowUpRight } from "@langfuse/icons";
 
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
@@ -34,26 +36,67 @@ type ConnectedGatewayBudgetsTableProps = {
   table: ReturnType<typeof useGatewayBudgetsTableState>;
 };
 
-const notEditableReasons = {
-  apiKeys: "Some selected key budgets were set by a gateway admin.",
-  users: "Only gateway admins can change user budgets.",
-  groups: "Only gateway admins can change group budgets.",
-} as const satisfies Record<GatewaySpendTab, string>;
+type Translate = TFunction<"ai-gateway">;
 
-const defaultBudgetTooltips = {
-  apiKeys: "The budget of every gateway key without a budget of its own.",
-  users:
-    "The budget of every user without a custom or group budget. It caps all of their gateway keys.",
-  groups:
-    "The default user budget applied to members of groups without a budget of their own.",
-} as const satisfies Record<GatewaySpendTab, string>;
+function getNotEditableReason(tab: GatewaySpendTab, t: Translate) {
+  switch (tab) {
+    case "apiKeys":
+      return t("selectedKeyBudgetsSetByAdmin", {
+        defaultValue: "Some selected key budgets were set by a gateway admin.",
+      });
+    case "users":
+      return t("onlyAdminsChangeUserBudgets", {
+        defaultValue: "Only gateway admins can change user budgets.",
+      });
+    case "groups":
+      return t("onlyAdminsChangeGroupBudgets", {
+        defaultValue: "Only gateway admins can change group budgets.",
+      });
+  }
+}
 
-const removeConfirmationBySubject = {
-  key: "Requests with these keys are no longer capped by their own budget.",
-  user: "These users' keys are no longer capped by a custom user budget.",
-  group:
-    "These groups are no longer capped by a shared group budget. Per-member defaults are kept.",
-} as const satisfies Record<"key" | "user" | "group", string>;
+function getDefaultBudgetTooltip(tab: GatewaySpendTab, t: Translate) {
+  switch (tab) {
+    case "apiKeys":
+      return t("defaultKeyBudgetTooltip", {
+        defaultValue:
+          "The budget of every gateway key without a budget of its own.",
+      });
+    case "users":
+      return t("defaultUserBudgetTooltip", {
+        defaultValue:
+          "The budget of every user without a custom or group budget. It caps all of their gateway keys.",
+      });
+    case "groups":
+      return t("defaultGroupMemberBudgetTooltip", {
+        defaultValue:
+          "The default user budget applied to members of groups without a budget of their own.",
+      });
+  }
+}
+
+function getRemoveConfirmationBySubject(
+  subject: "key" | "user" | "group",
+  t: Translate,
+) {
+  switch (subject) {
+    case "key":
+      return t("removeKeyBudgetConfirmation", {
+        defaultValue:
+          "Requests with these keys are no longer capped by their own budget.",
+      });
+    case "user":
+      return t("removeUserBudgetConfirmation", {
+        defaultValue:
+          "These users' keys are no longer capped by a custom user budget.",
+      });
+    case "group":
+      return t("removeGroupBudgetConfirmation", {
+        defaultValue:
+          "These groups are no longer capped by a shared group budget. Per-member defaults are kept.",
+      });
+  }
+}
 
 /**
  * Clicking a row selects it, like its checkbox; the selection also filters the
@@ -65,7 +108,11 @@ export function ConnectedGatewayBudgetsTable({
   tab,
   table,
 }: ConnectedGatewayBudgetsTableProps) {
+  const { t } = useGatewayTranslation();
   const { subject, defaultSubject } = GATEWAY_SPEND_TABS[tab];
+  const subjectLabel = t(`budgetSubjectLabel.${subject}`, {
+    defaultValue: subject,
+  });
   const { canManageGateway } = useGatewaySettingsAccess(organizationId);
   const organization = useQueryOrganization();
   const ingestionProjectId = useGatewayIngestionNavProjectId(organization);
@@ -114,11 +161,11 @@ export function ConnectedGatewayBudgetsTable({
   const editDisabledReason =
     selectAll || selectedRows.every((row) => row.isEditable)
       ? undefined
-      : notEditableReasons[tab];
+      : getNotEditableReason(tab, t);
   const removeDisabledReason =
     selectAll || selectedRows.every(isGatewayBudgetRemovable)
       ? undefined
-      : notEditableReasons[tab];
+      : getNotEditableReason(tab, t);
   const bulkTarget = selectAll
     ? table.matching
     : {
@@ -147,7 +194,7 @@ export function ConnectedGatewayBudgetsTable({
                 <>
                   <GatewayBudgetsTable
                     tab={tab}
-                    data={toTableData(budgets)}
+                    data={toTableData(budgets, t)}
                     ingestionProjectId={ingestionProjectId}
                     getGroupHref={
                       hasGroupsEntitlement && canReadGroups
@@ -210,23 +257,29 @@ export function ConnectedGatewayBudgetsTable({
                               ? [
                                   {
                                     id: "groupsSettings",
-                                    label: "Groups",
+                                    label: t("groups", {
+                                      defaultValue: "Groups",
+                                    }),
                                     trailingIcon: (
                                       <ArrowUpRight size="sm" aria-hidden />
                                     ),
                                     variant: "outline" as const,
-                                    title:
-                                      "Manage groups in organization settings",
+                                    title: t("manageGroupsInSettings", {
+                                      defaultValue:
+                                        "Manage groups in organization settings",
+                                    }),
                                     href: `/organization/${organizationId}/settings/groups`,
                                   },
                                 ]
                               : []),
                             {
                               id: "defaultBudget",
-                              label:
-                                formatGatewayDefaultBudgetLabel(defaultBudget),
+                              label: formatGatewayDefaultBudgetLabel(
+                                defaultBudget,
+                                t,
+                              ),
                               variant: "outline",
-                              title: defaultBudgetTooltips[tab],
+                              title: getDefaultBudgetTooltip(tab, t),
                               // The dialog prefills the current default, so it opens once that has loaded.
                               disabled: defaultBudget === undefined,
                               onClick: openDefaultDialog,
@@ -245,9 +298,21 @@ export function ConnectedGatewayBudgetsTable({
                     }}
                   />
                   <ConfirmationDialogController
-                    title={`Remove ${selectedCount} ${subject} ${selectedCount === 1 ? "budget" : "budgets"}?`}
-                    text={removeConfirmationBySubject[subject]}
-                    confirmLabel="Remove"
+                    title={
+                      selectedCount === 1
+                        ? t("removeSingleSubjectTitle", {
+                            defaultValue: "Remove {{subject}} budget?",
+                            subject: subjectLabel,
+                          })
+                        : t("removeMultipleSubjectsTitle", {
+                            defaultValue:
+                              "Remove {{subject}} {{budgetCount}} budgets?",
+                            subject: subjectLabel,
+                            budgetCount: selectedCount,
+                          })
+                    }
+                    text={getRemoveConfirmationBySubject(subject, t)}
+                    confirmLabel={t("remove", { defaultValue: "Remove" })}
                     variant="destructive"
                     loading={removal.isPending}
                     error={removal.error?.message}
@@ -259,7 +324,11 @@ export function ConnectedGatewayBudgetsTable({
                         spendLimit: null,
                       });
                       if (!removed)
-                        throw new Error("Budgets could not be removed.");
+                        throw new Error(
+                          t("budgetsCouldNotBeRemoved", {
+                            defaultValue: "Budgets could not be removed.",
+                          }),
+                        );
                       captureBudgetChange({
                         surface: "budgets_page",
                         scope: GATEWAY_SPEND_TABS[tab].scope,
@@ -298,8 +367,12 @@ export function ConnectedGatewayBudgetsTable({
                           // Removing a key or user budget falls back to the org default while one is set;
                           // shared group totals have no org default.
                           tab !== "groups" && defaultBudget
-                            ? "Use default budget"
-                            : "Remove budget"
+                            ? t("useDefaultBudget", {
+                                defaultValue: "Use default budget",
+                              })
+                            : t("removeBudget", {
+                                defaultValue: "Remove budget",
+                              })
                         }
                         onRemove={openRemoveDialog}
                       />
@@ -320,12 +393,20 @@ function isGatewayBudgetRemovable(row: GatewayBudgetRow) {
   return row.spendLimit === null || row.isDefault || row.canResetBudget;
 }
 
-function toTableData(query: {
-  isError: boolean;
-  data?: { rows: GatewayBudgetRow[] };
-}): AsyncTableData<GatewayBudgetRow[]> {
+function toTableData(
+  query: {
+    isError: boolean;
+    data?: { rows: GatewayBudgetRow[] };
+  },
+  t: Translate,
+): AsyncTableData<GatewayBudgetRow[]> {
   if (query.isError) {
-    return { status: "error", error: "Budgets could not be loaded." };
+    return {
+      status: "error",
+      error: t("budgetsCouldNotBeLoaded", {
+        defaultValue: "Budgets could not be loaded.",
+      }),
+    };
   }
   if (!query.data) return { status: "loading" };
   return { status: "success", data: query.data.rows };

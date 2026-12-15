@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -13,10 +14,17 @@ export function UsageInstructionsDialogController({
   organizationId,
   children,
 }: UsageInstructionsDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   return (
     <DialogController
       renderDialog={() => (
-        <Dialog title="Connect to the AI Gateway" size="md" closeLabel="Close">
+        <Dialog
+          title={t("connectToGateway", {
+            defaultValue: "Connect to the AI Gateway",
+          })}
+          size="md"
+          closeLabel={t("close", { defaultValue: "Close" })}
+        >
           <Dialog.Body>
             <SetupInstructions
               organizationId={organizationId}

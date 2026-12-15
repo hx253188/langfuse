@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type { OrderByState } from "@langfuse/shared";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
@@ -32,6 +33,7 @@ export function ConnectedGatewayApiKeysTable({
   /** The dialog must live above this table: the empty state unmounts once the key exists. */
   onCreateKey: () => void;
 }) {
+  const { t } = useGatewayTranslation();
   const [paginationState, setPaginationState] = usePaginationState(0, 10, {
     page: "pageIndex",
     limit: "pageSize",
@@ -101,10 +103,19 @@ export function ConnectedGatewayApiKeysTable({
     return (
       <Banner
         variant="error"
-        title="Gateway keys could not be loaded"
-        actions={[{ text: "Retry", onClick: () => apiKeysQuery.refetch() }]}
+        title={t("gatewayKeysLoadErrorTitle", {
+          defaultValue: "Gateway keys could not be loaded",
+        })}
+        actions={[
+          {
+            text: t("retry", { defaultValue: "Retry" }),
+            onClick: () => apiKeysQuery.refetch(),
+          },
+        ]}
       >
-        Retry to manage keys for this organization.
+        {t("gatewayKeysLoadErrorText", {
+          defaultValue: "Retry to manage keys for this organization.",
+        })}
       </Banner>
     );
   }
@@ -113,9 +124,14 @@ export function ConnectedGatewayApiKeysTable({
 
   return (
     <ConfirmationDialogController<string>
-      title="Revoke gateway key"
-      text="Requests using this key will immediately be rejected. This action cannot be undone."
-      confirmLabel="Revoke key"
+      title={t("revokeGatewayKeyTitle", {
+        defaultValue: "Revoke gateway key",
+      })}
+      text={t("revokeGatewayKeyText", {
+        defaultValue:
+          "Requests using this key will immediately be rejected. This action cannot be undone.",
+      })}
+      confirmLabel={t("revokeKey", { defaultValue: "Revoke key" })}
       variant="destructive"
       loading={revoke.isPending}
       error={revoke.error?.message}

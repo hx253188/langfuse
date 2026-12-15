@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Trash2, Users } from "@langfuse/icons";
 
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -19,13 +20,14 @@ export function GatewayTargetsSelectionBar({
   onSetAppliesTo,
   onDelete,
 }: GatewayTargetsSelectionBarProps) {
+  const { t } = useGatewayTranslation();
   return (
     <OverviewSelectionBar selectedCount={selectedCount} onClear={onClear}>
       <Button
         variant="outline"
         size="sm"
         icon={Users}
-        text="Set applies to"
+        text={t("setAppliesTo", { defaultValue: "Set applies to" })}
         disabled={isBusy}
         onClick={onSetAppliesTo}
       />
@@ -33,7 +35,7 @@ export function GatewayTargetsSelectionBar({
         variant="outline"
         size="sm"
         icon={Trash2}
-        text="Delete"
+        text={t("delete", { defaultValue: "Delete" })}
         disabled={isBusy}
         onClick={onDelete}
       />

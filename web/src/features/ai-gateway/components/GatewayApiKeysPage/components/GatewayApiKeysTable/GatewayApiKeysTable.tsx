@@ -1,3 +1,5 @@
+import { type TFunction } from "i18next";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Ban, ListTree, Pencil, RotateCcw, Trash } from "@langfuse/icons";
 import { formatDistanceToNowStrict } from "date-fns";
 
@@ -105,6 +107,7 @@ export function GatewayApiKeysTable({
   userFilter?: GatewaySubjectFilterDropdownProps;
   groupFilter?: GatewaySubjectFilterDropdownProps;
 }) {
+  const { t } = useGatewayTranslation();
   const hasFilters =
     search.value.trim().length > 0 ||
     (userFilter?.value.length ?? 0) > 0 ||
@@ -115,14 +118,14 @@ export function GatewayApiKeysTable({
     createDateTableColumn<GatewayApiKey>({
       accessorFn: (row) => row.apiKey.createdAt,
       id: "createdAt",
-      header: "Created",
+      header: t("columnCreated", { defaultValue: "Created" }),
       enableResizing: false,
       enableSorting: true,
     }),
     createTextTableColumn<GatewayApiKey>({
       accessorFn: (row) => row.apiKey.note,
       id: "description",
-      header: "Name",
+      header: t("columnName", { defaultValue: "Name" }),
       nullValue: "-",
       enableResizing: false,
       enableSorting: true,
@@ -130,34 +133,36 @@ export function GatewayApiKeysTable({
     createTextTableColumn<GatewayApiKey>({
       accessorFn: (row) => row.apiKey.displaySecretKey,
       id: "key",
-      header: "Key",
+      header: t("columnKey", { defaultValue: "Key" }),
       sensitive: true,
       enableResizing: false,
     }),
     createUserTableColumn<GatewayApiKey>({
       accessorFn: (row) => row.apiKey.user,
       id: "user",
-      header: "User",
+      header: t("columnUser", { defaultValue: "User" }),
       variant: "avatar",
-      nullValue: "Service account",
+      nullValue: t("serviceAccount", { defaultValue: "Service account" }),
       hideBelowMd: true,
       enableResizing: false,
     }),
     createDateTableColumn<GatewayApiKey>({
       accessorFn: (row) => row.apiKey.expiresAt,
       id: "expiresAt",
-      header: "Expiration",
+      header: t("columnExpiration", { defaultValue: "Expiration" }),
       hideBelowMd: true,
       enableResizing: false,
       enableSorting: true,
-      emptyValue: "No expiration",
+      emptyValue: t("noExpiration", { defaultValue: "No expiration" }),
       getPrefix: (expiresAt) =>
-        isApiKeyExpired(expiresAt) ? "Expired on " : null,
+        isApiKeyExpired(expiresAt)
+          ? t("expiredOn", { defaultValue: "Expired on " })
+          : null,
     }),
     createTableColumn<GatewayApiKey, GatewayApiKey["spendLimit"]>({
       accessorFn: (row) => row.spendLimit,
       id: "budget",
-      header: "Budget",
+      header: t("columnBudget", { defaultValue: "Budget" }),
       size: 200,
       hideBelowMd: true,
       enableResizing: false,
@@ -165,7 +170,11 @@ export function GatewayApiKeysTable({
       renderCell: (spendLimit, { row }) => {
         const applied = spendLimit ?? row.original.defaultSpendLimit;
         if (!applied) {
-          return <span className="text-muted-foreground">No budget</span>;
+          return (
+            <span className="text-muted-foreground">
+              {t("noBudget", { defaultValue: "No budget" })}
+            </span>
+          );
         }
         if (spend.status === "loading") return budgetSkeleton;
         return (
@@ -183,7 +192,7 @@ export function GatewayApiKeysTable({
     createTableColumn<GatewayApiKey, Date>({
       accessorFn: (row) => row.lastUsedAt,
       id: "lastUsedAt",
-      header: "Last used",
+      header: t("columnLastUsed", { defaultValue: "Last used" }),
       hideBelowMd: true,
       enableResizing: false,
       loadingCell: lastUsedSkeleton,
@@ -193,8 +202,11 @@ export function GatewayApiKeysTable({
           return (
             <span className="text-muted-foreground">
               {lastUsed.status === "success" && lastUsed.isTracked
-                ? `Not used (${GATEWAY_API_KEY_LAST_USED_WINDOW_DAYS}d)`
-                : "Unavailable"}
+                ? t("notUsedDays", {
+                    defaultValue: "Not used ({{days}}d)",
+                    days: GATEWAY_API_KEY_LAST_USED_WINDOW_DAYS,
+                  })
+                : t("unavailable", { defaultValue: "Unavailable" })}
             </span>
           );
         }
@@ -211,7 +223,7 @@ export function GatewayApiKeysTable({
     createTableColumn<GatewayApiKey, string[]>({
       accessorFn: (row) => parseGatewayAllowedModels(row.allowedModels),
       id: "allowedModels",
-      header: "Models",
+      header: t("columnModels", { defaultValue: "Models" }),
       sensitive: true,
       hideBelowMd: true,
       enableResizing: false,
@@ -223,7 +235,7 @@ export function GatewayApiKeysTable({
     createBadgeListTableColumn<GatewayApiKey>({
       accessorFn: (row) => getMetadataEntries(row.metadata),
       id: "metadata",
-      header: "Metadata",
+      header: t("columnMetadata", { defaultValue: "Metadata" }),
       sensitive: true,
       enableResizing: false,
     }),
@@ -233,19 +245,21 @@ export function GatewayApiKeysTable({
     {
       id: "edit",
       type: "item" as const,
-      title: "Edit key",
+      title: t("editKey", { defaultValue: "Edit key" }),
       icon: Pencil,
       onClick: () => onEdit(row),
     },
     {
       id: "resetBudget",
       type: "item" as const,
-      title: "Reset budget",
+      title: t("resetBudget", { defaultValue: "Reset budget" }),
       icon: isGatewayApiKeyBudgetLockedByAdmin(row) ? Ban : RotateCcw,
       description: isGatewayApiKeyBudgetLockedByAdmin(row)
-        ? GATEWAY_ADMIN_SET_BUDGET_SHORT_REASON
+        ? t("adminSetBudgetShort", {
+            defaultValue: GATEWAY_ADMIN_SET_BUDGET_SHORT_REASON,
+          })
         : undefined,
-      disabled: getResetBudgetDisabled(row),
+      disabled: getResetBudgetDisabled(row, t),
       onClick: () => onResetBudget(row),
     },
     ...(ingestionProjectId
@@ -253,7 +267,7 @@ export function GatewayApiKeysTable({
           {
             id: "showTraces",
             type: "item" as const,
-            title: "Show traces",
+            title: t("showTraces", { defaultValue: "Show traces" }),
             icon: ListTree,
             href: buildGatewayTracesHref({
               projectId: ingestionProjectId,
@@ -266,7 +280,7 @@ export function GatewayApiKeysTable({
     {
       id: "revoke",
       type: "item" as const,
-      title: "Revoke key",
+      title: t("revokeKey", { defaultValue: "Revoke key" }),
       icon: Trash,
       variant: "destructive" as const,
       onClick: () => onRevoke(row.apiKey.id),
@@ -286,7 +300,12 @@ export function GatewayApiKeysTable({
       search={
         hasNoKeys
           ? undefined
-          : { ...search, placeholder: "Search by name or user" }
+          : {
+              ...search,
+              placeholder: t("searchKeysByNameOrUser", {
+                defaultValue: "Search by name or user",
+              }),
+            }
       }
       filters={
         hasNoKeys
@@ -316,8 +335,12 @@ export function GatewayApiKeysTable({
       }
       noResultsMessage={
         hasFilters
-          ? "No gateway keys match the current filters."
-          : "No gateway keys created."
+          ? t("noGatewayKeysMatchFilters", {
+              defaultValue: "No gateway keys match the current filters.",
+            })
+          : t("noGatewayKeysCreated", {
+              defaultValue: "No gateway keys created.",
+            })
       }
       emptyState={
         hasNoKeys ? (
@@ -328,12 +351,23 @@ export function GatewayApiKeysTable({
   );
 }
 
-function getResetBudgetDisabled(row: GatewayApiKey) {
+function getResetBudgetDisabled(
+  row: GatewayApiKey,
+  t: TFunction<"ai-gateway">,
+) {
   if (!row.spendLimit && !row.defaultSpendLimit) {
-    return { reason: "This key has no budget to reset." };
+    return {
+      reason: t("noBudgetToReset", {
+        defaultValue: "This key has no budget to reset.",
+      }),
+    };
   }
   if (isGatewayApiKeyBudgetLockedByAdmin(row)) {
-    return { reason: GATEWAY_ADMIN_SET_BUDGET_RESET_REASON };
+    return {
+      reason: t("adminSetBudgetResetReason", {
+        defaultValue: GATEWAY_ADMIN_SET_BUDGET_RESET_REASON,
+      }),
+    };
   }
   return undefined;
 }

@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Eye, EyeOff } from "@langfuse/icons";
 
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
@@ -12,7 +13,10 @@ export function ModelAccessIndicator({
   available,
   modelId,
 }: ModelAccessIndicatorProps) {
-  const label = available ? "Available to you" : "Not available to you";
+  const { t } = useGatewayTranslation();
+  const label = available
+    ? t("availableToYou", { defaultValue: "Available to you" })
+    : t("notAvailableToYou", { defaultValue: "Not available to you" });
 
   return (
     <Tooltip label={label}>

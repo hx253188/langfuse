@@ -3,6 +3,7 @@ import {
   isTraceTranscriptEvalType,
   TopicsTargetObject,
 } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 
 import { FeatureReleaseStatus } from "@/src/components/design-system/FeatureReleaseStatus/FeatureReleaseStatus";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
@@ -14,6 +15,7 @@ export function SampleScopeSwitcher({
 }: {
   onTargetObjectChange: (targetObject: EvaluatorTargetObject) => void;
 }) {
+  const { t } = useTranslation("evals");
   const targetObject = useEvaluatorSetupStore((state) => state.targetObject);
   const traceAvailable = useEvaluatorSetupStore((state) =>
     isTraceTranscriptEvalType(state.type),
@@ -21,7 +23,9 @@ export function SampleScopeSwitcher({
 
   return (
     <div className="flex min-w-0 flex-1 items-baseline gap-3">
-      <h2 className="text-base font-bold whitespace-nowrap">Evaluate</h2>
+      <h2 className="text-base font-bold whitespace-nowrap">
+        {t("evaluateHeading", { defaultValue: "Evaluate" })}
+      </h2>
       <div className="min-w-0">
         <Tabs
           value={targetObject}
@@ -33,27 +37,39 @@ export function SampleScopeSwitcher({
             )
           }
         >
-          <Tabs.List variant="inset" size="md" aria-label="Evaluate">
+          <Tabs.List
+            variant="inset"
+            size="md"
+            aria-label={t("evaluateHeading", { defaultValue: "Evaluate" })}
+          >
             <Tabs.Trigger
               value={EvalTargetObject.EVENT}
-              label="Observations"
-              tooltip="Evaluate one observation's input, output, and metadata."
+              label={t("observationsTab", { defaultValue: "Observations" })}
+              tooltip={t("observationsTabTooltip", {
+                defaultValue:
+                  "Evaluate one observation's input, output, and metadata.",
+              })}
             />
             {traceAvailable ? (
               <Tabs.Trigger
                 value={TopicsTargetObject}
-                label="Traces"
-                tooltip="Evaluate all the messages within a trace as one transcript."
+                label={t("tracesTab", { defaultValue: "Traces" })}
+                tooltip={t("tracesTabTooltip", {
+                  defaultValue:
+                    "Evaluate all the messages within a trace as one transcript.",
+                })}
                 releaseStatus="beta"
               />
             ) : (
               <Tabs.Trigger
                 value={TopicsTargetObject}
                 disabled
-                title="Coming soon"
+                title={t("comingSoon", { defaultValue: "Coming soon" })}
               >
                 {/* The line height of a labelled tab, so both labels share a baseline. */}
-                <span className="leading-normal">Traces</span>
+                <span className="leading-normal">
+                  {t("tracesTab", { defaultValue: "Traces" })}
+                </span>
                 <FeatureReleaseStatus status="coming-soon" />
               </Tabs.Trigger>
             )}

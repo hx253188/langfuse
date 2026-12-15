@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { ArrowUpRight, TriangleAlert } from "@langfuse/icons";
 
 import { GatewayProviderMark } from "@/src/features/ai-gateway/components/GatewayProviderMark";
@@ -40,9 +41,12 @@ export function GatewayProviderCard({
   modelsHref,
   status,
   credential,
-  credentialLabel = "API key",
+  credentialLabel,
   actions,
 }: GatewayProviderCardProps) {
+  const { t } = useGatewayTranslation();
+  const resolvedCredentialLabel =
+    credentialLabel ?? t("apiKey", { defaultValue: "API key" });
   const showUnpricedWarning =
     status !== "ERROR" &&
     unpricedModelCount !== undefined &&
@@ -72,13 +76,15 @@ export function GatewayProviderCard({
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 px-4 pb-4 text-sm">
         {credential !== undefined ? (
           <>
-            <dt className="text-muted-foreground">{credentialLabel}</dt>
+            <dt className="text-muted-foreground">{resolvedCredentialLabel}</dt>
             <dd className="ph-no-capture truncate font-mono" title={credential}>
               {credential}
             </dd>
           </>
         ) : null}
-        <dt className="text-muted-foreground">Models</dt>
+        <dt className="text-muted-foreground">
+          {t("columnModels", { defaultValue: "Models" })}
+        </dt>
         <dd className={cn(status === "ERROR" && "text-destructive")}>
           {describeGatewayModelCount(modelCount, status)}
         </dd>
@@ -105,6 +111,7 @@ function GatewayProviderCardFooter({
   unpricedModelCount: number | undefined;
   unpricedModelsHref: string | undefined;
 }) {
+  const { t } = useGatewayTranslation();
   if (unpricedModelCount !== undefined && unpricedModelsHref !== undefined) {
     return (
       <div className="hover:bg-accent/50 relative mt-auto flex min-h-11 items-center justify-between gap-2 rounded-b-lg border-t px-4 py-1.5 text-sm transition-colors">
@@ -112,7 +119,7 @@ function GatewayProviderCardFooter({
           href={modelsHref}
           className="hover:text-foreground focus-visible:ring-ring after:absolute after:inset-0 after:rounded-b-lg focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
         >
-          View models
+          {t("viewModels", { defaultValue: "View models" })}
         </Link>
         <span className="flex items-center gap-2">
           <Link
@@ -121,7 +128,10 @@ function GatewayProviderCardFooter({
           >
             <TriangleAlert size="sm" color="inherit" aria-hidden />
             <span className="underline-offset-2 group-hover:underline">
-              {unpricedModelCount} without price
+              {t("withoutPrice", {
+                defaultValue: "{{priceCount}} without price",
+                priceCount: unpricedModelCount,
+              })}
             </span>
           </Link>
           <ArrowUpRight size="sm" aria-hidden />
@@ -135,12 +145,15 @@ function GatewayProviderCardFooter({
       href={modelsHref}
       className="hover:bg-accent/50 hover:text-foreground focus-visible:ring-ring mt-auto flex min-h-11 items-center justify-between gap-2 rounded-b-lg border-t px-4 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
     >
-      <span>View models</span>
+      <span>{t("viewModels", { defaultValue: "View models" })}</span>
       <span className="flex items-center gap-2">
         {unpricedModelCount !== undefined ? (
           <span className="text-dark-yellow inline-flex items-center gap-1 text-xs">
             <TriangleAlert size="sm" color="inherit" aria-hidden />
-            {unpricedModelCount} without price
+            {t("withoutPrice", {
+              defaultValue: "{{priceCount}} without price",
+              priceCount: unpricedModelCount,
+            })}
           </span>
         ) : null}
         <ArrowUpRight size="sm" aria-hidden />

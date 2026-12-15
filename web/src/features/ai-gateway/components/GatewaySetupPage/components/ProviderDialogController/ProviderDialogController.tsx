@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { useState, type ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { type MutationStatus } from "@tanstack/react-query";
 import {
   AZURE_TENANT_ID_PATTERN,
@@ -145,6 +146,7 @@ export function ProviderDialogController({
     openEditDialog: (connection: GatewayConnection) => void;
   }) => ReactNode;
 }) {
+  const { t } = useGatewayTranslation();
   const [provider, setProvider] = useState<GatewayProvider>("OPENAI");
   /** `null` until the user types, so the name follows the provider's suggestion. */
   const [nameDraft, setNameDraft] = useState<string | null>(null);
@@ -595,15 +597,21 @@ export function ProviderDialogController({
           <>
             <DialogHeader>
               <DialogTitle>
-                {selectedConnection ? "Edit connection" : "Add connection"}
+                {selectedConnection
+                  ? t("editConnection", { defaultValue: "Edit connection" })
+                  : t("addConnection", { defaultValue: "Add connection" })}
               </DialogTitle>
             </DialogHeader>
             <DialogBody className="gap-6">
               {isGatewayHipaaNoticeVisible(region) ? (
-                <Banner variant="info" title="HIPAA region">
-                  Requests are forwarded to the provider you configure, using
-                  your provider connection and on your instruction. Make sure
-                  you have a BAA with that provider before sending PHI.
+                <Banner
+                  variant="info"
+                  title={t("hipaaRegion", { defaultValue: "HIPAA region" })}
+                >
+                  {t("hipaaRegionDescription", {
+                    defaultValue:
+                      "Requests are forwarded to the provider you configure, using your provider connection and on your instruction. Make sure you have a BAA with that provider before sending PHI.",
+                  })}
                 </Banner>
               ) : null}
               {selectedConnection ? (
@@ -766,13 +774,25 @@ export function ProviderDialogController({
                 />
               ) : null}
               {selectedConnection && name.trim() !== selectedConnection.name ? (
-                <Banner variant="warning" title="Renaming changes model slugs">
-                  Requests using model slugs with the old connection name will
-                  stop resolving.
+                <Banner
+                  variant="warning"
+                  title={t("renamingChangesModelSlugs", {
+                    defaultValue: "Renaming changes model slugs",
+                  })}
+                >
+                  {t("renamingChangesModelSlugsDescription", {
+                    defaultValue:
+                      "Requests using model slugs with the old connection name will stop resolving.",
+                  })}
                 </Banner>
               ) : null}
               {isSaveError ? (
-                <Banner variant="error" title="Connection could not be saved">
+                <Banner
+                  variant="error"
+                  title={t("connectionSaveError", {
+                    defaultValue: "Connection could not be saved",
+                  })}
+                >
                   {/* Base URL validation and provider errors can echo the configured host. */}
                   <span className="ph-no-capture">{saveError?.message}</span>
                 </Banner>
@@ -803,7 +823,9 @@ export function ProviderDialogController({
                 loading={test.isPending}
                 onClick={() => testCredential(selectedConnection)}
               >
-                {test.isSuccess || test.isError ? "Test again" : "Test"}
+                {test.isSuccess || test.isError
+                  ? t("testAgain", { defaultValue: "Test again" })
+                  : t("test", { defaultValue: "Test" })}
               </Button>
               <Button
                 disabled={
@@ -820,7 +842,7 @@ export function ProviderDialogController({
                 loading={isSaving}
                 onClick={() => submit(selectedConnection, closeDialog)}
               >
-                Test and save
+                {t("testAndSave", { defaultValue: "Test and save" })}
               </Button>
             </DialogFooter>
           </>

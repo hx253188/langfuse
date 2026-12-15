@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Plus, RefreshCw } from "@langfuse/icons";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
@@ -39,6 +40,7 @@ export function ConnectionModelsEditor({
   onPriceFilterChange,
   onSetModelPrice,
 }: ConnectionModelsEditorProps) {
+  const { t } = useGatewayTranslation();
   const {
     connectionQuery,
     isRetrying,
@@ -134,21 +136,39 @@ export function ConnectionModelsEditor({
           {viewerAccess.isError ? (
             <Banner
               variant="error"
-              title="Model access policies could not be loaded"
-              actions={[{ text: "Retry", onClick: handleRetryAccess }]}
+              title={t("modelAccessPoliciesLoadError", {
+                defaultValue: "Model access policies could not be loaded",
+              })}
+              actions={[
+                {
+                  text: t("retry", { defaultValue: "Retry" }),
+                  onClick: handleRetryAccess,
+                },
+              ]}
             >
-              Retry to load which models are available under your access
-              policies.
+              {t("modelAccessPoliciesLoadErrorDescription", {
+                defaultValue:
+                  "Retry to load which models are available under your access policies.",
+              })}
             </Banner>
           ) : null}
           {modelPrices.isError ? (
             <Banner
               variant="error"
-              title="Model prices could not be loaded"
-              actions={[{ text: "Retry", onClick: handleRetryModelPrices }]}
+              title={t("modelPricesLoadError", {
+                defaultValue: "Model prices could not be loaded",
+              })}
+              actions={[
+                {
+                  text: t("retry", { defaultValue: "Retry" }),
+                  onClick: handleRetryModelPrices,
+                },
+              ]}
             >
-              Model prices could not be loaded for this connection. Retry to see
-              prices and filter unpriced models.
+              {t("modelPricesLoadErrorDescription", {
+                defaultValue:
+                  "Model prices could not be loaded for this connection. Retry to see prices and filter unpriced models.",
+              })}
             </Banner>
           ) : null}
           <GatewayConnectionModelsTable
@@ -171,7 +191,7 @@ export function ConnectionModelsEditor({
             toolbarActions={[
               {
                 id: "addCustomModel",
-                label: "Custom model",
+                label: t("customModel", { defaultValue: "Custom model" }),
                 variant: "outline",
                 icon: <Plus size="base" />,
                 disabled: isSaving,
@@ -179,10 +199,12 @@ export function ConnectionModelsEditor({
               },
               {
                 id: "refreshModels",
-                label: "Refresh",
+                label: t("refresh", { defaultValue: "Refresh" }),
                 variant: "outline",
                 icon: <RefreshCw size="base" />,
-                title: "Refresh models for this connection",
+                title: t("refreshModelsForThisConnection", {
+                  defaultValue: "Refresh models for this connection",
+                }),
                 loading: isRetrying,
                 disabled: !connectionQuery.data,
                 onClick: retryDiscovery,

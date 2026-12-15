@@ -1,4 +1,5 @@
 import { type ReactNode, useId } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -215,6 +216,7 @@ function OptionCard({ option }: { option: GatewayCatalogEmptyStateOption }) {
 }
 
 function RequestNewOptionCard({ kind }: { kind: GatewayFeatureRequestKind }) {
+  const { t } = useGatewayTranslation();
   const { hint, ariaLabel } = REQUEST_NEW_OPTION_COPY[kind];
 
   return (
@@ -222,7 +224,9 @@ function RequestNewOptionCard({ kind }: { kind: GatewayFeatureRequestKind }) {
       href={buildGatewayFeatureRequestUrl(kind)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={ariaLabel}
+      aria-label={t(`requestNew.${kind}.ariaLabel`, {
+        defaultValue: ariaLabel,
+      })}
       className={cardVariants({ interactive: true, dashed: true })}
     >
       <span className="flex min-w-0 flex-1 items-center gap-3.5">
@@ -233,11 +237,17 @@ function RequestNewOptionCard({ kind }: { kind: GatewayFeatureRequestKind }) {
           <Plus size="lg" />
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-base font-bold" title="Request new">
-            Request new
+          <span
+            className="truncate text-base font-bold"
+            title={t("requestNewTile", { defaultValue: "Request new" })}
+          >
+            {t("requestNewTile", { defaultValue: "Request new" })}
           </span>
-          <span className="text-muted-foreground truncate text-sm" title={hint}>
-            {hint}
+          <span
+            className="text-muted-foreground truncate text-sm"
+            title={t(`requestNew.${kind}.hint`, { defaultValue: hint })}
+          >
+            {t(`requestNew.${kind}.hint`, { defaultValue: hint })}
           </span>
         </span>
       </span>

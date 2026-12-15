@@ -1,5 +1,6 @@
 import { api } from "@/src/utils/api";
 import { type ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { GatewayAnalyticsTitleFilters } from "@/src/features/ai-gateway/components/GatewayAnalyticsPage/components/GatewayAnalyticsTitleFilters/GatewayAnalyticsTitleFilters";
 import { GATEWAY_ANALYTICS_DOCS_URL } from "@/src/features/ai-gateway/constants/gatewayDocsUrls";
@@ -61,6 +62,7 @@ type GatewayPageEntry = {
 
 /** The AI Gateway sub-pages of the current organization, in navigation order. */
 export function useGatewayPages(): GatewayPageEntry[] {
+  const { t } = useGatewayTranslation();
   const { organization } = useQueryProjectOrOrganization();
   const access = useGatewaySettingsAccess(organization?.id);
   const disabledReason = useGatewaySetupRequiredReason(organization?.id);
@@ -116,7 +118,7 @@ export function useGatewayPages(): GatewayPageEntry[] {
     : modelConnectionsQuery.data?.length === 0;
   return [
     {
-      title: "Overview",
+      title: t("overview", { defaultValue: "Overview" }),
       slug: GATEWAY_PAGE_SLUGS.overview,
       cmdKKeywords: [
         "gateway",
@@ -145,8 +147,14 @@ export function useGatewayPages(): GatewayPageEntry[] {
         ) : undefined,
       help: {
         description: access.canManageGateway
-          ? "Cost and usage of requests made through the AI Gateway, read from its ingestion project."
-          : "Cost and usage of your requests made through the AI Gateway.",
+          ? t("overviewHelpManager", {
+              defaultValue:
+                "Cost and usage of requests made through the AI Gateway, read from its ingestion project.",
+            })
+          : t("overviewHelpMember", {
+              defaultValue:
+                "Cost and usage of your requests made through the AI Gateway.",
+            }),
         href: GATEWAY_ANALYTICS_DOCS_URL,
       },
       actions:
@@ -165,7 +173,7 @@ export function useGatewayPages(): GatewayPageEntry[] {
       show: visible[GATEWAY_PAGE_SLUGS.overview],
     },
     {
-      title: "Gateway keys",
+      title: t("gatewayKeys", { defaultValue: "Gateway keys" }),
       slug: GATEWAY_PAGE_SLUGS.apiKeys,
       cmdKKeywords: ["gateway", "api", "keys", "metadata", "credentials"],
       content: <GatewayApiKeysPage organizationId={organization.id} />,
@@ -183,7 +191,9 @@ export function useGatewayPages(): GatewayPageEntry[] {
       disabledReason,
     },
     {
-      title: "Connections & Models",
+      title: t("connectionsAndModels", {
+        defaultValue: "Connections & Models",
+      }),
       slug: GATEWAY_PAGE_SLUGS.models,
       cmdKKeywords: [
         "gateway",
@@ -213,13 +223,14 @@ export function useGatewayPages(): GatewayPageEntry[] {
               organization.id,
               modelsTab,
               access.canManageGateway,
+              t,
             ),
       hideTitle: showsNotSetUpNotice || access.showNotDeployedNotice,
       show: visible[GATEWAY_PAGE_SLUGS.models],
       disabledReason,
     },
     {
-      title: "Budgets",
+      title: t("budgets", { defaultValue: "Budgets" }),
       slug: GATEWAY_PAGE_SLUGS.budgets,
       cmdKKeywords: [
         "gateway",
@@ -237,8 +248,14 @@ export function useGatewayPages(): GatewayPageEntry[] {
       ),
       help: {
         description: access.canManageGateway
-          ? "Spend of requests made through the AI Gateway, in total or per gateway key, user, or group, and the budgets that apply to them."
-          : "Spend of your requests made through the AI Gateway, in total or per gateway key, and the budgets of your keys.",
+          ? t("budgetsHelpManager", {
+              defaultValue:
+                "Spend of requests made through the AI Gateway, in total or per gateway key, user, or group, and the budgets that apply to them.",
+            })
+          : t("budgetsHelpMember", {
+              defaultValue:
+                "Spend of your requests made through the AI Gateway, in total or per gateway key, and the budgets of your keys.",
+            }),
         href: GATEWAY_ANALYTICS_DOCS_URL,
       },
       // Everyone may add budgets to their own keys; the default is for managers only.
@@ -257,6 +274,7 @@ export function useGatewayPages(): GatewayPageEntry[] {
               organization.id,
               budgetsTab,
               hasGroupsEntitlement,
+              t,
             )
           : undefined,
       scrollable: true,
@@ -265,7 +283,7 @@ export function useGatewayPages(): GatewayPageEntry[] {
       disabledReason,
     },
     {
-      title: "Guardrails",
+      title: t("guardrails", { defaultValue: "Guardrails" }),
       slug: GATEWAY_PAGE_SLUGS.guardrails,
       cmdKKeywords: [
         "gateway",

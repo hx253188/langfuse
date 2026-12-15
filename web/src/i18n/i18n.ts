@@ -16,6 +16,7 @@ export const I18N_NAMESPACES = [
   "monitors",
   "evals",
   "experiments",
+  "ai-gateway",
   "notifications",
 ] as const;
 

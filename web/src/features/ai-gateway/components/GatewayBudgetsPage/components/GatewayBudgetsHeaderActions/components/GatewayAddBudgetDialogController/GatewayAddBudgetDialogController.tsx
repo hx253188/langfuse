@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import { type ComponentProps, type ReactNode, useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { keepPreviousData } from "@tanstack/react-query";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -19,15 +21,8 @@ import { buildGatewayPagePath } from "@/src/features/ai-gateway/fns/gatewayUrls/
 import { api, type RouterOutputs } from "@/src/utils/api";
 
 const TARGET_OPTION_LIMIT = 50;
-const ALREADY_BUDGETED = {
-  disabled: true,
-  secondaryLabel: "Has a budget",
-} as const;
-
-const ADMIN_DEFAULT_BUDGET = {
-  disabled: true,
-  secondaryLabel: "Default budget set by an admin",
-} as const;
+const ALREADY_BUDGETED_DEFAULT = "Has a budget";
+const ADMIN_DEFAULT_BUDGET_DEFAULT = "Default budget set by an admin";
 
 type GatewayAddBudgetDialogProps = ComponentProps<
   typeof GatewayAddBudgetDialog
@@ -54,6 +49,7 @@ export function GatewayAddBudgetDialogController({
   organizationId,
   children,
 }: GatewayAddBudgetDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   const { canManageGateway, spendBudgetUnavailableReason } =
     useGatewaySettingsAccess(organizationId);
   const modelsHref = canManageGateway
@@ -71,7 +67,8 @@ export function GatewayAddBudgetDialogController({
   };
   const activeMutation = addMutation.isError ? addMutation : setMutation;
   const errorMessage = activeMutation.isError
-    ? (activeMutation.error?.message ?? "Try again.")
+    ? (activeMutation.error?.message ??
+      t("tryAgain", { defaultValue: "Try again." }))
     : null;
 
   return (
@@ -83,7 +80,7 @@ export function GatewayAddBudgetDialogController({
           organizationId={organizationId}
           targetType={state.targetType}
           initialTargets={state.selectedRows
-            .map((row) => toTargetOption(state.targetType, row))
+            .map((row) => toTargetOption(state.targetType, row, t))
             .filter((option) => !option.disabled)}
           unavailableReason={spendBudgetUnavailableReason}
           modelsHref={modelsHref}
@@ -139,6 +136,7 @@ function ConnectedGatewayAddBudgetDialog({
     groupScope?: GroupBudgetScopeChoice;
   }) => void;
 }) {
+  const { t } = useGatewayTranslation();
   const { targetType } = props;
   const [search, setSearch] = useState("");
   const [groupScope, setGroupScope] = useState<GroupBudgetScopeChoice>("GROUP");
@@ -156,7 +154,7 @@ function ConnectedGatewayAddBudgetDialog({
   );
   const effectiveGroupScope = targetType === "groups" ? groupScope : undefined;
   const options = (candidates.data?.rows ?? []).map((row) =>
-    toTargetOption(targetType, row),
+    toTargetOption(targetType, row, t),
   );
 
   return (
@@ -184,16 +182,23 @@ function ConnectedGatewayAddBudgetDialog({
 function toTargetOption(
   targetType: GatewaySpendTab,
   row: GatewayBudgetRow,
+  t: TFunction<"ai-gateway">,
 ): GatewayAddBudgetDialogProps["targetPicker"]["options"][number] {
   if (targetType === "groups") {
     const memberCount = row.memberCount ?? 0;
     return {
       value: row.subjectId,
       label: row.name,
-      secondaryLabel: `${memberCount} ${memberCount === 1 ? "member" : "members"}`,
+      secondaryLabel:
+        memberCount === 1
+          ? t("oneMember", { defaultValue: "1 member" })
+          : t("nMembers", {
+              defaultValue: "{{memberCount}} members",
+              memberCount,
+            }),
     };
   }
-  const budgeted = toUnavailableTarget(row);
+  const budgeted = toUnavailableTarget(row, t);
   if (targetType === "apiKeys") {
     return {
       value: row.subjectId,
@@ -213,8 +218,25 @@ function toTargetOption(
 }
 
 /** Rows on the default have no budget of their own, but only admins may replace it. */
-function toUnavailableTarget(row: GatewayBudgetRow) {
-  if (row.spendLimit !== null && !row.isDefault) return ALREADY_BUDGETED;
-  if (!row.isEditable) return ADMIN_DEFAULT_BUDGET;
+function toUnavailableTarget(
+  row: GatewayBudgetRow,
+  t: TFunction<"ai-gateway">,
+) {
+  if (row.spendLimit !== null && !row.isDefault) {
+    return {
+      disabled: true,
+      secondaryLabel: t("hasBudget", {
+        defaultValue: ALREADY_BUDGETED_DEFAULT,
+      }),
+    };
+  }
+  if (!row.isEditable) {
+    return {
+      disabled: true,
+      secondaryLabel: t("defaultBudgetSetByAdmin", {
+        defaultValue: ADMIN_DEFAULT_BUDGET_DEFAULT,
+      }),
+    };
+  }
   return undefined;
 }

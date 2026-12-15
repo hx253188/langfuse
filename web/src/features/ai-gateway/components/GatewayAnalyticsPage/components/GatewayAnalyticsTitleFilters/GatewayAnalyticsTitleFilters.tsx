@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { GatewayAnalyticsFilter } from "@/src/features/ai-gateway/components/GatewayAnalyticsPage/components/GatewayAnalyticsFilter/GatewayAnalyticsFilter";
 import { useGatewayAnalyticsFilters } from "@/src/features/ai-gateway/components/GatewayAnalyticsPage/hooks/useGatewayAnalyticsFilters";
@@ -13,6 +14,7 @@ export function GatewayAnalyticsTitleFilters({
   organizationId: string;
   canManageGateway: boolean;
 }) {
+  const { t } = useGatewayTranslation();
   const { labels, apiKeyOwnerById } = useGatewayAnalyticsLabels(organizationId);
   const { user, apiKey } = useGatewayAnalyticsFilters({
     labels,
@@ -26,14 +28,18 @@ export function GatewayAnalyticsTitleFilters({
       <div className="ph-no-capture flex flex-wrap items-center gap-1">
         {canManageGateway ? (
           <GatewayAnalyticsFilter
-            label="User"
-            searchPlaceholder="Search users"
+            label={t("user", { defaultValue: "User" })}
+            searchPlaceholder={t("searchUsers", {
+              defaultValue: "Search users",
+            })}
             {...user}
           />
         ) : null}
         <GatewayAnalyticsFilter
-          label="Gateway key"
-          searchPlaceholder="Search gateway keys"
+          label={t("gatewayKey", { defaultValue: "Gateway key" })}
+          searchPlaceholder={t("searchGatewayKeys", {
+            defaultValue: "Search gateway keys",
+          })}
           {...apiKey}
         />
       </div>

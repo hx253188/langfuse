@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import { GatewayBudgetDialog } from "@/src/features/ai-gateway/components/GatewayBudgetsPage/components/GatewayBudgetDialog/GatewayBudgetDialog";
@@ -24,6 +25,7 @@ export function GatewayOrganizationBudgetDialogController({
   organizationId,
   children,
 }: GatewayOrganizationBudgetDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   const { spendBudgetUnavailableReason } =
     useGatewaySettingsAccess(organizationId);
   const organizationBudget = useGatewayOrganizationBudget(organizationId);
@@ -53,19 +55,31 @@ export function GatewayOrganizationBudgetDialogController({
       onDismiss={() => mutation.reset()}
       renderDialog={({ closeDialog }) => (
         <GatewayBudgetDialog
-          title="Organization budget"
-          description="Caps total gateway spend in this organization, across all members and keys. Key and user budgets still apply; whichever is reached first blocks the request."
+          title={t("organizationBudget", {
+            defaultValue: "Organization budget",
+          })}
+          description={t("organizationBudgetDialogDescription", {
+            defaultValue:
+              "Caps total gateway spend in this organization, across all members and keys. Key and user budgets still apply; whichever is reached first blocks the request.",
+          })}
           subject="organization"
           spendLimit={organizationBudget?.spendLimit ?? null}
-          saveLabel="Save budget"
-          removeLabel={organizationBudget ? "Remove budget" : undefined}
+          saveLabel={t("saveBudget", { defaultValue: "Save budget" })}
+          removeLabel={
+            organizationBudget
+              ? t("removeBudget", { defaultValue: "Remove budget" })
+              : undefined
+          }
           unavailableReason={spendBudgetUnavailableReason}
           modelsHref={buildGatewayPagePath(
             organizationId,
             GATEWAY_PAGE_SLUGS.models,
           )}
           errorMessage={
-            mutation.isError ? (mutation.error?.message ?? "Try again.") : null
+            mutation.isError
+              ? (mutation.error?.message ??
+                t("tryAgain", { defaultValue: "Try again." }))
+              : null
           }
           isSubmitting={mutation.isPending}
           onSubmit={(spendLimit) => save(spendLimit, closeDialog)}

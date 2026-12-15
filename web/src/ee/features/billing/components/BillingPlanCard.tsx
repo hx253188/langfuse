@@ -1,5 +1,6 @@
 // Langfuse Cloud only
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { Button } from "@/src/components/ui/button";
@@ -28,39 +29,9 @@ const topPlanOrderKey = Math.max(
   ...stripeProducts.map((product) => product.orderKey ?? 0),
 );
 
-type Billing = ReturnType<typeof useBillingInformation>;
-
 /** A plan name or date inside muted text, dark enough to be found at a glance. */
 function Key({ children }: { children: ReactNode }) {
   return <span className="text-foreground">{children}</span>;
-}
-
-function statusLine(billing: Billing): ReactNode {
-  if (billing.cancellation?.date) {
-    return (
-      <>
-        Ends <Key>{formatBillingDate(billing.cancellation.date)}</Key>, then{" "}
-        <Key>Hobby</Key>
-      </>
-    );
-  }
-  if (billing.scheduledPlanSwitch?.date) {
-    return (
-      <>
-        Switches to{" "}
-        <Key>{billing.scheduledPlanSwitch.newPlanLabel ?? "a new plan"}</Key> on{" "}
-        <Key>{formatBillingDate(billing.scheduledPlanSwitch.date)}</Key>
-      </>
-    );
-  }
-  if (billing.hasActiveSubscription && billing.billingPeriod) {
-    return (
-      <>
-        Renews <Key>{formatBillingDate(billing.billingPeriod.end)}</Key>
-      </>
-    );
-  }
-  return null;
 }
 
 /** A labelled fact in the card's second row; the cells sit side by side and stack on narrow cards. */
@@ -81,6 +52,7 @@ export function BillingPlanCard({
   /** A plan bought at checkout is not attached yet: the card holds back its badge and its plan change. */
   isActivating: boolean;
 }) {
+  const { t } = useTranslation("settings");
   const billing = useBillingInformation();
   const {
     organization,
@@ -130,7 +102,40 @@ export function BillingPlanCard({
         cancellationDate: cancellation?.date,
         planSwitchDate: billing.scheduledPlanSwitch?.date,
       });
-  const line = isManualPlan ? null : statusLine(billing);
+  const statusLine = (): ReactNode => {
+    if (billing.cancellation?.date) {
+      return (
+        <>
+          {t("billingEndsPrefix", { defaultValue: "Ends" })}{" "}
+          <Key>{formatBillingDate(billing.cancellation.date)}</Key>
+          {t("billingThenSuffix", { defaultValue: ", then" })} <Key>Hobby</Key>
+        </>
+      );
+    }
+    if (billing.scheduledPlanSwitch?.date) {
+      return (
+        <>
+          {t("billingSwitchesTo", { defaultValue: "Switches to" })}{" "}
+          <Key>
+            {billing.scheduledPlanSwitch.newPlanLabel ??
+              t("billingNewPlan", { defaultValue: "a new plan" })}
+          </Key>{" "}
+          {t("billingOn", { defaultValue: "on" })}{" "}
+          <Key>{formatBillingDate(billing.scheduledPlanSwitch.date)}</Key>
+        </>
+      );
+    }
+    if (billing.hasActiveSubscription && billing.billingPeriod) {
+      return (
+        <>
+          {t("billingRenews", { defaultValue: "Renews" })}{" "}
+          <Key>{formatBillingDate(billing.billingPeriod.end)}</Key>
+        </>
+      );
+    }
+    return null;
+  };
+  const line = isManualPlan ? null : statusLine();
   const price = isManualPlan ? null : product?.checkout?.price;
   const canManageSubscription =
     !isManualPlan && Boolean(organization) && hasActiveSubscription;
@@ -164,12 +169,18 @@ export function BillingPlanCard({
           ) : null}
           {paymentNotice === "payment-method-invalid" ? (
             <p className="text-sm text-red-600">
-              You do not have a valid payment method. Update billing details.
+              {t("billingInvalidPaymentMethod", {
+                defaultValue:
+                  "You do not have a valid payment method. Update billing details.",
+              })}
             </p>
           ) : null}
           {paymentNotice === "details-unavailable" ? (
             <p className="text-muted-foreground text-sm">
-              Could not load your billing details. Reload the page to try again.
+              {t("billingDetailsUnavailable", {
+                defaultValue:
+                  "Could not load your billing details. Reload the page to try again.",
+              })}
             </p>
           ) : null}
         </div>
@@ -182,7 +193,7 @@ export function BillingPlanCard({
                   disabled={isPlanChangeDisabled}
                   onClick={openDialog}
                 >
-                  Change plan
+                  {t("billingChangePlan", { defaultValue: "Change plan" })}
                 </Button>
               )}
             </PlanPickerDialogController>
@@ -192,7 +203,9 @@ export function BillingPlanCard({
               variant="secondary"
               onClick={() => openSupport("manual_plan_button")}
             >
-              Change plan (via support)
+              {t("billingChangePlanViaSupport", {
+                defaultValue: "Change plan (via support)",
+              })}
             </Button>
           ) : null}
           {canManageSubscription && isCancelScheduled && organization ? (
@@ -209,7 +222,7 @@ export function BillingPlanCard({
                   disabled={isPlanChangeDisabled}
                   onClick={openDialog}
                 >
-                  Change plan
+                  {t("billingChangePlan", { defaultValue: "Change plan" })}
                 </Button>
               )}
             </PlanPickerDialogController>
@@ -218,7 +231,7 @@ export function BillingPlanCard({
             <PlanPickerDialogController isDisabled={isPlanChangeDisabled}>
               {({ openDialog }) => (
                 <Button disabled={isPlanChangeDisabled} onClick={openDialog}>
-                  Upgrade plan
+                  {t("billingUpgradePlan", { defaultValue: "Upgrade plan" })}
                 </Button>
               )}
             </PlanPickerDialogController>
@@ -229,25 +242,37 @@ export function BillingPlanCard({
       {hasPeriodCell || hasPaymentCell || hasDiscountCell ? (
         <div className="flex flex-wrap divide-x">
           {hasPeriodCell && billingPeriod ? (
-            <Cell label="Billing period">
+            <Cell
+              label={t("billingPeriodLabel", {
+                defaultValue: "Billing period",
+              })}
+            >
               <p className="text-sm">
                 {formatBillingPeriod(billingPeriod.start, billingPeriod.end)}
               </p>
             </Cell>
           ) : null}
           {hasPaymentCell && organization ? (
-            <Cell label="Payment and invoices">
+            <Cell
+              label={t("billingPaymentAndInvoices", {
+                defaultValue: "Payment and invoices",
+              })}
+            >
               <div>
                 <StripeCustomerPortalButton
                   orgId={organization.id}
-                  title="Update billing details"
+                  title={t("billingUpdateBillingDetails", {
+                    defaultValue: "Update billing details",
+                  })}
                   variant="inline-link"
                 />
               </div>
             </Cell>
           ) : null}
           {hasDiscountCell && organization ? (
-            <Cell label="Discount">
+            <Cell
+              label={t("billingDiscountLabel", { defaultValue: "Discount" })}
+            >
               <BillingDiscountView
                 orgId={organization.id}
                 hasStripeCustomer={Boolean(
@@ -261,10 +286,15 @@ export function BillingPlanCard({
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <BillingQuietLink label="Compare plans" href={PRICING_URL} />
+          <BillingQuietLink
+            label={t("billingComparePlans", { defaultValue: "Compare plans" })}
+            href={PRICING_URL}
+          />
           {isManualPlan ? null : (
             <BillingQuietLink
-              label="Contact support"
+              label={t("billingContactSupport", {
+                defaultValue: "Contact support",
+              })}
               onClick={() => openSupport("footer_link")}
             />
           )}

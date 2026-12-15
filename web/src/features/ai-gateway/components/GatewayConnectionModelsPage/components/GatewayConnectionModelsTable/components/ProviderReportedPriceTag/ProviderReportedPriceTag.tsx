@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { CustomTooltip } from "@/src/components/design-system/CustomTooltip/CustomTooltip";
 import { providerLabels } from "@/src/features/ai-gateway/constants/providerLabels";
@@ -11,17 +13,25 @@ export type ProviderReportedPriceTagProps = {
 export function ProviderReportedPriceTag({
   provider,
 }: ProviderReportedPriceTagProps) {
+  const { t } = useGatewayTranslation();
   const providerLabel = providerLabels[provider];
 
   return (
     <CustomTooltip
       content={
         <div className="flex flex-col gap-1 text-xs">
-          <p className="font-bold">Cost reported by {providerLabel}</p>
+          <p className="font-bold">
+            {t("costReportedBy", {
+              defaultValue: "Cost reported by {{provider}}",
+              provider: providerLabel,
+            })}
+          </p>
           <p className="text-muted-foreground">
-            {providerLabel} returns the billed cost with each response. Langfuse
-            tracks spend and enforces budgets from it automatically, so no
-            catalog price is needed.
+            {t("costReportedByDescription", {
+              defaultValue:
+                "{{provider}} returns the billed cost with each response. Langfuse tracks spend and enforces budgets from it automatically, so no catalog price is needed.",
+              provider: providerLabel,
+            })}
           </p>
         </div>
       }
@@ -32,7 +42,10 @@ export function ProviderReportedPriceTag({
           tabIndex={0}
           className="inline-flex cursor-default"
         >
-          <Badge color="filled" text="Auto-detected" />
+          <Badge
+            color="filled"
+            text={t("autoDetected", { defaultValue: "Auto-detected" })}
+          />
         </span>
       )}
     </CustomTooltip>

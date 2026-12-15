@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { ArrowUpRight, ChevronRight, Split } from "@langfuse/icons";
 import { LakeraMark } from "@langfuse/icons/brand";
 import { SiOpenai } from "@langfuse/icons/si";
@@ -41,6 +42,7 @@ export function GatewayGuardrailTemplateGallery({
   onActiveTabChange,
   onSelectTemplate,
 }: GatewayGuardrailTemplateGalleryProps) {
+  const { t } = useGatewayTranslation();
   const handleTabChange = (nextValue: string) => {
     if (nextValue === "built-in" || nextValue === "integrations") {
       onActiveTabChange(nextValue);
@@ -50,7 +52,9 @@ export function GatewayGuardrailTemplateGallery({
   return (
     <>
       <p className="bg-modal text-muted-foreground relative -mt-3 shrink-0 px-4 pb-3 text-sm">
-        Choose what to detect, or{" "}
+        {t("chooseWhatToDetect", {
+          defaultValue: "Choose what to detect, or ",
+        })}
         <a
           href={REQUEST_GUARDRAIL_URL}
           target="_blank"
@@ -58,7 +62,9 @@ export function GatewayGuardrailTemplateGallery({
           className="text-foreground hover:text-foreground/80 focus-visible:ring-ring inline-flex items-center gap-0.5 rounded-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
         >
           <span className="underline underline-offset-2">
-            request a new one
+            {t("requestANewOne", {
+              defaultValue: "request a new one",
+            })}
           </span>
           <ArrowUpRight size="sm" aria-hidden />
         </a>
@@ -66,16 +72,18 @@ export function GatewayGuardrailTemplateGallery({
       <Tabs value={activeTab} onValueChange={handleTabChange} layout="fill">
         <Tabs.List
           variant="underline"
-          aria-label="Guardrail template categories"
+          aria-label={t("guardrailTemplateCategories", {
+            defaultValue: "Guardrail template categories",
+          })}
         >
           <Tabs.Trigger
             value="built-in"
-            label="Built-in"
+            label={t("builtIn", { defaultValue: "Built-in" })}
             count={BUILT_IN_TEMPLATES.length}
           />
           <Tabs.Trigger
             value="integrations"
-            label="Integrations"
+            label={t("integrations", { defaultValue: "Integrations" })}
             count={INTEGRATION_TEMPLATES.length}
           />
         </Tabs.List>
@@ -154,6 +162,7 @@ function TemplateCardContent({
 }: {
   template: GatewayGuardrailTemplate;
 }) {
+  const { t } = useGatewayTranslation();
   return (
     <div
       className={cn(
@@ -172,7 +181,7 @@ function TemplateCardContent({
           <TemplatePreview preview={template.preview} />
           <div className="absolute inset-0 hidden items-center justify-center bg-black/40 text-white backdrop-blur-xs group-hover/card:flex">
             <span className="flex items-center gap-1 text-sm font-bold">
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
               <ChevronRight size="base" __rawClassName="translate-y-px" />
             </span>
           </div>

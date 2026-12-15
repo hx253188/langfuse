@@ -2,6 +2,7 @@
 
 import { PrettyJsonView } from "@/src/components/ui/PrettyJsonView";
 import { useMemo, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { TriangleAlert } from "@langfuse/icons";
 
 import { MediaReferenceTag } from "@/src/components/ui/media/MediaReferenceTag";
@@ -103,12 +104,19 @@ function MappingPreviewSurface({
   children: ReactNode;
   onEdit: () => void;
 }) {
+  const { t } = useTranslation("evals");
   return (
     <div
       role="button"
       tabIndex={0}
-      aria-label={`Change mapping for {{${variable}}}`}
-      title={`Change mapping for {{${variable}}}`}
+      aria-label={t("changeMappingAria", {
+        defaultValue: `Change mapping for {{${variable}}}`,
+        variable: `{${variable}}`,
+      })}
+      title={t("changeMappingAria", {
+        defaultValue: `Change mapping for {{${variable}}}`,
+        variable: `{${variable}}`,
+      })}
       className="hover:bg-muted/50 focus-visible:ring-ring cursor-pointer rounded-b-md transition-colors focus-visible:ring-2 focus-visible:outline-hidden focus-visible:ring-inset"
       onClick={(event) => {
         if (
@@ -163,6 +171,7 @@ function TreeSelectorBody({
   onSelect: (columnId: string, segments: PathSegment[]) => void;
   onApplyJsonPath: (jsonSelector: string | null) => void;
 }) {
+  const { t } = useTranslation("evals");
   const [pathEditing, setPathEditing] = useState(false);
   const { selectedColumnId } = fieldState;
   const sourceColumns = useEvalVariableSourceColumns();
@@ -210,7 +219,10 @@ function TreeSelectorBody({
 
   const variableLabel =
     variableDisplay === "stateKey" ? variable : `{{${variable}}}`;
-  const treeGuidance = `Click rows to open them — hover one and press "Use" to bind ${variableLabel}.`;
+  const treeGuidance = t("treeGuidance", {
+    defaultValue: `Click rows to open them — hover one and press "Use" to bind ${variableLabel}.`,
+    variable: variableLabel,
+  });
 
   return (
     <>
@@ -218,8 +230,11 @@ function TreeSelectorBody({
         <p className="text-muted-foreground border-b p-3 text-sm">
           {sourceUnavailableMessage ??
             (hasMatchingObservations
-              ? "Loading sample data…"
-              : "No observations match the current rule — mapping can be configured, but JSON paths cannot be validated yet.")}
+              ? t("loadingSampleData", { defaultValue: "Loading sample data…" })
+              : t("noMatchingObservations", {
+                  defaultValue:
+                    "No observations match the current rule — mapping can be configured, but JSON paths cannot be validated yet.",
+                }))}
         </p>
       ) : null}
       <div className="flex min-w-0 items-center justify-between gap-2 border-b px-3 py-1.5">
@@ -235,12 +250,19 @@ function TreeSelectorBody({
           disabled={!selectedColumnId}
           title={
             selectedColumnId
-              ? "Enter a raw JSONPath (filters, slices, …)"
-              : "Pick a field in the tree first, then refine it as a path."
+              ? t("rawJsonPathTitle", {
+                  defaultValue: "Enter a raw JSONPath (filters, slices, …)",
+                })
+              : t("pickFieldFirstTitle", {
+                  defaultValue:
+                    "Pick a field in the tree first, then refine it as a path.",
+                })
           }
           onClick={() => setPathEditing(true)}
         >
-          Type a JSONPath instead
+          {t("typeJsonPathInstead", {
+            defaultValue: "Type a JSONPath instead",
+          })}
         </button>
       </div>
       <SampleDataTreeSelector
@@ -293,6 +315,7 @@ function VariableMappingRow({
   onChange: (next: VariableFieldState) => void;
   onDelete?: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const capture = usePostHogClientCapture();
   const onboardingAnalytics = useEvalOnboardingAnalytics();
   const segments = useMemo(
@@ -324,7 +347,9 @@ function VariableMappingRow({
   const warningMessage =
     extracted?.error ??
     (sourceObject && extracted && !extracted.value
-      ? "This mapping is empty in the selected sample."
+      ? t("mappingEmptyInSample", {
+          defaultValue: "This mapping is empty in the selected sample.",
+        })
       : null);
 
   const body = editing ? (
@@ -383,16 +408,25 @@ function VariableMappingRow({
       {unmapped ? (
         <div className="text-dark-yellow flex w-full items-start gap-1.5 p-3 text-left text-sm">
           <TriangleAlert size="base" __rawClassName="mt-0.5" />
-          {`{{${variable}}} is not mapped yet — click to choose the data it pulls in.`}
+          {t("notMappedYet", {
+            defaultValue: `{{${variable}}} is not mapped yet — click to choose the data it pulls in.`,
+            variable: `{${variable}}`,
+          })}
         </div>
       ) : !sourceObject ? (
         <p className="text-muted-foreground p-3 text-sm">
           {sourceUnavailableMessage ??
-            "Pick a sample in the right pane to preview the value this mapping pulls in."}
+            t("pickSampleToPreview", {
+              defaultValue:
+                "Pick a sample in the right pane to preview the value this mapping pulls in.",
+            })}
         </p>
       ) : validationUnavailable ? (
         <p className="text-muted-foreground p-3 text-sm">
-          No sample value is available to preview this mapping yet.
+          {t("noSampleValueYet", {
+            defaultValue:
+              "No sample value is available to preview this mapping yet.",
+          })}
         </p>
       ) : extracted?.error ? (
         <div className="text-dark-yellow flex items-start gap-1.5 p-3 text-sm">
@@ -401,7 +435,7 @@ function VariableMappingRow({
         </div>
       ) : !extracted?.value ? (
         <p className="text-muted-foreground p-3 text-sm italic">
-          empty in the sample
+          {t("emptyInSample", { defaultValue: "empty in the sample" })}
         </p>
       ) : (
         <MappedValuePreview value={extracted.value} />

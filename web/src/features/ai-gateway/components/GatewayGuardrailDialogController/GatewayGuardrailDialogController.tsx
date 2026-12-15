@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import { useState, type ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { type MutationStatus } from "@tanstack/react-query";
 
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -85,6 +87,7 @@ export function GatewayGuardrailDialogController({
   organizationId,
   children,
 }: GatewayGuardrailDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   const invalidateGuardrails = useInvalidateGatewayGuardrails(organizationId);
   const openLimitFeedback = useOpenGuardrailsLimitFeedback();
   const capture = usePostHogClientCapture();
@@ -119,14 +122,14 @@ export function GatewayGuardrailDialogController({
     if (bulkTargetsMutation.status !== "idle") bulkTargetsMutation.reset();
   };
 
-  const testOutcome = getTestOutcome(testMutation);
+  const testOutcome = getTestOutcome(testMutation, t);
 
   return (
     <DialogController<GuardrailDialogState>
       onBeforeClose={() => !isPending}
       onDismiss={resetMutations}
       renderDialog={({ state, closeDialog }) => {
-        const errorMessage = getMutationErrorMessage(state.mode, {
+        const errorMessage = getMutationErrorMessage(state.mode, t, {
           create: createMutation,
           edit: updateMutation,
           bulkTargets: bulkTargetsMutation,
@@ -339,6 +342,7 @@ function GuardrailDialogContent({
   onSubmitForm,
   onSubmitBulkTargets,
 }: GuardrailDialogContentProps) {
+  const { t } = useGatewayTranslation();
   const initialTemplate =
     state.mode === "create" && state.templateKind
       ? (GATEWAY_GUARDRAIL_TEMPLATES.find(
@@ -384,13 +388,22 @@ function GuardrailDialogContent({
     const dialogSize = getGuardrailDialogSize(selectedTemplate?.id ?? null);
     return (
       <Dialog
-        title={selectedTemplate ? selectedTemplate.name : "Add a guardrail"}
+        title={
+          selectedTemplate
+            ? selectedTemplate.name
+            : t("addAGuardrail", { defaultValue: "Add a guardrail" })
+        }
         size={dialogSize}
         closeOnInteractionOutside={selectedTemplate === null}
         noCapture={selectedTemplate !== null}
         back={
           selectedTemplate
-            ? { onClick: handleBack, label: "Back to guardrail types" }
+            ? {
+                onClick: handleBack,
+                label: t("backToGuardrailTypes", {
+                  defaultValue: "Back to guardrail types",
+                }),
+              }
             : undefined
         }
       >
@@ -404,7 +417,11 @@ function GuardrailDialogContent({
           <ConnectedGuardrailFormContent
             key={selectedTemplate.id}
             organizationId={organizationId}
-            submitLabel={isExternal ? "Test and save" : "Add guardrail"}
+            submitLabel={
+              isExternal
+                ? t("testAndSave", { defaultValue: "Test and save" })
+                : t("addGuardrail", { defaultValue: "Add guardrail" })
+            }
             templateKind={selectedTemplate.id}
             availablePresets={selectedTemplate.presets}
             externalTest={isExternal ? externalTest : undefined}
@@ -454,7 +471,7 @@ function GuardrailDialogContent({
 
   return (
     <Dialog
-      title="Edit guardrail"
+      title={t("editGuardrail", { defaultValue: "Edit guardrail" })}
       size={getGuardrailDialogSize(templateKind)}
       noCapture
     >
@@ -462,7 +479,11 @@ function GuardrailDialogContent({
         key={guardrail.id}
         organizationId={organizationId}
         guardrailId={guardrail.id}
-        submitLabel={isExternal ? "Test and save" : "Save changes"}
+        submitLabel={
+          isExternal
+            ? t("testAndSave", { defaultValue: "Test and save" })
+            : t("saveChanges", { defaultValue: "Save changes" })
+        }
         templateKind={templateKind}
         availablePresets={availablePresets}
         isEditMode
@@ -581,22 +602,25 @@ function ConnectedGuardrailFormContent({
   );
 }
 
-function getTestOutcome({
-  status,
-  data,
-  error,
-}: {
-  status: MutationStatus;
-  data?: TestGuardrailResult;
-  error: { message: string } | null;
-}): ExternalGuardrailTestOutcome | null {
+function getTestOutcome(
+  {
+    status,
+    data,
+    error,
+  }: {
+    status: MutationStatus;
+    data?: TestGuardrailResult;
+    error: { message: string } | null;
+  },
+  t: TFunction<"ai-gateway">,
+): ExternalGuardrailTestOutcome | null {
   if (status === "idle") return null;
   if (status === "pending") return { status };
   if (error) {
     return {
       status: "error",
       failure: {
-        title: "Error",
+        title: t("error", { defaultValue: "Error" }),
         status: null,
         statusText: null,
         body: error.message,
@@ -606,7 +630,10 @@ function getTestOutcome({
   if (data && !data.success) {
     return {
       status: "error",
-      failure: { title: "Provider response", ...data.providerResponse },
+      failure: {
+        title: t("providerResponse", { defaultValue: "Provider response" }),
+        ...data.providerResponse,
+      },
     };
   }
   return {
@@ -626,11 +653,14 @@ function getGuardrailDialogSize(
 
 function getMutationErrorMessage(
   mode: GuardrailDialogState["mode"],
+  t: TFunction<"ai-gateway">,
   mutations: Record<
     GuardrailDialogState["mode"],
     { isError: boolean; error: { message?: string } | null }
   >,
 ) {
   const active = mutations[mode];
-  return active.isError ? (active.error?.message ?? "Try again.") : null;
+  return active.isError
+    ? (active.error?.message ?? t("tryAgain", { defaultValue: "Try again." }))
+    : null;
 }
