@@ -21,6 +21,7 @@ import { Spinner } from "@/src/components/design-system/Spinner/Spinner";
 
 export default function ExperimentsPage() {
   const { t } = useTranslation("nav");
+  const { t: tExp } = useTranslation("experiments");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const [isCreateExperimentDialogOpen, setIsCreateExperimentDialogOpen] =
@@ -85,7 +86,11 @@ export default function ExperimentsPage() {
                   onClick={() => capture("dataset_run:new_form_open")}
                 >
                   <FlaskConical size="base" color="default" />
-                  <span className="ml-2 hidden md:block">Run experiment</span>
+                  <span className="ml-2 hidden md:block">
+                    {tExp("page.runExperiment", {
+                      defaultValue: "Run experiment",
+                    })}
+                  </span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">

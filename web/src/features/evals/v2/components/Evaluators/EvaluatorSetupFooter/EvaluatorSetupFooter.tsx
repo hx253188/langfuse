@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { applyFallbackDecisionModel } from "@/src/features/evals/v2/fns/evaluators/applyFallbackDecisionModel";
 import { prepareEvaluatorDraft } from "@/src/features/evals/v2/fns/evaluators/prepareEvaluatorDraft";
@@ -28,6 +29,7 @@ export function EvaluatorSetupFooter({
   onClose: () => void;
   onSave: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const {
     currentSnapshot,
     canSubmit,
@@ -71,7 +73,9 @@ export function EvaluatorSetupFooter({
   const hasUnsavedChanges = currentSnapshot !== initialSnapshot;
   const disabledReason = (() => {
     if (nameMissing && !nameAIAssistanceAvailable) {
-      return "Add an evaluator name before saving.";
+      return t("addEvaluatorNameBeforeSaving", {
+        defaultValue: "Add an evaluator name before saving.",
+      });
     }
     if (promptMessagesReason) {
       return promptMessagesReason;
@@ -84,7 +88,9 @@ export function EvaluatorSetupFooter({
       !codeValidation.isPending &&
       !codeValidation.isValid
     ) {
-      return "Fix the code validation errors before saving.";
+      return t("fixCodeValidationErrors", {
+        defaultValue: "Fix the code validation errors before saving.",
+      });
     }
     return null;
   })();
@@ -98,8 +104,12 @@ export function EvaluatorSetupFooter({
     isSaving;
 
   const sharedProps = {
-    closeLabel: hasUnsavedChanges ? "Cancel" : "Close",
-    saveLabel: isEditing ? "Save changes" : "Create evaluator",
+    closeLabel: hasUnsavedChanges
+      ? t("cancel", { defaultValue: "Cancel" })
+      : t("close", { defaultValue: "Close" }),
+    saveLabel: isEditing
+      ? t("saveChanges", { defaultValue: "Save changes" })
+      : t("createEvaluator", { defaultValue: "Create evaluator" }),
     isSaving,
     saveDisabled,
     disabledReason,
@@ -113,9 +123,14 @@ export function EvaluatorSetupFooter({
 
   return (
     <ConfirmationDialogController
-      title="Create evaluator without a model?"
-      text="This evaluator won't be able to run until a model is configured. Do you want to create it anyway?"
-      confirmLabel="Create anyway"
+      title={t("createWithoutModelTitle", {
+        defaultValue: "Create evaluator without a model?",
+      })}
+      text={t("createWithoutModelText", {
+        defaultValue:
+          "This evaluator won't be able to run until a model is configured. Do you want to create it anyway?",
+      })}
+      confirmLabel={t("createAnyway", { defaultValue: "Create anyway" })}
       variant="default"
       loading={isSaving}
       onConfirm={onSave}

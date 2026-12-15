@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ChevronRight } from "@langfuse/icons";
 import { EvalTemplateTypeEnum, type EvalTemplateType } from "@langfuse/shared";
 
@@ -25,6 +26,7 @@ export function EvaluatorGalleryScorePreview({
   scores,
   type,
 }: EvaluatorGalleryScorePreviewProps) {
+  const { t } = useTranslation("evals");
   const visibleScores = scores.slice(0, MAX_VISIBLE_SCORES);
   const hiddenCount = scores.length - visibleScores.length;
 
@@ -72,7 +74,7 @@ export function EvaluatorGalleryScorePreview({
       {/* Shown while the parent card (group/card) is hovered. */}
       <div className="absolute inset-0 hidden items-center justify-center bg-black/40 text-white backdrop-blur-xs group-hover/card:flex">
         <span className="flex items-center gap-1 text-sm font-bold">
-          Use template
+          {t("useTemplate", { defaultValue: "Use template" })}
           {/* Same optical nudge as DropdownIndicator for icons beside text. */}
           <ChevronRight size="base" __rawClassName="translate-y-px" />
         </span>

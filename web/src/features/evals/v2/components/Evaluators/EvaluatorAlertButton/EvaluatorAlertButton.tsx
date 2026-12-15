@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import {
   ArrowUpRight,
@@ -54,6 +55,7 @@ type EvaluatorAlertButtonProps = {
 
 /** Alert picker for one evaluator or aggregate evaluator cost. */
 export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
+  const { t } = useTranslation("evals");
   const {
     projectId,
     connectedAlerts,
@@ -67,8 +69,10 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
   const capture = usePostHogClientCapture();
   const createDisabled = !canCreate || limitReached;
   const disabledReason = limitReached
-    ? "Alert limit reached"
-    : "You do not have permission to create alerts";
+    ? t("alertLimitReached", { defaultValue: "Alert limit reached" })
+    : t("noPermissionCreateAlerts", {
+        defaultValue: "You do not have permission to create alerts",
+      });
   const alertCount = connectedAlerts.length;
   const isAggregateCost = props.scope === "allEvaluators";
   const supportsCostAlert =
@@ -120,8 +124,11 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
             {canRead && connectedAlerts.length > 0 ? (
               <div className="p-2">
                 <p className="text-muted-foreground px-2 py-1.5 text-[10px] font-bold tracking-wider uppercase">
-                  Connected · {connectedAlerts.length}
-                  {hasMore ? "+" : ""}
+                  {t("connectedAlertsCount", {
+                    defaultValue: `Connected · ${connectedAlerts.length}${hasMore ? "+" : ""}`,
+                    connectedCount: connectedAlerts.length,
+                    suffix: hasMore ? "+" : "",
+                  })}
                 </p>
                 <div className="space-y-1">
                   {connectedAlerts.map((alert) => (
@@ -174,7 +181,9 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
                       )
                     }
                   >
-                    <span>See all alerts</span>
+                    <span>
+                      {t("seeAllAlerts", { defaultValue: "See all alerts" })}
+                    </span>
                     <ArrowUpRight
                       size="base"
                       color="muted"
@@ -187,15 +196,28 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
               <div className="px-4 py-3">
                 <p className="text-sm font-bold">
                   {isAggregateCost
-                    ? "No alerts on evaluator cost"
-                    : "No alerts on this evaluator"}
+                    ? t("noAlertsOnEvaluatorCost", {
+                        defaultValue: "No alerts on evaluator cost",
+                      })
+                    : t("noAlertsOnThisEvaluator", {
+                        defaultValue: "No alerts on this evaluator",
+                      })}
                 </p>
                 <p className="text-muted-foreground mt-0.5 text-xs">
                   {isAggregateCost
-                    ? "Get notified when evaluator cost crosses a threshold."
+                    ? t("costAlertPrompt", {
+                        defaultValue:
+                          "Get notified when evaluator cost crosses a threshold.",
+                      })
                     : supportsCostAlert
-                      ? "Get notified when this evaluator's scores or cost cross a threshold."
-                      : "Get notified when this evaluator's score crosses a threshold."}
+                      ? t("scoreOrCostAlertPrompt", {
+                          defaultValue:
+                            "Get notified when this evaluator's scores or cost cross a threshold.",
+                        })
+                      : t("scoreAlertPrompt", {
+                          defaultValue:
+                            "Get notified when this evaluator's score crosses a threshold.",
+                        })}
                 </p>
               </div>
             )}
@@ -203,7 +225,7 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
             {connectedAlerts.length > 0 ? (
               <div className="flex items-center justify-between gap-3 p-2">
                 <span className="text-muted-foreground flex h-8 items-center px-1 text-sm leading-none">
-                  Add alert
+                  {t("addAlert", { defaultValue: "Add alert" })}
                 </span>
                 <div className="flex flex-wrap items-center justify-end gap-1.5">
                   {selectedScoreDataType ? (
@@ -223,7 +245,7 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
                       }
                     >
                       <Gauge size="base" color="muted" />
-                      Score
+                      {t("score", { defaultValue: "Score" })}
                     </Button>
                   ) : null}
                   {supportsCostAlert ? (
@@ -242,7 +264,7 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
                       }
                     >
                       <DollarSign size="base" color="muted" />
-                      Cost
+                      {t("cost", { defaultValue: "Cost" })}
                     </Button>
                   ) : null}
                 </div>
@@ -263,10 +285,16 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
                   >
                     <Gauge size="base" color="muted" />
                     <div>
-                      <p>Score threshold</p>
+                      <p>
+                        {t("scoreThreshold", {
+                          defaultValue: "Score threshold",
+                        })}
+                      </p>
                       <p className="text-muted-foreground text-xs">
-                        Alert when this evaluator&apos;s score crosses a
-                        threshold
+                        {t("scoreThresholdDescription", {
+                          defaultValue:
+                            "Alert when this evaluator's score crosses a threshold",
+                        })}
                       </p>
                     </div>
                     <ArrowUpRight
@@ -289,11 +317,21 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
                   >
                     <DollarSign size="base" color="muted" />
                     <div>
-                      <p>Cost threshold</p>
+                      <p>
+                        {t("costThreshold", {
+                          defaultValue: "Cost threshold",
+                        })}
+                      </p>
                       <p className="text-muted-foreground text-xs">
                         {isAggregateCost
-                          ? "Alert when evaluator cost crosses a threshold"
-                          : "Alert on spend from running this evaluator"}
+                          ? t("costThresholdAggregateDescription", {
+                              defaultValue:
+                                "Alert when evaluator cost crosses a threshold",
+                            })
+                          : t("costThresholdDescription", {
+                              defaultValue:
+                                "Alert on spend from running this evaluator",
+                            })}
                       </p>
                     </div>
                     <ArrowUpRight
@@ -321,10 +359,18 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
             variant="outline"
             aria-label={
               isLoading
-                ? "Loading evaluator alerts"
+                ? t("loadingEvaluatorAlerts", {
+                    defaultValue: "Loading evaluator alerts",
+                  })
                 : alertCount > 0
-                  ? `${alertCount} connected evaluator alert${alertCount === 1 ? "" : "s"}`
-                  : "Add evaluator alert"
+                  ? t("connectedEvaluatorAlertsCount", {
+                      defaultValue: `${alertCount} connected evaluator alert${alertCount === 1 ? "" : "s"}`,
+                      alertCount,
+                      suffix: alertCount === 1 ? "" : "s",
+                    })
+                  : t("addEvaluatorAlert", {
+                      defaultValue: "Add evaluator alert",
+                    })
             }
             className="w-auto max-w-full justify-start"
           >
@@ -351,7 +397,9 @@ export function EvaluatorAlertButton(props: EvaluatorAlertButtonProps) {
               />
             )}
             <span className="flex-1 text-left">
-              {alertCount > 0 ? "Alerts" : "Add alert"}
+              {alertCount > 0
+                ? t("alerts", { defaultValue: "Alerts" })
+                : t("addAlert", { defaultValue: "Add alert" })}
             </span>
             {!isLoading && alertCount > 0 ? (
               <span className="ml-1 flex shrink-0">

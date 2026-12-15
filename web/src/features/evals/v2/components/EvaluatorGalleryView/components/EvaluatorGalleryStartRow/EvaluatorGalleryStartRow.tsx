@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { EvalTemplateTypeEnum, type EvalTemplateType } from "@langfuse/shared";
 
 import { EvaluatorGallerySectionHeader } from "@/src/features/evals/v2/components/EvaluatorGallerySectionHeader/EvaluatorGallerySectionHeader";
@@ -26,6 +27,21 @@ const EVALUATOR_START_OPTIONS = [
   },
 ] as const;
 
+const START_OPTION_KEYS = {
+  [EvalTemplateTypeEnum.LLM_AS_JUDGE]: {
+    title: "startLlmAsJudgeTitle",
+    description: "startLlmAsJudgeDescription",
+  },
+  [EvalTemplateTypeEnum.DECISION_MODEL]: {
+    title: "startDecisionModelTitle",
+    description: "startDecisionModelDescription",
+  },
+  [EvalTemplateTypeEnum.CODE]: {
+    title: "startCodeTitle",
+    description: "startCodeDescription",
+  },
+} as const;
+
 type EvaluatorGalleryStartRowProps = {
   onCreateFromScratch: (type: EvalTemplateType) => void;
 };
@@ -34,9 +50,12 @@ type EvaluatorGalleryStartRowProps = {
 export function EvaluatorGalleryStartRow({
   onCreateFromScratch,
 }: EvaluatorGalleryStartRowProps) {
+  const { t } = useTranslation("evals");
   return (
     <section className="flex flex-col gap-3">
-      <EvaluatorGallerySectionHeader label="Start from scratch" />
+      <EvaluatorGallerySectionHeader
+        label={t("startFromScratch", { defaultValue: "Start from scratch" })}
+      />
       <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-3">
         {EVALUATOR_START_OPTIONS.map((option) => (
           <StartOptionCard
@@ -59,6 +78,12 @@ function StartOptionCard({
   option,
   onCreateFromScratch,
 }: StartOptionCardProps) {
+  const { t } = useTranslation("evals");
+  const keys = START_OPTION_KEYS[option.type];
+  const title = t(keys.title, { defaultValue: option.title });
+  const description = t(keys.description, {
+    defaultValue: option.description,
+  });
   const handleCreate = () => onCreateFromScratch(option.type);
 
   return (
@@ -73,14 +98,14 @@ function StartOptionCard({
       <EvaluatorMethodTile type={option.type} />
       <span className="flex min-w-0 flex-col">
         <span className="flex items-center gap-1.5 text-xs font-bold">
-          {option.title}
+          {title}
           {"isNew" in option ? <EvaluatorNewBadge /> : null}
         </span>
         <span
           className="text-muted-foreground truncate text-xs"
-          title={option.description}
+          title={description}
         >
-          {option.description}
+          {description}
         </span>
       </span>
     </button>

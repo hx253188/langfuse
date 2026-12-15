@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated, react/no-unstable-nested-components -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { encodeFiltersGeneric } from "@langfuse/shared";
 import { LevelCountsDisplay } from "@/src/components/LevelCountsDisplay";
 import { DataTable } from "@/src/components/table/data-table";
@@ -67,14 +68,16 @@ import { V4MigrationBadgeContent } from "@/src/features/v4-migration/V4Migration
 import { buildEvaluatorUpgradeUrl } from "@/src/features/v4-migration/evaluatorMigrationUrls";
 
 function DeprecatedChip() {
+  const { t } = useTranslation("evals");
   return (
     <span className="bg-light-yellow text-dark-yellow inline-flex w-fit shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap">
-      Deprecated
+      {t("deprecated", { defaultValue: "Deprecated" })}
     </span>
   );
 }
 
 export default function EvaluatorTable({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const capture = usePostHogClientCapture();
   const v4UpgradeUiEnabled = useV4UpgradeUiEnabled(projectId);
@@ -190,7 +193,7 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
   const columns = [
     columnHelper.accessor("scoreName", {
       id: "scoreName",
-      header: "Generated Score Name",
+      header: t("generatedScoreName", { defaultValue: "Generated Score Name" }),
       enableSorting: true,
       size: 320,
       cell: (row) => {
@@ -207,7 +210,7 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
                 {v4UpgradeUiEnabled ? (
                   <V4MigrationBadgeContent
                     onClick={() => openEvaluatorUpgrade(row.row.original.id)}
-                    title="Upgrade now"
+                    title={t("upgradeNow", { defaultValue: "Upgrade now" })}
                     showChevron={false}
                     compact
                   />
@@ -222,14 +225,14 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
     }),
     createStatusTableColumn<EvaluatorDataRow, string>({
       accessorKey: "status",
-      header: "Status",
+      header: t("status", { defaultValue: "Status" }),
       enableSorting: true,
       size: 80,
       getStatus: (status) => status?.toLowerCase(),
     }),
     createNumberTableColumn<EvaluatorDataRow>({
       accessorKey: "totalCost",
-      header: "Total Cost (7d)",
+      header: t("totalCost7d", { defaultValue: "Total Cost (7d)" }),
       enableSorting: false,
       size: 120,
       formatter: (value) => usdFormatter(value, 2, 4),
@@ -241,7 +244,7 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
       },
     }),
     columnHelper.accessor("result", {
-      header: "Result",
+      header: t("result", { defaultValue: "Result" }),
       id: "result",
       enableSorting: false,
       size: 150,
@@ -256,7 +259,7 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
       },
     }),
     columnHelper.accessor("logs", {
-      header: "Logs",
+      header: t("logs", { defaultValue: "Logs" }),
       id: "logs",
       enableSorting: false,
       size: 150,
@@ -266,7 +269,7 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
         return (
           <Button
             variant="outline"
-            aria-label="view-logs"
+            aria-label={t("viewLogs", { defaultValue: "View logs" })}
             size="sm"
             onClick={(e) => {
               e.stopPropagation();
@@ -275,14 +278,16 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
               );
             }}
           >
-            View
+            {t("view", { defaultValue: "View" })}
           </Button>
         );
       },
     }),
     columnHelper.accessor("template", {
       id: "template",
-      header: "Referenced Evaluator",
+      header: t("referencedEvaluator", {
+        defaultValue: "Referenced Evaluator",
+      }),
       enableSorting: false,
       size: 200,
       loadingCell: (
@@ -293,7 +298,8 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
       ),
       cell: ({ row }) => {
         const template = row.original.template;
-        if (!template) return "template not found";
+        if (!template)
+          return t("templateNotFound", { defaultValue: "template not found" });
         return (
           <div className="flex items-center gap-2">
             <IdTableCell value={template.name} />
@@ -306,33 +312,33 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
     }),
     createDateTableColumn<EvaluatorDataRow>({
       accessorKey: "createdAt",
-      header: "Created At",
+      header: t("createdAtTitle", { defaultValue: "Created At" }),
       enableSorting: true,
       size: 150,
     }),
     createDateTableColumn<EvaluatorDataRow>({
       accessorKey: "updatedAt",
-      header: "Updated At",
+      header: t("updatedAtTitle", { defaultValue: "Updated At" }),
       enableSorting: true,
       size: 150,
     }),
     columnHelper.accessor("target", {
       id: "target",
-      header: "Runs on",
+      header: t("runsOn", { defaultValue: "Runs on" }),
       size: 150,
       enableSorting: true,
       enableHiding: true,
       cell: (row) => {
         const targetObject = row.getValue();
         const renderText = isEventTarget(targetObject)
-          ? "observations"
+          ? t("observations", { defaultValue: "observations" })
           : targetObject;
         return <span className="text-muted-foreground">{renderText}</span>;
       },
     }),
     columnHelper.accessor("filter", {
       id: "filter",
-      header: "Filter",
+      header: t("filter", { defaultValue: "Filter" }),
       size: 200,
       enableSorting: false,
       enableHiding: true,
@@ -359,13 +365,13 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
     }),
     createIdTableColumn<EvaluatorDataRow>({
       accessorKey: "id",
-      header: "Id",
+      header: t("id", { defaultValue: "Id" }),
       size: 100,
       enableSorting: false,
       enableHiding: true,
     }),
     columnHelper.accessor("actions", {
-      header: "Actions",
+      header: t("actions", { defaultValue: "Actions" }),
       id: "actions",
       enableSorting: false,
       size: 100,
@@ -379,13 +385,19 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
             <IconOnlyButton
               key={id}
               icon={<Pen size="base" />}
-              label="Edit"
-              aria-label="edit"
+              label={t("edit", { defaultValue: "Edit" })}
+              aria-label={t("editLower", { defaultValue: "edit" })}
               disabledReason={
                 !hasAccess
-                  ? "You don't have permission to edit this evaluator."
+                  ? t("noPermissionEditEvaluator", {
+                      defaultValue:
+                        "You don't have permission to edit this evaluator.",
+                    })
                   : row.original.isLegacy && !allowLegacy
-                    ? "Deprecated evaluators are only available in read-only mode."
+                    ? t("deprecatedReadOnly", {
+                        defaultValue:
+                          "Deprecated evaluators are only available in read-only mode.",
+                      })
                     : undefined
               }
               onClick={(e) => {
@@ -402,7 +414,7 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
               icon
               variant="ghost"
               size="icon-xs"
-              title="Delete"
+              title={t("delete", { defaultValue: "Delete" })}
             />
           </div>
         );
@@ -518,7 +530,9 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
       >
         <DialogContent className="max-h-[90vh] max-w-(--breakpoint-xl) overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit configuration</DialogTitle>
+            <DialogTitle>
+              {t("editConfiguration", { defaultValue: "Edit configuration" })}
+            </DialogTitle>
           </DialogHeader>
           {existingEvaluator.isLoading ? (
             <div className="flex items-center justify-center p-4">
@@ -546,9 +560,13 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
                 utils.evals.allConfigs.invalidate();
                 showSuccessToast({
                   operation: "evaluator.update",
-                  title: "Evaluator updated successfully",
-                  description:
-                    "Changes will automatically be reflected future evaluator runs",
+                  title: t("evaluatorUpdatedSuccessfully", {
+                    defaultValue: "Evaluator updated successfully",
+                  }),
+                  description: t("changesReflectedInFutureRuns", {
+                    defaultValue:
+                      "Changes will automatically be reflected future evaluator runs",
+                  }),
                 });
               }}
             />

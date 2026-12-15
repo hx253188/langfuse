@@ -177,5 +177,16 @@
   "deleteAlertQuestion": "Delete alert?",
   "deleteAlertPermission": "You don't have permission to delete this alert.",
   "deleteAlertPrompt": "This action cannot be undone. It stops all evaluations and removes its alert history.",
-  "alertDeletedDescription": "The alert has been deleted successfully"
+  "alertDeletedDescription": "The alert has been deleted successfully",
+  "automationErrors": {
+    "nameTooLong": "Name must be 100 characters or less.",
+    "invalidHttpsUrl": "Enter a valid HTTPS URL.",
+    "headerNameRequired": "Header name is required.",
+    "headerLangfuseReserved": "This header is added by Langfuse.",
+    "headerNamesUnique": "Header names must be unique.",
+    "headerValueRequired": "Header value is required.",
+    "invalidDispatchUrl": "Enter a valid repository dispatch URL.",
+    "eventTypeTooLong": "Event type must be 100 characters or less.",
+    "invalidRoutingKey": "Enter a valid PagerDuty routing key."
+  }
 }

@@ -14,6 +14,8 @@ import promptsEn from "./locales/en/prompts.json";
 import datasetsEn from "./locales/en/datasets.json";
 import settingsEn from "./locales/en/settings.json";
 import monitorsEn from "./locales/en/monitors.json";
+import evalsEn from "./locales/en/evals.json";
+import experimentsEn from "./locales/en/experiments.json";
 import notificationsEn from "./locales/en/notifications.json";
 import commonZh from "./locales/zh/common.json";
 import navZh from "./locales/zh/nav.json";
@@ -26,6 +28,8 @@ import promptsZh from "./locales/zh/prompts.json";
 import datasetsZh from "./locales/zh/datasets.json";
 import settingsZh from "./locales/zh/settings.json";
 import monitorsZh from "./locales/zh/monitors.json";
+import evalsZh from "./locales/zh/evals.json";
+import experimentsZh from "./locales/zh/experiments.json";
 import notificationsZh from "./locales/zh/notifications.json";
 
 export const resources = {
@@ -41,6 +45,8 @@ export const resources = {
     datasets: datasetsEn,
     settings: settingsEn,
     monitors: monitorsEn,
+    evals: evalsEn,
+    experiments: experimentsEn,
     notifications: notificationsEn,
   },
   zh: {
@@ -55,6 +61,8 @@ export const resources = {
     datasets: datasetsZh,
     settings: settingsZh,
     monitors: monitorsZh,
+    evals: evalsZh,
+    experiments: experimentsZh,
     notifications: notificationsZh,
   },
 } as const;

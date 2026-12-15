@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated, react/no-unstable-nested-components -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { DataTable } from "@/src/components/table/data-table";
 import { DataTableToolbar } from "@/src/components/table/data-table-toolbar";
 import { type LangfuseColumnDef } from "@/src/components/table/types";
@@ -89,8 +90,11 @@ const TemplateTypeBadge = ({
   type?: EvalTemplateType;
   sourceCodeLanguage?: EvalTemplate["sourceCodeLanguage"];
 }) => {
+  const { t } = useTranslation("evals");
   if (type === EvalTemplateType.CODE) {
-    const label = getCodeEvalLanguageLabel(sourceCodeLanguage);
+    const rawLabel = getCodeEvalLanguageLabel(sourceCodeLanguage);
+    const label =
+      rawLabel === "Code" ? t("typeCode", { defaultValue: "Code" }) : rawLabel;
     const Icon = (() => {
       if (sourceCodeLanguage === EvalTemplateSourceCodeLanguage.PYTHON) {
         return SiPython;
@@ -106,7 +110,12 @@ const TemplateTypeBadge = ({
     );
   }
 
-  return <Badge color="outline" text="LLM-as-judge" />;
+  return (
+    <Badge
+      color="outline"
+      text={t("typeLlmAsJudge", { defaultValue: "LLM-as-judge" })}
+    />
+  );
 };
 
 const templateTableRowHeights: CustomHeights = {
@@ -132,6 +141,7 @@ const EvalTemplateRowActionsMenu = ({
   onClone: () => void;
   onDelete: () => void;
 }) => {
+  const { t } = useTranslation("evals");
   const capture = usePostHogClientCapture();
   const hasTemplateWriteAccess = useHasProjectAccess({
     projectId,
@@ -141,7 +151,7 @@ const EvalTemplateRowActionsMenu = ({
   return (
     <div onClick={(event) => event.stopPropagation()}>
       <DropdownMenu
-        title="Actions"
+        title={t("actions", { defaultValue: "Actions" })}
         placement="bottom-end"
         items={[
           ...(showClone
@@ -149,13 +159,15 @@ const EvalTemplateRowActionsMenu = ({
                 {
                   type: "item",
                   id: "clone",
-                  title: "Clone",
+                  title: t("clone", { defaultValue: "Clone" }),
                   icon: Copy,
                   disabled: hasAccess
                     ? undefined
                     : {
-                        reason:
-                          "You do not have permission to clone templates.",
+                        reason: t("noPermissionCloneTemplates", {
+                          defaultValue:
+                            "You do not have permission to clone templates.",
+                        }),
                       },
                   onClick: onClone,
                 },
@@ -166,26 +178,31 @@ const EvalTemplateRowActionsMenu = ({
                 {
                   type: "item",
                   id: "edit",
-                  title: "Edit",
+                  title: t("edit", { defaultValue: "Edit" }),
                   icon: Pen,
                   disabled: hasAccess
                     ? undefined
                     : {
-                        reason: "You do not have permission to edit templates.",
+                        reason: t("noPermissionEditTemplates", {
+                          defaultValue:
+                            "You do not have permission to edit templates.",
+                        }),
                       },
                   onClick: onEdit,
                 },
                 {
                   type: "item",
                   id: "delete",
-                  title: "Delete",
+                  title: t("delete", { defaultValue: "Delete" }),
                   icon: Trash,
                   variant: "destructive",
                   disabled: hasTemplateWriteAccess
                     ? undefined
                     : {
-                        reason:
-                          "You do not have permission to delete templates.",
+                        reason: t("noPermissionDeleteTemplates", {
+                          defaultValue:
+                            "You do not have permission to delete templates.",
+                        }),
                       },
                   onClick: () => {
                     capture("eval_templates:delete_form_open", {
@@ -203,9 +220,11 @@ const EvalTemplateRowActionsMenu = ({
             {...getTriggerProps()}
             variant="ghost"
             size="icon-xs"
-            aria-label="actions"
+            aria-label={t("actions", { defaultValue: "Actions" })}
           >
-            <span className="sr-only relative">Open menu</span>
+            <span className="sr-only relative">
+              {t("openMenu", { defaultValue: "Open menu" })}
+            </span>
             <MoreVertical size="sm" color="default" />
           </Button>
         )}
@@ -250,6 +269,7 @@ function EvalsTemplateTableContent({
     ComponentProps<typeof DeleteEvalTemplateDialogController>["children"]
   >[0]["openDialog"];
 }) {
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const codeEvalCapabilities = useIsCodeEvalEnabled();
   const { enabled: isCodeEvalEnabled, supportedSourceCodeLanguages } =
@@ -352,11 +372,11 @@ function EvalsTemplateTableContent({
   const columns = [
     createIdTableColumn<EvalsTemplateRow>({
       accessorKey: "name",
-      header: "Name",
+      header: t("name", { defaultValue: "Name" }),
     }),
     columnHelper.accessor("type", {
       id: "type",
-      header: "Type",
+      header: t("type", { defaultValue: "Type" }),
       size: 120,
       cell: ({ row }) => (
         <TemplateTypeBadge
@@ -367,7 +387,7 @@ function EvalsTemplateTableContent({
     }),
     columnHelper.accessor("resultType", {
       id: "resultType",
-      header: "Score Result Type",
+      header: t("scoreResultType", { defaultValue: "Score Result Type" }),
       size: 120,
       cell: (row) => {
         const resultType = row.getValue();
@@ -377,7 +397,7 @@ function EvalsTemplateTableContent({
     }),
     columnHelper.accessor("maintainer", {
       id: "maintainer",
-      header: "Maintainer",
+      header: t("maintainer", { defaultValue: "Maintainer" }),
       size: 150,
       cell: (row) => {
         return (
@@ -392,12 +412,12 @@ function EvalsTemplateTableContent({
     }),
     createDateTableColumn<EvalsTemplateRow>({
       accessorKey: "latestCreatedAt",
-      header: "Last Edited",
+      header: t("lastEdited", { defaultValue: "Last Edited" }),
       size: 150,
     }),
     createNumberTableColumn<EvalsTemplateRow>({
       accessorKey: "usageCount",
-      header: "Usage Count",
+      header: t("usageCount", { defaultValue: "Usage Count" }),
       enableHiding: true,
       size: 80,
       formatter: (value) => String(value),
@@ -407,19 +427,19 @@ function EvalsTemplateTableContent({
     }),
     createNumberTableColumn<EvalsTemplateRow>({
       accessorKey: "latestVersion",
-      header: "Latest Version",
+      header: t("latestVersion", { defaultValue: "Latest Version" }),
       enableHiding: true,
       size: 80,
       formatter: (value) => String(value),
     }),
     createIdTableColumn<EvalsTemplateRow>({
       accessorKey: "id",
-      header: "Id",
+      header: t("id", { defaultValue: "Id" }),
       size: 100,
       enableHiding: true,
     }),
     columnHelper.accessor("actions", {
-      header: "Actions",
+      header: t("actions", { defaultValue: "Actions" }),
       id: "actions",
       size: 100,
       cell: ({ row }) => {
@@ -434,11 +454,14 @@ function EvalsTemplateTableContent({
             <ActionButton
               variant="outline"
               size="sm"
-              aria-label="apply"
+              aria-label={t("apply", { defaultValue: "Apply" })}
               disabled={isInvalid}
               title={
                 isInvalid
-                  ? "Evaluator requires project-level evaluation model. Set it up and start running evaluations."
+                  ? t("evaluatorRequiresProjectModel", {
+                      defaultValue:
+                        "Evaluator requires project-level evaluation model. Set it up and start running evaluations.",
+                    })
                   : undefined
               }
               hasAccess={hasAccess}
@@ -459,7 +482,7 @@ function EvalsTemplateTableContent({
                 }
               }}
             >
-              Use Evaluator
+              {t("useEvaluator", { defaultValue: "Use Evaluator" })}
             </ActionButton>
             {hasMenuItems && id ? (
               <EvalTemplateRowActionsMenu
@@ -519,7 +542,7 @@ function EvalsTemplateTableContent({
       name: template.name,
       resultType:
         template.type === EvalTemplateType.CODE
-          ? "Code-defined"
+          ? t("codeDefined", { defaultValue: "Code-defined" })
           : getTemplateResultType(template.outputDefinition),
       maintainer: getMaintainer(template),
       latestCreatedAt: template.latestCreatedAt,
@@ -610,7 +633,9 @@ function EvalsTemplateTableContent({
           }
         >
           <DialogHeader>
-            <DialogTitle>Edit evaluator</DialogTitle>
+            <DialogTitle>
+              {t("editEvaluator", { defaultValue: "Edit evaluator" })}
+            </DialogTitle>
           </DialogHeader>
           <EvalTemplateForm
             projectId={projectId}
@@ -623,8 +648,12 @@ function EvalsTemplateTableContent({
               utils.evals.templateNames.invalidate();
               showSuccessToast({
                 operation: "evaluator.update",
-                title: "Evaluator updated successfully",
-                description: "You can now use this evaluator.",
+                title: t("evaluatorUpdatedSuccessfully", {
+                  defaultValue: "Evaluator updated successfully",
+                }),
+                description: t("canNowUseEvaluator", {
+                  defaultValue: "You can now use this evaluator.",
+                }),
               });
             }}
           />
@@ -647,7 +676,9 @@ function EvalsTemplateTableContent({
           }
         >
           <DialogHeader>
-            <DialogTitle>Clone evaluator</DialogTitle>
+            <DialogTitle>
+              {t("cloneEvaluator", { defaultValue: "Clone evaluator" })}
+            </DialogTitle>
           </DialogHeader>
           <EvalTemplateForm
             projectId={projectId}
@@ -677,9 +708,13 @@ function EvalsTemplateTableContent({
               utils.evals.templateNames.invalidate();
               showSuccessToast({
                 operation: "evaluator.clone",
-                title: "Evaluator cloned successfully",
-                description:
-                  "This evaluator is now available and maintained on project level. ",
+                title: t("evaluatorClonedSuccessfully", {
+                  defaultValue: "Evaluator cloned successfully",
+                }),
+                description: t("evaluatorClonedDescription", {
+                  defaultValue:
+                    "This evaluator is now available and maintained on project level. ",
+                }),
               });
             }}
           />

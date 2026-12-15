@@ -6,12 +6,14 @@ import {
 } from "@/src/components/ui/collapsible";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export const ExperimentMetadataSection = ({
   metadata,
 }: {
   metadata: Record<string, unknown>;
 }) => {
+  const { t } = useTranslation("experiments");
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -22,7 +24,9 @@ export const ExperimentMetadataSection = ({
             type="button"
             className="flex w-full items-center justify-between text-left"
           >
-            <span className="text-sm font-bold">Metadata</span>
+            <span className="text-sm font-bold">
+              {t("overview.metadata", { defaultValue: "Metadata" })}
+            </span>
             {isOpen ? (
               <DropdownIndicator />
             ) : (

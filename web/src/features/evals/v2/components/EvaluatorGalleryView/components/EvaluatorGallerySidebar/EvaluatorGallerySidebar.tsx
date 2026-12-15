@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import { SearchInput } from "@/src/components/design-system/fields/SearchInput/SearchInput";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/src/components/ui/select";
 import { cn } from "@/src/utils/tailwind";
 import type { GalleryNavigationItem } from "@/src/features/evals/v2/types/templateGallery";
+import { EVALUATOR_GALLERY_ALL_SECTION_KEY } from "@/src/features/evals/v2/constants/evaluatorGallery";
 
 type EvaluatorGallerySidebarProps = {
   items: GalleryNavigationItem[];
@@ -25,19 +27,29 @@ export function EvaluatorGallerySidebar({
   search,
   onSearchChange,
 }: EvaluatorGallerySidebarProps) {
-  const selectedSection = activeSection ?? items[0]?.key;
-  const selectedItem = items.find((item) => item.key === selectedSection);
+  const { t } = useTranslation("evals");
+  const displayItems = items.map((item) =>
+    item.key === EVALUATOR_GALLERY_ALL_SECTION_KEY
+      ? { ...item, label: t("allCategories", { defaultValue: item.label }) }
+      : item,
+  );
+  const selectedSection = activeSection ?? displayItems[0]?.key;
+  const selectedItem = displayItems.find(
+    (item) => item.key === selectedSection,
+  );
 
   return (
     <>
       <nav
-        aria-label="Browse categories"
+        aria-label={t("browseCategories", {
+          defaultValue: "Browse categories",
+        })}
         className="hidden w-56 shrink-0 flex-col gap-0.5 overflow-y-auto border-r p-4 @2xl:flex"
       >
         <div className="pb-2">
           <GallerySearch search={search} onSearchChange={onSearchChange} />
         </div>
-        {items.map((item) => {
+        {displayItems.map((item) => {
           const isActive = selectedSection === item.key;
 
           return (
@@ -70,18 +82,29 @@ export function EvaluatorGallerySidebar({
       </nav>
 
       <nav
-        aria-label="Browse categories"
+        aria-label={t("browseCategories", {
+          defaultValue: "Browse categories",
+        })}
         className="flex flex-col gap-2 border-b p-3 @2xl:hidden"
       >
         <GallerySearch search={search} onSearchChange={onSearchChange} />
         <Select value={selectedSection} onValueChange={onSelectSection}>
-          <SelectTrigger aria-label="Browse categories" className="w-full">
-            <SelectValue placeholder="Browse categories">
+          <SelectTrigger
+            aria-label={t("browseCategories", {
+              defaultValue: "Browse categories",
+            })}
+            className="w-full"
+          >
+            <SelectValue
+              placeholder={t("browseCategories", {
+                defaultValue: "Browse categories",
+              })}
+            >
               {selectedItem?.label}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {items.map((item) => (
+            {displayItems.map((item) => (
               <SelectItem
                 key={item.key}
                 value={item.key}
@@ -112,12 +135,13 @@ type GallerySearchProps = {
 };
 
 function GallerySearch({ search, onSearchChange }: GallerySearchProps) {
+  const { t } = useTranslation("evals");
   return (
     <SearchInput
       value={search}
       onChange={onSearchChange}
       onSubmit={onSearchChange}
-      placeholder="Search templates"
+      placeholder={t("searchTemplates", { defaultValue: "Search templates" })}
     />
   );
 }

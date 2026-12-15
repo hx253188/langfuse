@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 
 export type EvaluatorDeleteSelection =
@@ -15,6 +16,7 @@ export function EvaluatorBulkDeleteDialogController({
     ) => void;
   }) => ReactNode;
 }) {
+  const { t } = useTranslation("evals");
   return (
     <ConfirmationDialogController<{
       selection: EvaluatorDeleteSelection;
@@ -23,13 +25,22 @@ export function EvaluatorBulkDeleteDialogController({
       title={({ selection }) =>
         (
           {
-            allMatching: "Delete all matching evaluators?",
-            selected: "Delete selected evaluators?",
+            allMatching: t("deleteAllMatchingEvaluators", {
+              defaultValue: "Delete all matching evaluators?",
+            }),
+            selected: t("deleteSelectedEvaluators", {
+              defaultValue: "Delete selected evaluators?",
+            }),
           } satisfies Record<EvaluatorDeleteSelection["scope"], string>
         )[selection.scope]
       }
-      text="All versions and evaluation rule assignments will be deleted."
-      confirmLabel="Delete evaluators"
+      text={t("bulkDeleteDescription", {
+        defaultValue:
+          "All versions and evaluation rule assignments will be deleted.",
+      })}
+      confirmLabel={t("deleteEvaluators", {
+        defaultValue: "Delete evaluators",
+      })}
       variant="destructive"
       onConfirm={({ selection, onConfirm }) => onConfirm(selection)}
     >

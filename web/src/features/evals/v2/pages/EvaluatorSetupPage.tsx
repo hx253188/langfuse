@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -203,6 +204,7 @@ export function EvaluatorSetupPage(
         initialTargetObject?: EvaluatorTargetObject;
       },
 ) {
+  const { t } = useTranslation("evals");
   const { projectId } = props;
   const isMobile = useIsMobile();
   const { isLangfuseCloud } = useLangfuseCloudRegion();
@@ -995,9 +997,16 @@ export function EvaluatorSetupPage(
         {({ openDialog: openVersionConflictDialog }) => (
           <Page
             headerProps={{
-              title: initialEvaluator ? "Configure evaluator" : "New evaluator",
+              title: initialEvaluator
+                ? t("configureEvaluator", {
+                    defaultValue: "Configure evaluator",
+                  })
+                : t("newEvaluator", { defaultValue: "New evaluator" }),
               breadcrumb: [
-                { name: "Evaluators", href: `/project/${projectId}/evals` },
+                {
+                  name: t("evaluators", { defaultValue: "Evaluators" }),
+                  href: `/project/${projectId}/evals`,
+                },
               ],
               actionButtonsRight: initialEvaluator ? (
                 <div className="flex gap-2">
@@ -1021,7 +1030,9 @@ export function EvaluatorSetupPage(
                   <Button
                     type="button"
                     variant="outline"
-                    title="View version history"
+                    title={t("viewVersionHistory", {
+                      defaultValue: "View version history",
+                    })}
                     onClick={() => {
                       capture("evaluators:version_history_interaction", {
                         action: "open",
@@ -1034,12 +1045,21 @@ export function EvaluatorSetupPage(
                       color="default"
                       __rawClassName="mr-2"
                     />
-                    Version history
+                    {t("versionHistory", {
+                      defaultValue: "Version history",
+                    })}
                   </Button>
                   <ConfirmationDialogController
-                    title="Delete evaluator?"
-                    text="This deletes the evaluator and its complete version history. This action cannot be undone."
-                    confirmLabel="Delete evaluator"
+                    title={t("deleteEvaluatorTitle", {
+                      defaultValue: "Delete evaluator?",
+                    })}
+                    text={t("deleteEvaluatorText", {
+                      defaultValue:
+                        "This deletes the evaluator and its complete version history. This action cannot be undone.",
+                    })}
+                    confirmLabel={t("deleteEvaluator", {
+                      defaultValue: "Delete evaluator",
+                    })}
                     variant="destructive"
                     loading={deleteEvaluator.isPending}
                     onConfirm={async () => {
@@ -1053,7 +1073,9 @@ export function EvaluatorSetupPage(
                       <Button
                         type="button"
                         variant="outline"
-                        title="Delete evaluator"
+                        title={t("deleteEvaluator", {
+                          defaultValue: "Delete evaluator",
+                        })}
                         onClick={openDialog}
                       >
                         <Trash2 size="base" color="destructive" />

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FlaskConical, PanelRightClose } from "@langfuse/icons";
 
 import { Button } from "@/src/components/ui/button";
@@ -7,12 +8,13 @@ export function EvaluatorSetupLoadingState({
 }: {
   mode: "create" | "edit";
 }) {
+  const { t } = useTranslation("evals");
   const isCreating = mode === "create";
 
   return (
     <div className="@container flex min-h-0 flex-1 flex-col" aria-busy="true">
       <span className="sr-only" role="status">
-        Loading evaluator
+        {t("loadingEvaluator", { defaultValue: "Loading evaluator" })}
       </span>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto @3xl:grid @3xl:grid-cols-[minmax(0,3fr)_minmax(360px,2fr)] @3xl:overflow-hidden">
         <div className="shrink-0 pt-4 pr-5 pb-6 pl-4 @3xl:min-h-0 @3xl:overflow-hidden">
@@ -21,7 +23,9 @@ export function EvaluatorSetupLoadingState({
               1
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-base font-bold">Method</h2>
+              <h2 className="text-base font-bold">
+                {t("method", { defaultValue: "Method" })}
+              </h2>
               <div className="bg-skeleton mt-6 h-64 w-full rounded-md" />
             </div>
           </div>
@@ -45,31 +49,49 @@ export function EvaluatorSetupLoadingState({
           <div className="flex h-12 shrink-0 items-center justify-between border-b px-6">
             <div className="flex items-center gap-2">
               <FlaskConical size="base" />
-              <h2 className="font-bold">Test with sample observations</h2>
+              <h2 className="font-bold">
+                {t("testWithSampleObservations", {
+                  defaultValue: "Test with sample observations",
+                })}
+              </h2>
             </div>
             <Button
               type="button"
               variant="ghost"
               size="icon"
               disabled
-              aria-label="Collapse test panel"
+              aria-label={t("collapseTestPanel", {
+                defaultValue: "Collapse test panel",
+              })}
             >
               <PanelRightClose size="base" color="default" />
             </Button>
           </div>
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden p-6">
             <section>
-              <h3 className="text-sm font-bold">Filter observations</h3>
+              <h3 className="text-sm font-bold">
+                {t("filterObservations", {
+                  defaultValue: "Filter observations",
+                })}
+              </h3>
               <div className="bg-skeleton mt-2 h-3 w-3/4 rounded-md" />
               <div className="bg-skeleton mt-4 h-9 w-full rounded-md" />
             </section>
             <section className="min-h-0">
-              <h3 className="text-sm font-bold">Matching observations</h3>
+              <h3 className="text-sm font-bold">
+                {t("matchingObservations", {
+                  defaultValue: "Matching observations",
+                })}
+              </h3>
               <div className="bg-skeleton mt-2 h-3 w-2/3 rounded-md" />
               <div className="bg-skeleton mt-4 h-40 w-full rounded-md" />
             </section>
             <section>
-              <h3 className="text-sm font-bold">Test the evaluator</h3>
+              <h3 className="text-sm font-bold">
+                {t("testTheEvaluator", {
+                  defaultValue: "Test the evaluator",
+                })}
+              </h3>
               <div className="bg-skeleton mt-4 h-28 w-full rounded-md" />
             </section>
           </div>
@@ -78,10 +100,12 @@ export function EvaluatorSetupLoadingState({
 
       <div className="flex shrink-0 items-center justify-end gap-2 border-t px-4 py-2.5">
         <Button type="button" variant="outline" disabled>
-          Close
+          {t("close", { defaultValue: "Close" })}
         </Button>
         <Button type="button" disabled>
-          {isCreating ? "Create evaluator" : "Save changes"}
+          {isCreating
+            ? t("createEvaluator", { defaultValue: "Create evaluator" })
+            : t("saveChanges", { defaultValue: "Save changes" })}
         </Button>
       </div>
     </div>

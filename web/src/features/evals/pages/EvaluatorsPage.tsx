@@ -18,6 +18,7 @@ import { V4MigrationUpdateRequiredBadge } from "@/src/features/v4-migration/V4Mi
 
 export default function EvaluatorsPage() {
   const { t } = useTranslation("nav");
+  const { t: tEvals } = useTranslation("evals");
   const router = useRouter();
   const projectId = router.query.projectId as string;
 
@@ -63,8 +64,10 @@ export default function EvaluatorsPage() {
         headerProps={{
           title: t("nav:Evaluators", { defaultValue: "Evaluators" }),
           help: {
-            description:
-              "Configure a langfuse managed or custom evaluator to evaluate incoming traces.",
+            description: tEvals("configureEvaluatorHelp", {
+              defaultValue:
+                "Configure a langfuse managed or custom evaluator to evaluate incoming traces.",
+            }),
             href: "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
           },
         }}
@@ -73,7 +76,9 @@ export default function EvaluatorsPage() {
         <EvaluatorsOnboarding
           projectId={projectId}
           createEvaluatorAction={{
-            label: "Create Evaluator",
+            label: tEvals("createEvaluator", {
+              defaultValue: "Create Evaluator",
+            }),
             href: `/project/${projectId}/evals/legacy/new`,
           }}
         />
@@ -87,8 +92,10 @@ export default function EvaluatorsPage() {
         title: t("nav:Evaluators", { defaultValue: "Evaluators" }),
         titleBadges: <V4MigrationUpdateRequiredBadge />,
         help: {
-          description:
-            "Configure a langfuse managed or custom evaluator to evaluate incoming traces.",
+          description: tEvals("configureEvaluatorHelp", {
+            defaultValue:
+              "Configure a langfuse managed or custom evaluator to evaluate incoming traces.",
+          }),
           href: "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
         },
         tabsProps: {
@@ -113,7 +120,7 @@ export default function EvaluatorsPage() {
                   : undefined
               }
             >
-              Set up evaluator
+              {tEvals("setUpEvaluator", { defaultValue: "Set up evaluator" })}
             </ActionButton>
           </>
         ),

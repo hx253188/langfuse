@@ -1,5 +1,6 @@
 import { ArrowRight } from "@langfuse/icons";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -19,6 +20,7 @@ export function DefaultModelChangeConfirmationDialog({
   loading: boolean;
   onConfirm: (model: ProjectDefaultModelConfig) => Promise<void>;
 }) {
+  const { t } = useTranslation("evals");
   return (
     <DialogController<ProjectDefaultModelConfig>
       onBeforeClose={() => !loading}
@@ -26,10 +28,14 @@ export function DefaultModelChangeConfirmationDialog({
         <Dialog
           closeOnInteractionOutside
           size="sm"
-          title="Set project default model"
+          title={t("setProjectDefaultModel", {
+            defaultValue: "Set project default model",
+          })}
           actions={[
             {
-              label: currentModel ? "Update default" : "Set default",
+              label: currentModel
+                ? t("updateDefault", { defaultValue: "Update default" })
+                : t("setDefault", { defaultValue: "Set default" }),
               loading,
               onClick: async () => {
                 try {
@@ -44,9 +50,10 @@ export function DefaultModelChangeConfirmationDialog({
         >
           <Dialog.Body>
             <p className="text-muted-foreground">
-              Evaluators that follow the project default will use the new model
-              on their next run. Evaluators with their own model are untouched.
-              New evaluators start on the default.
+              {t("defaultModelChangeDescription", {
+                defaultValue:
+                  "Evaluators that follow the project default will use the new model on their next run. Evaluators with their own model are untouched. New evaluators start on the default.",
+              })}
             </p>
             <div className="bg-muted flex items-center gap-2 rounded-md border px-3 py-2 font-mono text-sm">
               {currentModel ? (

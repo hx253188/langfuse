@@ -17,7 +17,7 @@ import { isMonitorAutomationFormComplete } from "../helpers/isMonitorAutomationF
 import { serverErrorField } from "../helpers/serverErrorField";
 import {
   defaultMonitorAutomationFormValues,
-  monitorAutomationFormSchema,
+  getMonitorAutomationFormSchema,
   type MonitorAutomationFormValues,
 } from "../helpers/monitorAutomationFormSchema";
 
@@ -60,7 +60,15 @@ export function NewMonitorAutomationDialog({
   const { t } = useTranslation("monitors");
   const formId = useId();
   const form = useForm<MonitorAutomationFormValues>({
-    resolver: zodResolver(monitorAutomationFormSchema),
+    resolver: zodResolver(
+      getMonitorAutomationFormSchema(
+        t as unknown as (
+          key: string,
+          defaultValue: string,
+          options?: Record<string, unknown>,
+        ) => string,
+      ),
+    ),
     defaultValues:
       defaultValues ??
       defaultMonitorAutomationFormValues(actionTypes[0] ?? defaultActionType),

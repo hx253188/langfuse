@@ -177,5 +177,16 @@
   "deleteAlertQuestion": "删除告警？",
   "deleteAlertPermission": "你没有删除此告警的权限。",
   "deleteAlertPrompt": "此操作无法撤销。它将停止所有评估并删除该告警的历史记录。",
-  "alertDeletedDescription": "该告警已成功删除"
+  "alertDeletedDescription": "该告警已成功删除",
+  "automationErrors": {
+    "nameTooLong": "名称不能超过 100 个字符。",
+    "invalidHttpsUrl": "请输入有效的 HTTPS URL。",
+    "headerNameRequired": "请求头名称必填。",
+    "headerLangfuseReserved": "此请求头由 Langfuse 自动添加。",
+    "headerNamesUnique": "请求头名称必须唯一。",
+    "headerValueRequired": "请求头值必填。",
+    "invalidDispatchUrl": "请输入有效的仓库分发 URL。",
+    "eventTypeTooLong": "事件类型不能超过 100 个字符。",
+    "invalidRoutingKey": "请输入有效的 PagerDuty Routing Key。"
+  }
 }

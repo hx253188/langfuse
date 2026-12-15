@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   Copy,
   ListTree,
@@ -26,6 +27,7 @@ export function EvaluatorActionsCell({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const capture = usePostHogClientCapture();
 
   const handlePrimaryAction = () => {
@@ -42,7 +44,7 @@ export function EvaluatorActionsCell({
         className="text-foreground hover:text-foreground h-auto px-0 py-0"
         onClick={handlePrimaryAction}
       >
-        View scores
+        {t("viewScores", { defaultValue: "View scores" })}
         <SquarePercent size="base" __rawClassName="ml-1" />
       </Button>
       <DropdownMenu
@@ -53,7 +55,9 @@ export function EvaluatorActionsCell({
                 {
                   type: "item" as const,
                   id: "view-executions",
-                  title: "View executions",
+                  title: t("viewExecutions", {
+                    defaultValue: "View executions",
+                  }),
                   icon: ListTree,
                   onClick: onViewExecutions,
                 },
@@ -62,21 +66,21 @@ export function EvaluatorActionsCell({
           {
             type: "item",
             id: "edit",
-            title: "Edit",
+            title: t("edit", { defaultValue: "Edit" }),
             icon: Pencil,
             onClick: onEdit,
           },
           {
             type: "item",
             id: "clone",
-            title: "Clone",
+            title: t("clone", { defaultValue: "Clone" }),
             icon: Copy,
             onClick: onClone,
           },
           {
             type: "item",
             id: "delete",
-            title: "Delete",
+            title: t("delete", { defaultValue: "Delete" }),
             icon: Trash2,
             onClick: onDelete,
           },
@@ -87,11 +91,15 @@ export function EvaluatorActionsCell({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Evaluator actions"
+            aria-label={t("evaluatorActions", {
+              defaultValue: "Evaluator actions",
+            })}
             className="shrink-0"
             {...getTriggerProps()}
           >
-            <span className="sr-only">Open menu</span>
+            <span className="sr-only">
+              {t("openMenu", { defaultValue: "Open menu" })}
+            </span>
             <MoreVertical size="sm" color="default" />
           </Button>
         )}

@@ -52,6 +52,7 @@ import { ExperimentDetailsStep } from "./steps/ExperimentDetailsStep";
 import { ReviewStep } from "./steps/ReviewStep";
 import type { ExperimentEvaluatorAssignmentsHandle } from "@/src/features/experiments/components/ExperimentEvaluatorAssignments/types/experimentEvaluatorAssignmentsHandle";
 import { canNavigateToExperimentStep } from "@/src/features/experiments/fns/canNavigateToExperimentStep";
+import { useTranslation } from "react-i18next";
 
 // Import step prop types
 import {
@@ -110,6 +111,7 @@ export const MultiStepExperimentForm = ({
   enableLegacyNameValidation?: boolean;
   useV2Evaluators?: boolean;
 }) => {
+  const { t } = useTranslation("experiments");
   const capture = usePostHogClientCapture();
   const [activeStep, setActiveStep] = useState("prompt");
   const evaluatorAssignmentsRef =
@@ -133,11 +135,23 @@ export const MultiStepExperimentForm = ({
   );
 
   const steps = [
-    { id: "prompt", label: "Prompt & Model" },
-    { id: "dataset", label: "Dataset" },
-    { id: "evaluators", label: "Evaluators" },
-    { id: "details", label: "Experiment run details" },
-    { id: "review", label: "Review" },
+    {
+      id: "prompt",
+      label: t("form.stepPromptModel", { defaultValue: "Prompt & Model" }),
+    },
+    {
+      id: "dataset",
+      label: t("form.stepDataset", { defaultValue: "Dataset" }),
+    },
+    {
+      id: "evaluators",
+      label: t("form.stepEvaluators", { defaultValue: "Evaluators" }),
+    },
+    {
+      id: "details",
+      label: t("form.stepDetails", { defaultValue: "Experiment run details" }),
+    },
+    { id: "review", label: t("form.stepReview", { defaultValue: "Review" }) },
   ];
 
   const hasEvalReadAccess = useHasProjectAccess({
@@ -262,8 +276,11 @@ export const MultiStepExperimentForm = ({
     onSuccess: handleExperimentSuccess ?? (() => {}),
     onError: (error) => {
       showErrorToast(
-        error.message || "Failed to trigger dataset run",
-        "Please try again.",
+        error.message ||
+          t("form.triggerFailed", {
+            defaultValue: "Failed to trigger dataset run",
+          }),
+        t("form.tryAgain", { defaultValue: "Please try again." }),
         classifyTrpcToastError(error, "experiment.create"),
       );
     },
@@ -322,7 +339,10 @@ export const MultiStepExperimentForm = ({
     ) {
       showErrorToast(
         PROMPT_TOOL_STRUCTURED_OUTPUT_CONFLICT_MESSAGE,
-        "Disable structured output or choose a prompt without tools.",
+        t("form.structuredOutputConflict", {
+          defaultValue:
+            "Disable structured output or choose a prompt without tools.",
+        }),
         {
           operation: "experiment.create",
           errorOrigin: "frontend",
@@ -473,7 +493,10 @@ export const MultiStepExperimentForm = ({
     ) {
       return (
         <CircleX
-          aria-label={`${stepLabel} has errors`}
+          aria-label={t("form.stepHasErrors", {
+            defaultValue: "{{step}} has errors",
+            step: stepLabel,
+          })}
           size="base"
           __rawClassName="mr-1.5 text-red-500"
         />
@@ -493,9 +516,17 @@ export const MultiStepExperimentForm = ({
       return undefined;
     }
     if (invalidRequiredStepLabels.length === 1) {
-      return `Complete the ${invalidRequiredStepLabels[0]} step before running the experiment.`;
+      return t("form.completeStep", {
+        defaultValue:
+          "Complete the {{step}} step before running the experiment.",
+        step: invalidRequiredStepLabels[0],
+      });
     }
-    return `Complete the following steps before running the experiment: ${invalidRequiredStepLabels.join(", ")}.`;
+    return t("form.completeSteps", {
+      defaultValue:
+        "Complete the following steps before running the experiment: {{steps}}.",
+      steps: invalidRequiredStepLabels.join(", "),
+    });
   })();
 
   if (
@@ -588,18 +619,22 @@ export const MultiStepExperimentForm = ({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Run Experiment</DialogTitle>
+        <DialogTitle>
+          {t("create.title", { defaultValue: "Run Experiment" })}
+        </DialogTitle>
         <DialogDescription>
-          Run an experiment to evaluate prompts and model configurations against
-          a dataset. See{" "}
+          {t("form.description", {
+            defaultValue:
+              "Run an experiment to evaluate prompts and model configurations against a dataset. See",
+          })}{" "}
           <Link
             href="https://langfuse.com/docs/evaluation/dataset-runs/native-run"
             target="_blank"
             className="underline"
           >
-            documentation
+            {t("form.documentation", { defaultValue: "documentation" })}
           </Link>{" "}
-          to learn more.
+          {t("form.descriptionSuffix", { defaultValue: "to learn more." })}
         </DialogDescription>
       </DialogHeader>
       {enableLegacyNameValidation && (
@@ -715,7 +750,7 @@ export const MultiStepExperimentForm = ({
                   color="default"
                   __rawClassName="mr-2"
                 />
-                Previous
+                {t("form.previous", { defaultValue: "Previous" })}
               </Button>
 
               <div className="flex gap-2">
@@ -735,7 +770,7 @@ export const MultiStepExperimentForm = ({
                         v2EvaluatorSelection.isUpdating)
                     }
                   >
-                    Next
+                    {t("form.next", { defaultValue: "Next" })}
                     <ChevronRight size="base" __rawClassName="ml-2" />
                   </Button>
                 ) : (
@@ -744,7 +779,7 @@ export const MultiStepExperimentForm = ({
                     disabled={!isStepValid("review")}
                     loading={form.formState.isSubmitting}
                   >
-                    Run Experiment
+                    {t("create.title", { defaultValue: "Run Experiment" })}
                   </Button>
                 )}
               </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { CircleDot, ListTree } from "@langfuse/icons";
 
 import { EvaluatorGalleryMethodBadge } from "@/src/features/evals/v2/components/EvaluatorGalleryMethodBadge/EvaluatorGalleryMethodBadge";
@@ -19,13 +20,20 @@ export function EvaluatorRecommendedCard({
   onSelect,
   showTarget = false,
 }: EvaluatorRecommendedCardProps) {
+  const { t } = useTranslation("evals");
   const { description, type } = getGalleryTemplatePresentation(template);
   const isTraceTarget = template.target === "trace";
   const TargetIcon = isTraceTarget ? ListTree : CircleDot;
-  const targetLabel = isTraceTarget ? "Trace" : "Observation";
+  const targetLabel = isTraceTarget
+    ? t("targetTrace", { defaultValue: "Trace" })
+    : t("targetObservation", { defaultValue: "Observation" });
   const targetTooltip = isTraceTarget
-    ? "Evaluates all messages in a trace"
-    : "Evaluates a single observation";
+    ? t("targetTraceTooltip", {
+        defaultValue: "Evaluates all messages in a trace",
+      })
+    : t("targetObservationTooltip", {
+        defaultValue: "Evaluates a single observation",
+      });
   const handleSelect = () => onSelect(template);
 
   return (
