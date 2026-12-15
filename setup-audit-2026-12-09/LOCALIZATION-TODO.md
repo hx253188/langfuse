@@ -5,10 +5,11 @@
 
 ## 当前状态快照
 
-- **分支**: `feat/i18n-zh-ui`（26+ 笔提交，已全部提交，未推送）
-- **词表**: 14 个命名空间，约 2,400 中文键（en 母本 + zh 手工）
-- **质量门**: typecheck 0 / lint 0 / 全量 client 回归 5941 全绿（截至批次十一）
+- **分支**: `feat/i18n-zh-ui`（35+ 笔提交，已全部提交，未推送）
+- **词表**: 14 个命名空间，约 2,700 中文键（en 母本 + zh 手工；ai-gateway 825 / settings 376 / evals 352 / experiments 188 / table / traces 等）
+- **质量门**: typecheck 0 / lint 0 / 全量 client 回归 5937 通过（4 失败为已知 flaky posthog，复跑全绿；截至批次十二）
 - **git 身份**: 仓库级 mlxyypt-test / mlxyypt-test@users.noreply.github.com（已配置）
+- **批次十二已完成**：除 `components/` 共享件残留 ~460 串与 Billing 的 PlanPicker/SpendAlerts 外全部收尾；未做浏览器中文主路径人工走查（改动均为既有 i18n 模式下的文案接入，由 20+ 故事测试与 clienttests 覆盖，建议下次起 dev:web 后抽查 AI Gateway / Settings 主路径）
 
 ## 立即要做（接力第一件事）
 
@@ -26,8 +27,8 @@
 - [x] CreateLLMApiKeyForm + OrganizationUsageBreakdown 图表区（batch 12f：schema 工厂化 + 全表单 + unitType 图表系列标签）
 - [x] API 文档引用长文案（batch 12g：SetupInstructions 子树全译；**GatewayInvitationEmail/GatewaySpendLimitEmail 不译**——服务端邮件模板在 packages/shared 无 i18n 基建；**build*Instructions 步骤数据不译**——docs 镜像 + Copy for agent 用途，UI 包装文案已全译）
 - [x] "New data in ~15 min" 横幅 + Update 徽章——核实已全部翻译（nav ns badge.*，batch 8 已完成，无需改动）
-- [ ] evals 深层（EvaluatorSetupPage 表单字段 / VariableMapping 深层 / TestPanel 深层 / VersionHistory）——batch 12h 进行中（fork）
-- [ ] experiments 深层（steps 表单字段 / 图表条 / 对比视图 / ExperimentItemsTable facet 确认）——batch 12h 进行中（fork）
+- [x] evals 深层（batch 12h：VariableMappingCard 757 行全译 20 串 + TestSection；EvaluatorSetupPage/TestPanel/VersionHistory 主体经核实此前批次已接，无硬编码残留）
+- [x] experiments 深层（batch 12h：对比/基线下拉 + ExperimentItemsTable；steps/图表经核实已接；facet 消费点确认走 table ns `facet.*` zh 专属词表机制，无需新键）
 - [x] Settings LLM Connections tab 内容深层（batch 12e：表格列/删除确认/创建更新对话框/项目级连接列表全译，settings ns）
 - [x] Billing 深层（batch 12f：CouponRedemptionForm/BillingDiscountCodeButton/BillingUsageChart/Chb 两个 Banner/ScheduleNotification；PlanPicker/SpendAlerts 未动）
 - [x] VerifiedDomainsSettingsTable/AddDomainDialog（batch 12f；VerifyDomainDialogController 尚有 ~1 处残留）
