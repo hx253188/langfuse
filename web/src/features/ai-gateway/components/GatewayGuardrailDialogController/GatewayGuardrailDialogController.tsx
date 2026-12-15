@@ -390,7 +390,9 @@ function GuardrailDialogContent({
       <Dialog
         title={
           selectedTemplate
-            ? selectedTemplate.name
+            ? t(`guardrailTemplate.${selectedTemplate.id}.name`, {
+                defaultValue: selectedTemplate.name,
+              })
             : t("addAGuardrail", { defaultValue: "Add a guardrail" })
         }
         size={dialogSize}

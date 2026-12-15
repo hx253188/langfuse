@@ -112,26 +112,40 @@ import {
 import type { GatewayGuardrailScope } from "@langfuse/shared/src/db";
 import { cn } from "@/src/utils/tailwind";
 
-function toActionOption(value: GatewayGuardrailUiAction) {
-  const label = GATEWAY_GUARDRAIL_ACTION_LABELS[value];
+function toActionOption(
+  value: GatewayGuardrailUiAction,
+  t: TFunction<"ai-gateway">,
+) {
+  const label = t(`actionLabel.${value}`, {
+    defaultValue: GATEWAY_GUARDRAIL_ACTION_LABELS[value],
+  });
   return {
     value,
     label,
     explanation: {
       title: label,
-      description: GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[value],
+      description: t(`actionDescription.${value}`, {
+        defaultValue: GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[value],
+      }),
     },
   };
 }
 
-function toScopeSelectOption(value: GatewayGuardrailScope) {
-  const label = GATEWAY_GUARDRAIL_SCOPE_LABELS[value];
+function toScopeSelectOption(
+  value: GatewayGuardrailScope,
+  t: TFunction<"ai-gateway">,
+) {
+  const label = t(`scopeLabel.${value}`, {
+    defaultValue: GATEWAY_GUARDRAIL_SCOPE_LABELS[value],
+  });
   return {
     value,
     label,
     explanation: {
       title: label,
-      description: GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[value],
+      description: t(`scopeDescription.${value}`, {
+        defaultValue: GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[value],
+      }),
     },
   };
 }
@@ -155,10 +169,6 @@ const LAKERA_REGION_OPTIONS: {
     label: "Singapore (ap-southeast-1.api.lakera.ai)",
   },
 ];
-
-const SCOPE_OPTIONS_ALL = GATEWAY_GUARDRAIL_SCOPES.map(toScopeSelectOption);
-const SCOPE_OPTIONS_BLOCK =
-  GATEWAY_GUARDRAIL_ACTION_SCOPES.BLOCK.map(toScopeSelectOption);
 
 const PRESET_VALUE_PREFIX = "preset:";
 const CUSTOM_PREFIX_VALUE_PREFIX = "prefix:";
@@ -542,7 +552,37 @@ export function GatewayGuardrailFormDialog({
       (template) => template.id === templateKind,
     ) ?? null;
   const externalTemplate = activeTemplate?.external ?? null;
-  const templateNotice = activeTemplate?.notice ?? null;
+  const scopeOptionsAll = useMemo(
+    () =>
+      GATEWAY_GUARDRAIL_SCOPES.map((scope) => toScopeSelectOption(scope, t)),
+    [t],
+  );
+  const scopeOptionsBlock = useMemo(
+    () =>
+      GATEWAY_GUARDRAIL_ACTION_SCOPES.BLOCK.map((scope) =>
+        toScopeSelectOption(scope, t),
+      ),
+    [t],
+  );
+  const actionOptions = useMemo(
+    () => capabilities.actions.map((action) => toActionOption(action, t)),
+    [capabilities.actions, t],
+  );
+  const externalDescription = externalTemplate
+    ? t(`guardrailTemplate.${templateKind}.externalDescription`, {
+        defaultValue: externalTemplate.description,
+      })
+    : null;
+  const externalDocsLabel = externalTemplate
+    ? t(`guardrailTemplate.${templateKind}.docsLabel`, {
+        defaultValue: externalTemplate.docsLabel,
+      })
+    : null;
+  const templateNotice = activeTemplate?.notice
+    ? t(`guardrailTemplate.${templateKind}.notice`, {
+        defaultValue: activeTemplate.notice,
+      })
+    : null;
   const isExternal = externalTemplate !== null;
   const isTesting = externalTest?.isPending ?? false;
   const isBusy = isSubmitting || isTesting;
@@ -830,10 +870,10 @@ export function GatewayGuardrailFormDialog({
         <div className="flex min-w-0 flex-1 flex-col p-5 md:overflow-y-auto">
           {externalTemplate ? (
             <p className="text-muted-foreground mb-4 text-xs leading-relaxed">
-              {externalTemplate.description}{" "}
+              {externalDescription}{" "}
               <GuardrailDocsLink
                 href={externalTemplate.docsHref}
-                label={externalTemplate.docsLabel}
+                label={externalDocsLabel ?? externalTemplate.docsLabel}
               />
             </p>
           ) : null}
@@ -907,7 +947,10 @@ export function GatewayGuardrailFormDialog({
               <CustomTooltip
                 content={
                   <span>
-                    {GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[selectedAction]}
+                    {t(`actionDescription.${selectedAction}`, {
+                      defaultValue:
+                        GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[selectedAction],
+                    })}
                   </span>
                 }
               >
@@ -954,7 +997,7 @@ export function GatewayGuardrailFormDialog({
                           }
                         }}
                         onBlur={onBlur}
-                        options={capabilities.actions.map(toActionOption)}
+                        options={actionOptions}
                       />
                     )}
                   </FormField>
@@ -964,7 +1007,10 @@ export function GatewayGuardrailFormDialog({
               <CustomTooltip
                 content={
                   <span>
-                    {GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[selectedScope]}
+                    {t(`scopeDescription.${selectedScope}`, {
+                      defaultValue:
+                        GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[selectedScope],
+                    })}
                   </span>
                 }
               >
@@ -996,8 +1042,8 @@ export function GatewayGuardrailFormDialog({
                         onBlur={onBlur}
                         options={
                           supportsEntireInputScope(selectedAction)
-                            ? SCOPE_OPTIONS_ALL
-                            : SCOPE_OPTIONS_BLOCK
+                            ? scopeOptionsAll
+                            : scopeOptionsBlock
                         }
                       />
                     )}
@@ -1749,7 +1795,9 @@ function PresetMultiSelectField({
     () => [
       ...selectedPresets.map((preset) => ({
         value: `${PRESET_VALUE_PREFIX}${preset}`,
-        label: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        label: t(`presetLabel.${preset}`, {
+          defaultValue: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        }),
       })),
       ...(allowCustomPrefixes
         ? secretPrefixes.map((prefix) => ({
@@ -1770,12 +1818,16 @@ function PresetMultiSelectField({
     const presetOptions: MultiSelectTagOption<string>[] = availablePresets
       .filter((preset) => {
         if (!needle) return true;
-        const label = GATEWAY_GUARDRAIL_PRESET_LABELS[preset].toLowerCase();
+        const label = t(`presetLabel.${preset}`, {
+          defaultValue: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        }).toLowerCase();
         return label.includes(needle) || preset.toLowerCase().includes(needle);
       })
       .map((preset) => ({
         value: `${PRESET_VALUE_PREFIX}${preset}`,
-        label: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        label: t(`presetLabel.${preset}`, {
+          defaultValue: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        }),
       }));
 
     const customPrefixOptions: MultiSelectTagOption<string>[] =
@@ -2032,7 +2084,9 @@ function ContainsWordListField({
         onChange={handleChange}
         onBlur={onBlur}
         spellCheck={false}
-        placeholder={"confidential\ninternal only\ndo not share"}
+        placeholder={t("containsPlaceholder", {
+          defaultValue: "confidential\ninternal only\ndo not share",
+        })}
         aria-invalid={Boolean(errorMessage)}
         className={cn(
           "ph-no-capture bg-background border-input placeholder:text-muted-foreground focus-visible:border-foreground/40 focus-visible:ring-foreground/10 min-h-24 w-full resize-y rounded-md border p-3 font-mono text-sm outline-hidden focus-visible:ring-3",

@@ -10,6 +10,7 @@ import {
   AgentVariantTabs,
   type AgentVariant,
 } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/components/AgentVariantTabs";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 type AgentId = AgentSetupInstructions["id"];
 type VariantTabId = "claude" | "copilot";
@@ -66,6 +67,7 @@ export function SetupInstructionsTabs({
   instructions,
   defaultExpanded,
 }: SetupInstructionsTabsProps) {
+  const { t } = useGatewayTranslation();
   const [activeTab, setActiveTab] = useState<string>(DEFAULT_TAB);
   const [activeVariants, setActiveVariants] = useState<
     Record<VariantTabId, AgentId>
@@ -81,16 +83,25 @@ export function SetupInstructionsTabs({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-1">
-        <h3 className="font-bold">Usage instructions</h3>
+        <h3 className="font-bold">
+          {t("usageInstructions", { defaultValue: "Usage instructions" })}
+        </h3>
         <p className="text-muted-foreground">
-          Call the gateway from your code or connect an AI tool to it. Each tab
-          has the steps for one tool.{" "}
+          {t("usageInstructionsDescription", {
+            defaultValue:
+              "Call the gateway from your code or connect an AI tool to it. Each tab has the steps for one tool.",
+          })}{" "}
           {activeEntry ? (
             <InlineButton
               text={
                 activeEntry.id === "api"
-                  ? "How to call the gateway API"
-                  : `How to connect ${activeEntry.label}`
+                  ? t("howToCallGatewayApi", {
+                      defaultValue: "How to call the gateway API",
+                    })
+                  : t("howToConnectAgent", {
+                      defaultValue: "How to connect {{agent}}",
+                      agent: activeEntry.label,
+                    })
               }
               href={activeEntry.docsUrl}
             />
@@ -102,7 +113,9 @@ export function SetupInstructionsTabs({
           <Tabs.List
             variant="underline"
             overflow="menu"
-            aria-label="Setup instructions"
+            aria-label={t("ariaSetupInstructions", {
+              defaultValue: "Setup instructions",
+            })}
           >
             {TABS.map((tab) => (
               <Tabs.Trigger

@@ -70,6 +70,10 @@
   "apiKeyTooltipAfterDocs": ".",
   "apiKeyTooltipUse": "Use",
   "appliesTo": "Applies to",
+  "ariaSetupInstructions": [
+    "Setup instructions",
+    "设置说明"
+  ],
   "atLeastOneQuestionRequired": "At least one question is required",
   "authentication": "Authentication",
   "autoDetected": "Auto-detected",
@@ -187,9 +191,17 @@
   "connections": "Connections",
   "connectionsAndModels": "Connections & Models",
   "contactSupport": "Contact support",
+  "containsPlaceholder": [
+    "confidential\ninternal only\ndo not share",
+    "机密信息\n仅限内部使用\n请勿外传"
+  ],
   "copied": "Copied",
   "continueAction": "Continue",
   "copiedLabel": "Copied {{slug}}",
+  "copyForAgent": [
+    "Copy for agent",
+    "复制给 agent"
+  ],
   "copyKeyNow": "Copy the key now. It is shown only once.",
   "copyLabel": "Copy {{slug}}",
   "copyModelId": "Copy model ID",
@@ -328,6 +340,57 @@
   "guardrailNameRequired": "Enter a name for this guardrail",
   "guardrailTargetsMax": "Select at most {{max}} targets",
   "guardrailTargetsRequired": "Select who this guardrail applies to",
+  "guardrailTemplate": {
+    "pii": {
+      "name": "PII",
+      "description": "Detects emails, SSNs, cards, tax IDs, phones and IBANs."
+    },
+    "secrets": {
+      "name": "Secrets and API keys",
+      "description": "Detects API keys, access tokens, database URLs, JWTs and private keys."
+    },
+    "prompt_injection": {
+      "name": "Prompt injection (heuristic)",
+      "description": "Heuristic patterns for override, extraction and jailbreak attempts.",
+      "notice": "Heuristic pattern matching catches common prompt injection phrases, not novel attacks, and can match security-related text. Start with Log mode before blocking."
+    },
+    "contains": {
+      "name": "Keyword list",
+      "description": "Detects words and phrases you define, like codenames."
+    },
+    "custom_regex": {
+      "name": "Custom regex",
+      "description": "Match your own regular expression."
+    },
+    "bedrock": {
+      "name": "Amazon Bedrock",
+      "description": "Evaluates prompts using your Amazon Bedrock guardrail.",
+      "externalDescription": "Runs each request's latest turn through your existing Amazon Bedrock guardrail.",
+      "docsLabel": "AWS documentation",
+      "hint": "Content, topics & PII"
+    },
+    "openai_moderation": {
+      "name": "OpenAI Moderation",
+      "description": "Flags harassment, hate, self-harm, sexual, violent and illicit content.",
+      "externalDescription": "Checks each request's latest turn with the free OpenAI Moderation API. It scans text only and cannot redact.",
+      "docsLabel": "OpenAI documentation",
+      "hint": "Harmful content"
+    },
+    "lakera": {
+      "name": "Lakera Guard",
+      "description": "Detects prompt attacks, harmful content, PII and malicious links.",
+      "externalDescription": "Screens each request's latest turn with your Lakera Guard project policy and blocks or logs flagged content.",
+      "docsLabel": "Lakera documentation",
+      "hint": "Prompt attacks"
+    },
+    "decision_model": {
+      "name": "Decision model",
+      "description": "Evaluates prompts with a yes/no question using a decision model on your gateway.",
+      "externalDescription": "Asks a decision model on one of your existing gateway connections a yes/no question and triggers when the probability meets your threshold.",
+      "docsLabel": "Guardrails documentation",
+      "hint": "Yes/no question & threshold"
+    }
+  },
   "guardrailTemplateCategories": "Guardrail template categories",
   "guardrailTemplateOption": {
     "bedrock": {
@@ -376,12 +439,24 @@
   "guardrailsNotRecordingManager": "Flagged request counts come from the traces the gateway writes to its ingestion project. Turn on usage or full ingestion on the Overview page to see counts here.",
   "guardrailsNotRecordingMember": "Ask your organization admin to turn on usage or full ingestion for the AI Gateway to see flagged request counts here.",
   "hasBudget": "Has a budget",
+  "hideKey": [
+    "Hide key",
+    "隐藏密钥"
+  ],
   "hipaaRegion": "HIPAA region",
   "hipaaRegionDescription": "Requests are forwarded to the provider you configure, using your provider connection and on your instruction. Make sure you have a BAA with that provider before sending PHI.",
   "howAnalyticsWork": "How gateway analytics work",
   "howGatewayKeysWork": "How gateway keys work",
   "howIngestionModesWork": "How ingestion modes work",
   "howProviderConnectionsWork": "How provider connections work",
+  "howToCallGatewayApi": [
+    "How to call the gateway API",
+    "如何调用网关 API"
+  ],
+  "howToConnectAgent": [
+    "How to connect {{agent}}",
+    "如何连接 {{agent}}"
+  ],
   "howToSetUpGateway": "How to set up the gateway",
   "ingestionChangeLater": "You can change this later.",
   "ingestionSummaryFULL": "Recording full requests and responses",
@@ -551,6 +626,48 @@
   "perMemberSuffix": "/ member",
   "policy": "Policy",
   "policyLimitReached": "Organizations can have up to {{max}} model access policies.",
+  "presetLabel": {
+    "us_ssn": "US SSN",
+    "us_itin": "US ITIN",
+    "uk_nino": "UK NINO",
+    "eu_vat_id": "EU VAT ID",
+    "german_steuer_id": "German Steuer-ID",
+    "phone_number": "Phone number",
+    "credit_card": "Credit card",
+    "email": "Email",
+    "iban": "IBAN",
+    "ip_address": "IP address",
+    "aws_access_key_id": "AWS access key ID",
+    "langfuse_api_key": "Langfuse API key",
+    "openai_api_key": "OpenAI API key",
+    "anthropic_api_key": "Anthropic API key",
+    "openrouter_api_key": "OpenRouter API key",
+    "huggingface_token": "Hugging Face token",
+    "github_token": "GitHub token",
+    "gitlab_token": "GitLab token",
+    "npm_token": "npm token",
+    "pypi_token": "PyPI token",
+    "stripe_api_key": "Stripe API key",
+    "stripe_test_key": "Stripe test key",
+    "slack_token": "Slack token",
+    "slack_app_token": "Slack app token",
+    "slack_webhook_url": "Slack webhook URL",
+    "sendgrid_api_key": "SendGrid API key",
+    "google_api_key": "Google API key",
+    "google_oauth_client_secret": "Google OAuth client secret",
+    "databricks_token": "Databricks token",
+    "atlassian_api_token": "Atlassian API token",
+    "linear_api_key": "Linear API key",
+    "shopify_token": "Shopify token",
+    "digitalocean_token": "DigitalOcean token",
+    "database_connection_string": "Database connection string",
+    "private_key": "Private key",
+    "jwt": "JWT",
+    "prompt_injection_instruction_override": "Instruction override",
+    "prompt_injection_prompt_extraction": "System prompt extraction",
+    "prompt_injection_jailbreak": "Jailbreak and safety bypass",
+    "hidden_unicode": "Hidden Unicode characters"
+  },
   "presetRequired": "Select at least one pattern to detect",
   "previewStoppedEarly": "Preview stopped early (partial results)",
   "price": "Price",
@@ -617,6 +734,10 @@
   "removeUserBudgetConfirmation": "These users' keys are no longer capped by a custom user budget.",
   "renamingChangesModelSlugs": "Renaming changes model slugs",
   "renamingChangesModelSlugsDescription": "Requests using model slugs with the old connection name will stop resolving.",
+  "replaceKeyHint": [
+    "Replace {{placeholder}} with your gateway key.",
+    "将 {{placeholder}} 替换为您的网关密钥。"
+  ],
   "replaceWarningAll": "All selected {{subject}}s already have a budget. Saving replaces them with this one.",
   "replaceWarningSelected": "Selected {{subject}}s that already have a budget get this one instead.",
   "replaceWarningSome": "{{existingCount}} of the selected {{subject}}s already have a budget. Saving replaces them with this one.",
@@ -743,6 +864,22 @@
   "setupGuide": "Setup guide",
   "setupHeroDescription": "Route Claude Code, Codex, OpenCode, and your own apps through Langfuse. Each call becomes a full trace, along with who made it and what it cost.",
   "setupHeroTitle": "Set up Langfuse AI Gateway",
+  "setupInstructionsLoadErrorBody": [
+    "Your key works. Follow the docs to connect your tools.",
+    "密钥已生效。请按文档连接您的工具。"
+  ],
+  "setupInstructionsLoadErrorTitle": [
+    "Setup instructions could not be loaded",
+    "设置说明无法加载"
+  ],
+  "showAllSteps": [
+    "Show all steps",
+    "显示全部步骤"
+  ],
+  "showKey": [
+    "Show key",
+    "显示密钥"
+  ],
   "skipForNow": "Skip for now",
   "shareFeedbackWithSupport": "Share feedback with support",
   "showTraces": "Show traces",
@@ -779,6 +916,10 @@
   "unpricedUsageDetail": "{{summary}} used models without a price ({{models}}), so the cost widgets count them as $0.",
   "untitledQuestion": "Untitled question",
   "usageInstructions": "Usage instructions",
+  "usageInstructionsDescription": [
+    "Call the gateway from your code or connect an AI tool to it. Each tab has the steps for one tool.",
+    "从您的代码调用网关，或将 AI 工具连接到网关。每个标签页包含一个工具的步骤。"
+  ],
   "useDefaultBudget": "Use default budget",
   "useDefaultBudgets": "Use default budgets",
   "user": "User",

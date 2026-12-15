@@ -70,6 +70,10 @@
   "apiKeyTooltipAfterDocs": "。",
   "apiKeyTooltipUse": "使用",
   "appliesTo": "适用于",
+  "ariaSetupInstructions": [
+    "Setup instructions",
+    "设置说明"
+  ],
   "atLeastOneQuestionRequired": "至少需要一个问题",
   "authentication": "身份验证",
   "autoDetected": "自动检测",
@@ -187,9 +191,17 @@
   "connections": "连接",
   "connectionsAndModels": "连接与模型",
   "contactSupport": "联系支持",
+  "containsPlaceholder": [
+    "confidential\ninternal only\ndo not share",
+    "机密信息\n仅限内部使用\n请勿外传"
+  ],
   "copied": "已复制",
   "continueAction": "继续",
   "copiedLabel": "已复制 {{slug}}",
+  "copyForAgent": [
+    "Copy for agent",
+    "复制给 agent"
+  ],
   "copyKeyNow": "请立即复制密钥。它只会显示一次。",
   "copyLabel": "复制 {{slug}}",
   "copyModelId": "复制模型 ID",
@@ -328,6 +340,57 @@
   "guardrailNameRequired": "请输入护栏名称",
   "guardrailTargetsMax": "最多选择 {{max}} 个对象",
   "guardrailTargetsRequired": "请选择护栏适用对象",
+  "guardrailTemplate": {
+    "pii": {
+      "name": "PII",
+      "description": "检测电子邮箱、SSN、卡号、税号、电话号码与 IBAN。"
+    },
+    "secrets": {
+      "name": "密钥与 API 密钥",
+      "description": "检测 API 密钥、访问令牌、数据库 URL、JWT 与私钥。"
+    },
+    "prompt_injection": {
+      "name": "提示注入（启发式）",
+      "description": "针对指令覆盖、提示词提取与越狱尝试的启发式模式。",
+      "notice": "启发式模式匹配可捕获常见的提示注入语句，但无法识别新型攻击，且可能误报与安全相关的文本。建议先使用记录模式，再考虑拦截。"
+    },
+    "contains": {
+      "name": "关键词列表",
+      "description": "检测您定义的词语和短语，例如项目代号。"
+    },
+    "custom_regex": {
+      "name": "自定义正则",
+      "description": "匹配您自己的正则表达式。"
+    },
+    "bedrock": {
+      "name": "Amazon Bedrock",
+      "description": "使用您的 Amazon Bedrock 护栏评估提示。",
+      "externalDescription": "将每个请求的最后一轮交给您现有的 Amazon Bedrock 护栏评估。",
+      "docsLabel": "AWS 文档",
+      "hint": "内容、主题与 PII"
+    },
+    "openai_moderation": {
+      "name": "OpenAI Moderation",
+      "description": "标记骚扰、仇恨、自残、性、暴力与违规内容。",
+      "externalDescription": "使用免费的 OpenAI Moderation API 检查每个请求的最后一轮。仅扫描文本，无法脱敏。",
+      "docsLabel": "OpenAI 文档",
+      "hint": "有害内容"
+    },
+    "lakera": {
+      "name": "Lakera Guard",
+      "description": "检测提示攻击、有害内容、PII 与恶意链接。",
+      "externalDescription": "使用您的 Lakera Guard 项目策略筛查每个请求的最后一轮，并拦截或记录命中内容。",
+      "docsLabel": "Lakera 文档",
+      "hint": "提示攻击"
+    },
+    "decision_model": {
+      "name": "决策模型",
+      "description": "使用网关上的决策模型以是非题评估提示。",
+      "externalDescription": "向您现有网关连接上的决策模型提出是非题，当概率达到阈值时触发。",
+      "docsLabel": "护栏文档",
+      "hint": "是非题与阈值"
+    }
+  },
   "guardrailTemplateCategories": "护栏模板类别",
   "guardrailTemplateOption": {
     "bedrock": {
@@ -376,12 +439,24 @@
   "guardrailsNotRecordingManager": "被标记请求计数来自网关写入其摄入项目的 Trace。请在概览页启用用量或完整摄入，以在此查看计数。",
   "guardrailsNotRecordingMember": "请让组织管理员为 AI 网关启用用量或完整摄入，以在此查看被标记请求计数。",
   "hasBudget": "已有预算",
+  "hideKey": [
+    "Hide key",
+    "隐藏密钥"
+  ],
   "hipaaRegion": "HIPAA 区域",
   "hipaaRegionDescription": "请求将使用您配置的提供商连接并按照您的指示转发给您配置的提供商。在发送 PHI 之前，请确保您与该提供商签有 BAA。",
   "howAnalyticsWork": "网关分析如何工作",
   "howGatewayKeysWork": "网关密钥如何工作",
   "howIngestionModesWork": "摄入模式如何工作",
   "howProviderConnectionsWork": "提供商连接如何工作",
+  "howToCallGatewayApi": [
+    "How to call the gateway API",
+    "如何调用网关 API"
+  ],
+  "howToConnectAgent": [
+    "How to connect {{agent}}",
+    "如何连接 {{agent}}"
+  ],
   "howToSetUpGateway": "如何配置网关",
   "ingestionChangeLater": "您可以稍后更改。",
   "ingestionSummaryFULL": "记录完整请求与响应",
@@ -551,6 +626,48 @@
   "perMemberSuffix": "/ 成员",
   "policy": "策略",
   "policyLimitReached": "组织最多可以拥有 {{max}} 个模型访问策略。",
+  "presetLabel": {
+    "us_ssn": "美国 SSN",
+    "us_itin": "美国 ITIN",
+    "uk_nino": "英国 NINO",
+    "eu_vat_id": "欧盟增值税号",
+    "german_steuer_id": "德国税号（Steuer-ID）",
+    "phone_number": "电话号码",
+    "credit_card": "信用卡",
+    "email": "电子邮箱",
+    "iban": "IBAN",
+    "ip_address": "IP 地址",
+    "aws_access_key_id": "AWS 访问密钥 ID",
+    "langfuse_api_key": "Langfuse API 密钥",
+    "openai_api_key": "OpenAI API 密钥",
+    "anthropic_api_key": "Anthropic API 密钥",
+    "openrouter_api_key": "OpenRouter API 密钥",
+    "huggingface_token": "Hugging Face 令牌",
+    "github_token": "GitHub 令牌",
+    "gitlab_token": "GitLab 令牌",
+    "npm_token": "npm 令牌",
+    "pypi_token": "PyPI 令牌",
+    "stripe_api_key": "Stripe API 密钥",
+    "stripe_test_key": "Stripe 测试密钥",
+    "slack_token": "Slack 令牌",
+    "slack_app_token": "Slack 应用令牌",
+    "slack_webhook_url": "Slack webhook URL",
+    "sendgrid_api_key": "SendGrid API 密钥",
+    "google_api_key": "Google API 密钥",
+    "google_oauth_client_secret": "Google OAuth 客户端密钥",
+    "databricks_token": "Databricks 令牌",
+    "atlassian_api_token": "Atlassian API 令牌",
+    "linear_api_key": "Linear API 密钥",
+    "shopify_token": "Shopify 令牌",
+    "digitalocean_token": "DigitalOcean 令牌",
+    "database_connection_string": "数据库连接串",
+    "private_key": "私钥",
+    "jwt": "JWT",
+    "prompt_injection_instruction_override": "指令覆盖",
+    "prompt_injection_prompt_extraction": "系统提示词提取",
+    "prompt_injection_jailbreak": "越狱与安全绕过",
+    "hidden_unicode": "隐藏的 Unicode 字符"
+  },
   "presetRequired": "请至少选择一种检测模式",
   "previewStoppedEarly": "预览提前停止（部分结果）",
   "price": "价格",
@@ -617,6 +734,10 @@
   "removeUserBudgetConfirmation": "这些用户的密钥将不再受自定义用户预算限制。",
   "renamingChangesModelSlugs": "重命名会更改模型 slug",
   "renamingChangesModelSlugsDescription": "使用旧连接名称的模型 slug 的请求将停止解析。",
+  "replaceKeyHint": [
+    "Replace {{placeholder}} with your gateway key.",
+    "将 {{placeholder}} 替换为您的网关密钥。"
+  ],
   "replaceWarningAll": "所有选中的{{subject}}都已有预算。保存将用此预算替换它们。",
   "replaceWarningSelected": "选中的已有预算的{{subject}}将改为此预算。",
   "replaceWarningSome": "选中的{{subject}}中有 {{existingCount}} 个已有预算。保存将用此预算替换它们。",
@@ -743,6 +864,22 @@
   "setupGuide": "配置指南",
   "setupHeroDescription": "通过 Langfuse 路由 Claude Code、Codex、OpenCode 和您自己的应用。每次调用都会成为完整 Trace，并记录发起者和成本。",
   "setupHeroTitle": "配置 Langfuse AI 网关",
+  "setupInstructionsLoadErrorBody": [
+    "Your key works. Follow the docs to connect your tools.",
+    "密钥已生效。请按文档连接您的工具。"
+  ],
+  "setupInstructionsLoadErrorTitle": [
+    "Setup instructions could not be loaded",
+    "设置说明无法加载"
+  ],
+  "showAllSteps": [
+    "Show all steps",
+    "显示全部步骤"
+  ],
+  "showKey": [
+    "Show key",
+    "显示密钥"
+  ],
   "skipForNow": "暂时跳过",
   "shareFeedbackWithSupport": "向支持团队反馈",
   "showTraces": "查看 Trace",
@@ -779,6 +916,10 @@
   "unpricedUsageDetail": "{{summary}} 使用了没有价格的模型（{{models}}），因此成本组件将其计为 $0。",
   "untitledQuestion": "未命名问题",
   "usageInstructions": "使用说明",
+  "usageInstructionsDescription": [
+    "Call the gateway from your code or connect an AI tool to it. Each tab has the steps for one tool.",
+    "从您的代码调用网关，或将 AI 工具连接到网关。每个标签页包含一个工具的步骤。"
+  ],
   "useDefaultBudget": "使用默认预算",
   "useDefaultBudgets": "使用默认预算",
   "user": "用户",

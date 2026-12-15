@@ -6,6 +6,7 @@ import { SyntaxHighlight } from "@/src/components/design-system/SyntaxHighlight/
 import { GatewaySecretKeyContext } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/contexts/gatewaySecretKeyContext";
 import { maskSecretKey } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/fns/maskSecretKey";
 import { GATEWAY_KEY_PLACEHOLDER } from "@/src/features/ai-gateway/constants/agentSetupInstructions";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 type StepCodeSectionProps = {
   code: string;
@@ -19,6 +20,7 @@ export function StepCodeSection({
   language,
   onAfterCopy,
 }: StepCodeSectionProps) {
+  const { t } = useGatewayTranslation();
   const secretKey = use(GatewaySecretKeyContext);
   const [isRevealed, setIsRevealed] = useState(false);
 
@@ -57,7 +59,9 @@ export function StepCodeSection({
         {
           id: "reveal-key",
           icon: isRevealed ? EyeOff : Eye,
-          label: isRevealed ? "Hide key" : "Show key",
+          label: isRevealed
+            ? t("hideKey", { defaultValue: "Hide key" })
+            : t("showKey", { defaultValue: "Show key" }),
           onClick: toggleReveal,
         },
       ]}

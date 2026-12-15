@@ -190,15 +190,23 @@ function TemplateCardContent({
       <div className="flex flex-1 flex-col gap-1 px-3 pt-3 pb-3.5">
         <span
           className="text-foreground text-sm font-bold"
-          title={template.name}
+          title={t(`guardrailTemplate.${template.id}.name`, {
+            defaultValue: template.name,
+          })}
         >
-          {template.name}
+          {t(`guardrailTemplate.${template.id}.name`, {
+            defaultValue: template.name,
+          })}
         </span>
         <p
           className="text-muted-foreground text-xs leading-relaxed"
-          title={template.description}
+          title={t(`guardrailTemplate.${template.id}.description`, {
+            defaultValue: template.description,
+          })}
         >
-          {template.description}
+          {t(`guardrailTemplate.${template.id}.description`, {
+            defaultValue: template.description,
+          })}
         </p>
       </div>
     </div>

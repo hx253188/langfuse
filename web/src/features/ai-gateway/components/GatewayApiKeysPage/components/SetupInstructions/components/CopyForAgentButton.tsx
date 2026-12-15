@@ -4,6 +4,7 @@ import { Button } from "@/src/components/design-system/Button/Button";
 import { formatAgentSetupMarkdown } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/formatAgentSetupMarkdown";
 import type { AgentSetupInstructions } from "@/src/features/ai-gateway/types/agentSetupInstructions";
 import { useCopyToClipboard } from "@/src/hooks/useCopyToClipboard";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 type CopyForAgentButtonProps = {
   instructions: AgentSetupInstructions;
@@ -14,6 +15,7 @@ export function CopyForAgentButton({
   instructions,
   onAfterCopy,
 }: CopyForAgentButtonProps) {
+  const { t } = useGatewayTranslation();
   const { copy, isCopied } = useCopyToClipboard({ successDuration: 2_000 });
 
   const handleCopy = async () => {
@@ -30,7 +32,11 @@ export function CopyForAgentButton({
       variant="secondary"
       size="sm"
       icon={isCopied ? Check : Copy}
-      text={isCopied ? "Copied" : "Copy for agent"}
+      text={
+        isCopied
+          ? t("copied", { defaultValue: "Copied" })
+          : t("copyForAgent", { defaultValue: "Copy for agent" })
+      }
       onClick={handleCopy}
     />
   );

@@ -7,13 +7,12 @@ import {
 } from "@/src/components/design-system/Stepper/Stepper";
 import { GatewaySecretKeyContext } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/contexts/gatewaySecretKeyContext";
 import { GATEWAY_KEY_PLACEHOLDER } from "@/src/features/ai-gateway/constants/agentSetupInstructions";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type {
   AgentSetupInstructions,
   AgentSetupStep,
 } from "@/src/features/ai-gateway/types/agentSetupInstructions";
 import { StepCodeSection } from "./StepCodeSection";
-
-const REPLACE_KEY_HINT = `Replace ${GATEWAY_KEY_PLACEHOLDER} with your gateway key.`;
 
 type AgentSetupStepsProps = {
   instructions: AgentSetupInstructions;
@@ -24,6 +23,7 @@ export function AgentSetupSteps({
   instructions,
   onAfterStepCopy,
 }: AgentSetupStepsProps) {
+  const { t } = useGatewayTranslation();
   const secretKey = use(GatewaySecretKeyContext)?.value;
 
   return (
@@ -37,7 +37,7 @@ export function AgentSetupSteps({
             key={step.title}
             number={index + 1}
             title={step.title}
-            description={describeStep(step, secretKey)}
+            description={describeStep(step, secretKey, t)}
             variant="outline"
             size="sm"
             isCollapsible={false}
@@ -61,10 +61,15 @@ export function AgentSetupSteps({
 function describeStep(
   step: AgentSetupStep,
   secretKey: string | undefined,
+  t: ReturnType<typeof useGatewayTranslation>["t"],
 ): RichDescription {
   const needsKeyHint =
     !secretKey && step.code?.includes(GATEWAY_KEY_PLACEHOLDER) === true;
-  const text = [step.description, needsKeyHint ? REPLACE_KEY_HINT : undefined]
+  const replaceKeyHint = t("replaceKeyHint", {
+    defaultValue: "Replace {{placeholder}} with your gateway key.",
+    placeholder: GATEWAY_KEY_PLACEHOLDER,
+  });
+  const text = [step.description, needsKeyHint ? replaceKeyHint : undefined]
     .filter(Boolean)
     .join(" ");
   if (!step.link) return text;
