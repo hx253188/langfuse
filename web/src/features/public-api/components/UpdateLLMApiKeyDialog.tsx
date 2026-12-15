@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { type ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import {
   DialogContent,
@@ -29,6 +30,7 @@ export function UpdateLLMApiKeyDialog({
   >["children"];
 }) {
   const uiCustomization = useUiCustomization();
+  const { t } = useTranslation("settings");
 
   return (
     <DialogController<LlmApiKeyListItem>
@@ -37,7 +39,11 @@ export function UpdateLLMApiKeyDialog({
       renderDialog={({ state: apiKey, closeDialog }) => (
         <DialogContent className="max-h-[90%] min-w-[40vw] overflow-auto">
           <DialogHeader>
-            <DialogTitle>Update LLM Connection</DialogTitle>
+            <DialogTitle>
+              {t("updateLlmConnection", {
+                defaultValue: "Update LLM Connection",
+              })}
+            </DialogTitle>
           </DialogHeader>
           <CreateLLMApiKeyForm
             key={apiKey.id}

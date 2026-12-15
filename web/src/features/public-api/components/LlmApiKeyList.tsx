@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Building2, Plug } from "@langfuse/icons";
 
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
@@ -21,6 +22,7 @@ export function LlmApiKeyList(props: {
     projectId: props.projectId,
     scope: "llmApiKeys:read",
   });
+  const { t } = useTranslation("settings");
   const inherited = api.llmApiKey.inherited.useQuery(
     {
       projectId: props.projectId,
@@ -53,8 +55,11 @@ export function LlmApiKeyList(props: {
 
   if (!hasAccess) {
     return (
-      <Banner title="Access denied">
-        You do not have permission to view LLM API keys for this project.
+      <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+        {t("llmApiKeysNoPermissionView", {
+          defaultValue:
+            "You do not have permission to view LLM API keys for this project.",
+        })}
       </Banner>
     );
   }
@@ -71,16 +76,32 @@ export function LlmApiKeyList(props: {
           emptyState={
             <LlmConnectionEmptyState
               icon={Building2}
-              title="No organization connections"
-              description={`Organization connections are shared with every project in ${props.organizationName}.`}
+              title={t("orgLlmConnectionsEmptyTitle", {
+                defaultValue: "No organization connections",
+              })}
+              description={t("orgLlmConnectionsEmptyDescription", {
+                defaultValue:
+                  "Organization connections are shared with every project in {{organization}}.",
+                organization: props.organizationName,
+              })}
             />
           }
           toolbarContent={
             <div className="flex items-center gap-1">
-              <Header title="Organization connections" className="mb-0!" />
+              <Header
+                title={t("organizationConnectionsHeader", {
+                  defaultValue: "Organization connections",
+                })}
+                className="mb-0!"
+              />
               <InfoHint
-                label="About organization connections"
-                content="Organization connections are inherited by this project. Project connections with the same provider name take precedence."
+                label={t("orgLlmConnectionsInfoLabel", {
+                  defaultValue: "About organization connections",
+                })}
+                content={t("projectConnectionsInfoContent", {
+                  defaultValue:
+                    "Organization connections are inherited by this project. Project connections with the same provider name take precedence.",
+                })}
               />
             </div>
           }
@@ -93,12 +114,23 @@ export function LlmApiKeyList(props: {
           emptyState={
             <LlmConnectionEmptyState
               icon={Plug}
-              title="No project connections"
-              description={`Project connections are only available in ${props.projectName} and take precedence over organization connections with the same provider.`}
+              title={t("projectConnectionsEmptyTitle", {
+                defaultValue: "No project connections",
+              })}
+              description={t("projectConnectionsEmptyDescription", {
+                defaultValue:
+                  "Project connections are only available in {{project}} and take precedence over organization connections with the same provider.",
+                project: props.projectName,
+              })}
             />
           }
           toolbarContent={
-            <Header title="Project connections" className="mb-0!" />
+            <Header
+              title={t("projectConnectionsHeader", {
+                defaultValue: "Project connections",
+              })}
+              className="mb-0!"
+            />
           }
         />
       </section>

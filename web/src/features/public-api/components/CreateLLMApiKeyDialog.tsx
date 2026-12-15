@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-abstracted-overlay-trigger, @repo/no-null-render, @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { PlusIcon } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import {
   Dialog,
@@ -35,6 +36,7 @@ export function CreateLLMApiKeyDialog({
     scope: "llmApiKeys:create",
   });
   const uiCustomization = useUiCustomization();
+  const { t } = useTranslation("settings");
 
   if (!projectId || !hasAccess) return null;
 
@@ -53,13 +55,15 @@ export function CreateLLMApiKeyDialog({
               __rawClassName="mr-1.5 -ml-0.5"
               aria-hidden="true"
             />
-            Add LLM Connection
+            {t("addLlmConnection", { defaultValue: "Add LLM Connection" })}
           </Button>
         </DialogTrigger>
       )}
       <DialogContent className="max-h-[90%] min-w-[40vw] overflow-auto">
         <DialogHeader>
-          <DialogTitle>New LLM Connection</DialogTitle>
+          <DialogTitle>
+            {t("newLlmConnection", { defaultValue: "New LLM Connection" })}
+          </DialogTitle>
         </DialogHeader>
         {open && (
           <CreateLLMApiKeyForm

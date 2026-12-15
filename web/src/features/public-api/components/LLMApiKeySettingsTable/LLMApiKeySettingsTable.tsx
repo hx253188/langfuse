@@ -1,5 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 import { useCallback, useMemo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Pencil, PlusIcon, Route, Trash } from "@langfuse/icons";
 import { SiAnthropic, SiOpenai } from "@langfuse/icons/si";
 import { LLMAdapter } from "@langfuse/shared";
@@ -47,21 +48,33 @@ export function LLMApiKeySettingsTable({
   const showExtraHeaderKeys =
     tableProps.data.status === "success" &&
     tableProps.data.data.some((apiKey) => apiKey.extraHeaderKeys.length > 0);
+  const { t } = useTranslation("settings");
 
   const columns = useMemo<LangfuseColumnDef<LLMApiKeySettingsTableRow>[]>(
     () => [
       {
         accessorKey: "provider",
-        header: "Provider",
+        header: t("connectionColumnProvider", { defaultValue: "Provider" }),
         enableResizing: false,
         cell: ({ row }) => (
           <div className="flex items-center gap-2">
             <span>{row.original.provider}</span>
             {row.original.overriddenByProject ? (
-              <Tooltip label="This project connection overrides the organization secret with the same name.">
+              <Tooltip
+                label={t("connectionOverrideTooltip", {
+                  defaultValue:
+                    "This project connection overrides the organization secret with the same name.",
+                })}
+              >
                 {({ getTriggerProps }) => (
                   <span {...getTriggerProps()}>
-                    <Badge text="Override" size="sm" color="filled" />
+                    <Badge
+                      text={t("connectionOverrideBadge", {
+                        defaultValue: "Override",
+                      })}
+                      size="sm"
+                      color="filled"
+                    />
                   </span>
                 )}
               </Tooltip>
@@ -71,33 +84,35 @@ export function LLMApiKeySettingsTable({
       },
       {
         accessorKey: "adapter",
-        header: "Adapter",
+        header: t("connectionColumnAdapter", { defaultValue: "Adapter" }),
         enableResizing: false,
         cell: ({ row }) => <AdapterName adapter={row.original.adapter} />,
       },
       createTextTableColumn<LLMApiKeySettingsTableRow>({
         accessorKey: "baseURL",
-        header: "Base URL",
-        nullValue: "default",
+        header: t("connectionColumnBaseUrl", { defaultValue: "Base URL" }),
+        nullValue: t("connectionBaseUrlDefault", { defaultValue: "default" }),
         enableResizing: false,
       }),
       createTextTableColumn<LLMApiKeySettingsTableRow>({
         accessorKey: "displaySecretKey",
-        header: "API Key",
+        header: t("connectionColumnApiKey", { defaultValue: "API Key" }),
         enableResizing: false,
       }),
       ...(showExtraHeaderKeys
         ? [
             createTextTableColumn<LLMApiKeySettingsTableRow, string[]>({
               accessorKey: "extraHeaderKeys",
-              header: "Extra headers",
+              header: t("connectionColumnExtraHeaders", {
+                defaultValue: "Extra headers",
+              }),
               mapValue: (value) => value?.join(", "),
               enableResizing: false,
             }),
           ]
         : []),
     ],
-    [showExtraHeaderKeys],
+    [showExtraHeaderKeys, t],
   );
 
   const actions = useCallback<
@@ -111,29 +126,37 @@ export function LLMApiKeySettingsTable({
         {
           id: "edit",
           type: "item",
-          title: "Edit connection",
+          title: t("editConnection", { defaultValue: "Edit connection" }),
           icon: Pencil,
           disabled: updateAction.hasAccess
             ? undefined
-            : { reason: "You do not have permission to edit this connection" },
+            : {
+                reason: t("noPermissionEditConnection", {
+                  defaultValue:
+                    "You do not have permission to edit this connection",
+                }),
+              },
           onClick: () => updateAction.onClick(apiKey),
         },
         {
           id: "delete",
           type: "item",
-          title: "Delete connection",
+          title: t("deleteConnection", { defaultValue: "Delete connection" }),
           icon: Trash,
           variant: "destructive",
           disabled: deleteAction.hasAccess
             ? undefined
             : {
-                reason: "You do not have permission to delete this connection",
+                reason: t("noPermissionDeleteConnection", {
+                  defaultValue:
+                    "You do not have permission to delete this connection",
+                }),
               },
           onClick: () => deleteAction.onClick(apiKey),
         },
       ];
     },
-    [deleteAction, updateAction],
+    [deleteAction, updateAction, t],
   );
 
   const toolbarActions: TableCardProps<LLMApiKeySettingsTableRow>["toolbarActions"] =
