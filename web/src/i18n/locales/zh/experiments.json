@@ -1,4 +1,16 @@
 {
+  "baseline": "基线",
+  "changedComparedToBaseline": "相对基线已变化",
+  "clearBaseline": "清除基线",
+  "evaluate": "评估",
+  "filterItemsByThisScore": "按此评分筛选条目",
+  "fixUnavailableFilterTargets": "先修正不可用的筛选目标，再评估条目。",
+  "loadingExperiments": "正在加载实验...",
+  "maxExperiments": "最多 {{count}} 个实验",
+  "noExperimentsFound": "未找到实验",
+  "noItemMatchesScoreComparisons": "本页没有条目满足所有评分对比条件。",
+  "otherDatasetBadge": "其他数据集",
+  "otherDatasetNotComparable": "这些运行基于其他数据集，评分条目不同，因此数值不可直接比较。",
   "page": {
     "runExperiment": "运行实验"
   },
@@ -28,6 +40,12 @@
     "latencyAvg": "延迟 (s)",
     "totalCost": "总成本 ($)"
   },
+  "retryFilterOptions": "重试加载筛选选项",
+  "runEvaluatorsOnSelectedItems": "对选中条目运行评估器",
+  "scoreOptionsStillLoading": "评分选项仍在加载中。加载完成后请重试。",
+  "searchExperiments": "搜索实验...",
+  "selectBaseline": "选择基线...",
+  "selectRowsToEvaluate": "当各实验筛选条件不同时，请单独勾选要评估的行。",
   "table": {
     "latencyTooltip": "每个实验条目根 span 的平均耗时。",
     "viewFailingItems": "查看 {{value}} 个失败条目",

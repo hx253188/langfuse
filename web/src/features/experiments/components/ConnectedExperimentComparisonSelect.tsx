@@ -1,4 +1,5 @@
 import { type ComponentProps, useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type MultiSelectTagOption } from "@/src/components/design-system/fields/ControlledMultiSelectTagInput/ControlledMultiSelectTagInput";
 import { ExperimentComparisonSelect } from "./ExperimentComparisonSelect";
 import { useExperimentSearch } from "@/src/features/experiments/hooks/useExperimentSearch";
@@ -48,6 +49,7 @@ export function ConnectedExperimentComparisonSelect({
   selectedExperimentCount,
   onSelectedIdsChange,
 }: ConnectedExperimentComparisonSelectProps) {
+  const { t } = useTranslation("experiments");
   const {
     searchResults,
     searchQuery,
@@ -213,9 +215,13 @@ export function ConnectedExperimentComparisonSelect({
       group.datasetKey === baselineDatasetKey
         ? undefined
         : {
-            text: "other dataset",
-            description:
-              "Runs on another dataset scored different items, so their values are not comparable.",
+            text: t("otherDatasetBadge", {
+              defaultValue: "other dataset",
+            }),
+            description: t("otherDatasetNotComparable", {
+              defaultValue:
+                "Runs on another dataset scored different items, so their values are not comparable.",
+            }),
           },
     expanded:
       isSearchActive ||

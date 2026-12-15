@@ -1,4 +1,16 @@
 {
+  "baseline": "Baseline",
+  "changedComparedToBaseline": "Changed compared to baseline",
+  "clearBaseline": "Clear baseline",
+  "evaluate": "Evaluate",
+  "filterItemsByThisScore": "Filter items by this score",
+  "fixUnavailableFilterTargets": "Fix unavailable filter targets before evaluating items.",
+  "loadingExperiments": "Loading experiments...",
+  "maxExperiments": "Max {{count}} experiments",
+  "noExperimentsFound": "No experiments found",
+  "noItemMatchesScoreComparisons": "No item on this page matches every score comparison.",
+  "otherDatasetBadge": "other dataset",
+  "otherDatasetNotComparable": "Runs on another dataset scored different items, so their values are not comparable.",
   "page": {
     "runExperiment": "Run experiment"
   },
@@ -28,6 +40,12 @@
     "latencyAvg": "Latency (s)",
     "totalCost": "Total Cost ($)"
   },
+  "retryFilterOptions": "Retry filter options",
+  "runEvaluatorsOnSelectedItems": "Run evaluators on selected items",
+  "scoreOptionsStillLoading": "Score options are still loading. Try again when they have loaded.",
+  "searchExperiments": "Search experiments...",
+  "selectBaseline": "Select baseline...",
+  "selectRowsToEvaluate": "Select individual rows to evaluate when experiments have different filters.",
   "table": {
     "latencyTooltip": "Average duration of the root span per experiment item.",
     "viewFailingItems": "View {{value}} failing items",

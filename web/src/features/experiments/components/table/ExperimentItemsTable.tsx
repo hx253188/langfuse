@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary, react/no-unstable-nested-components */
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { useExperimentResultsState } from "@/src/features/experiments/hooks/useExperimentResultsState";
 import { buildExperimentFilterContextId } from "@/src/features/experiments/lib/experiment-filter-context";
 import { DataTableToolbar } from "@/src/components/table/data-table-toolbar";
@@ -527,6 +528,7 @@ export default function ExperimentItemsTable({
   hideControls = false,
   toolbarSettings,
 }: ExperimentItemsTableProps) {
+  const { t } = useTranslation("experiments");
   const router = useRouter();
   const { setDetailPageList } = useDetailPageLists();
   const [selectedRows, setSelectedRows] = useState<RowSelectionState>({});
@@ -653,7 +655,10 @@ export default function ExperimentItemsTable({
     optionsError:
       filterOptionsError ??
       (isFilterOptionsLoading
-        ? "Score options are still loading. Try again when they have loaded."
+        ? t("scoreOptionsStillLoading", {
+            defaultValue:
+              "Score options are still loading. Try again when they have loaded.",
+          })
         : null),
   });
 
@@ -1047,7 +1052,9 @@ export default function ExperimentItemsTable({
                             // must not also reorder the table.
                             <button
                               type="button"
-                              aria-label="Filter items by this score"
+                              aria-label={t("filterItemsByThisScore", {
+                                defaultValue: "Filter items by this score",
+                              })}
                               className={cn(
                                 "hover:bg-muted mt-0.5 shrink-0 rounded-sm p-0.5",
                                 activeComparisonFilter
@@ -1133,7 +1140,9 @@ export default function ExperimentItemsTable({
                         {diff?.type === "CATEGORICAL" && (
                           <span
                             className="text-muted-foreground text-xs"
-                            aria-label="Changed compared to baseline"
+                            aria-label={t("changedComparedToBaseline", {
+                              defaultValue: "Changed compared to baseline",
+                            })}
                             title={diffTitle}
                           >
                             ↻
@@ -1174,6 +1183,7 @@ export default function ExperimentItemsTable({
       projectId,
       onExperimentCellClick,
       runNameOf,
+      t,
     ],
   );
 
@@ -1792,7 +1802,10 @@ export default function ExperimentItemsTable({
     if (rows.length > 0 || (items.rows ?? []).length === 0) return undefined;
     if (scoreComparisonPills.length !== 1)
       return scoreComparisonPills.length > 1
-        ? "No item on this page matches every score comparison."
+        ? t("noItemMatchesScoreComparisons", {
+            defaultValue:
+              "No item on this page matches every score comparison.",
+          })
         : undefined;
     const [pill] = scoreComparisonPills;
     return describeEmptyScoreComparison({
@@ -1800,7 +1813,7 @@ export default function ExperimentItemsTable({
       scoreName: pill.scoreName,
       comparisonName: pill.comparisonName,
     });
-  }, [rows.length, items.rows, scoreComparisonPills]);
+  }, [rows.length, items.rows, scoreComparisonPills, t]);
 
   const pagination = useMemo(
     () => ({
@@ -1911,12 +1924,20 @@ export default function ExperimentItemsTable({
         {
           id: ActionId.ObservationBatchEvaluation,
           type: BatchActionType.Create,
-          label: "Evaluate",
-          description: "Run evaluators on selected items",
+          label: t("evaluate", { defaultValue: "Evaluate" }),
+          description: t("runEvaluatorsOnSelectedItems", {
+            defaultValue: "Run evaluators on selected items",
+          }),
           disabled: isBatchEvaluationDisabled,
           disabledReason: groupedFilters.error
-            ? "Fix unavailable filter targets before evaluating items."
-            : "Select individual rows to evaluate when experiments have different filters.",
+            ? t("fixUnavailableFilterTargets", {
+                defaultValue:
+                  "Fix unavailable filter targets before evaluating items.",
+              })
+            : t("selectRowsToEvaluate", {
+                defaultValue:
+                  "Select individual rows to evaluate when experiments have different filters.",
+              }),
           icon: <LightbulbIcon size="base" __rawClassName="sm:mr-2" />,
           customDialog: true,
           accessCheck: {
@@ -2040,7 +2061,9 @@ export default function ExperimentItemsTable({
                 >
                   <span className="text-destructive">{filterOptionsError}</span>
                   <Button
-                    text="Retry filter options"
+                    text={t("retryFilterOptions", {
+                      defaultValue: "Retry filter options",
+                    })}
                     variant="secondary"
                     size="sm"
                     onClick={retryFilterOptions}
