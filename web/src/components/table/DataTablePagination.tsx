@@ -204,7 +204,7 @@ export function DataTablePagination<TData>({
           <div className="flex items-center justify-center gap-1 text-sm font-bold whitespace-nowrap">
             {table.getPageCount() !== -1 ? (
               <>
-                Page
+                {t("pagination.pageLabel", "Page")}
                 {canJumpPages && (
                   <Input
                     type="number"
@@ -266,7 +266,9 @@ export function DataTablePagination<TData>({
                 }}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">Go to first page</span>
+                <span className="sr-only">
+                  {t("pagination.goToFirstPage", "Go to first page")}
+                </span>
                 <ChevronsLeft size="base" color="default" />
               </Button>
             )}
@@ -281,7 +283,9 @@ export function DataTablePagination<TData>({
               }}
               disabled={!table.getCanPreviousPage()}
             >
-              <span className="sr-only">Go to previous page</span>
+              <span className="sr-only">
+                {t("pagination.goToPreviousPage", "Go to previous page")}
+              </span>
               <ChevronLeft size="base" color="default" />
             </Button>
             <Button
@@ -295,7 +299,9 @@ export function DataTablePagination<TData>({
               }}
               disabled={!table.getCanNextPage() || pageCount === -1}
             >
-              <span className="sr-only">Go to next page</span>
+              <span className="sr-only">
+                {t("pagination.goToNextPage", "Go to next page")}
+              </span>
               <ChevronRight size="base" color="default" />
             </Button>
             {canJumpPages && (
@@ -310,7 +316,9 @@ export function DataTablePagination<TData>({
                 }}
                 disabled={!table.getCanNextPage() || pageCount === -1}
               >
-                <span className="sr-only">Go to last page</span>
+                <span className="sr-only">
+                  {t("pagination.goToLastPage", "Go to last page")}
+                </span>
                 <ChevronsRight size="base" color="default" />
               </Button>
             )}

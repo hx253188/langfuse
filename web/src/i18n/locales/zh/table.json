@@ -14,8 +14,14 @@
     "rows": "行",
     "rowsPerPage": "每页行数",
     "page": "第 {{currentPage}} 页",
-    "pageOf": "/ {{pageCount}}",
+    "pageLabel": "第",
+    "pageOf": "页，共 {{pageCount}} 页",
     "pageOfUnknown": "/",
+    "goToFirstPage": "跳转到第一页",
+    "goToPreviousPage": "上一页",
+    "goToNextPage": "下一页",
+    "goToLastPage": "跳转到最后一页",
+    "pageNumber": "页码",
     "total": "合计 {{value}}"
   },
   "facet": {

@@ -5,28 +5,10 @@ import type {
   GatewaySubjectFilterDropdownProps,
   GatewaySubjectFilterOption,
 } from "@/src/features/ai-gateway/components/GatewaySubjectFilterDropdown/GatewaySubjectFilterDropdown";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { api } from "@/src/utils/api";
 
 const EMPTY_OPTIONS: GatewaySubjectFilterOption[] = [];
-
-const COPY_BY_KIND = {
-  groups: {
-    ariaLabel: "Filter by groups",
-    placeholder: "Groups",
-    searchPlaceholder: "Search groups…",
-    emptyMessage: "No matching groups.",
-    singular: "group",
-    plural: "groups",
-  },
-  users: {
-    ariaLabel: "Filter by users",
-    placeholder: "Users",
-    searchPlaceholder: "Search users…",
-    emptyMessage: "No matching users.",
-    singular: "user",
-    plural: "users",
-  },
-} as const;
 
 /** Server-backed searchable multi-select filter state for groups or users in AI Gateway tables. */
 export function useGatewayEntityFilter({
@@ -42,6 +24,7 @@ export function useGatewayEntityFilter({
   value: string[];
   onChange: (next: string[]) => void;
 }): GatewaySubjectFilterDropdownProps {
+  const { t } = useGatewayTranslation();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [cachedLabels, setCachedLabels] = useState<Record<string, string>>({});
@@ -59,7 +42,30 @@ export function useGatewayEntityFilter({
   );
 
   const options = optionsQuery.data ?? EMPTY_OPTIONS;
-  const copy = COPY_BY_KIND[kind];
+  const copy =
+    kind === "groups"
+      ? {
+          ariaLabel: t("filterByGroups", { defaultValue: "Filter by groups" }),
+          placeholder: t("groups", { defaultValue: "Groups" }),
+          searchPlaceholder: t("searchGroups", {
+            defaultValue: "Search groups",
+          }),
+          emptyMessage: t("noMatchingGroups", {
+            defaultValue: "No matching groups.",
+          }),
+          singular: t("groupSingular", { defaultValue: "group" }),
+          plural: t("groupPlural", { defaultValue: "groups" }),
+        }
+      : {
+          ariaLabel: t("filterByUsers", { defaultValue: "Filter by users" }),
+          placeholder: t("users", { defaultValue: "Users" }),
+          searchPlaceholder: t("searchUsers", { defaultValue: "Search users" }),
+          emptyMessage: t("noMatchingUsers", {
+            defaultValue: "No matching users.",
+          }),
+          singular: t("userSingular", { defaultValue: "user" }),
+          plural: t("userPlural", { defaultValue: "users" }),
+        };
   const selectedLabel = formatSelectedLabel({
     value,
     options,
@@ -91,7 +97,9 @@ export function useGatewayEntityFilter({
     ariaLabel: copy.ariaLabel,
     placeholder: copy.placeholder,
     searchPlaceholder: copy.searchPlaceholder,
-    emptyMessage: optionsQuery.isLoading ? "Loading…" : copy.emptyMessage,
+    emptyMessage: optionsQuery.isLoading
+      ? t("loadingEllipsis", { defaultValue: "Loading…" })
+      : copy.emptyMessage,
     value,
     selectedLabel,
     options,
