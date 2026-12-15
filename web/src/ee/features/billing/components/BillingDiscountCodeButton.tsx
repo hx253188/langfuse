@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-abstracted-overlay-trigger, @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import {
@@ -21,12 +22,13 @@ import { nanoid } from "nanoid";
 
 export const BillingDiscountCodeButton = ({
   orgId,
-  label = "Add promotion code",
+  label,
 }: {
   orgId: string;
   /** The trigger's text; the dialog is the same either way. */
   label?: string;
 }) => {
+  const { t } = useTranslation("settings");
   const [code, setCode] = useState("");
   const [open, setOpen] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -38,7 +40,9 @@ export const BillingDiscountCodeButton = ({
     onSuccess: async () => {
       showSuccessToast({
         operation: "billing_discount.apply",
-        title: "Promotion code applied",
+        title: t("promotionCodeAppliedTitle", {
+          defaultValue: "Promotion code applied",
+        }),
         description: "",
       });
       setProcessing(false);
@@ -55,7 +59,11 @@ export const BillingDiscountCodeButton = ({
       const analytics = classifyTrpcToastError(err, "billing_discount.apply");
       showToast({
         type: "ERROR",
-        title: err.message || "Failed to apply promotion code",
+        title:
+          err.message ||
+          t("promotionCodeFailedTitle", {
+            defaultValue: "Failed to apply promotion code",
+          }),
         analytics:
           analytics.trpcCode === "BAD_REQUEST"
             ? {
@@ -71,26 +79,40 @@ export const BillingDiscountCodeButton = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <InlineButton text={label} />
+        <InlineButton
+          text={
+            label ??
+            t("promotionCodeAddLabel", { defaultValue: "Add promotion code" })
+          }
+        />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-lg">Add promotion code</DialogTitle>
+          <DialogTitle className="text-lg">
+            {t("promotionCodeAddTitle", { defaultValue: "Add promotion code" })}
+          </DialogTitle>
         </DialogHeader>
         <DialogBody className="space-y-3 text-sm">
-          <p>Enter a valid promotion code to apply it to your subscription.</p>
+          <p>
+            {t("promotionCodeDescription", {
+              defaultValue:
+                "Enter a valid promotion code to apply it to your subscription.",
+            })}
+          </p>
           <Input
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="LANGFUSE-COUPON"
-            aria-label="Promotion code"
+            aria-label={t("promotionCodeAria", {
+              defaultValue: "Promotion code",
+            })}
             disabled={processing}
           />
         </DialogBody>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="secondary" disabled={processing}>
-              Cancel
+              {t("cancel", { defaultValue: "Cancel" })}
             </Button>
           </DialogClose>
           <Button
@@ -106,7 +128,9 @@ export const BillingDiscountCodeButton = ({
               mutation.mutate({ orgId, code: code.trim(), opId: id });
             }}
           >
-            {processing ? "Applying…" : "Apply"}
+            {processing
+              ? t("promotionCodeApplying", { defaultValue: "Applying…" })
+              : t("promotionCodeApply", { defaultValue: "Apply" })}
           </Button>
         </DialogFooter>
       </DialogContent>

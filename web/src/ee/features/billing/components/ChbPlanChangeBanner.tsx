@@ -1,6 +1,7 @@
 // Langfuse Cloud only
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { CHB_PLAN_CHANGE_QUERY_KEY } from "@/src/ee/features/billing/constants";
@@ -83,10 +84,18 @@ export const useChbPlanChange = (): ChbPlanChange | null => {
 };
 
 export const ChbPlanChangeBanner = ({ change }: { change: ChbPlanChange }) => {
+  const { t } = useTranslation("settings");
   if (change.state === "activated") {
     return (
-      <Banner variant="success" title="Plan changed" onDismiss={change.dismiss}>
-        {`Your ${change.planLabel} plan is active.`}
+      <Banner
+        variant="success"
+        title={t("chbPlanChangeSuccessTitle", { defaultValue: "Plan changed" })}
+        onDismiss={change.dismiss}
+      >
+        {t("chbPlanChangeSuccessBody", {
+          defaultValue: "Your {{plan}} plan is active.",
+          plan: change.planLabel,
+        })}
       </Banner>
     );
   }
@@ -95,26 +104,37 @@ export const ChbPlanChangeBanner = ({ change }: { change: ChbPlanChange }) => {
     return (
       <Banner
         variant="warning"
-        title="Plan change not confirmed yet"
+        title={t("chbPlanChangeUnconfirmedTitle", {
+          defaultValue: "Plan change not confirmed yet",
+        })}
         onDismiss={change.dismiss}
         actions={[
           {
-            text: "Check again",
+            text: t("billingCheckAgain", { defaultValue: "Check again" }),
             onClick: change.checkAgain,
             disabled: change.isChecking,
           },
         ]}
       >
-        Your new plan should be active within a few minutes. Check again
-        shortly, or contact support if it is still not active.
+        {t("chbPlanChangeUnconfirmedBody", {
+          defaultValue:
+            "Your new plan should be active within a few minutes. Check again shortly, or contact support if it is still not active.",
+        })}
       </Banner>
     );
   }
 
   return (
-    <Banner variant="info" title="Changing your plan">
-      Your new plan will be active within a minute. This page updates
-      automatically.
+    <Banner
+      variant="info"
+      title={t("chbPlanChangePendingTitle", {
+        defaultValue: "Changing your plan",
+      })}
+    >
+      {t("chbPlanChangePendingBody", {
+        defaultValue:
+          "Your new plan will be active within a minute. This page updates automatically.",
+      })}
     </Banner>
   );
 };

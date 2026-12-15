@@ -1,6 +1,8 @@
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { useFieldArray, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -135,16 +137,26 @@ const createFormSchema = (params: {
   mode: "create" | "update";
   existingAuthMethod?: BedrockAuthMethod;
   existingBaseURL?: string | null;
+  t: TFunction<"settings">;
 }) =>
   z
     .object({
       secretKey: z.string().optional(),
       provider: z
         .string()
-        .min(1, "Please add a provider name that identifies this connection.")
+        .min(
+          1,
+          params.t("llmConnectionProviderNameRequired", {
+            defaultValue:
+              "Please add a provider name that identifies this connection.",
+          }),
+        )
         .regex(
           /^[^:]+$/,
-          "Provider name cannot contain colons. Use a format like 'OpenRouter_Mistral' instead.",
+          params.t("llmConnectionProviderNameNoColons", {
+            defaultValue:
+              "Provider name cannot contain colons. Use a format like 'OpenRouter_Mistral' instead.",
+          }),
         ),
       adapter: z.enum(LLMAdapter),
       baseURL: z.string().superRefine((baseURL, ctx) => {
@@ -200,7 +212,9 @@ const createFormSchema = (params: {
       if (!hasRegion) {
         ctx.addIssue({
           code: "custom",
-          message: "AWS region is required.",
+          message: params.t("llmConnectionAwsRegionRequired", {
+            defaultValue: "AWS region is required.",
+          }),
           path: ["awsRegion"],
         });
       }
@@ -217,7 +231,9 @@ const createFormSchema = (params: {
         if (!hasAccessKeyId) {
           ctx.addIssue({
             code: "custom",
-            message: "AWS Access Key ID is required.",
+            message: params.t("llmConnectionAwsAccessKeyIdRequired", {
+              defaultValue: "AWS Access Key ID is required.",
+            }),
             path: ["awsAccessKeyId"],
           });
         }
@@ -225,7 +241,9 @@ const createFormSchema = (params: {
         if (!hasSecretAccessKey) {
           ctx.addIssue({
             code: "custom",
-            message: "AWS Secret Access Key is required.",
+            message: params.t("llmConnectionAwsSecretAccessKeyRequired", {
+              defaultValue: "AWS Secret Access Key is required.",
+            }),
             path: ["awsSecretAccessKey"],
           });
         }
@@ -237,7 +255,9 @@ const createFormSchema = (params: {
         if (!roleArn) {
           ctx.addIssue({
             code: "custom",
-            message: "Role ARN is required.",
+            message: params.t("llmConnectionRoleArnRequired", {
+              defaultValue: "Role ARN is required.",
+            }),
             path: ["bedrockRoleArn"],
           });
         } else if (!STORAGE_ROLE_ARN_REGEX.test(roleArn)) {
@@ -257,7 +277,9 @@ const createFormSchema = (params: {
       if (!hasBedrockApiKey) {
         ctx.addIssue({
           code: "custom",
-          message: "Bedrock API key is required.",
+          message: params.t("llmConnectionBedrockApiKeyRequired", {
+            defaultValue: "Bedrock API key is required.",
+          }),
           path: ["bedrockApiKey"],
         });
       }
@@ -270,7 +292,10 @@ const createFormSchema = (params: {
         return true;
       },
       {
-        message: "At least one custom model is required for this adapter.",
+        message: params.t("llmConnectionCustomModelsRequired", {
+          defaultValue:
+            "At least one custom model is required for this adapter.",
+        }),
         path: ["customModels"],
       },
     )
@@ -283,8 +308,10 @@ const createFormSchema = (params: {
         return data.withDefaultModels || data.customModels.length > 0;
       },
       {
-        message:
-          "At least one custom model name is required when default models are disabled.",
+        message: params.t("llmConnectionCustomModelsRequiredWhenDefaultsOff", {
+          defaultValue:
+            "At least one custom model name is required when default models are disabled.",
+        }),
         path: ["withDefaultModels"],
       },
     )
@@ -301,8 +328,14 @@ const createFormSchema = (params: {
       },
       {
         message: isLangfuseCloud
-          ? "GCP service account JSON key is required for Vertex AI"
-          : "GCP service account JSON key or Application Default Credentials is required.",
+          ? params.t("llmConnectionVertexKeyRequiredCloud", {
+              defaultValue:
+                "GCP service account JSON key is required for Vertex AI",
+            })
+          : params.t("llmConnectionVertexKeyRequiredSelfHosted", {
+              defaultValue:
+                "GCP service account JSON key or Application Default Credentials is required.",
+            }),
         path: ["secretKey"],
       },
     )
@@ -313,7 +346,9 @@ const createFormSchema = (params: {
         params.mode === "update" ||
         data.secretKey,
       {
-        message: "Secret key is required.",
+        message: params.t("llmConnectionSecretKeyRequired", {
+          defaultValue: "Secret key is required.",
+        }),
         path: ["secretKey"],
       },
     )
@@ -323,7 +358,9 @@ const createFormSchema = (params: {
         return data.baseURL && data.baseURL.trim() !== "";
       },
       {
-        message: "API Base URL is required for Azure connections.",
+        message: params.t("llmConnectionAzureBaseUrlRequired", {
+          defaultValue: "API Base URL is required for Azure connections.",
+        }),
         path: ["baseURL"],
       },
     )
@@ -333,7 +370,9 @@ const createFormSchema = (params: {
         data.typeSafeUpstream !== "custom" ||
         data.baseURL.trim() !== "",
       {
-        message: "A base URL is required for a custom upstream.",
+        message: params.t("llmConnectionCustomUpstreamBaseUrlRequired", {
+          defaultValue: "A base URL is required for a custom upstream.",
+        }),
         path: ["baseURL"],
       },
     );
@@ -373,6 +412,7 @@ export function CreateLLMApiKeyForm({
   existingKey,
   prefill,
 }: CreateLLMApiKeyFormProps) {
+  const { t } = useTranslation("settings");
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
   // When the "Other model" option is selected we hide the form fields and show
   // guidance instead. This is purely UI state and never reaches the form value.
@@ -464,6 +504,7 @@ export function CreateLLMApiKeyForm({
     mode,
     existingAuthMethod: existingKey?.authMethod,
     existingBaseURL: existingKey?.baseURL,
+    t,
   });
 
   const existingCustomModelConfig =
@@ -596,23 +637,31 @@ export function CreateLLMApiKeyForm({
       name="customModels"
       render={() => (
         <FormItem>
-          <FormLabel>Custom models</FormLabel>
+          <FormLabel>
+            {t("llmConnectionCustomModelsLabel", {
+              defaultValue: "Custom models",
+            })}
+          </FormLabel>
           <FormDescription>
-            Custom model names accepted by given endpoint.
+            {t("llmConnectionCustomModelsDescription", {
+              defaultValue: "Custom model names accepted by given endpoint.",
+            })}
           </FormDescription>
           {currentAdapter === LLMAdapter.Azure && (
             <FormDescription className="text-dark-yellow">
-              For Azure, the model name should be the same as the deployment
-              name in Azure. For evals, choose a model with function calling
-              capabilities.
+              {t("llmConnectionCustomModelsAzureHint", {
+                defaultValue:
+                  "For Azure, the model name should be the same as the deployment name in Azure. For evals, choose a model with function calling capabilities.",
+              })}
             </FormDescription>
           )}
 
           {currentAdapter === LLMAdapter.Bedrock && (
             <FormDescription className="text-dark-yellow">
-              {
-                "For Bedrock, the model name is the Bedrock Inference Profile ID, e.g. 'eu.anthropic.claude-sonnet-4-6'"
-              }
+              {t("llmConnectionCustomModelsBedrockHint", {
+                defaultValue:
+                  "For Bedrock, the model name is the Bedrock Inference Profile ID, e.g. 'eu.anthropic.claude-sonnet-4-6'",
+              })}
             </FormDescription>
           )}
 
@@ -620,7 +669,10 @@ export function CreateLLMApiKeyForm({
             <span key={customModel.id} className="flex flex-row space-x-2">
               <Input
                 {...form.register(`customModels.${index}.value`)}
-                placeholder={`Custom model name ${index + 1}`}
+                placeholder={t("llmConnectionCustomModelNamePlaceholder", {
+                  defaultValue: "Custom model name {{index}}",
+                  index: index + 1,
+                })}
               />
               {currentAdapter === LLMAdapter.Bedrock && (
                 <FormField
@@ -655,7 +707,9 @@ export function CreateLLMApiKeyForm({
               __rawClassName="mr-1.5 -ml-0.5"
               aria-hidden="true"
             />
-            Add custom model name
+            {t("llmConnectionAddCustomModel", {
+              defaultValue: "Add custom model name",
+            })}
           </Button>
         </FormItem>
       )}
@@ -668,18 +722,32 @@ export function CreateLLMApiKeyForm({
       name="extraHeaders"
       render={() => (
         <FormItem>
-          <FormLabel>Extra Headers</FormLabel>
+          <FormLabel>
+            {t("llmConnectionExtraHeadersLabel", {
+              defaultValue: "Extra Headers",
+            })}
+          </FormLabel>
           <FormDescription>
-            Optional additional HTTP headers to include with requests towards
-            LLM provider. All header values stored encrypted{" "}
-            {isLangfuseCloud ? "on our servers" : "in your database"}.
+            {t("llmConnectionExtraHeadersDescription", {
+              defaultValue:
+                "Optional additional HTTP headers to include with requests towards LLM provider. All header values stored encrypted {{storage}}.",
+              storage: isLangfuseCloud
+                ? t("llmConnectionHeadersStorageCloud", {
+                    defaultValue: "on our servers",
+                  })
+                : t("llmConnectionHeadersStorageSelfHosted", {
+                    defaultValue: "in your database",
+                  }),
+            })}
           </FormDescription>
 
           {headerFields.map((header, index) => (
             <div key={header.id} className="flex flex-row space-x-2">
               <Input
                 {...form.register(`extraHeaders.${index}.key`)}
-                placeholder="Header name"
+                placeholder={t("llmConnectionHeaderNamePlaceholder", {
+                  defaultValue: "Header name",
+                })}
               />
               <Input
                 {...form.register(`extraHeaders.${index}.value`)}
@@ -688,7 +756,9 @@ export function CreateLLMApiKeyForm({
                   existingKey?.extraHeaderKeys &&
                   existingKey.extraHeaderKeys[index]
                     ? "***"
-                    : "Header value"
+                    : t("llmConnectionHeaderValuePlaceholder", {
+                        defaultValue: "Header value",
+                      })
                 }
               />
               <Button
@@ -755,7 +825,9 @@ export function CreateLLMApiKeyForm({
       if (existingKeys?.map((key) => key.provider).includes(values.provider)) {
         form.setError("provider", {
           type: "manual",
-          message: "There already exists an API key for this provider.",
+          message: t("llmConnectionProviderExists", {
+            defaultValue: "There already exists an API key for this provider.",
+          }),
         });
         return;
       }
@@ -910,7 +982,9 @@ export function CreateLLMApiKeyForm({
       showSaveError(
         error instanceof Error
           ? error.message
-          : "Could not verify the API key.",
+          : t("llmConnectionCouldNotVerify", {
+              defaultValue: "Could not verify the API key.",
+            }),
       );
       return;
     }
@@ -964,7 +1038,9 @@ export function CreateLLMApiKeyForm({
         showSaveError(
           error instanceof Error
             ? error.message
-            : "Could not save the connection.",
+            : t("llmConnectionCouldNotSave", {
+                defaultValue: "Could not save the connection.",
+              }),
         );
       });
   }
@@ -985,9 +1061,16 @@ export function CreateLLMApiKeyForm({
             name="adapter"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>LLM adapter</FormLabel>
+                <FormLabel>
+                  {t("llmConnectionAdapterLabel", {
+                    defaultValue: "LLM adapter",
+                  })}
+                </FormLabel>
                 <FormDescription>
-                  Schema that is accepted at that provider endpoint.
+                  {t("llmConnectionAdapterDescription", {
+                    defaultValue:
+                      "Schema that is accepted at that provider endpoint.",
+                  })}
                 </FormDescription>
                 <Select
                   open={adapterSelectOpen}
@@ -1021,7 +1104,11 @@ export function CreateLLMApiKeyForm({
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a LLM provider" />
+                      <SelectValue
+                        placeholder={t("llmConnectionSelectProvider", {
+                          defaultValue: "Select a LLM provider",
+                        })}
+                      />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -1032,7 +1119,9 @@ export function CreateLLMApiKeyForm({
                     ))}
                     {mode === "create" && (
                       <SelectItem value={OTHER_MODEL_OPTION}>
-                        other model
+                        {t("llmConnectionOtherModel", {
+                          defaultValue: "other model",
+                        })}
                       </SelectItem>
                     )}
                   </SelectContent>
@@ -1046,17 +1135,17 @@ export function CreateLLMApiKeyForm({
             <Banner
               actions={[
                 {
-                  text: "Learn more about supported providers",
+                  text: t("llmConnectionLearnMoreProviders", {
+                    defaultValue: "Learn more about supported providers",
+                  }),
                   href: "https://langfuse.com/docs/administration/llm-connection#supported-providers",
                 },
               ]}
             >
-              You can use any model provider as LLM connection that supports one
-              of the adapters in the list. Many providers support the OpenAI API
-              schema, such as Z.ai, OpenRouter, Qwen, Mistral, Hugging Face, and
-              more. Just replace the API Base URL with the endpoint for the
-              model, and add your provider&apos;s custom model names and api
-              key.
+              {t("llmConnectionOtherModelBanner", {
+                defaultValue:
+                  "You can use any model provider as LLM connection that supports one of the adapters in the list. Many providers support the OpenAI API schema, such as Z.ai, OpenRouter, Qwen, Mistral, Hugging Face, and more. Just replace the API Base URL with the endpoint for the model, and add your provider's custom model names and api key.",
+              })}
             </Banner>
           )}
 
@@ -1068,10 +1157,16 @@ export function CreateLLMApiKeyForm({
                 name="provider"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Provider name</FormLabel>
+                    <FormLabel>
+                      {t("llmConnectionProviderNameLabel", {
+                        defaultValue: "Provider name",
+                      })}
+                    </FormLabel>
                     <FormDescription>
-                      Key to identify the connection within Langfuse. Cannot
-                      contain colons.
+                      {t("llmConnectionProviderNameDescription", {
+                        defaultValue:
+                          "Key to identify the connection within Langfuse. Cannot contain colons.",
+                      })}
                     </FormDescription>
                     <FormControl>
                       <Input
@@ -1092,16 +1187,22 @@ export function CreateLLMApiKeyForm({
                   name="typeSafeUpstream"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Upstream</FormLabel>
+                      <FormLabel>
+                        {t("llmConnectionUpstreamLabel", {
+                          defaultValue: "Upstream",
+                        })}
+                      </FormLabel>
                       <FormDescription>
-                        Provider that serves the Jev decision model. Vercel AI
-                        Gateway, OpenRouter, and custom gateways expose
-                        TypeSafe&apos;s API, so evaluators behave the same on
-                        every upstream.
+                        {t("llmConnectionUpstreamDescription", {
+                          defaultValue:
+                            "Provider that serves the Jev decision model. Vercel AI Gateway, OpenRouter, and custom gateways expose TypeSafe's API, so evaluators behave the same on every upstream.",
+                        })}
                       </FormDescription>
                       <FormControl>
                         <TypeSafeUpstreamCards
-                          aria-label="Upstream"
+                          aria-label={t("llmConnectionUpstreamLabel", {
+                            defaultValue: "Upstream",
+                          })}
                           value={field.value}
                           onValueChange={(id) => {
                             if (field.value === "custom") {
@@ -1133,12 +1234,24 @@ export function CreateLLMApiKeyForm({
                     name="baseURL"
                     render={({ field, fieldState }) => (
                       <FormItem>
-                        <FormLabel>Custom base URL</FormLabel>
+                        <FormLabel>
+                          {t("llmConnectionCustomBaseUrlLabel", {
+                            defaultValue: "Custom base URL",
+                          })}
+                        </FormLabel>
                         <FormDescription>
-                          Base URL of a TypeSafe-compatible API, e.g.{" "}
+                          {t("llmConnectionCustomBaseUrlPrefix", {
+                            defaultValue:
+                              "Base URL of a TypeSafe-compatible API, e.g.",
+                          })}{" "}
                           <code>https://gateway.example.com/typesafe/v1</code>.
-                          Langfuse appends <code>/systemone</code>, so leave it
-                          out.
+                          {t("llmConnectionCustomBaseUrlMiddle", {
+                            defaultValue: "Langfuse appends",
+                          })}{" "}
+                          <code>/systemone</code>
+                          {t("llmConnectionCustomBaseUrlSuffix", {
+                            defaultValue: ", so leave it out.",
+                          })}
                         </FormDescription>
                         <FormControl>
                           <DesignSystemInput
@@ -1161,9 +1274,16 @@ export function CreateLLMApiKeyForm({
                     name="authMethod"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Authentication Method</FormLabel>
+                        <FormLabel>
+                          {t("llmConnectionAuthMethodLabel", {
+                            defaultValue: "Authentication Method",
+                          })}
+                        </FormLabel>
                         <FormDescription>
-                          Select how Langfuse should authenticate to Bedrock.
+                          {t("llmConnectionAuthMethodDescription", {
+                            defaultValue:
+                              "Select how Langfuse should authenticate to Bedrock.",
+                          })}
                         </FormDescription>
                         <FormControl>
                           <div className="w-full">
@@ -1181,15 +1301,21 @@ export function CreateLLMApiKeyForm({
                               >
                                 <Tabs.Trigger
                                   value={AuthMethod.AccessKeys}
-                                  label="AWS access keys"
+                                  label={t("llmConnectionAuthAccessKeys", {
+                                    defaultValue: "AWS access keys",
+                                  })}
                                 />
                                 <Tabs.Trigger
                                   value={AuthMethod.ApiKey}
-                                  label="API key"
+                                  label={t("llmConnectionAuthApiKey", {
+                                    defaultValue: "API key",
+                                  })}
                                 />
                                 <Tabs.Trigger
                                   value={AuthMethod.IamRole}
-                                  label="IAM role"
+                                  label={t("llmConnectionAuthIamRole", {
+                                    defaultValue: "IAM role",
+                                  })}
                                   disabled={
                                     iamRoleDisabledReason
                                       ? {
@@ -1217,13 +1343,19 @@ export function CreateLLMApiKeyForm({
                     name="awsRegion"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>AWS Region</FormLabel>
+                        <FormLabel>
+                          {t("llmConnectionAwsRegionLabel", {
+                            defaultValue: "AWS Region",
+                          })}
+                        </FormLabel>
                         <FormDescription>
                           {mode === "update" &&
                             existingKey?.config &&
                             (existingKey.config as BedrockConfig).region && (
                               <span className="text-sm">
-                                Current:{" "}
+                                {t("llmConnectionCurrentRegion", {
+                                  defaultValue: "Current:",
+                                })}{" "}
                                 <code className="bg-muted rounded px-1 py-0.5">
                                   {(existingKey.config as BedrockConfig).region}
                                 </code>
@@ -1345,22 +1477,38 @@ export function CreateLLMApiKeyForm({
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              AWS Access Key ID
+                              {t("llmConnectionAwsAccessKeyIdLabel", {
+                                defaultValue: "AWS Access Key ID",
+                              })}
                               {!isLangfuseCloud && (
                                 <span className="text-muted-foreground font-normal">
                                   {" "}
-                                  (optional)
+                                  {t("optionalSuffix", {
+                                    defaultValue: "(optional)",
+                                  })}
                                 </span>
                               )}
                             </FormLabel>
                             <FormDescription>
                               {mode === "update"
                                 ? isKeepingCurrentBedrockAuthMethod
-                                  ? "Leave empty to keep existing credentials. To update, provide both Access Key ID and Secret Access Key."
-                                  : "Provide both Access Key ID and Secret Access Key."
+                                  ? t("llmConnectionAwsKeysUpdateKeep", {
+                                      defaultValue:
+                                        "Leave empty to keep existing credentials. To update, provide both Access Key ID and Secret Access Key.",
+                                    })
+                                  : t("llmConnectionAwsKeysUpdateReplace", {
+                                      defaultValue:
+                                        "Provide both Access Key ID and Secret Access Key.",
+                                    })
                                 : isLangfuseCloud
-                                  ? "These should be long-lived credentials for an AWS user with `bedrock:InvokeModel` permission."
-                                  : "For self-hosted deployments, AWS credentials are optional. When omitted, authentication will use the AWS SDK default credential provider chain."}
+                                  ? t("llmConnectionAwsKeysCloud", {
+                                      defaultValue:
+                                        "These should be long-lived credentials for an AWS user with `bedrock:InvokeModel` permission.",
+                                    })
+                                  : t("llmConnectionAwsKeysSelfHosted", {
+                                      defaultValue:
+                                        "For self-hosted deployments, AWS credentials are optional. When omitted, authentication will use the AWS SDK default credential provider chain.",
+                                    })}
                             </FormDescription>
                             <FormControl>
                               <Input
@@ -1368,10 +1516,25 @@ export function CreateLLMApiKeyForm({
                                 placeholder={
                                   mode === "update"
                                     ? isUsingDefaultAwsCredentialsForCurrentAuthMethod
-                                      ? "Using default AWS credentials"
+                                      ? t(
+                                          "llmConnectionAwsDefaultCredentials",
+                                          {
+                                            defaultValue:
+                                              "Using default AWS credentials",
+                                          },
+                                        )
                                       : isKeepingCurrentBedrockAuthMethod
-                                        ? "•••••••• (existing credentials preserved if empty)"
-                                        : "Enter AWS access key ID"
+                                        ? t("llmConnectionAwsKeysPreserved", {
+                                            defaultValue:
+                                              "•••••••• (existing credentials preserved if empty)",
+                                          })
+                                        : t(
+                                            "llmConnectionAwsAccessKeyIdPlaceholder",
+                                            {
+                                              defaultValue:
+                                                "Enter AWS access key ID",
+                                            },
+                                          )
                                     : undefined
                                 }
                                 autoComplete="off"
@@ -1388,11 +1551,15 @@ export function CreateLLMApiKeyForm({
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              AWS Secret Access Key
+                              {t("llmConnectionAwsSecretAccessKeyLabel", {
+                                defaultValue: "AWS Secret Access Key",
+                              })}
                               {!isLangfuseCloud && (
                                 <span className="text-muted-foreground font-normal">
                                   {" "}
-                                  (optional)
+                                  {t("optionalSuffix", {
+                                    defaultValue: "(optional)",
+                                  })}
                                 </span>
                               )}
                             </FormLabel>
@@ -1402,11 +1569,28 @@ export function CreateLLMApiKeyForm({
                                 placeholder={
                                   mode === "update"
                                     ? isUsingDefaultAwsCredentialsForCurrentAuthMethod
-                                      ? "Using default AWS credentials"
+                                      ? t(
+                                          "llmConnectionAwsDefaultCredentials",
+                                          {
+                                            defaultValue:
+                                              "Using default AWS credentials",
+                                          },
+                                        )
                                       : isKeepingCurrentBedrockAuthMethod &&
                                           existingKey?.displaySecretKey
-                                        ? `${existingKey.displaySecretKey} (preserved if empty)`
-                                        : "Enter AWS secret access key"
+                                        ? t("llmConnectionAwsSecretPreserved", {
+                                            defaultValue:
+                                              "{{secret}} (preserved if empty)",
+                                            secret:
+                                              existingKey.displaySecretKey,
+                                          })
+                                        : t(
+                                            "llmConnectionAwsSecretAccessKeyPlaceholder",
+                                            {
+                                              defaultValue:
+                                                "Enter AWS secret access key",
+                                            },
+                                          )
                                     : undefined
                                 }
                                 autoComplete="off"
@@ -1422,18 +1606,40 @@ export function CreateLLMApiKeyForm({
                     currentAuthMethod === AuthMethod.AccessKeys && (
                       <div className="text-muted-foreground space-y-2 border-l-2 border-blue-200 pl-4 text-sm">
                         <p>
-                          <strong>Default credential provider chain:</strong>{" "}
-                          When AWS credentials are omitted, the system will
-                          automatically check for credentials in this order:
+                          <strong>
+                            {t("llmConnectionAwsDefaultChainTitle", {
+                              defaultValue:
+                                "Default credential provider chain:",
+                            })}
+                          </strong>{" "}
+                          {t("llmConnectionAwsDefaultChainIntro", {
+                            defaultValue:
+                              "When AWS credentials are omitted, the system will automatically check for credentials in this order:",
+                          })}
                         </p>
                         <ul className="ml-2 list-inside list-disc space-y-1">
                           <li>
-                            Environment variables (AWS_ACCESS_KEY_ID,
-                            AWS_SECRET_ACCESS_KEY)
+                            {t("llmConnectionAwsChainEnvVars", {
+                              defaultValue:
+                                "Environment variables (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY)",
+                            })}
                           </li>
-                          <li>AWS credentials file (~/.aws/credentials)</li>
-                          <li>IAM roles for EC2 instances</li>
-                          <li>IAM roles for ECS tasks</li>
+                          <li>
+                            {t("llmConnectionAwsChainCredentialsFile", {
+                              defaultValue:
+                                "AWS credentials file (~/.aws/credentials)",
+                            })}
+                          </li>
+                          <li>
+                            {t("llmConnectionAwsChainEc2Roles", {
+                              defaultValue: "IAM roles for EC2 instances",
+                            })}
+                          </li>
+                          <li>
+                            {t("llmConnectionAwsChainEcsRoles", {
+                              defaultValue: "IAM roles for ECS tasks",
+                            })}
+                          </li>
                         </ul>
                         <p>
                           <a
@@ -1442,7 +1648,10 @@ export function CreateLLMApiKeyForm({
                             rel="noopener noreferrer"
                             className="text-blue-600 underline hover:text-blue-800"
                           >
-                            Learn more about AWS credential providers →
+                            {t("llmConnectionAwsLearnMore", {
+                              defaultValue:
+                                "Learn more about AWS credential providers →",
+                            })}
                           </a>
                         </p>
                       </div>
@@ -1456,12 +1665,16 @@ export function CreateLLMApiKeyForm({
                       <span className="flex">
                         <span className="flex-1">
                           <FormLabel>
-                            Use Application Default Credentials (ADC)
+                            {t("llmConnectionVertexAdcLabel", {
+                              defaultValue:
+                                "Use Application Default Credentials (ADC)",
+                            })}
                           </FormLabel>
                           <FormDescription>
-                            When enabled, authentication uses the GCP
-                            environment&apos;s default credentials instead of a
-                            service account key.
+                            {t("llmConnectionVertexAdcDescription", {
+                              defaultValue:
+                                "When enabled, authentication uses the GCP environment's default credentials instead of a service account key.",
+                            })}
                           </FormDescription>
                         </span>
                         <FormControl>
@@ -1495,16 +1708,27 @@ export function CreateLLMApiKeyForm({
                       name="secretKey"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>GCP Service Account Key (JSON)</FormLabel>
+                          <FormLabel>
+                            {t("llmConnectionVertexKeyLabel", {
+                              defaultValue: "GCP Service Account Key (JSON)",
+                            })}
+                          </FormLabel>
                           <FormDescription>
                             {isLangfuseCloud
-                              ? "Your API keys are stored encrypted on our servers."
-                              : "Your API keys are stored encrypted in your database."}
+                              ? t("llmConnectionKeysStoredCloud", {
+                                  defaultValue:
+                                    "Your API keys are stored encrypted on our servers.",
+                                })
+                              : t("llmConnectionKeysStoredSelfHosted", {
+                                  defaultValue:
+                                    "Your API keys are stored encrypted in your database.",
+                                })}
                           </FormDescription>
                           <FormDescription className="text-dark-yellow">
-                            Paste your GCP service account JSON key here. The
-                            service account must have `Vertex AI User` role
-                            permissions. Example JSON:
+                            {t("llmConnectionVertexKeyHint", {
+                              defaultValue:
+                                "Paste your GCP service account JSON key here. The service account must have `Vertex AI User` role permissions. Example JSON:",
+                            })}
                             <pre className="text-xs">
                               {`{
   "type": "service_account",
@@ -1544,24 +1768,44 @@ export function CreateLLMApiKeyForm({
                       <div className="text-muted-foreground space-y-2 border-l-2 border-blue-200 pl-4 text-sm">
                         <p>
                           <strong>
-                            Application Default Credentials (ADC):
+                            {t("llmConnectionVertexAdcBoxTitle", {
+                              defaultValue:
+                                "Application Default Credentials (ADC):",
+                            })}
                           </strong>{" "}
-                          When enabled, the system will automatically check for
-                          credentials in this order:
+                          {t("llmConnectionVertexAdcBoxIntro", {
+                            defaultValue:
+                              "When enabled, the system will automatically check for credentials in this order:",
+                          })}
                         </p>
                         <ul className="ml-2 list-inside list-disc space-y-1">
                           <li>
-                            Environment variable
-                            (GOOGLE_APPLICATION_CREDENTIALS)
+                            {t("llmConnectionVertexChainEnvVar", {
+                              defaultValue:
+                                "Environment variable (GOOGLE_APPLICATION_CREDENTIALS)",
+                            })}
                           </li>
                           <li>
-                            gcloud CLI credentials (gcloud auth
-                            application-default login)
+                            {t("llmConnectionVertexChainGcloudCli", {
+                              defaultValue:
+                                "gcloud CLI credentials (gcloud auth application-default login)",
+                            })}
                           </li>
-                          <li>GKE Workload Identity</li>
-                          <li>Cloud Run service account</li>
                           <li>
-                            GCE instance service account (metadata service)
+                            {t("llmConnectionVertexChainGke", {
+                              defaultValue: "GKE Workload Identity",
+                            })}
+                          </li>
+                          <li>
+                            {t("llmConnectionVertexChainCloudRun", {
+                              defaultValue: "Cloud Run service account",
+                            })}
+                          </li>
+                          <li>
+                            {t("llmConnectionVertexChainGce", {
+                              defaultValue:
+                                "GCE instance service account (metadata service)",
+                            })}
                           </li>
                         </ul>
                         <p>
@@ -1571,8 +1815,10 @@ export function CreateLLMApiKeyForm({
                             rel="noopener noreferrer"
                             className="text-blue-600 underline hover:text-blue-800"
                           >
-                            Learn more about GCP Application Default Credentials
-                            →
+                            {t("llmConnectionVertexLearnMore", {
+                              defaultValue:
+                                "Learn more about GCP Application Default Credentials →",
+                            })}
                           </a>
                         </p>
                       </div>
@@ -1587,12 +1833,20 @@ export function CreateLLMApiKeyForm({
                       <FormLabel>
                         {currentAdapter === LLMAdapter.TypeSafe
                           ? currentTypeSafeUpstream.apiKeyLabel
-                          : "API Key"}
+                          : t("llmConnectionApiKeyLabel", {
+                              defaultValue: "API Key",
+                            })}
                       </FormLabel>
                       <FormDescription>
                         {isLangfuseCloud
-                          ? "Your API keys are stored encrypted on our servers."
-                          : "Your API keys are stored encrypted in your database."}
+                          ? t("llmConnectionKeysStoredCloud", {
+                              defaultValue:
+                                "Your API keys are stored encrypted on our servers.",
+                            })
+                          : t("llmConnectionKeysStoredSelfHosted", {
+                              defaultValue:
+                                "Your API keys are stored encrypted in your database.",
+                            })}
                       </FormDescription>
                       <FormControl>
                         <PasswordInput
@@ -1618,11 +1872,16 @@ export function CreateLLMApiKeyForm({
                   name="baseURL"
                   render={({ field, fieldState }) => (
                     <FormItem>
-                      <FormLabel>API Base URL</FormLabel>
+                      <FormLabel>
+                        {t("llmConnectionApiBaseUrlLabel", {
+                          defaultValue: "API Base URL",
+                        })}
+                      </FormLabel>
                       <FormDescription>
-                        Please add the base URL in the following format (or
-                        compatible API):
-                        https://&#123;instanceName&#125;.openai.azure.com/openai/deployments
+                        {t("llmConnectionAzureBaseUrlHint", {
+                          defaultValue:
+                            "Please add the base URL in the following format (or compatible API): https://{instanceName}.openai.azure.com/openai/deployments",
+                        })}
                       </FormDescription>
                       <FormControl>
                         <DesignSystemInput
@@ -1657,8 +1916,12 @@ export function CreateLLMApiKeyForm({
                   >
                     <span>
                       {showAdvancedSettings
-                        ? "Hide advanced settings"
-                        : "Show advanced settings"}
+                        ? t("llmConnectionHideAdvanced", {
+                            defaultValue: "Hide advanced settings",
+                          })
+                        : t("llmConnectionShowAdvanced", {
+                            defaultValue: "Show advanced settings",
+                          })}
                     </span>
                     <ChevronDown
                       size="base"
@@ -1677,7 +1940,11 @@ export function CreateLLMApiKeyForm({
                       name="baseURL"
                       render={({ field, fieldState }) => (
                         <FormItem>
-                          <FormLabel>API Base URL</FormLabel>
+                          <FormLabel>
+                            {t("llmConnectionApiBaseUrlLabel", {
+                              defaultValue: "API Base URL",
+                            })}
+                          </FormLabel>
                           {currentAdapter === LLMAdapter.OpenAI ? (
                             <>
                               <FormDescription>
@@ -1697,12 +1964,16 @@ export function CreateLLMApiKeyForm({
                           ) : (
                             <>
                               <FormDescription>
-                                Leave blank to use the default base URL for the
-                                given LLM adapter.{" "}
+                                {t("llmConnectionBaseUrlBlankHint", {
+                                  defaultValue:
+                                    "Leave blank to use the default base URL for the given LLM adapter.",
+                                })}{" "}
                                 {currentAdapter === LLMAdapter.Anthropic && (
                                   <span>
-                                    Anthropic default: https://api.anthropic.com
-                                    (excluding /v1/messages)
+                                    {t("llmConnectionAnthropicDefaultHint", {
+                                      defaultValue:
+                                        "Anthropic default: https://api.anthropic.com (excluding /v1/messages)",
+                                    })}
                                   </span>
                                 )}
                               </FormDescription>
@@ -1710,7 +1981,9 @@ export function CreateLLMApiKeyForm({
                                 <DesignSystemInput
                                   {...field}
                                   error={Boolean(fieldState.error)}
-                                  placeholder="default"
+                                  placeholder={t("connectionBaseUrlDefault", {
+                                    defaultValue: "default",
+                                  })}
                                 />
                               </FormControl>
                             </>
@@ -1729,12 +2002,20 @@ export function CreateLLMApiKeyForm({
                       name="vertexAILocation"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Location (Optional)</FormLabel>
+                          <FormLabel>
+                            {t("llmConnectionVertexLocationLabel", {
+                              defaultValue: "Location (Optional)",
+                            })}
+                          </FormLabel>
                           <FormDescription>
-                            Google Cloud region (e.g., global, us-central1,
-                            europe-west4). Defaults to{" "}
-                            <span className="font-bold">global</span> as
-                            required for Gemini 3 models.
+                            {t("llmConnectionVertexLocationHint", {
+                              defaultValue:
+                                "Google Cloud region (e.g., global, us-central1, europe-west4). Defaults to",
+                            })}{" "}
+                            <span className="font-bold">global</span>
+                            {t("llmConnectionVertexLocationSuffix", {
+                              defaultValue: "as required for Gemini 3 models.",
+                            })}
                           </FormDescription>
                           <FormControl>
                             <Input {...field} placeholder="global" />
@@ -1754,10 +2035,16 @@ export function CreateLLMApiKeyForm({
                         <FormItem>
                           <span className="flex">
                             <span className="flex-1">
-                              <FormLabel>Use Responses API</FormLabel>
+                              <FormLabel>
+                                {t("llmConnectionUseResponsesApi", {
+                                  defaultValue: "Use Responses API",
+                                })}
+                              </FormLabel>
                               <FormDescription>
-                                Route OpenAI requests through the Responses API
-                                instead of Chat Completions.
+                                {t("llmConnectionUseResponsesApiHint", {
+                                  defaultValue:
+                                    "Route OpenAI requests through the Responses API instead of Chat Completions.",
+                                })}
                               </FormDescription>
                             </span>
 
@@ -1790,10 +2077,16 @@ export function CreateLLMApiKeyForm({
                       <FormItem>
                         <span className="flex">
                           <span className="flex-1">
-                            <FormLabel>Enable default models</FormLabel>
+                            <FormLabel>
+                              {t("llmConnectionEnableDefaultModels", {
+                                defaultValue: "Enable default models",
+                              })}
+                            </FormLabel>
                             <FormDescription>
-                              Default models for the selected adapter will be
-                              available in Langfuse features.
+                              {t("llmConnectionEnableDefaultModelsHint", {
+                                defaultValue:
+                                  "Default models for the selected adapter will be available in Langfuse features.",
+                              })}
                             </FormDescription>
                           </span>
 
@@ -1827,7 +2120,9 @@ export function CreateLLMApiKeyForm({
                 className="w-full"
                 onClick={() => setAdapterSelectOpen(true)}
               >
-                Select an adapter
+                {t("llmConnectionSelectAdapter", {
+                  defaultValue: "Select an adapter",
+                })}
               </Button>
             ) : (
               <Button
@@ -1835,7 +2130,13 @@ export function CreateLLMApiKeyForm({
                 className="w-full"
                 loading={form.formState.isSubmitting}
               >
-                {mode === "create" ? "Create connection" : "Save changes"}
+                {mode === "create"
+                  ? t("llmConnectionCreate", {
+                      defaultValue: "Create connection",
+                    })
+                  : t("llmConnectionSaveChanges", {
+                      defaultValue: "Save changes",
+                    })}
               </Button>
             )}
             {form.formState.errors.root && (

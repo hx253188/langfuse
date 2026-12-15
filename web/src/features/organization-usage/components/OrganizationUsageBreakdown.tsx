@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { DownloadIcon } from "@langfuse/icons";
 
 import { Card } from "@/src/components/ui/card";
@@ -40,14 +41,14 @@ const TIME_RANGE_PRESETS = [
   "last1Year",
 ] as const;
 
-const UNIT_TYPE_LABELS: Record<
+const UNIT_TYPE_LABEL_KEYS: Record<
   UsageBreakdown["rows"][number]["unitType"],
   string
 > = {
-  traces: "Traces",
-  observations: "Observations",
-  scores: "Scores",
-  topicFacetSummaries: "Facet summaries",
+  traces: "unitTypeTraces",
+  observations: "unitTypeObservations",
+  scores: "unitTypeScores",
+  topicFacetSummaries: "unitTypeFacetSummaries",
 };
 
 const GRANULARITY_LABELS: Record<UsageBreakdown["granularity"], string> = {
@@ -70,7 +71,11 @@ const GRANULARITY_LABEL_KEYS = {
  * empty periods keep their slot on the axis. Series are ordered by total,
  * largest first, so the top consumers get the leading palette colors.
  */
-const toChartData = (breakdown: UsageBreakdown, groupBy: GroupBy) => {
+const toChartData = (
+  breakdown: UsageBreakdown,
+  groupBy: GroupBy,
+  t: TFunction<"settings">,
+) => {
   const totalsBySeries = new Map<string, number>();
   const counts = new Map<string, Map<string, number>>();
 
@@ -105,7 +110,12 @@ const toChartData = (breakdown: UsageBreakdown, groupBy: GroupBy) => {
         label:
           groupBy === "project"
             ? (projectNames.get(series) ?? series)
-            : UNIT_TYPE_LABELS[series as keyof typeof UNIT_TYPE_LABELS],
+            : t(
+                UNIT_TYPE_LABEL_KEYS[
+                  series as keyof typeof UNIT_TYPE_LABEL_KEYS
+                ],
+                { defaultValue: series },
+              ),
       },
     ]),
   );
@@ -170,8 +180,8 @@ export const OrganizationUsageBreakdown = ({ orgId }: { orgId: string }) => {
   );
 
   const chart = useMemo(
-    () => (breakdown.data ? toChartData(breakdown.data, groupBy) : null),
-    [breakdown.data, groupBy],
+    () => (breakdown.data ? toChartData(breakdown.data, groupBy, t) : null),
+    [breakdown.data, groupBy, t],
   );
   const { shouldWarn, proceed } = useLargeDatasetGuard(
     breakdown.data

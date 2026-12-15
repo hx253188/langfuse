@@ -1,6 +1,7 @@
 // Langfuse Cloud only
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { CHB_CHECKOUT_RETURN_QUERY } from "@/src/ee/features/billing/constants";
@@ -102,14 +103,20 @@ export const ChbCheckoutActivationBanner = ({
 }: {
   activation: ChbCheckoutActivation;
 }) => {
+  const { t } = useTranslation("settings");
   if (activation.state === "activated") {
     return (
       <Banner
         variant="success"
-        title="Plan activated"
+        title={t("chbActivationSuccessTitle", {
+          defaultValue: "Plan activated",
+        })}
         onDismiss={activation.dismiss}
       >
-        {`Your ${activation.planLabel} plan is active.`}
+        {t("chbActivationSuccessBody", {
+          defaultValue: "Your {{plan}} plan is active.",
+          plan: activation.planLabel,
+        })}
       </Banner>
     );
   }
@@ -118,27 +125,37 @@ export const ChbCheckoutActivationBanner = ({
     return (
       <Banner
         variant="warning"
-        title="Payment not confirmed yet"
+        title={t("chbActivationUnconfirmedTitle", {
+          defaultValue: "Payment not confirmed yet",
+        })}
         onDismiss={activation.dismiss}
         actions={[
           {
-            text: "Check again",
+            text: t("billingCheckAgain", { defaultValue: "Check again" }),
             onClick: activation.checkAgain,
             disabled: activation.isChecking,
           },
         ]}
       >
-        If you completed checkout, your plan should be active within a few
-        minutes. Check again shortly, or contact support if it is still not
-        active.
+        {t("chbActivationUnconfirmedBody", {
+          defaultValue:
+            "If you completed checkout, your plan should be active within a few minutes. Check again shortly, or contact support if it is still not active.",
+        })}
       </Banner>
     );
   }
 
   return (
-    <Banner variant="info" title="Activating your plan">
-      If you completed checkout, your plan will be active within a minute. This
-      page updates automatically.
+    <Banner
+      variant="info"
+      title={t("chbActivationPendingTitle", {
+        defaultValue: "Activating your plan",
+      })}
+    >
+      {t("chbActivationPendingBody", {
+        defaultValue:
+          "If you completed checkout, your plan will be active within a minute. This page updates automatically.",
+      })}
     </Banner>
   );
 };

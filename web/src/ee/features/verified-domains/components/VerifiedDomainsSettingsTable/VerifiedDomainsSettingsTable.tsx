@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { TrashIcon } from "@langfuse/icons";
 import { TableCard } from "@/src/components/TableCard/TableCard";
 import { type LangfuseColumnDef } from "@/src/components/table/types";
@@ -31,28 +32,39 @@ export function VerifiedDomainsSettingsTable({
   onDelete: (row: DomainRowData) => void;
   onViewInstructions: (row: DomainRowData) => void;
 }) {
+  const { t } = useTranslation("settings");
   const columns = useMemo<LangfuseColumnDef<DomainRowData>[]>(
     () => [
       createTextTableColumn<DomainRowData>({
         accessorKey: "domain",
-        header: "Domain",
+        header: t("verifiedDomainsColumnDomain", { defaultValue: "Domain" }),
         enableResizing: false,
       }),
       createBadgeTableColumn<DomainRowData>({
         accessorFn: (row) =>
-          row.verifiedAt ? "Verified" : "Pending verification",
+          row.verifiedAt
+            ? t("verifiedDomainsStatusVerified", {
+                defaultValue: "Verified",
+              })
+            : t("verifiedDomainsStatusPending", {
+                defaultValue: "Pending verification",
+              }),
         id: "status",
-        header: "Status",
+        header: t("verifiedDomainsColumnStatus", { defaultValue: "Status" }),
         enableResizing: false,
         range: "semantic",
         getBadge: (value) => ({
           value,
-          variant: value === "Verified" ? "success" : "warning",
+          variant:
+            value ===
+            t("verifiedDomainsStatusVerified", { defaultValue: "Verified" })
+              ? "success"
+              : "warning",
         }),
       }),
       createDateTableColumn<DomainRowData>({
         accessorKey: "createdAt",
-        header: "Added",
+        header: t("verifiedDomainsColumnAdded", { defaultValue: "Added" }),
         hideBelowMd: true,
         enableResizing: false,
       }),
@@ -61,21 +73,21 @@ export function VerifiedDomainsSettingsTable({
         id: "verify",
         header: "",
         getButton: ({ row }) => ({
-          text: "Verify",
+          text: t("verifiedDomainsVerify", { defaultValue: "Verify" }),
           onClick: () => onViewInstructions(row.original),
           loading: verifyingDomainId === row.original.id,
           disabled: Boolean(row.original.verifiedAt),
         }),
       }),
     ],
-    [onViewInstructions, verifyingDomainId],
+    [onViewInstructions, verifyingDomainId, t],
   );
 
   const actions: NonNullable<TableProps<DomainRowData>["actions"]> = (row) => [
     {
       id: "delete",
       type: "item",
-      title: "Delete",
+      title: t("verifiedDomainsDelete", { defaultValue: "Delete" }),
       icon: TrashIcon,
       variant: "destructive",
       onClick: () => onDelete(row),
@@ -88,7 +100,9 @@ export function VerifiedDomainsSettingsTable({
       columns={columns}
       actions={actions}
       data={data}
-      noResultsMessage="No domains added yet"
+      noResultsMessage={t("verifiedDomainsNoResults", {
+        defaultValue: "No domains added yet",
+      })}
     />
   );
 }

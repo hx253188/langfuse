@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import { type AsyncTableData } from "@/src/components/design-system/table/Table";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
@@ -16,6 +17,7 @@ export function ConnectedVerifiedDomainsSettingsTable({
 }: {
   orgId: string;
 }) {
+  const { t } = useTranslation("settings");
   const query = api.verifiedDomain.list.useQuery({ orgId });
   const utils = api.useUtils();
   const [verifyingDomainId, setVerifyingDomainId] = useState<string | null>(
@@ -29,13 +31,22 @@ export function ConnectedVerifiedDomainsSettingsTable({
       const domain = query.data?.find((row) => row.id === variables.id);
       showSuccessToast({
         operation: "verified_domain.verify",
-        title: "Domain verified",
-        description: `${domain?.domain ?? "Domain"} is now verified.`,
+        title: t("verifiedDomainsVerifiedToastTitle", {
+          defaultValue: "Domain verified",
+        }),
+        description: t("verifiedDomainsVerifiedToastDescription", {
+          defaultValue: "{{domain}} is now verified.",
+          domain:
+            domain?.domain ??
+            t("verifiedDomainsFallbackName", { defaultValue: "Domain" }),
+        }),
       });
     },
     onError: (err) =>
       showErrorToast(
-        "Verification failed",
+        t("verifiedDomainsVerifyFailedTitle", {
+          defaultValue: "Verification failed",
+        }),
         err.message,
         classifyTrpcToastError(err, "verified_domain.verify"),
       ),
@@ -48,13 +59,22 @@ export function ConnectedVerifiedDomainsSettingsTable({
       const domain = query.data?.find((row) => row.id === variables.id);
       showSuccessToast({
         operation: "verified_domain.remove",
-        title: "Domain removed",
-        description: `${domain?.domain ?? "Domain"} has been removed.`,
+        title: t("verifiedDomainsRemovedToastTitle", {
+          defaultValue: "Domain removed",
+        }),
+        description: t("verifiedDomainsRemovedToastDescription", {
+          defaultValue: "{{domain}} has been removed.",
+          domain:
+            domain?.domain ??
+            t("verifiedDomainsFallbackName", { defaultValue: "Domain" }),
+        }),
       });
     },
     onError: (err) =>
       showErrorToast(
-        "Failed to remove domain",
+        t("verifiedDomainsRemoveFailedTitle", {
+          defaultValue: "Failed to remove domain",
+        }),
         err.message,
         classifyTrpcToastError(err, "verified_domain.remove"),
       ),
@@ -64,22 +84,37 @@ export function ConnectedVerifiedDomainsSettingsTable({
     if (query.isError) {
       return {
         status: "error",
-        error: "Failed to load verified domains. Please try again.",
+        error: t("verifiedDomainsLoadError", {
+          defaultValue: "Failed to load verified domains. Please try again.",
+        }),
       };
     }
     if (query.isLoading) return { status: "loading" };
     return { status: "success", data: query.data ?? [] };
-  }, [query.isError, query.isLoading, query.data]);
+  }, [query.isError, query.isLoading, query.data, t]);
 
   return (
     <ConfirmationDialogController<DomainRowData>
-      title={(row) => `Remove ${row.domain}?`}
+      title={(row) =>
+        t("verifiedDomainsRemoveTitle", {
+          defaultValue: "Remove {{domain}}?",
+          domain: row.domain,
+        })
+      }
       text={(row) =>
         row.verifiedAt
-          ? "If an SSO configuration exists for this domain, you must remove it first. The domain can be re-verified later."
-          : "This removes the pending claim. The domain can be re-added and verified later."
+          ? t("verifiedDomainsRemoveVerifiedText", {
+              defaultValue:
+                "If an SSO configuration exists for this domain, you must remove it first. The domain can be re-verified later.",
+            })
+          : t("verifiedDomainsRemovePendingText", {
+              defaultValue:
+                "This removes the pending claim. The domain can be re-added and verified later.",
+            })
       }
-      confirmLabel="Remove"
+      confirmLabel={t("verifiedDomainsRemoveConfirm", {
+        defaultValue: "Remove",
+      })}
       variant="destructive"
       loading={deleteMutation.isPending}
       onConfirm={async (row) => {
