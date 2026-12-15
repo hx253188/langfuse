@@ -2,6 +2,7 @@ import { Button } from "@/src/components/design-system/Button/Button";
 import { TeamInviteFailuresAlert } from "@/src/features/ai-gateway/components/TeamInviteFailuresAlert";
 import { TeamInviteFields } from "@/src/features/ai-gateway/components/TeamInviteFields/TeamInviteFields";
 import type { GatewayTeamInviteResult } from "@/src/features/ai-gateway/components/GatewaySetupPage/types/gatewaySetup";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useTeamNotifyForm } from "@/src/features/ai-gateway/hooks/useTeamNotifyForm";
 import type { useTeamRecipients } from "@/src/features/ai-gateway/hooks/useTeamRecipients";
 
@@ -22,6 +23,7 @@ export function TeamInviteForm({
   onInvite,
   onFinish,
 }: TeamInviteFormProps) {
+  const { t } = useGatewayTranslation();
   const form = useTeamNotifyForm(recipients);
 
   async function handleSend() {
@@ -45,7 +47,11 @@ export function TeamInviteForm({
           disabled={!form.canSend}
           onClick={handleSend}
         />
-        <Button text="Skip for now" variant="ghost" onClick={handleSkip} />
+        <Button
+          text={t("skipForNow", { defaultValue: "Skip for now" })}
+          variant="ghost"
+          onClick={handleSkip}
+        />
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { Button } from "@/src/components/design-system/Button/Button";
 import { Stepper } from "@/src/components/design-system/Stepper/Stepper";
 import type { getSetupStepStatus } from "@/src/features/ai-gateway/components/GatewaySetupPage/components/GatewaySetupGuide/fns/getSetupStepStatus";
 import type { GatewaySetupBudgets } from "@/src/features/ai-gateway/components/GatewaySetupPage/types/gatewaySetup";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { GatewaySpendBudgetField } from "@/src/features/ai-gateway/components/GatewaySpendBudgetField/GatewaySpendBudgetField";
 import {
   toGatewaySpendBudgetFormValue,
@@ -37,14 +38,18 @@ export type BudgetStepProps = {
 };
 
 export function BudgetStep({ status, ...bodyProps }: BudgetStepProps) {
+  const { t } = useGatewayTranslation();
   return (
     <Stepper
       number={3}
-      title="Set spend budgets"
+      title={t("setSpendBudgets", { defaultValue: "Set spend budgets" })}
       status={status}
       isCollapsible={false}
       size="md"
-      description="Cap what the whole organization and each member can spend through the gateway. Requests are blocked once a budget is reached."
+      description={t("budgetStepDescription", {
+        defaultValue:
+          "Cap what the whole organization and each member can spend through the gateway. Requests are blocked once a budget is reached.",
+      })}
     >
       {status === "current" ? <BudgetStepBody {...bodyProps} /> : null}
     </Stepper>
@@ -55,6 +60,7 @@ function BudgetStepBody({
   budgets,
   ...formProps
 }: Omit<BudgetStepProps, "status">) {
+  const { t } = useGatewayTranslation();
   // The saved budgets are the form's initial values, so it mounts once they are loaded.
   if (budgets) return <BudgetStepForm budgets={budgets} {...formProps} />;
   // Skipping stays possible while loading, so a failed read cannot block setup.
@@ -62,7 +68,7 @@ function BudgetStepBody({
     <div className="flex flex-col items-start gap-4 pt-1">
       <div className="bg-skeleton h-20 w-full rounded-md" />
       <Button
-        text="Skip for now"
+        text={t("skipForNow", { defaultValue: "Skip for now" })}
         variant="secondary"
         onClick={formProps.onSkip}
       />
@@ -88,6 +94,7 @@ function BudgetStepForm({
     },
     mode: "onChange",
   });
+  const { t } = useGatewayTranslation();
   const { errors } = form.formState;
   const amountError =
     errors.organization?.limitUsd?.message ?? errors.user?.limitUsd?.message;
@@ -106,13 +113,13 @@ function BudgetStepForm({
         <GatewaySpendBudgetField.Row
           control={form.control}
           name="organization"
-          label="Organization"
+          label={t("organization", { defaultValue: "Organization" })}
           disabled={isDisabled}
         />
         <GatewaySpendBudgetField.Row
           control={form.control}
           name="user"
-          label="Default per user"
+          label={t("defaultPerUser", { defaultValue: "Default per user" })}
           disabled={isDisabled}
         />
       </div>
@@ -123,19 +130,24 @@ function BudgetStepForm({
         <p className="text-destructive text-sm">{amountError}</p>
       ) : null}
       {errorMessage !== null ? (
-        <Banner variant="error" title="Budgets could not be saved">
+        <Banner
+          variant="error"
+          title={t("budgetsCouldNotBeSaved", {
+            defaultValue: "Budgets could not be saved",
+          })}
+        >
           {errorMessage}
         </Banner>
       ) : null}
       <div className="flex items-center gap-2">
         <Button
-          text="Save budgets"
+          text={t("saveBudgets", { defaultValue: "Save budgets" })}
           loading={isSaving}
           disabled={isDisabled || !form.formState.isValid}
           onClick={handleSave}
         />
         <Button
-          text="Skip for now"
+          text={t("skipForNow", { defaultValue: "Skip for now" })}
           variant="secondary"
           disabled={isSaving}
           onClick={onSkip}
