@@ -19,18 +19,18 @@
 
 ## 批次十二：剩余页面骨架
 
-- [ ] 网关密钥页专属表格的分页与 Users/Groups 下拉（`GatewayApiKeysTable` 自带实现，未走共享 DataTablePagination——搜 "Rows per page" 定位）
-- [ ] GatewaySetupGuide 深配置步骤（CredentialStep/ApiKeyStep/BudgetStep/IngestionStep/TeamInviteStep）
-- [ ] 模型价格配置表 tooltip（ModelPriceTooltip / 价格明细 breakdown）
-- [ ] 护栏表单对话框（GatewayGuardrailFormDialog，2160 行）与预算深层表单字段
-- [ ] API 文档引用长文案（SetupInstructions/GatewayInvitationEmail/GatewaySpendLimitEmail）
-- [ ] "New data in ~15 min" 横幅的 "Upgrade your instrumentation..." 附加说明（batch 8 已翻 4 个子句，检查横幅正文是否遗漏）
-- [ ] Update 徽章（项目卡片的橙色 Update pill，来自 V4MigrationDelayBadge——batch 8 已翻 title，确认徽章正文）
-- [ ] evals 深层（EvaluatorSetupPage 表单字段 / VariableMapping 深层 / TestPanel 深层 / VersionHistory）
-- [ ] experiments 深层（steps 表单字段 / 图表条 / 对比视图 / ExperimentItemsTable facet 消费点用 table ns facet.* 键）
-- [ ] Settings LLM Connections tab 内容深层、Usage tab 图表区
-- [ ] Billing PlanPicker/SpendAlerts/CouponRedemption/BillingUsageChart 深层
-- [ ] VerifiedDomainsSettingsTable/AddDomainDialog 等 SSO 子组件
+- [x] 网关密钥页专属表格的分页与 Users/Groups 下拉（batch 12a：PaginationBar 接 table ns 全局生效、DataTablePagination 裸 Page/sr-only、GatewaySubjectFilterDropdown 文案走 useGatewayEntityFilter）
+- [x] GatewaySetupGuide 深配置步骤（batch 12b：五个步骤 + describeGatewayIngestion 摘要全译）
+- [x] 模型价格配置表 tooltip（batch 12c：ModelPriceTooltip 头/分组标签/total/custom + 两个 fn 签名收 t）
+- [x] 护栏表单对话框（batch 12d：对话框 2160 行 + DecisionModelGuardrailFields + TestPanel/TestInput 全译，116 键）
+- [x] CreateLLMApiKeyForm + OrganizationUsageBreakdown 图表区（batch 12f：schema 工厂化 + 全表单 + unitType 图表系列标签）
+- [x] API 文档引用长文案（batch 12g：SetupInstructions 子树全译；**GatewayInvitationEmail/GatewaySpendLimitEmail 不译**——服务端邮件模板在 packages/shared 无 i18n 基建；**build*Instructions 步骤数据不译**——docs 镜像 + Copy for agent 用途，UI 包装文案已全译）
+- [x] "New data in ~15 min" 横幅 + Update 徽章——核实已全部翻译（nav ns badge.*，batch 8 已完成，无需改动）
+- [ ] evals 深层（EvaluatorSetupPage 表单字段 / VariableMapping 深层 / TestPanel 深层 / VersionHistory）——batch 12h 进行中（fork）
+- [ ] experiments 深层（steps 表单字段 / 图表条 / 对比视图 / ExperimentItemsTable facet 确认）——batch 12h 进行中（fork）
+- [x] Settings LLM Connections tab 内容深层（batch 12e：表格列/删除确认/创建更新对话框/项目级连接列表全译，settings ns）
+- [x] Billing 深层（batch 12f：CouponRedemptionForm/BillingDiscountCodeButton/BillingUsageChart/Chb 两个 Banner/ScheduleNotification；PlanPicker/SpendAlerts 未动）
+- [x] VerifiedDomainsSettingsTable/AddDomainDialog（batch 12f；VerifyDomainDialogController 尚有 ~1 处残留）
 - [ ] components/ 共享件残留约 460 串（分散，随页面批次顺带处理）
 
 ## 批次十三+（低频/收尾）
@@ -51,6 +51,11 @@
 6. **Prisma 双实例**：若 typecheck 报 auth.ts:669 冲突，重跑 junction 修复命令（见 AUDIT/GUIDE）
 7. **flaky 测试清单**：posthog-product-analytics-region（2 个）+ posthog-session-replay-mask（1 个）+ useColumnOrder——隔离跑全绿即非代码问题
 8. **Prisma DLL 锁**：重启 dev:web 前必须先按 PID 停旧进程（GUIDE §3）
+9. **【batch 12 新增】禁止在汉化流程跑 `pnpm run i18n:extract`**：parser 扫不到动态键/工厂 schema 的调用点，会把手写 en 键整批删除（挪进 `*_old.json`，未跟踪）。加键一律手工（node 脚本按锚点插入或 Edit）。
+10. **【batch 12 新增】i18next 27 默认 `returnEmptyString: false`**：en 词表空串按缺失处理，运行时落到 t() 的 defaultValue——这就是 en 空值不阻断英文显示的机制。
+11. **【batch 12 新增】Storybook 故事测试已全局固定 en**：`.storybook/vitest.setup.ts` beforeEach 里 `getBrowserI18nInstance().changeLanguage("en")`。原因：browser 单例兜底会读 `navigator.languages`，中文开发机上故事断言英文会挂。clienttest 若断言翻译文本，同样在 beforeAll 固定 en（参照 ModelPriceTooltip 两个 clienttest）。
+12. **【batch 12 新增】zh 人称不一致现状**：settings ns 用「你」，ai-gateway ns 用「您」。新键跟随所在 ns 惯例；术语「提供方」已统一为「提供商」（batch 12e）。
+13. **【batch 12 新增】TableCard 的 `tableName` prop 是分析/列配置键，不翻译**（如 "Project LLM connections"）。
 
 ## 验证命令速查
 
