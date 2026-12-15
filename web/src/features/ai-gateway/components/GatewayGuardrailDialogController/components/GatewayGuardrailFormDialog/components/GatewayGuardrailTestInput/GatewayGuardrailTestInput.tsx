@@ -1,7 +1,9 @@
 import { useId, useMemo, useRef, type ChangeEvent, type UIEvent } from "react";
 import { FlaskConical } from "@langfuse/icons";
+import type { TFunction } from "i18next";
 
 import { segmentsFromMatchSpans } from "@/src/features/ai-gateway/components/GatewayGuardrailDialogController/components/GatewayGuardrailFormDialog/components/GatewayGuardrailTestInput/fns/segmentsFromMatchSpans";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 export type GatewayGuardrailTestInputProps = {
   value: string;
@@ -22,6 +24,7 @@ export function GatewayGuardrailTestInput({
   matches,
   truncated = false,
 }: GatewayGuardrailTestInputProps) {
+  const { t } = useGatewayTranslation();
   const inputId = useId();
   const backdropRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +38,7 @@ export function GatewayGuardrailTestInput({
     [segments],
   );
 
-  const matchCountLabel = formatMatchCount(value, matchCount, truncated);
+  const matchCountLabel = formatMatchCount(value, matchCount, truncated, t);
 
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     onChange(event.target.value);
@@ -55,7 +58,7 @@ export function GatewayGuardrailTestInput({
           className="text-foreground inline-flex items-center gap-1.5 text-sm leading-none font-bold"
         >
           <FlaskConical size="base" color="muted" aria-hidden />
-          <span>Test</span>
+          <span>{t("test", { defaultValue: "Test" })}</span>
         </label>
         {matchCountLabel ? (
           <span className="text-muted-foreground text-xs leading-none tabular-nums">
@@ -64,8 +67,10 @@ export function GatewayGuardrailTestInput({
         ) : null}
       </div>
       <p className="text-muted-foreground text-xs leading-relaxed">
-        Paste sample text to test with the gateway engine. Sample text is not
-        saved.
+        {t("testInputDescription", {
+          defaultValue:
+            "Paste sample text to test with the gateway engine. Sample text is not saved.",
+        })}
       </p>
       <div className="bg-background border-input focus-within:border-foreground/40 focus-within:ring-foreground/10 relative flex min-h-36 flex-1 overflow-hidden rounded-md border focus-within:ring-3 md:min-h-60">
         <div
@@ -95,7 +100,9 @@ export function GatewayGuardrailTestInput({
           onChange={handleChange}
           onScroll={handleScroll}
           spellCheck={false}
-          placeholder="Paste or type sample text to test…"
+          placeholder={t("testInputPlaceholder", {
+            defaultValue: "Paste or type sample text to test…",
+          })}
           className={`ph-no-capture placeholder:text-muted-foreground text-foreground caret-foreground relative block h-full min-h-36 w-full flex-1 resize-none border-0 bg-transparent outline-hidden md:min-h-60 ${TEXT_LAYER_CLASS}`}
         />
       </div>
@@ -107,13 +114,28 @@ function formatMatchCount(
   value: string,
   matchCount: number,
   truncated: boolean,
+  t: TFunction<"ai-gateway">,
 ): string | null {
   if (value.trim().length === 0) return null;
   if (truncated) {
-    if (matchCount === 0) return "Preview stopped early (partial results)";
-    return `${matchCount}+ matches (partial preview)`;
+    if (matchCount === 0) {
+      return t("previewStoppedEarly", {
+        defaultValue: "Preview stopped early (partial results)",
+      });
+    }
+    return t("matchCountPartialPreview", {
+      defaultValue: "{{count}}+ matches (partial preview)",
+      count: matchCount,
+    });
   }
-  if (matchCount === 0) return "No matches";
-  if (matchCount === 1) return "1 match";
-  return `${matchCount} matches`;
+  if (matchCount === 0) {
+    return t("matchCountNone", { defaultValue: "No matches" });
+  }
+  if (matchCount === 1) {
+    return t("matchCountOne", { defaultValue: "1 match" });
+  }
+  return t("matchCountMany", {
+    defaultValue: "{{count}} matches",
+    count: matchCount,
+  });
 }
