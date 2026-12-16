@@ -36,9 +36,11 @@
 
 ## 批次十三+（低频/收尾）
 
-- 各页 help 长说明（Page headerProps.help.description）
-- zod 校验文案（monitorAutomationFormSchema 已做工厂+translate 方案 ✓；其他 schema 同模式）
-- 错误消息正文（BaseError 消息、`You do not have access...` 类）
+- [x] 各页 help 长说明 + 对话框/配置字段 description 长尾（batch 13a/13b：dashboards 区 7→230 键全收；auth/automations/monitors/organizations/billing PlanPicker+SpendAlerts 全收；共享件 table+63/common+30。**dashboards 区提交后曾报 4 处 hook 依赖告警，已在 86de3f114 修复——fork 报告的 lint 清零不等于全仓清零，提交前必须自己跑 lint**）
+- [ ] 追踪核心区第二轮（fork A 报告的残留，按量排序）：topics 186、in-app-agent 164、skills 139、sessions 105、datasets 95、search-bar 74、rbac 74、annotation-queues 71、prompts 65、traces 61、groups 50；另有 homeWidgetRecipes 数据层 ~45 条（需先决策保存时翻译固化问题）、DashboardMarkdownEditor toolbar 常量、formulaInputModel 模型层、server/dashboard-router zod 消息（服务端）
+- [ ] 共享件第二轮（fork C 截断的 ~28 文件）：fields 件群 7 文件、ControlledFilterBuilderEditor、FilterBuilderDropdown、Dropzone×2、onboarding×4、Organization/ProjectDropdownMenu、CodeJsonViewer、CodeMirrorEditor 校验消息、ConfirmationDialogController、ChatMessages 等；其中 DataTableColumnVisibilityFilter/layouts/routes/TopbarAccount/BatchExportTableButton/deleteButton 需 nav/monitors ns（跨 ns 所有权，注意分工）
+- [ ] 错误消息正文（~405 处 grep 口径；先筛掉服务端不可见的，只做 UI 层）
+- [x] zod 校验文案（automations/createLLMConnection/coupon/addDomain/spendAlert schema 均已工厂化+translate ✓）
 - 时间线画布深层 idle 标注（`Timeline.tsx` 的 `timeline.idle` 已做，检查剩余 idle 变体）
 - 搜索语法示例保留英文（查询语法教学，不做）
 
