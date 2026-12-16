@@ -42,9 +42,10 @@
 - [x] nav 区第二批（batch 13e：topics 13 文件 + skills 6 文件 + C2 转来的 routes/列可见性/版本菜单/sidebar 通知，nav 70→366）
 - [x] 第三轮残余（batch 13f：sessions 视图对话框/错误页全收、traces 删除确认、prompts/datasets 残余；topics 第二梯队 ~90、skills 第二梯队 ~60、groups 全收；sessions +73、traces +2、prompts +8、datasets +12、nav +127、settings +32、common +29、table +3）
 - [x] Dropzone.pure/ExpandToggle.pure/DropzoneController.pure 已翻译——**用户已批准** react-i18next 加入 PURE_TRUSTED_IMPORTS（web/oxlint.config.mts，含注释说明）
-- [ ] 第四轮残余（按量）：annotation-queues ~162（10 文件全未绑定，建议整目录单独一轮）、skills 第三梯队 ~77（SkillEditor 深处 48 hits、SkillsPage 表格 32 等）、rbac ~68、topics 第三梯队 ~31（ScatterTopicsView 653 行等）、错误消息 features 区客户端文案（ImportPromptsButtonDialogController thrown Error ×5 + zod 消息需 t 穿参重构）、search-bar ~12（先读其 README）、ProjectGroupsSettings:198 计划 Banner、GroupMemberStack helper 标签 ~2
-- [ ] in-app-agent ~56（无自然 ns 归属，需先定 ns 策略：新建专用 ns 或并入 common）
-- [ ] 错误消息正文（服务端抛出的错误经 toast 直达用户但服务端无 i18n 基建——只做 web/src 客户端组合的错误文案；components 区已完成 13f，features 区客户端文案待查）
+- [x] 第四轮（batch 13g：annotation-queues 22 文件 ~150 全收、rbac 17 文件全收、groups 零星、错误消息 components+features 客户端文案（evals 21/experiments 4/auth 8/ai-gateway 3）、skills 第三梯队 ~24、topics 第三梯队 ~8；nav +138→631、settings +148→641、in-app-agent +190、evals +13、experiments +4、auth +5、ai-gateway +1。**新事故类型：en defaultValue 弯引号偏离原文导致断言失配——回正为直引号原文**）
+- [x] in-app-agent 全套（batch 13g：**决策=新建第 15 个专用 ns**（9df374226），实际 190 键远超预估 56；机器层 utils 4 fn 收 t（getFixedT 模式），quickAction 的 LLM 指令 payload 保持英文（改变 Agent 行为）
+- [x] 错误消息正文（batch 13g 完成客户端层：components 区 13f + features 区 13g；服务端抛出的错误保留英文——无服务端 i18n 基建，toast 直达用户但无法本地化，如需多语言应另立方案。**遗留低优先**：ImportPromptsButtonDialogController thrown Error ×5 与 experiments/auth 模块级 zod 常量工厂化（需消费点重构）；auth/lib/expectedAuthErrors.ts 为错误身份比较不可译；Ruff lint 深链技术文案保留）
+- [ ] 第五轮残余（低优先，按量）：SkillEditor 深处 ~48（稿件区/表单交互串）、search-bar ~12（SECTION_* 常量被 clienttest 断言 + README 契约，需专门一轮）、in-app-agent lib 层 7 条（backgroundExecutionSession 4 + backgroundAgentClient 3，需 t 穿参）
 - [x] zod 校验文案（automations/createLLMConnection/coupon/addDomain/spendAlert/promptName schema 均已工厂化+translate ✓）
 - 时间线画布深层 idle 标注（13f 已核查 traces 时间线 idle 变体，无遗漏）
 - 搜索语法示例保留英文（查询语法教学，不做）
