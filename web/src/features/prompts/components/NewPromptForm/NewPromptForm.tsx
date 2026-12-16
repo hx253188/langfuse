@@ -44,6 +44,7 @@ import { CodeMirrorEditor } from "@/src/components/editor/CodeMirrorEditor";
 import { PromptLinkingEditor } from "@/src/components/editor/PromptLinkingEditor";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { default as usePlaygroundCache } from "@/src/features/playground/page/hooks/usePlaygroundCache";
+import { useTranslation } from "react-i18next";
 import { useQueryParam } from "use-query-params";
 import { usePromptNameValidation } from "@/src/features/prompts/hooks/usePromptNameValidation";
 import { getPromptDetailHref } from "@/src/features/prompts/utils";
@@ -55,6 +56,7 @@ type NewPromptFormProps = {
 
 export const NewPromptForm: React.FC<NewPromptFormProps> = (props) => {
   const { initialPrompt } = props;
+  const { t } = useTranslation("prompts");
   const projectId = useProjectIdFromURL();
   const [shouldLoadPlaygroundCache] = useQueryParam("loadPlaygroundCache");
   const [folderPath] = useQueryParam("folder");
@@ -247,7 +249,12 @@ export const NewPromptForm: React.FC<NewPromptFormProps> = (props) => {
                       .
                     </FormDescription>
                     <FormControl>
-                      <Input placeholder="Name your prompt" {...field} />
+                      <Input
+                        placeholder={t("nameYourPrompt", {
+                          defaultValue: "Name your prompt",
+                        })}
+                        {...field}
+                      />
                     </FormControl>
                     {/* Custom form message to include a link to the already existing prompt */}
                     {form.getFieldState("name").error ? (

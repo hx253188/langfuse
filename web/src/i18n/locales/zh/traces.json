@@ -395,5 +395,20 @@
     "totalTokens": "总 Token",
     "tokens": "{{value}} Token",
     "corrected": "已修正"
-  }
+  },
+  "noPermissionDeleteTrace": "你没有删除此 Trace 的权限。",
+  "traceDeletionNotOnPlan": "你的套餐不支持 Trace 删除。",
+  "deleteTraceNamed": "删除 Trace {{name}}？",
+  "deleteTraceWarning": "此操作无法撤销。它将移除与此 Trace 关联的所有数据。Trace 删除为异步执行，最长可能需要 24 小时。",
+  "deleteTrace": "删除 Trace",
+  "noDatasetsDefined": "未定义数据集",
+  "noDatasetsDefinedReason": "尚未定义任何数据集。",
+  "createNewDataset": "新建数据集",
+  "freshPlayground": "全新 Playground",
+  "addToExisting": "添加到现有",
+  "placeholder": "占位符",
+  "unnamedPlaceholder": "未命名的占位符",
+  "showFormattedView": "显示格式化视图",
+  "showPassthroughJson": "显示透传 JSON 数据",
+  "compareOriginalCorrected": "对比原始输出与修正后的版本"
 }

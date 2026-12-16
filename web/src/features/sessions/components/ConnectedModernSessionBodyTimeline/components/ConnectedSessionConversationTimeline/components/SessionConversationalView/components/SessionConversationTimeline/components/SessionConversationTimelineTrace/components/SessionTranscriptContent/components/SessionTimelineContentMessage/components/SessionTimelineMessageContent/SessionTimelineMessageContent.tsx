@@ -1,4 +1,5 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useResizeObserver } from "@/src/hooks/useResizeObserver";
 import { cn } from "@/src/utils/tailwind";
 
@@ -11,6 +12,7 @@ export function SessionTimelineMessageContent({
   children: ReactNode;
   expandRequestId?: number;
 }) {
+  const { t } = useTranslation("sessions");
   const contentRef = useRef<HTMLDivElement>(null);
   const contentId = useId();
   const [exceedsPreviewHeight, setExceedsPreviewHeight] = useState(false);
@@ -74,7 +76,9 @@ export function SessionTimelineMessageContent({
               })
             }
           >
-            {isExpanded ? "Show less" : "Show more"}
+            {isExpanded
+              ? t("showLess", { defaultValue: "Show less" })
+              : t("showMore", { defaultValue: "Show more" })}
           </button>
           <div className="bg-border h-px flex-1" aria-hidden="true" />
         </div>

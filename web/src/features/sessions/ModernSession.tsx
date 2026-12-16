@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ComponentProps } from "react";
 import { ConnectedSessionListBody } from "@/src/features/sessions/ConnectedSessionListBody";
 import { SessionFiltersBanner } from "@/src/features/sessions/SessionFiltersBanner";
@@ -84,6 +85,7 @@ export function ModernSession({
   activePeek,
   treeContent,
 }: ModernSessionProps) {
+  const { t } = useTranslation("sessions");
   const sharedBodyProps = {
     tracesState,
     projectId,
@@ -97,15 +99,24 @@ export function ModernSession({
     onFilterObservationByName,
   };
   const emptyViewHeading =
-    viewTabs.savedViews.length > 0 ? "Choose a view" : "No pinned views";
+    viewTabs.savedViews.length > 0
+      ? t("chooseView", { defaultValue: "Choose a view" })
+      : t("noPinnedViews", { defaultValue: "No pinned views" });
   const filterBannerMessage = (() => {
     if (viewTabs.value !== "messages" && viewTabs.value !== "unsaved") {
-      return "A custom view is active. Some session data may be hidden.";
+      return t("customViewActive", {
+        defaultValue:
+          "A custom view is active. Some session data may be hidden.",
+      });
     }
     if (customization && customization.activeFilterCount > 0) {
-      return "Filters are active. Some session data may be hidden.";
+      return t("filtersActive", {
+        defaultValue: "Filters are active. Some session data may be hidden.",
+      });
     }
-    return "You are viewing a custom session view.";
+    return t("viewingCustomView", {
+      defaultValue: "You are viewing a custom session view.",
+    });
   })();
 
   const content = (() => {
@@ -115,11 +126,13 @@ export function ModernSession({
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
           <h2 className="text-lg font-bold">{emptyViewHeading}</h2>
           <p className="text-muted-foreground text-sm">
-            Pin Messages or a saved view to explore this session, or create a
-            custom view.
+            {t("pinViewsHint", {
+              defaultValue:
+                "Pin Messages or a saved view to explore this session, or create a custom view.",
+            })}
           </p>
           <Button
-            text="Manage views"
+            text={t("manageViews", { defaultValue: "Manage views" })}
             variant="outline"
             onClick={viewTabs.onManageViews}
           />

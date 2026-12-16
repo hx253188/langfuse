@@ -76,8 +76,10 @@ export const CorrectedOutputDiffDialog: React.FC<
           </DialogTitle>
           <DialogDescription>
             {t("io.outputCorrectionDiffDescription", {
-              defaultValue:
-                "Compare the original output with the corrected version",
+              defaultValue: t("compareOriginalCorrected", {
+                defaultValue:
+                  "Compare the original output with the corrected version",
+              }),
             })}
           </DialogDescription>
         </DialogHeader>

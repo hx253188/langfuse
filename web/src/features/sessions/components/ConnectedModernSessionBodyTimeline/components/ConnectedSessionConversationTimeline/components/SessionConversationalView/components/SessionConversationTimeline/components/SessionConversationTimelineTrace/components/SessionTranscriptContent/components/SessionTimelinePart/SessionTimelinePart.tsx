@@ -30,6 +30,7 @@ import {
 } from "@/src/components/ui/media/mediaUtils";
 import { getSafeImageUrl, getSafeLinkUrl } from "@/src/components/ui/safe-url";
 import { cn } from "@/src/utils/tailwind";
+import { useTranslation } from "react-i18next";
 
 export function SessionTimelinePart({
   part,
@@ -40,6 +41,7 @@ export function SessionTimelinePart({
   trailingContent?: ReactNode;
   mediaVariant?: "tool-output";
 }) {
+  const { t } = useTranslation("sessions");
   const [customCollapsed, setCustomCollapsed] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
 
@@ -116,8 +118,8 @@ export function SessionTimelinePart({
             ? FoldVertical
             : UnfoldVertical;
           const expansionLabel = state.allRowsExpanded
-            ? "Collapse all rows"
-            : "Expand all rows";
+            ? t("collapseAllRows", { defaultValue: "Collapse all rows" })
+            : t("expandAllRows", { defaultValue: "Expand all rows" });
 
           return (
             <div className="group/custom-part flex flex-col overflow-clip">
@@ -152,8 +154,13 @@ export function SessionTimelinePart({
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      title="Copy to clipboard"
-                      aria-label="Copy to clipboard"
+                      title={t("copyToClipboard", {
+                        defaultValue: "Copy to clipboard",
+                      })}
+                      aria-label={t("copyToClipboard", {
+                        defaultValue: "Copy to clipboard",
+                      })}
+
                       onClick={() => {
                         state.copy();
                         setIsCopied(true);
@@ -203,13 +210,14 @@ function SessionTimelineReasoning({
   part: ReasoningPart;
   trailingContent?: ReactNode;
 }) {
+  const { t } = useTranslation("sessions");
   const [isExpanded, setIsExpanded] = useState(false);
   const content = part.content;
 
   if (content.kind === "encrypted") {
     return (
       <SessionTimelineCollapsibleRow
-        label="Encrypted reasoning"
+        label={t("encryptedReasoning", { defaultValue: "Encrypted reasoning" })}
         trailingContent={trailingContent}
       />
     );
@@ -243,7 +251,7 @@ function SessionTimelineReasoning({
   if (content.kind === "data") {
     return (
       <SessionTimelineCollapsibleRow
-        label="Reasoning data"
+        label={t("reasoningData", { defaultValue: "Reasoning data" })}
         isExpanded={isExpanded}
         onExpandedChange={setIsExpanded}
         trailingContent={trailingContent}
@@ -257,7 +265,7 @@ function SessionTimelineReasoning({
     if (content.data.trim().length === 0) {
       return (
         <SessionTimelineCollapsibleRow
-          label="Redacted reasoning"
+          label={t("redactedReasoning", { defaultValue: "Redacted reasoning" })}
           trailingContent={trailingContent}
         />
       );
@@ -265,7 +273,7 @@ function SessionTimelineReasoning({
 
     return (
       <SessionTimelineCollapsibleRow
-        label="Redacted reasoning"
+        label={t("redactedReasoning", { defaultValue: "Redacted reasoning" })}
         isExpanded={isExpanded}
         onExpandedChange={setIsExpanded}
         trailingContent={trailingContent}

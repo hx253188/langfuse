@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import Page from "@/src/components/layouts/Page";
 import { ActionButton } from "@/src/components/ActionButton";
@@ -44,6 +45,7 @@ export const DatasetItemDetailPage = ({
   withPadding?: boolean;
   children: ReactNode;
 }) => {
+  const { t } = useTranslation("datasets");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const datasetId = router.query.datasetId as string;
@@ -147,10 +149,17 @@ export const DatasetItemDetailPage = ({
 
   const actionDisabledReason = (() => {
     if (!hasAccess)
-      return "You do not have permission to modify dataset items.";
+      return t("noPermissionModifyItems", {
+        defaultValue: "You do not have permission to modify dataset items.",
+      });
     if (isViewingOldVersion)
-      return "Select the latest version to modify this item.";
-    if (!item.data) return "Dataset item is not available.";
+      return t("selectLatestVersion", {
+        defaultValue: "Select the latest version to modify this item.",
+      });
+    if (!item.data)
+      return t("itemNotAvailable", {
+        defaultValue: "Dataset item is not available.",
+      });
     return undefined;
   })();
 
@@ -192,13 +201,23 @@ export const DatasetItemDetailPage = ({
                     <div className="space-y-2">
                       <h4 className="leading-none font-bold">
                         {item.data.status === DatasetStatus.ACTIVE
-                          ? "Archive this item?"
-                          : "Unarchive this item?"}
+                          ? t("archiveItemQuestion", {
+                              defaultValue: "Archive this item?",
+                            })
+                          : t("unarchiveItemQuestion", {
+                              defaultValue: "Unarchive this item?",
+                            })}
                       </h4>
                       <p className="text-muted-foreground text-sm">
                         {item.data.status === DatasetStatus.ACTIVE
-                          ? "Archiving an item will exclude it from new dataset runs."
-                          : "Unarchiving an item will include it back in new dataset runs."}
+                          ? t("archivingHint", {
+                              defaultValue:
+                                "Archiving an item will exclude it from new dataset runs.",
+                            })
+                          : t("unarchivingHint", {
+                              defaultValue:
+                                "Unarchiving an item will include it back in new dataset runs.",
+                            })}
                       </p>
                     </div>
                     <Button
@@ -251,8 +270,8 @@ export const DatasetItemDetailPage = ({
                     variant="outline"
                     size="icon"
                     hasAccess={hasAccess}
-                    title="Copy item"
-                    aria-label="Copy item"
+                    title={t("copyItem", { defaultValue: "Copy item" })}
+                    aria-label={t("copyItem", { defaultValue: "Copy item" })}
                     onClick={() => openDialog(datasetItemDialogPayload)}
                   >
                     <CopyIcon size="sm" color="default" />
@@ -287,7 +306,10 @@ export const DatasetItemDetailPage = ({
                     actionDisabledReason || mutDelete.isPending
                       ? {
                           reason:
-                            actionDisabledReason ?? "Deletion in progress.",
+                            actionDisabledReason ??
+                            t("deletionInProgress", {
+                              defaultValue: "Deletion in progress.",
+                            }),
                         }
                       : undefined,
                 },
@@ -298,7 +320,9 @@ export const DatasetItemDetailPage = ({
                   {...getTriggerProps()}
                   variant="outline"
                   size="icon"
-                  aria-label="Item actions"
+                  aria-label={t("itemActions", {
+                    defaultValue: "Item actions",
+                  })}
                 >
                   <MoreVertical size="base" color="default" />
                 </Button>

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { type NormalizedMessage } from "@langfuse/shared/src/utils/normalized-io";
 import { SessionTimelineCollapsibleRow } from "@/src/features/sessions/components/ConnectedModernSessionBodyTimeline/components/ConnectedSessionConversationTimeline/components/SessionConversationalView/components/SessionConversationTimeline/components/SessionConversationTimelineTrace/components/SessionTranscriptContent/components/SessionTimelineCollapsibleRow/SessionTimelineCollapsibleRow";
 import { SessionTimelinePart } from "@/src/features/sessions/components/ConnectedModernSessionBodyTimeline/components/ConnectedSessionConversationTimeline/components/SessionConversationalView/components/SessionConversationTimeline/components/SessionConversationTimelineTrace/components/SessionTranscriptContent/components/SessionTimelinePart/SessionTimelinePart";
@@ -12,11 +13,14 @@ export function SessionTimelineSystemMessage({
   senderName: NormalizedMessage["senderName"];
   trailingContent?: ReactNode;
 }) {
+  const { t } = useTranslation("sessions");
   const [isExpanded, setIsExpanded] = useState(false);
   return (
     <div className="ph-no-capture flex w-full">
       <SessionTimelineCollapsibleRow
-        label={senderName ?? "System prompt"}
+        label={
+          senderName ?? t("systemPrompt", { defaultValue: "System prompt" })
+        }
         isExpanded={isExpanded}
         onExpandedChange={setIsExpanded}
         trailingContent={trailingContent}

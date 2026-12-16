@@ -25,6 +25,8 @@ type PreparedSessionConversationTimelineTraceState =
       result: Extract<SessionTraceTranscriptState, { state: "loaded" }>;
     };
 
+import { useTranslation } from "react-i18next";
+
 export function SessionConversationTimelineTrace({
   trace,
   turnNumber,
@@ -69,6 +71,7 @@ export function SessionConversationTimelineTrace({
     requestId: number;
   } | null;
 }) {
+  const { t } = useTranslation("sessions");
   const { visibleThreads, hiddenThreadCount } =
     state.type === "transcript"
       ? getSessionTranscriptThreads(
@@ -149,7 +152,9 @@ export function SessionConversationTimelineTrace({
             {annotationActions && (
               <div
                 role="group"
-                aria-label="Trace annotation actions"
+                aria-label={t("traceAnnotationActions", {
+                  defaultValue: "Trace annotation actions",
+                })}
                 className="bg-card dark:bg-background pointer-events-none absolute top-1/2 right-0 flex -translate-y-1/2 items-center gap-1 pl-2 opacity-0 group-focus-within/trace-header:pointer-events-auto group-focus-within/trace-header:opacity-100 group-hover/trace-header:pointer-events-auto group-hover/trace-header:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
               >
                 {[
@@ -161,12 +166,14 @@ export function SessionConversationTimelineTrace({
                     commentCount: annotationActions.commentCount,
                   },
                   {
-                    label: "Output corrections",
+                    label: t("outputCorrections", {
+                      defaultValue: "Output corrections",
+                    }),
                     icon: Pencil,
                     onClick: annotationActions.onOpenCorrections,
                   },
                   {
-                    label: "Open trace",
+                    label: t("openTrace", { defaultValue: "Open trace" }),
                     icon: SquareArrowOutUpRight,
                     onClick: onOpenTrace,
                   },
@@ -229,7 +236,9 @@ export function SessionConversationTimelineTrace({
                   {...getTriggerProps()}
                   type="button"
                   className="bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors"
-                  aria-label="Some messages may be missing"
+                  aria-label={t("someMessagesMissing", {
+                    defaultValue: "Some messages may be missing",
+                  })}
                 >
                   <MessageSquareOff size="base" aria-hidden="true" />
                 </button>
@@ -298,10 +307,11 @@ export function SessionConversationTimelineTrace({
 
 /** Placeholder rows in the shape of a short transcript. */
 function TranscriptLoading() {
+  const { t } = useTranslation("sessions");
   return (
     <div
       role="status"
-      aria-label="Loading messages"
+      aria-label={t("loadingMessages", { defaultValue: "Loading messages" })}
       className="flex flex-col gap-5 py-2"
     >
       <div className="flex items-center gap-2 py-1">

@@ -30,6 +30,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/src/components/ui/input";
 import { RadioGroup } from "@/src/components/design-system/RadioGroup/RadioGroup";
+import { useTranslation } from "react-i18next";
 import { usePromptNameValidation } from "@/src/features/prompts/hooks/usePromptNameValidation";
 
 enum CopySettings {
@@ -37,10 +38,13 @@ enum CopySettings {
   ALL_VERSIONS = "all_versions",
 }
 
-const formSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  isCopySingleVersion: z.enum(CopySettings),
-});
+const getFormSchema = (t: ReturnType<typeof useTranslation<"prompts">>["t"]) =>
+  z.object({
+    name: z
+      .string()
+      .min(1, t("nameRequired", { defaultValue: "Name is required" })),
+    isCopySingleVersion: z.enum(CopySettings),
+  });
 
 const DuplicatePromptForm: React.FC<{
   projectId: string;
@@ -49,10 +53,11 @@ const DuplicatePromptForm: React.FC<{
   promptVersion: number;
   onFormSuccess: () => void;
 }> = ({ projectId, promptId, promptName, promptVersion, onFormSuccess }) => {
+  const { t } = useTranslation("prompts");
   const capture = usePostHogClientCapture();
   const router = useRouter();
   const form = useForm({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues: {
       name: promptName + "-copy",
       isCopySingleVersion: CopySettings.SINGLE_VERSION,
@@ -69,7 +74,7 @@ const DuplicatePromptForm: React.FC<{
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.infer<ReturnType<typeof getFormSchema>>) {
     capture("prompt_detail:duplicate_form_submit");
     duplicatePrompt
       .mutateAsync({
@@ -179,6 +184,7 @@ export const DuplicatePromptButton: React.FC<{
   promptName: string;
   promptVersion: number;
 }> = ({ projectId, promptId, promptName, promptVersion }) => {
+  const { t } = useTranslation("prompts");
   const [open, setOpen] = useState(false);
   const hasAccess = useHasProjectAccess({
     projectId,
@@ -206,7 +212,7 @@ export const DuplicatePromptButton: React.FC<{
           hasAccess={hasAccess}
           trackingEventName="prompt_detail:duplicate_button_click"
           variant="ghost"
-          title="Duplicate prompt"
+          title={t("duplicatePrompt", { defaultValue: "Duplicate prompt" })}
           usageLimit={
             typeof promptLimit === "number"
               ? {

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Bug, CircleAlert, Info, TriangleAlert } from "@langfuse/icons";
 import { type ReactNode } from "react";
 import { Codeblock } from "@/src/components/design-system/Codeblock/Codeblock";
@@ -31,6 +32,7 @@ export function SessionTimelineToolRow({
   statusMessage?: Observation["statusMessage"];
   trailingContent?: ReactNode;
 }) {
+  const { t } = useTranslation("sessions");
   const StatusIcon = level
     ? (
         {
@@ -92,21 +94,29 @@ export function SessionTimelineToolRow({
         {hasPreviewValue(input) ? (
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-muted-foreground font-mono text-[10px] font-bold uppercase">
-              Input
+              {t("input", { defaultValue: "Input" })}
             </span>
             <div className="flex max-h-48 min-w-0 flex-col">
-              <Codeblock label="Tool input" value={input} allowFormatting />
+              <Codeblock
+                label={t("toolInput", { defaultValue: "Tool input" })}
+                value={input}
+                allowFormatting
+              />
             </div>
           </div>
         ) : null}
         {outputContent || hasPreviewValue(output) ? (
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-muted-foreground font-mono text-[10px] font-bold uppercase">
-              Output
+              {t("output", { defaultValue: "Output" })}
             </span>
             {outputContent ?? (
               <div className="flex max-h-96 min-w-0 flex-col">
-                <Codeblock label="Tool output" value={output} allowFormatting />
+                <Codeblock
+                  label={t("toolOutput", { defaultValue: "Tool output" })}
+                  value={output}
+                  allowFormatting
+                />
               </div>
             )}
           </div>
@@ -116,7 +126,7 @@ export function SessionTimelineToolRow({
         !outputContent ? (
           <div className="relative">
             <span className="text-muted-foreground text-xs">
-              No input or output
+              {t("noInputOrOutput", { defaultValue: "No input or output" })}
             </span>
           </div>
         ) : null}

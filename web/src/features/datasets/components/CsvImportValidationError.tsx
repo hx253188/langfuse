@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ExpandToggle } from "@/src/components/design-system/ExpandToggle/ExpandToggle";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { type BulkDatasetItemValidationError } from "@langfuse/shared";
@@ -11,6 +12,7 @@ type CsvImportValidationErrorProps = {
 export const CsvImportValidationError: React.FC<
   CsvImportValidationErrorProps
 > = ({ errors }) => {
+  const { t } = useTranslation("datasets");
   const [isExpanded, setIsExpanded] = useState(false);
 
   const errorCount = errors.length;
@@ -18,23 +20,42 @@ export const CsvImportValidationError: React.FC<
 
   return (
     <div className="mt-4">
-      <Banner variant="error" title="Schema validation failed">
+      <Banner
+        variant="error"
+        title={t("schemaValidationFailed", {
+          defaultValue: "Schema validation failed",
+        })}
+      >
         <div className="flex flex-col gap-3">
           <p>
             {hasMoreThan10
-              ? `${errorCount}+ items failed validation. Showing first ${errorCount} errors.`
-              : `${errorCount} item${errorCount === 1 ? "" : "s"} failed validation.`}
+              ? t("itemsFailedValidationShowingFirst", {
+                  defaultValue:
+                    "{{count}}+ items failed validation. Showing first {{count}} errors.",
+                  count: errorCount,
+                })
+              : t("itemsFailedValidation", {
+                  defaultValue: "{{count}} item{{plural}} failed validation.",
+                  count: errorCount,
+                  plural: errorCount === 1 ? "" : "s",
+                })}
           </p>
           <p>
-            The CSV data does not match the required schema for this dataset.
-            Fix the errors in your CSV file and try importing again.
+            {t("csvSchemaMismatch", {
+              defaultValue:
+                "The CSV data does not match the required schema for this dataset. Fix the errors in your CSV file and try importing again.",
+            })}
           </p>
 
           <ExpandToggle
             variant="icon"
             expanded={isExpanded}
-            label="Show error details"
-            expandedLabel="Hide error details"
+            label={t("showErrorDetails", {
+              defaultValue: "Show error details",
+            })}
+            expandedLabel={t("hideErrorDetails", {
+              defaultValue: "Hide error details",
+            })}
             onExpandedChange={setIsExpanded}
           />
 
@@ -48,12 +69,17 @@ export const CsvImportValidationError: React.FC<
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs">#{idx + 1}</span>
                     <span>
-                      CSV Row {error.itemIndex + 2}:{" "}
+                      {t("csvRow", {
+                        defaultValue: "CSV Row {{row}}:",
+                        row: error.itemIndex + 2,
+                      })}{" "}
                       {error.field === "input"
-                        ? "Input"
+                        ? t("inputField", { defaultValue: "Input" })
                         : error.field === "metadata"
-                          ? "Metadata"
-                          : "Expected Output"}
+                          ? t("metadataField", { defaultValue: "Metadata" })
+                          : t("expectedOutputField", {
+                              defaultValue: "Expected Output",
+                            })}
                     </span>
                   </div>
 
@@ -74,8 +100,10 @@ export const CsvImportValidationError: React.FC<
 
               {hasMoreThan10 && (
                 <p className="pt-2">
-                  Fix these errors to see if there are additional validation
-                  issues.
+                  {t("fixErrorsHint", {
+                    defaultValue:
+                      "Fix these errors to see if there are additional validation issues.",
+                  })}
                 </p>
               )}
             </div>

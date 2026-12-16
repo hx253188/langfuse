@@ -395,5 +395,20 @@
     "totalTokens": "Total tokens",
     "tokens": "{{value}} tokens",
     "corrected": "Corrected"
-  }
+  },
+  "noPermissionDeleteTrace": "You don't have permission to delete this trace.",
+  "traceDeletionNotOnPlan": "Trace deletion is not available on your plan.",
+  "deleteTraceNamed": "Delete trace {{name}}?",
+  "deleteTraceWarning": "This action cannot be undone. It removes all the data associated with this trace. Trace deletion happens asynchronously and may take up to 24 hours.",
+  "deleteTrace": "Delete trace",
+  "noDatasetsDefined": "No datasets defined",
+  "noDatasetsDefinedReason": "No datasets are defined.",
+  "createNewDataset": "Create new dataset",
+  "freshPlayground": "Fresh playground",
+  "addToExisting": "Add to existing",
+  "placeholder": "Placeholder",
+  "unnamedPlaceholder": "Unnamed placeholder",
+  "showFormattedView": "Show formatted view",
+  "showPassthroughJson": "Show passthrough JSON data",
+  "compareOriginalCorrected": "Compare the original output with the corrected version"
 }

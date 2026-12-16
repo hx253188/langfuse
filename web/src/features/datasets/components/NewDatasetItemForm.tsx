@@ -52,40 +52,53 @@ import {
   parseDatasetJson,
 } from "../utils/parseDatasetJson";
 import { DatasetForm } from "./DatasetForm";
+import { useTranslation } from "react-i18next";
 import { submitDatasetItems } from "./submitDatasetItems";
 
-const formSchema = z.object({
-  datasetIds: z.array(z.string()).min(1, "Select at least one dataset"),
-  input: z.string().refine(
-    (value) => {
-      return isValidDatasetJson(value);
-    },
-    {
-      message:
-        "Invalid input. Please provide a JSON object or double-quoted string.",
-    },
-  ),
-  expectedOutput: z.string().refine(
-    (value) => {
-      return isValidDatasetJson(value);
-    },
-    {
-      message:
-        "Invalid input. Please provide a JSON object or double-quoted string.",
-    },
-  ),
-  metadata: z.string().refine(
-    (value) => {
-      return isValidDatasetJson(value);
-    },
-    {
-      message:
-        "Invalid input. Please provide a JSON object or double-quoted string.",
-    },
-  ),
-});
+const getFormSchema = (t: ReturnType<typeof useTranslation<"datasets">>["t"]) =>
+  z.object({
+    datasetIds: z.array(z.string()).min(
+      1,
+      t("selectAtLeastOneDataset", {
+        defaultValue: "Select at least one dataset",
+      }),
+    ),
+    input: z.string().refine(
+      (value) => {
+        return isValidDatasetJson(value);
+      },
+      {
+        message: t("invalidDatasetJson", {
+          defaultValue:
+            "Invalid input. Please provide a JSON object or double-quoted string.",
+        }),
+      },
+    ),
+    expectedOutput: z.string().refine(
+      (value) => {
+        return isValidDatasetJson(value);
+      },
+      {
+        message: t("invalidDatasetJson", {
+          defaultValue:
+            "Invalid input. Please provide a JSON object or double-quoted string.",
+        }),
+      },
+    ),
+    metadata: z.string().refine(
+      (value) => {
+        return isValidDatasetJson(value);
+      },
+      {
+        message: t("invalidDatasetJson", {
+          defaultValue:
+            "Invalid input. Please provide a JSON object or double-quoted string.",
+        }),
+      },
+    ),
+  });
 
-type NewDatasetItemFormValues = z.infer<typeof formSchema>;
+type NewDatasetItemFormValues = z.infer<ReturnType<typeof getFormSchema>>;
 
 type DatasetWithSchema = {
   id: string;
@@ -175,6 +188,7 @@ async function prepareInitialValues(
 }
 
 export function NewDatasetItemForm(props: NewDatasetItemFormProps) {
+  const { t } = useTranslation("datasets");
   const [source] = useState(props);
   const formId = useId();
   const datasets = api.datasets.allDatasetMeta.useQuery({
@@ -194,7 +208,11 @@ export function NewDatasetItemForm(props: NewDatasetItemFormProps) {
   if (datasets.isError && !datasets.data) {
     return (
       <div className="flex flex-col items-start gap-2">
-        <p>Datasets could not be loaded.</p>
+        <p>
+          {t("datasetsCouldNotBeLoaded", {
+            defaultValue: "Datasets could not be loaded.",
+          })}
+        </p>
         <Button
           type="button"
           variant="outline"
@@ -225,6 +243,7 @@ function InitializedNewDatasetItemForm({
   initialValues: NewDatasetItemFormValues;
   datasets: DatasetWithSchema[];
 }) {
+  const { t } = useTranslation("datasets");
   const [formError, setFormError] = useState<string | null>(null);
   const [screen, setScreen] = useState<"item" | "create">("item");
   const [createdDatasets, setCreatedDatasets] = useState<DatasetWithSchema[]>(
@@ -241,7 +260,7 @@ function InitializedNewDatasetItemForm({
   const submissionOwner = useRef({ pending: false });
   const capture = usePostHogClientCapture();
   const form = useForm({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues: initialValues,
   });
   const editedFields = useRef(new Set<SchemaField>());
@@ -282,8 +301,10 @@ function InitializedNewDatasetItemForm({
       if (submissionOwner.current.pending) return null;
       if (!uploadDatasetId) {
         showErrorToast(
-          "Select a dataset first",
-          "Choose a dataset before attaching media.",
+          t("selectDatasetFirst", { defaultValue: "Select a dataset first" }),
+          t("chooseDatasetBeforeMedia", {
+            defaultValue: "Choose a dataset before attaching media.",
+          }),
           {
             operation: "dataset_item_media.upload",
             errorOrigin: "frontend",
@@ -294,7 +315,7 @@ function InitializedNewDatasetItemForm({
       }
       return uploadFile(file, "input");
     },
-    [uploadDatasetId, uploadFile],
+    [uploadDatasetId, uploadFile, t],
   );
 
   const handleFileUpload =
@@ -359,7 +380,7 @@ function InitializedNewDatasetItemForm({
       onSuccess: () => utils.datasets.invalidate(),
     });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: NewDatasetItemFormValues) {
     if (submissionOwner.current.pending || pendingUploads.length > 0) return;
     if (props.traceId) {
       capture("dataset_item:new_from_trace_form_submit", {
@@ -446,10 +467,16 @@ function InitializedNewDatasetItemForm({
                   name="datasetIds"
                   render={({ field }) => (
                     <FormItem className="flex min-w-0 flex-1 flex-col">
-                      <FormLabel>Target datasets</FormLabel>
+                      <FormLabel>
+                        {t("targetDatasets", {
+                          defaultValue: "Target datasets",
+                        })}
+                      </FormLabel>
                       <FormControl>
                         <MultiSelectTagInput
-                          aria-label="Target datasets"
+                          aria-label={t("targetDatasets", {
+                            defaultValue: "Target datasets",
+                          })}
                           disabled={isPending}
                           value={field.value}
                           options={datasets.map((dataset) => ({
@@ -457,16 +484,24 @@ function InitializedNewDatasetItemForm({
                             label: dataset.name,
                             secondaryLabel:
                               dataset.id === props.currentDatasetId
-                                ? "(current)"
+                                ? t("currentDatasetTag", {
+                                    defaultValue: "(current)",
+                                  })
                                 : undefined,
                           }))}
                           onValueChange={(datasetIds) => {
                             field.onChange(datasetIds);
                             selectDatasets(datasetIds);
                           }}
-                          placeholder="Select datasets"
-                          searchPlaceholder="Search datasets..."
-                          emptyMessage="No datasets found."
+                          placeholder={t("selectDatasets", {
+                            defaultValue: "Select datasets",
+                          })}
+                          searchPlaceholder={t("searchDatasetsEllipsis", {
+                            defaultValue: "Search datasets...",
+                          })}
+                          emptyMessage={t("noDatasetsFound", {
+                            defaultValue: "No datasets found.",
+                          })}
                         />
                       </FormControl>
                       <FormMessage />
@@ -474,7 +509,7 @@ function InitializedNewDatasetItemForm({
                   )}
                 />
                 <DesignSystemButton
-                  text="Create dataset"
+                  text={t("createDataset", { defaultValue: "Create dataset" })}
                   icon={Plus}
                   variant="secondary"
                   disabled={isPending || pendingUploads.length > 0}
@@ -540,7 +575,11 @@ function InitializedNewDatasetItemForm({
                 render={({ field }) => (
                   <FormItem className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <FormLabel>Expected output</FormLabel>
+                      <FormLabel>
+                        {t("expectedOutputLabel", {
+                          defaultValue: "Expected output",
+                        })}
+                      </FormLabel>
                       {hasOutputSchema &&
                         selectedDatasets
                           .filter((d) => d.expectedOutputSchema)

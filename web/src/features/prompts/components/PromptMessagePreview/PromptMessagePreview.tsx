@@ -14,9 +14,12 @@ import { canRenderContentAsMarkdown } from "@/src/components/ui/MarkdownJsonView
 import { useMarkdownRenderCharacterLimit } from "@/src/hooks/useMarkdownRenderCharacterLimit";
 import { assertUnreachable } from "@/src/utils/types";
 
+import { useTranslation } from "react-i18next";
+
 export function PromptMessagePreview({
   message,
 }: Pick<React.ComponentProps<typeof ChatMessageController>, "message">) {
+  const { t } = useTranslation("prompts");
   const characterLimit = useMarkdownRenderCharacterLimit();
   const { forcedTheme, resolvedTheme } = useTheme();
 
@@ -130,8 +133,12 @@ export function PromptMessagePreview({
                             ? FoldVertical
                             : UnfoldVertical,
                           label: state.allRowsExpanded
-                            ? "Collapse all rows"
-                            : "Expand all rows",
+                            ? t("collapseAllRows", {
+                                defaultValue: "Collapse all rows",
+                              })
+                            : t("expandAllRows", {
+                                defaultValue: "Expand all rows",
+                              }),
                           onClick: state.toggleAllRows,
                         },
                       ]

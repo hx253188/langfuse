@@ -20,6 +20,8 @@ import { SessionToolTooltip } from "@/src/features/sessions/components/Connected
 import { getSessionToolStatus } from "@/src/features/sessions/components/ConnectedModernSessionBodyTimeline/components/ConnectedSessionConversationTimeline/components/SessionConversationalView/fns/getSessionToolStatus";
 import { SessionToolStatusCountBadge } from "@/src/features/sessions/components/ConnectedModernSessionBodyTimeline/components/ConnectedSessionConversationTimeline/components/SessionConversationalView/components/SessionToolStatusCountBadge/SessionToolStatusCountBadge";
 
+import { useTranslation } from "react-i18next";
+
 export function SessionTranscriptContent({
   result,
   onOpenObservation,
@@ -248,6 +250,7 @@ function SessionTranscriptToolGroup({
   summary: string;
   title: string;
 } & ComponentProps<typeof SessionTranscriptThread>) {
+  const { t } = useTranslation("sessions");
   const [expansion, setExpansion] = useState<{
     isExpanded: boolean;
     requestId: number | undefined;
@@ -287,12 +290,16 @@ function SessionTranscriptToolGroup({
     if (status.level === "ERROR") {
       errors.push({
         name,
-        message: status.statusMessage || "Tool failed",
+        message:
+          status.statusMessage ||
+          t("toolFailed", { defaultValue: "Tool failed" }),
       });
     } else if (status.level === "WARNING") {
       warnings.push({
         name,
-        message: status.statusMessage || "Tool reported a warning",
+        message:
+          status.statusMessage ||
+          t("toolReportedWarning", { defaultValue: "Tool reported a warning" }),
       });
     }
   }
@@ -363,6 +370,7 @@ function SessionTranscriptTool({
   row: Extract<TranscriptMessageGroup<DisplayMessage>, { type: "tool" }>;
   trailingContent: ReactNode;
 }) {
+  const { t } = useTranslation("sessions");
   const [isExpanded, setIsExpanded] = useState(false);
   const preview = row.result
     ? getSessionToolOutputPreview(row.result.output)
@@ -400,7 +408,7 @@ function SessionTranscriptTool({
               return (
                 <div key={index} className="flex max-h-96 min-w-0 flex-col">
                   <Codeblock
-                    label="Tool output"
+                    label={t("toolOutput", { defaultValue: "Tool output" })}
                     value={value}
                     allowFormatting
                   />

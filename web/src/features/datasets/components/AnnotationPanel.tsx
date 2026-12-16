@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import {
   ResizableHandle,
@@ -42,6 +43,7 @@ function ActiveAnnotationPanel({
   clearActiveCell: ReturnType<typeof useActiveCell>["clearActiveCell"];
   setCommentDraft: ReturnType<typeof useActiveCell>["setCommentDraft"];
 }) {
+  const { t } = useTranslation("datasets");
   const { traceId, observationId } = activeCell;
   const handleDraftChange = useCallback(
     (hasDraft: boolean) =>
@@ -98,7 +100,9 @@ function ActiveAnnotationPanel({
                 <Button
                   variant="outline"
                   size="icon"
-                  aria-label="Close annotation panel"
+                  aria-label={t("closeAnnotationPanel", {
+                    defaultValue: "Close annotation panel",
+                  })}
                   onClick={clearActiveCell}
                 >
                   <ChevronRight size="base" color="default" />

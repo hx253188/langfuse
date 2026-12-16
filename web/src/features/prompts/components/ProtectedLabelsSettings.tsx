@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Card } from "@/src/components/ui/card";
 import { Button } from "@/src/components/ui/button";
 import { api } from "@/src/utils/api";
@@ -63,6 +64,7 @@ export default function ProtectedLabelsSettings({
     },
   });
 
+  const { t } = useTranslation("prompts");
   const utils = api.useUtils();
   const { data: protectedLabels = [] } =
     api.prompts.getProtectedLabels.useQuery(
@@ -169,7 +171,10 @@ export default function ProtectedLabelsSettings({
                           )}
                           disabled={!hasAccess || !hasEntitlement}
                         >
-                          {field.value || "Select or enter a label"}
+                          {field.value ||
+                            t("selectOrEnterLabel", {
+                              defaultValue: "Select or enter a label",
+                            })}
                           <DropdownIndicator direction="up-down" />
                         </Button>
                       </FormControl>

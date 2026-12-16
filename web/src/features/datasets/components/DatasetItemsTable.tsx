@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { DataTable } from "@/src/components/table/data-table";
 import { createDropdownTableColumn } from "@/src/components/design-system/table/columns/createDropdownTableColumn";
 import { createLinkTableColumn } from "@/src/components/design-system/table/columns/createLinkTableColumn";
@@ -69,6 +70,7 @@ export function DatasetItemsTable({
   projectId: string;
   datasetId: string;
 }) {
+  const { t } = useTranslation("datasets");
   const { setDetailPageList } = useDetailPageLists();
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
@@ -162,7 +164,7 @@ export function DatasetItemsTable({
   const columns: LangfuseColumnDef<RowData>[] = [
     createLinkTableColumn<RowData>({
       accessorKey: "id",
-      header: "Item id",
+      header: t("itemId", { defaultValue: "Item id" }),
       size: 90,
       isFixedPosition: true,
       getCell: (id) => {

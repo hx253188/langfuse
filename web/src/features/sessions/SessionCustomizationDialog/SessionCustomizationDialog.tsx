@@ -1,4 +1,5 @@
 import { type ComponentProps, useId } from "react";
+import { useTranslation } from "react-i18next";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { type FilterState } from "@langfuse/shared";
 import { type RouterOutputs } from "@/src/utils/api";
@@ -64,6 +65,7 @@ export function SessionCustomizationDialog({
     "pending" | "error" | "navigation"
   > & { traces: RouterOutputs["sessions"]["previewTree"] | undefined };
 }) {
+  const { t } = useTranslation("sessions");
   const editing = variant.type !== "customize" ? variant : undefined;
   const formId = useId();
   const form = useForm({
@@ -134,17 +136,19 @@ export function SessionCustomizationDialog({
       size="lg"
       title={
         {
-          edit: "Edit view",
-          create: "New session view",
-          customize: "Customize session view",
+          edit: t("editView", { defaultValue: "Edit view" }),
+          create: t("newSessionView", { defaultValue: "New session view" }),
+          customize: t("customizeSessionView", {
+            defaultValue: "Customize session view",
+          }),
         }[variant.type]
       }
       actions={[
         {
           label: {
-            edit: "Save changes",
-            create: "Create view",
-            customize: "Apply changes",
+            edit: t("saveChanges", { defaultValue: "Save changes" }),
+            create: t("createView", { defaultValue: "Create view" }),
+            customize: t("applyChanges", { defaultValue: "Apply changes" }),
           }[variant.type],
           type: "submit",
           form: formId,
@@ -156,9 +160,16 @@ export function SessionCustomizationDialog({
       ]}
     >
       <ConfirmationDialogController<Parameters<typeof onApply>[0]>
-        title="Apply filters with no matching observations?"
-        text="These filters exclude every observation in the preview. Applying them may make it appear that session data is missing."
-        confirmLabel="Apply filters anyway"
+        title={t("applyNoMatchQuestion", {
+          defaultValue: "Apply filters with no matching observations?",
+        })}
+        text={t("applyNoMatchWarning", {
+          defaultValue:
+            "These filters exclude every observation in the preview. Applying them may make it appear that session data is missing.",
+        })}
+        confirmLabel={t("applyFiltersAnyway", {
+          defaultValue: "Apply filters anyway",
+        })}
         variant="default"
         onConfirm={onApply}
       >

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 
 type DatasetError = {
@@ -18,8 +19,14 @@ type DatasetItemFieldSchemaErrorsProps = {
 export const DatasetItemFieldSchemaErrors: React.FC<
   DatasetItemFieldSchemaErrorsProps
 > = ({ errors, showDatasetName = false }) => {
+  const { t } = useTranslation("datasets");
   return (
-    <Banner variant="error" title="Schema validation failed">
+    <Banner
+      variant="error"
+      title={t("schemaValidationFailed", {
+        defaultValue: "Schema validation failed",
+      })}
+    >
       <div className="space-y-2">
         {errors.map((error, idx) => (
           <div key={`${error.datasetId}-${idx}`} className="space-y-1">

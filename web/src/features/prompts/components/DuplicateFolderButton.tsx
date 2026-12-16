@@ -28,6 +28,7 @@ import { Checkbox } from "@/src/components/design-system/Checkbox/Checkbox";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
 import useProjectIdFromURL from "@/src/hooks/useProjectIdFromURL";
 import { Copy } from "@langfuse/icons";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
@@ -38,13 +39,20 @@ enum CopySettings {
   ALL_VERSIONS = "all_versions",
 }
 
-const formSchema = z.object({
-  targetPath: z.string().min(1, "Target folder path is required"),
-  copySettings: z.enum(CopySettings),
-  rewritePromptReferences: z.boolean(),
-});
+const getFormSchema = (t: ReturnType<typeof useTranslation<"prompts">>["t"]) =>
+  z.object({
+    targetPath: z.string().min(
+      1,
+      t("targetPathRequired", {
+        defaultValue: "Target folder path is required",
+      }),
+    ),
+    copySettings: z.enum(CopySettings),
+    rewritePromptReferences: z.boolean(),
+  });
 
 export function DuplicateFolderButton({ folderPath }: { folderPath: string }) {
+  const { t } = useTranslation("prompts");
   const projectId = useProjectIdFromURL();
   const utils = api.useUtils();
   const [isOpen, setIsOpen] = useState(false);
@@ -54,7 +62,7 @@ export function DuplicateFolderButton({ folderPath }: { folderPath: string }) {
   const capture = usePostHogClientCapture();
 
   const form = useForm({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(getFormSchema(t)),
     defaultValues: {
       targetPath: `${folderPath}-copy`,
       copySettings: CopySettings.LATEST_ONLY,
@@ -84,7 +92,7 @@ export function DuplicateFolderButton({ folderPath }: { folderPath: string }) {
     },
   );
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.infer<ReturnType<typeof getFormSchema>>) {
     if (!projectId) return;
     capture("prompt_detail:duplicate_form_submit");
     setError(null);
@@ -113,7 +121,9 @@ export function DuplicateFolderButton({ folderPath }: { folderPath: string }) {
           variant="ghost"
           size="xs"
           disabled={!hasAccess}
-          title="Duplicate folder including prompts"
+          title={t("duplicateFolder", {
+            defaultValue: "Duplicate folder including prompts",
+          })}
           onClick={() => capture("prompt_detail:duplicate_button_click")}
         >
           <Copy size="sm" color="default" />

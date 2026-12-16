@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SquareArrowOutUpRight } from "@langfuse/icons";
 import { ExpandToggle } from "@/src/components/design-system/ExpandToggle/ExpandToggle";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
@@ -23,6 +24,7 @@ type DatasetSchemaValidationErrorProps = {
 export const DatasetSchemaValidationError: React.FC<
   DatasetSchemaValidationErrorProps
 > = ({ projectId, datasetId, errors }) => {
+  const { t } = useTranslation("datasets");
   const [isExpanded, setIsExpanded] = useState(false);
 
   const errorCount = errors.length;
@@ -30,19 +32,35 @@ export const DatasetSchemaValidationError: React.FC<
 
   return (
     <div className="mt-4">
-      <Banner variant="error" title="Schema validation failed">
+      <Banner
+        variant="error"
+        title={t("schemaValidationFailed", {
+          defaultValue: "Schema validation failed",
+        })}
+      >
         <div className="flex flex-col gap-3">
           <p>
             {hasMoreThan10
-              ? `More than 10 items failed validation. Showing first 10 errors.`
-              : `${errorCount} item${errorCount === 1 ? "" : "s"} failed validation.`}
+              ? t("moreThan10Failed", {
+                  defaultValue:
+                    "More than 10 items failed validation. Showing first 10 errors.",
+                })
+              : t("itemsFailedValidation", {
+                  defaultValue: "{{count}} item{{plural}} failed validation.",
+                  count: errorCount,
+                  plural: errorCount === 1 ? "" : "s",
+                })}
           </p>
 
           <ExpandToggle
             variant="icon"
             expanded={isExpanded}
-            label="Show error details"
-            expandedLabel="Hide error details"
+            label={t("showErrorDetails", {
+              defaultValue: "Show error details",
+            })}
+            expandedLabel={t("hideErrorDetails", {
+              defaultValue: "Hide error details",
+            })}
             onExpandedChange={setIsExpanded}
           />
 

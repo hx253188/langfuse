@@ -374,7 +374,7 @@ function DatasetRunsTableInternal(
                   setSelectedRows({});
                 }
               }}
-              aria-label="Select all"
+              aria-label={t("selectAll", { defaultValue: "Select all" })}
               variant="muted"
             />
           </div>
@@ -385,7 +385,7 @@ function DatasetRunsTableInternal(
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
+            aria-label={t("selectRow", { defaultValue: "Select row" })}
             variant="muted"
           />
         );
@@ -643,8 +643,10 @@ function DatasetRunsTableInternal(
                             : {
                                 type: "empty",
                                 description: t("runs.chartNoData", {
-                                  defaultValue:
-                                    "No chart data available for the selected runs.",
+                                  defaultValue: t("noChartData", {
+                                    defaultValue:
+                                      "No chart data available for the selected runs.",
+                                  }),
                                 }),
                               }
                         }

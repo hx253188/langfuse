@@ -1,5 +1,6 @@
 import { AnnotationQueueObjectType, type Prisma } from "@langfuse/shared";
 import { Database, PlusIcon, Terminal } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
 
 import {
@@ -147,6 +148,7 @@ function ConnectedTraceObservationAddToDropdownMenuControllerContent({
     title: playgroundTitle,
   } = playground;
 
+  const { t } = useTranslation("traces");
   const items = useMemo(() => {
     const datasetItem: DropdownMenuItemDefinition = {
       type: "submenu",
@@ -186,9 +188,13 @@ function ConnectedTraceObservationAddToDropdownMenuControllerContent({
                   {
                     id: "no-datasets",
                     type: "item" as const,
-                    title: "No datasets defined",
+                    title: t("noDatasetsDefined", {
+                      defaultValue: "No datasets defined",
+                    }),
                     disabled: {
-                      reason: "No datasets are defined.",
+                      reason: t("noDatasetsDefinedReason", {
+                        defaultValue: "No datasets are defined.",
+                      }),
                     },
                     onClick: () => undefined,
                   },
@@ -201,7 +207,9 @@ function ConnectedTraceObservationAddToDropdownMenuControllerContent({
             {
               type: "item" as const,
               id: "create-dataset",
-              title: "Create new dataset",
+              title: t("createNewDataset", {
+                defaultValue: "Create new dataset",
+              }),
               icon: PlusIcon,
               disabled: createDatasetDisabled,
               onClick: openDatasetDialog,
@@ -222,13 +230,13 @@ function ConnectedTraceObservationAddToDropdownMenuControllerContent({
           {
             type: "item",
             id: "fresh-playground",
-            title: "Fresh playground",
+            title: t("freshPlayground", { defaultValue: "Fresh playground" }),
             onClick: () => handlePlaygroundAction("fresh"),
           },
           {
             type: "item",
             id: "existing-playground",
-            title: "Add to existing",
+            title: t("addToExisting", { defaultValue: "Add to existing" }),
             onClick: () => handlePlaygroundAction("existing"),
           },
           {
@@ -251,6 +259,7 @@ function ConnectedTraceObservationAddToDropdownMenuControllerContent({
     analyticsData,
     annotationQueueItem,
     capture,
+    t,
     variant,
     createDatasetDisabled,
     datasets.data,

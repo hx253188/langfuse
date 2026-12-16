@@ -177,7 +177,9 @@ export const DatasetForm = (props: DatasetFormProps) => {
     currentName: form.watch("name"),
     allNames: allDatasetNames,
     form,
-    errorMessage: "Dataset name already exists.",
+    errorMessage: t("datasetNameExists", {
+      defaultValue: "Dataset name already exists.",
+    }),
     whitelistedName: props.mode === "update" ? props.datasetName : undefined,
   });
 

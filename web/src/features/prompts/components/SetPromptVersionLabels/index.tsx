@@ -1,6 +1,7 @@
 /* eslint-disable no-nested-ternary, @repo/component-file-structure */
 /* eslint-disable @repo/no-abstracted-overlay-trigger */
 import React, { useEffect, useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Plus } from "@langfuse/icons";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
@@ -43,6 +44,7 @@ export function SetPromptVersionLabels({
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 }) {
+  const { t } = useTranslation("prompts");
   const projectId = useProjectIdFromURL();
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
@@ -199,16 +201,23 @@ export function SetPromptVersionLabels({
           onClick={(event) => event.stopPropagation()}
           className="flex flex-col"
         >
-          <h2 className="mb-3 font-bold">Prompt labels</h2>
+          <h2 className="mb-3 font-bold">
+            {t("promptLabels", { defaultValue: "Prompt labels" })}
+          </h2>
           <h2 className="mb-3 text-xs">
-            Use labels to fetch prompts via SDKs. The{" "}
-            <strong>production</strong> labeled prompt will be served by
-            default.
+            {t("promptLabelsHelp", {
+              defaultValue:
+                "Use labels to fetch prompts via SDKs. The production labeled prompt will be served by default.",
+            })}
           </h2>
           <InputCommand className="mx-0 my-3 px-0">
             <InputCommandList className="max-h-full overflow-hidden">
               <InputCommandSeparator />
-              <InputCommandGroup heading="Promote to production?">
+              <InputCommandGroup
+                heading={t("promoteToProductionQuestion", {
+                  defaultValue: "Promote to production?",
+                })}
+              >
                 <LabelCommandItem
                   {...{
                     selectedLabels,
@@ -218,11 +227,15 @@ export function SetPromptVersionLabels({
                 />
               </InputCommandGroup>
               <InputCommandSeparator />
-              <InputCommandGroup heading="Custom labels">
+              <InputCommandGroup
+                heading={t("customLabels", { defaultValue: "Custom labels" })}
+              >
                 {/* Search + create input */}
                 <div className="px-2 pt-1 pb-2">
                   <Input
-                    placeholder="Search or create label…"
+                    placeholder={t("searchOrCreateLabel", {
+                      defaultValue: "Search or create label…",
+                    })}
                     value={searchValue}
                     onChange={(e) => setSearchValue(e.target.value)}
                     onKeyDown={(e) => {
@@ -250,8 +263,11 @@ export function SetPromptVersionLabels({
                       }
                     >
                       {filteredUnselectedCount > 0
-                        ? `Select all ${filteredUnselectedCount}`
-                        : "Select all"}
+                        ? t("selectAllCount", {
+                            defaultValue: "Select all {{count}}",
+                            count: filteredUnselectedCount,
+                          })
+                        : t("selectAll", { defaultValue: "Select all" })}
                     </button>
                     <span className="text-muted-foreground text-xs">·</span>
                     <button
@@ -330,9 +346,13 @@ export function SetPromptVersionLabels({
             onClick={handleSubmitLabels}
           >
             {isPromotingToProduction
-              ? "Save and promote to production"
+              ? t("saveAndPromote", {
+                  defaultValue: "Save and promote to production",
+                })
               : isDemotingFromProduction
-                ? "Save and remove from production"
+                ? t("saveAndRemoveProduction", {
+                    defaultValue: "Save and remove from production",
+                  })
                 : "Save"}
           </Button>
         </div>

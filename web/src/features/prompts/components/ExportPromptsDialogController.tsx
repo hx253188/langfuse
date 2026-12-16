@@ -14,24 +14,25 @@ import {
   shouldRetryQuery,
 } from "@/src/utils/api";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
+import { useTranslation } from "react-i18next";
 
 type ExportMode = "latest" | "all";
 
 const EXPORT_MODE_OPTIONS = [
   {
     value: "latest",
-    label: "Latest version per prompt",
-    description: "One version of each prompt.",
+    labelKey: "latestVersionPerPrompt",
+    descriptionKey: "oneVersionEach",
   },
   {
     value: "all",
-    label: "All versions",
-    description: "Every saved version of each prompt.",
+    labelKey: "allVersions",
+    descriptionKey: "everySavedVersion",
   },
 ] as const satisfies ReadonlyArray<{
   value: ExportMode;
-  label: string;
-  description: string;
+  labelKey: string;
+  descriptionKey: string;
 }>;
 
 function downloadPromptExport(data: unknown, mode: ExportMode) {
@@ -54,11 +55,14 @@ function ExportModeField({
   disabled: boolean;
   onModeChange: (mode: ExportMode) => void;
 }) {
+  const { t } = useTranslation("prompts");
   const groupId = useId();
 
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <legend className="text-sm font-bold">What to export</legend>
+      <legend className="text-sm font-bold">
+        {t("whatToExport", { defaultValue: "What to export" })}
+      </legend>
       <RadioGroup
         value={mode}
         onValueChange={(value) => {
@@ -80,9 +84,9 @@ function ExportModeField({
                 />
               </div>
               <label htmlFor={id} className="flex flex-col">
-                <span>{option.label}</span>
+                <span>{t(option.labelKey)}</span>
                 <span className="text-muted-foreground">
-                  {option.description}
+                  {t(option.descriptionKey)}
                 </span>
               </label>
             </div>
@@ -167,6 +171,7 @@ export function ExportPromptsDialogController({
     openDialog: () => void;
   }) => ReactNode;
 }) {
+  const { t } = useTranslation("prompts");
   const [mode, setMode] = useState<ExportMode>("latest");
   const { exportPrompts, isExporting, limitMessage, clearLimitMessage } =
     useExportPrompts(projectId);
@@ -176,16 +181,18 @@ export function ExportPromptsDialogController({
       onBeforeClose={() => !isExporting}
       renderDialog={({ closeDialog }) => (
         <Dialog
-          title="Export prompts"
+          title={t("exportPrompts", { defaultValue: "Export prompts" })}
           size="sm"
           actions={[
             {
-              label: "Export",
+              label: t("export", { defaultValue: "Export" }),
               loading: isExporting,
               disabled: isExporting || limitMessage !== null,
               disabledReason:
                 limitMessage !== null
-                  ? "This project is over the export limit."
+                  ? t("overExportLimit", {
+                      defaultValue: "This project is over the export limit.",
+                    })
                   : undefined,
               onClick: () => {
                 exportPrompts(mode)
@@ -198,7 +205,11 @@ export function ExportPromptsDialogController({
           ]}
         >
           <Dialog.Body>
-            <p>Download this project&apos;s prompts as JSON.</p>
+            <p>
+              {t("downloadPromptsJson", {
+                defaultValue: "Download this project&apos;s prompts as JSON.",
+              })}
+            </p>
             <ExportModeField
               mode={mode}
               disabled={isExporting}

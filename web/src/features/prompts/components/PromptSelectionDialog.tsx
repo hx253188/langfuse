@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -31,6 +32,7 @@ export function PromptSelectionDialog({
   projectId,
 }: PromptSelectionDialogProps) {
   const [selectedPromptName, setSelectedPromptName] = useState<string>("");
+  const { t } = useTranslation("prompts");
   const [selectedTag, setSelectedTag] = useState<string>("");
   const [selectionType, setSelectionType] = useState<"version" | "label">(
     "label",
@@ -117,7 +119,9 @@ export function PromptSelectionDialog({
                   setSelectedPromptName(value);
                   setSelectedVersionOrLabel("");
                 }}
-                placeholder="Select a text prompt"
+                placeholder={t("selectTextPrompt", {
+                  defaultValue: "Select a text prompt",
+                })}
                 options={
                   promptOptions?.map((prompt) => ({
                     value: prompt.name,
@@ -140,7 +144,9 @@ export function PromptSelectionDialog({
                     setSelectionType(value);
                     setSelectedVersionOrLabel("");
                   }}
-                  placeholder="Select link type"
+                  placeholder={t("selectLinkType", {
+                    defaultValue: "Select link type",
+                  })}
                   options={[
                     { value: "label", label: "Label" },
                     { value: "version", label: "Version" },
@@ -161,8 +167,10 @@ export function PromptSelectionDialog({
                     onValueChange={setSelectedVersionOrLabel}
                     placeholder={
                       selectionType === "version"
-                        ? "Select a version"
-                        : "Select a label"
+                        ? t("selectVersion", {
+                            defaultValue: "Select a version",
+                          })
+                        : t("selectLabel", { defaultValue: "Select a label" })
                     }
                     options={
                       selectionType === "version"
@@ -223,7 +231,9 @@ export function PromptSelectionDialog({
             Cancel
           </Button>
           <Button type="button" onClick={handleConfirm} disabled={!selectedTag}>
-            {onSelect ? "Insert" : "Copy and close"}
+            {onSelect
+              ? t("insert", { defaultValue: "Insert" })
+              : t("copyAndClose", { defaultValue: "Copy and close" })}
           </Button>
         </DialogFooter>
       </DialogContent>
