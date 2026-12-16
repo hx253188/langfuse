@@ -68,6 +68,7 @@
 15. **【batch 13 新增】全量 typecheck 超 600 秒会被前台超时截断，输出截断会伪装"0 错误"；tsc `--incremental` 缓存会假绿**。验证必须跑两次全量或用后台长超时。
 16. **【batch 13 新增】fork 批量脚本插桩的两大误伤模式**：①把 `const { t } = useTranslation()` 插进参数解构或不该插的作用域，t() 调用却在更深的子组件域（53 处 "Cannot find name 't'"）；②把 [en, zh] 双语数组同时写进两个词表（12 键，已修 bd823397b）。fork 报告后必须：全量 typecheck ×2 + 扫描词表数组值（`Object.values(d).some(Array.isArray)`）。
 17. **【batch 13 新增】oxlint exhaustive-deps 一次只报一个**，修一处出新一处，需多轮迭代到 exit 0。
+18. **【batch 13 新增】fork 插 import 到文件头会顶掉 `"use client"` 指令甚至套上括号**（`("use client")`;` 三处，typecheck/lint/clienttest 都不报，只有 dev:web 构建报 Build Error）。验证门必须含指令位置扫描：对含 `use client` 的文件，检查指令行前无非注释语句（node 脚本见本会话）。
 
 ## 验证命令速查
 
