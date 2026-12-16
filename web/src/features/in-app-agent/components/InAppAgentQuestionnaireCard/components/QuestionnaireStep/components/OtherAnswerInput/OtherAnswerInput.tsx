@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Ref } from "react";
 import { IN_APP_AGENT_QUESTIONNAIRE_MAX_ANSWER_LENGTH } from "@langfuse/shared/in-app-agent";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
@@ -16,12 +17,15 @@ export function OtherAnswerInput({
   isDisabled,
   onChange,
 }: OtherAnswerInputProps) {
+  const { t } = useTranslation("in-app-agent");
   return (
     <div className="pt-1.5">
       <Input
         ref={ref}
         aria-label="Custom answer"
-        placeholder={OTHER_ANSWER_LABEL}
+        placeholder={t("otherAnswerLabel", {
+          defaultValue: OTHER_ANSWER_LABEL,
+        })}
         maxLength={IN_APP_AGENT_QUESTIONNAIRE_MAX_ANSWER_LENGTH}
         value={value}
         disabled={isDisabled}

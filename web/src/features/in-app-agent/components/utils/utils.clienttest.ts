@@ -1,3 +1,4 @@
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 import {
   IN_APP_AGENT_PRODUCT_URL_TOOL_NAME,
   type AgUiMessage,
@@ -16,6 +17,8 @@ import {
   isInAppAgentRateLimited,
   type InAppAiAgentMessage,
 } from "./utils";
+
+const t = getBrowserI18nInstance().getFixedT(null, "in-app-agent");
 
 describe("getInAppAgentToolDisplayName", () => {
   it.each([
@@ -122,7 +125,7 @@ describe("getInAppAgentToolProgressLabel", () => {
     const staleAccepted: string[] = [];
 
     for (const toolName of KNOWN_IN_APP_AGENT_PROGRESS_TOOLS) {
-      const resolution = getInAppAgentToolProgressLabelResolution(toolName);
+      const resolution = getInAppAgentToolProgressLabelResolution(toolName, t);
       const acceptedAutoLabel =
         ACCEPTED_AUTO_IN_APP_AGENT_PROGRESS_LABELS[toolName];
 
@@ -169,47 +172,53 @@ describe("getInAppAgentToolProgressLabel", () => {
     ["skill", "Learning skill"],
     ["customThing", "Custom Thing"],
   ])("labels %s as %s", (toolName, expected) => {
-    expect(getInAppAgentToolProgressLabel(toolName)).toBe(expected);
+    expect(getInAppAgentToolProgressLabel(toolName, t)).toBe(expected);
   });
 
   it("keeps one headline for consecutive tools that share a noun", () => {
     expect(
-      getInAppAgentActivityProgressLabel([
-        "langfuse_getObservation",
-        "langfuse_listObservations",
-      ]),
+      getInAppAgentActivityProgressLabel(
+        ["langfuse_getObservation", "langfuse_listObservations"],
+        t,
+      ),
     ).toBe("Looking at observations");
     expect(
-      getInAppAgentActivityProgressLabel(["langfuse_listObservations"]),
+      getInAppAgentActivityProgressLabel(["langfuse_listObservations"], t),
     ).toBe("Browsing observations");
     expect(
-      getInAppAgentActivityProgressLabel([
-        "langfuseDocs_search",
-        "langfuse_listObservations",
-      ]),
+      getInAppAgentActivityProgressLabel(
+        ["langfuseDocs_search", "langfuse_listObservations"],
+        t,
+      ),
     ).toBe("Browsing observations");
     expect(
-      getInAppAgentActivityProgressLabel([
-        "langfuse_getObservationFilterValues",
-        "langfuse_getObservationFilterValues",
-      ]),
+      getInAppAgentActivityProgressLabel(
+        [
+          "langfuse_getObservationFilterValues",
+          "langfuse_getObservationFilterValues",
+        ],
+        t,
+      ),
     ).toBe("Looking up observation filters");
   });
 
   it("keeps the previous headline while a page link is built", () => {
     expect(
-      getInAppAgentActivityProgressLabel([
-        "langfuse_createDashboard",
-        IN_APP_AGENT_PRODUCT_URL_TOOL_NAME,
-      ]),
-    ).toBe(getInAppAgentActivityProgressLabel(["langfuse_createDashboard"]));
+      getInAppAgentActivityProgressLabel(
+        ["langfuse_createDashboard", IN_APP_AGENT_PRODUCT_URL_TOOL_NAME],
+        t,
+      ),
+    ).toBe(getInAppAgentActivityProgressLabel(["langfuse_createDashboard"], t));
   });
 
   it("keeps a readable headline for every known tool", () => {
     const awkward = /Looking at up\b/;
     const labels = KNOWN_IN_APP_AGENT_PROGRESS_TOOLS.flatMap((toolName) => [
-      `${toolName} → ${getInAppAgentActivityProgressLabel([toolName])}`,
-      `${toolName}×2 → ${getInAppAgentActivityProgressLabel([toolName, toolName])}`,
+      `${toolName} → ${getInAppAgentActivityProgressLabel([toolName], t)}`,
+      `${toolName}×2 → ${getInAppAgentActivityProgressLabel(
+        [toolName, toolName],
+        t,
+      )}`,
     ]);
 
     expect(labels.filter((label) => awkward.test(label))).toEqual([]);

@@ -1,5 +1,6 @@
 import { type ComponentProps } from "react";
 
+import { useTranslation } from "react-i18next";
 import { InAppAgentPromptComposer } from "@/src/features/in-app-agent/components/InAppAgentPromptComposer";
 
 const getDashboardCreationPrompt = (request: string) =>
@@ -11,12 +12,19 @@ export function InAppAgentDashboardComposer(
     "disabled" | "onSubmitted" | "openAssistant" | "submit"
   >,
 ) {
+  const { t } = useTranslation("in-app-agent");
   return (
     <InAppAgentPromptComposer
       {...props}
-      label="Describe the dashboard you want"
-      placeholder="Describe the dashboard you want…"
-      submitLabel="Create with Langfuse Halo"
+      label={t("describeTheDashboardYouWant", {
+        defaultValue: "Describe the dashboard you want",
+      })}
+      placeholder={t("describeTheDashboardYouWantPlaceholder", {
+        defaultValue: "Describe the dashboard you want…",
+      })}
+      submitLabel={t("createWithHalo", {
+        defaultValue: "Create with Langfuse Halo",
+      })}
       source="new_dashboard"
       entryPoint="new-dashboard-modal"
       buildPrompt={getDashboardCreationPrompt}

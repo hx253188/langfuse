@@ -1,1 +1,264 @@
-{}
+{
+  "toolProgressReadingDocs": "正在阅读 Langfuse 文档",
+  "toolProgressLearningSkill": "正在学习 Skill",
+  "toolProgressWorking": "处理中…",
+  "haloRequestFailed": "Halo 请求失败，请重试。",
+  "quickActionCategory": "快捷操作分类",
+  "screenContextPage": "当前页面已加入上下文",
+  "screenContextObservation": "当前 Observation 已加入上下文",
+  "screenContextTrace": "当前 Trace 已加入上下文",
+  "screenContextPrompt": "当前 Prompt 已加入上下文",
+  "screenContextSession": "当前 Session 已加入上下文",
+  "screenContextDataset": "当前数据集已加入上下文",
+  "screenContextDatasetItem": "当前数据集条目已加入上下文",
+  "screenContextExperimentRun": "当前实验运行已加入上下文",
+  "screenContextTopics": "当前 Topics 视图已加入上下文",
+  "screenContextListView": "当前{{listLabel}}视图已加入上下文",
+  "activityStoppedAfter": "{{duration}} 后已停止",
+  "activityStopped": "已停止",
+  "activityFailedAfter": "{{duration}} 后失败",
+  "activityFailed": "已失败",
+  "activityWorkedFor": "已工作 {{duration}}",
+  "activity": "活动",
+  "activityAwaitingApproval": "等待你的批准…",
+  "activityStarting": "马上就好…",
+  "scrollToLatestMessage": "滚动到最新消息",
+  "startNewConversation": "开始新对话",
+  "conversationHistory": "对话历史",
+  "untitledConversation": "未命名对话",
+  "deleteConversation": "删除对话",
+  "loading": "加载中...",
+  "loadMore": "加载更多",
+  "collapseWindow": "收起窗口",
+  "expandWindow": "展开窗口",
+  "stoppingRun": "正在停止运行",
+  "stopRun": "停止运行",
+  "sendMessage": "发送消息",
+  "messageCopied": "消息已复制",
+  "copyMessage": "复制消息",
+  "copied": "已复制",
+  "haloReasoning": "Halo 推理",
+  "goodResponse": "好的回复",
+  "badResponse": "差的回复",
+  "optionalFeedbackComment": "可选反馈备注",
+  "saving": "保存中...",
+  "saveComment": "保存备注",
+  "copiedCode": "代码已复制",
+  "copyCode": "复制代码",
+  "failedToLoadConversations": "加载对话失败",
+  "failedToDeleteConversation": "删除对话失败",
+  "failedToSaveFeedback": "保存反馈失败",
+  "failedToStopTheRun": "停止运行失败",
+  "internalMenuLoadingProject": "正在加载遥测项目。",
+  "internalMenuProjectLoadFailed": "遥测项目加载失败。",
+  "internalMenuNoTelemetry": "该组织或实例未记录 Halo 遥测。",
+  "copySessionId": "复制会话 ID",
+  "copySessionLink": "复制会话链接",
+  "openSessionInLangfuse": "在 Langfuse 中打开会话",
+  "internalSessionActions": "内部会话操作",
+  "haloNeedsYourApproval": "Halo 需要你的批准",
+  "haloRunFailed": "Halo 运行失败",
+  "haloFinished": "Halo 已完成",
+  "describeTheWidgetYouWant": "描述你想要的小组件",
+  "widgetComposerPlaceholder": "让 Halo 创建图表，例如：按模型统计近 7 天的 p95 延迟",
+  "addWidgetWithHalo": "用 Langfuse Halo 添加",
+  "describeTheDashboardYouWant": "描述你想要的仪表盘",
+  "describeTheDashboardYouWantPlaceholder": "描述你想要的仪表盘…",
+  "createWithHalo": "用 Langfuse Halo 创建",
+  "widgetUnavailable": "小组件不可用",
+  "widgetStaleMessage": "此图表由旧版本绘制，已无法显示。",
+  "alwaysApproveForThisConversation": "本次对话内始终批准",
+  "needsYourApproval": "需要你的批准",
+  "otherAnswerLabel": "输入你的答案",
+  "quickActionContext": {
+    "observability": "观测",
+    "prompts": "Prompts",
+    "evaluation": "评估",
+    "dashboards": "仪表盘"
+  },
+  "quickAction": {
+    "analyze-failure-patterns": {
+      "label": "分析失败模式",
+      "description": "对失败 Trace 做结构化错误分析"
+    },
+    "review-recent-activity": {
+      "label": "回顾近期活动",
+      "description": "获取用量、成本与延迟摘要"
+    },
+    "investigate-unusual-patterns": {
+      "label": "排查异常模式",
+      "description": "发现异常的成本、延迟或质量模式"
+    },
+    "monitor-production-health": {
+      "label": "监控生产健康度",
+      "description": "错误率、延迟、吞吐量小组件"
+    },
+    "track-cost-and-usage": {
+      "label": "追踪成本与用量",
+      "description": "按模型与功能统计花费的小组件"
+    },
+    "track-quality-and-feedback": {
+      "label": "追踪质量与反馈",
+      "description": "评分趋势与反馈小组件"
+    },
+    "create-prompt": {
+      "label": "创建 Prompt",
+      "description": "在 Prompt 管理中新增 Prompt"
+    },
+    "find-prompts-to-improve": {
+      "label": "找出待改进的 Prompt",
+      "description": "发现表现欠佳的 Prompt"
+    },
+    "review-prompt-usage": {
+      "label": "回顾 Prompt 用量",
+      "description": "查看哪些 Prompt 支撑了生产流量"
+    },
+    "set-up-llm-judge-evaluator": {
+      "label": "搭建 LLM 评审评估器",
+      "description": "用模型评审为输出打分"
+    },
+    "set-up-annotation-queue": {
+      "label": "搭建标注队列",
+      "description": "将 Trace 排队供人工复核与打分"
+    },
+    "create-dataset-from-traces": {
+      "label": "创建数据集",
+      "description": "从代表性 Trace 构建数据集"
+    },
+    "analyze-this-trace": {
+      "label": "分析此 Trace",
+      "description": "对此 Trace 做结构化错误分析"
+    },
+    "summarize-this-trace": {
+      "label": "总结此 Trace",
+      "description": "用通俗语言概括本次执行"
+    },
+    "break-down-this-trace-cost": {
+      "label": "拆解此 Trace 的成本",
+      "description": "查看延迟与 Token 都花在了哪里"
+    },
+    "analyze-this-observation": {
+      "label": "分析此 Observation",
+      "description": "检查此 Observation 的问题"
+    },
+    "explain-this-generation": {
+      "label": "解释此 Observation",
+      "description": "弄清这个 Observation 做了什么"
+    },
+    "optimize-this-generation-cost": {
+      "label": "优化此 Observation 的成本",
+      "description": "降低这一步的 Token 与延迟"
+    },
+    "summarize-this-session": {
+      "label": "总结此 Session",
+      "description": "用通俗语言概括本次会话"
+    },
+    "analyze-this-session": {
+      "label": "分析此 Session",
+      "description": "排查此 Session 各 Trace 的共性问题"
+    },
+    "break-down-this-session-cost": {
+      "label": "拆解此 Session 的成本",
+      "description": "查看此 Session 的 Token 花费分布"
+    },
+    "review-prompt-best-practices": {
+      "label": "按最佳实践评审",
+      "description": "对照 Langfuse 指南检查此 Prompt"
+    },
+    "compare-prompt-versions": {
+      "label": "对比 Prompt 版本",
+      "description": "回顾各版本的变化"
+    },
+    "check-prompt-performance": {
+      "label": "检查 Prompt 表现",
+      "description": "关联此 Prompt 的延迟、成本与评分"
+    },
+    "add-items-to-this-dataset": {
+      "label": "从 Trace 添加条目",
+      "description": "用生产 Trace 填充此数据集"
+    },
+    "set-up-experiment-on-this-dataset": {
+      "label": "准备一次实验",
+      "description": "挂上评估器并准备运行"
+    },
+    "review-this-dataset": {
+      "label": "评审此数据集",
+      "description": "评估条目的覆盖面与质量"
+    },
+    "summarize-topics": {
+      "label": "总结 Topics",
+      "description": "查看最大的 Topics 及其覆盖内容"
+    },
+    "spot-trending-topics": {
+      "label": "发现趋势 Topics",
+      "description": "对比上周的 Topic 数量"
+    },
+    "create-dataset-from-topic": {
+      "label": "从 Topic 构建数据集",
+      "description": "在评估中覆盖一个生产 Topic"
+    },
+    "summarize-this-experiment-run": {
+      "label": "总结此实验运行",
+      "description": "了解本次运行的表现"
+    },
+    "compare-this-experiment-run": {
+      "label": "与其他运行对比",
+      "description": "查看本次运行的水平"
+    },
+    "investigate-this-experiment-run": {
+      "label": "排查此运行的成果",
+      "description": "找出本次运行的成功与失败之处"
+    }
+  },
+  "toolProgress": {
+    "addDashboardPlacement": "正在向仪表盘添加小组件",
+    "bash": "正在运行命令",
+    "batchCreateAnnotationQueueItems": "正在添加到标注队列",
+    "batchCreateScores": "正在创建评分",
+    "batchUpsertDatasetItems": "正在保存数据集条目",
+    "configureExternalMediaStorage": "正在配置外部媒体存储",
+    "convertDashboardPlacement": "正在把小组件转换为图表",
+    "createAnnotationQueueAssignment": "正在分配标注队列",
+    "createAnnotationQueueItem": "正在添加到标注队列",
+    "createChatPrompt": "正在创建对话 Prompt",
+    "createDashboardWidget": "正在创建小组件",
+    "createTextPrompt": "正在创建文本 Prompt",
+    "deleteAnnotationQueueAssignment": "正在取消标注队列分配",
+    "deleteDashboardPlacement": "正在从仪表盘移除小组件",
+    "deleteDashboardWidget": "正在删除小组件",
+    "deleteExternalMediaStorage": "正在删除外部媒体存储",
+    "edit": "正在编辑文件",
+    "getDashboardWidget": "正在检查小组件",
+    "getDashboardWidgetGuide": "正在阅读小组件指南",
+    "getExternalMediaStorage": "正在检查外部媒体存储",
+    "getHealth": "正在检查健康状态",
+    "getMetricsSchema": "正在检查指标",
+    "getObservationFieldSchema": "正在检查 Observation 字段",
+    "getObservationFilterSchema": "正在检查 Observation 筛选",
+    "getObservationFilterValues": "正在查找 Observation 筛选",
+    "updatePromptLabels": "正在更新 Prompt 标签",
+    "write": "正在写入文件",
+    "getPromptUnresolved": "正在检查 Prompt",
+    "getRequestContext": "正在检查请求上下文",
+    "getSkill": "正在检查 Skill",
+    "createSkillVersion": "正在创建 Skill 版本",
+    "updateSkillLabels": "正在更新 Skill 标签",
+    "updateSkillTags": "正在更新 Skill 标签",
+    "listDashboardWidgets": "正在浏览小组件",
+    "listLlmConnections": "正在浏览 LLM 连接",
+    "listSkills": "正在浏览 Skill",
+    "loadSkill": "正在加载 Skill",
+    "loadSkillResource": "正在加载 Skill 资源",
+    "queryMetrics": "正在查询指标",
+    "read": "正在读取文件",
+    "renderWidget": "正在绘制指标图表",
+    "runBatchEvaluation": "正在运行批量评估",
+    "saveDashboardWidget": "正在保存小组件",
+    "setDefaultEvaluationModel": "正在设置默认评估模型",
+    "submitFeedback": "正在提交用户反馈",
+    "testEvaluator": "正在测试评估器",
+    "testExternalMediaStorage": "正在测试外部媒体存储",
+    "updateDashboardPlacement": "正在移动小组件",
+    "updateDashboardWidget": "正在更新小组件"
+  }
+}

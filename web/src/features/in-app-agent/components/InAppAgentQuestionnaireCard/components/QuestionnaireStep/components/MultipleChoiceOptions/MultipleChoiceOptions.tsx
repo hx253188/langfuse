@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId, type Ref } from "react";
 import { PencilLine } from "@langfuse/icons";
 import type { InAppAgentQuestionnaireQuestion } from "@langfuse/shared/in-app-agent";
@@ -125,6 +126,7 @@ function CheckboxOtherAnswerRow({
   onToggleOther,
   onOtherTextChange,
 }: CheckboxOtherAnswerRowProps) {
+  const { t } = useTranslation("in-app-agent");
   return (
     <OptionRowFrame>
       <label htmlFor={id}>
@@ -138,7 +140,7 @@ function CheckboxOtherAnswerRow({
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-1.5 leading-5">
-            {OTHER_ANSWER_LABEL}
+            {t("otherAnswerLabel", { defaultValue: OTHER_ANSWER_LABEL })}
             <PencilLine aria-hidden size="sm" color="muted" />
           </span>
           {isOtherOpen ? (

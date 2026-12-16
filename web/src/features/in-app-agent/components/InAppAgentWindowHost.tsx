@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 
+import { useTranslation } from "react-i18next";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import { Layer } from "@/src/components/design-system/Layer/Layer";
 import { ControlledInAppAgentWindow } from "@/src/features/in-app-agent/components/ControlledInAppAgentWindow";
@@ -20,6 +21,7 @@ import { useWatchedPromiseCallback } from "@/src/hooks/useWatchedPromiseCallback
  * window unmounts and its geometry resets on every navigation.
  */
 export function InAppAgentWindowHost() {
+  const { t } = useTranslation("in-app-agent");
   const { deleteConversation, open, setOpen, isExpanded, setIsExpanded } =
     useInAppAiAgent();
   const [deleteConversationWithLoading, isDeletingConversation] =
@@ -80,9 +82,11 @@ export function InAppAgentWindowHost() {
 
   return (
     <ConfirmationDialogController<InAppAgentWindowConversation>
-      title="Delete conversation"
+      title={t("deleteConversation", { defaultValue: "Delete conversation" })}
       text="This removes the conversation from your recent conversations. This action cannot be undone."
-      confirmLabel="Delete conversation"
+      confirmLabel={t("deleteConversation", {
+        defaultValue: "Delete conversation",
+      })}
       variant="destructive"
       loading={isDeletingConversation}
       onConfirm={(conversation) =>
