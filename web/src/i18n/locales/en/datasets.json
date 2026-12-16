@@ -142,5 +142,17 @@
   "noVersionsFound": "No versions found",
   "itemModifiedInVersion": "Item modified in this version",
   "howToUseInExperiments": "How to use in experiments",
-  "closeAnnotationPanel": "Close annotation panel"
+  "closeAnnotationPanel": "Close annotation panel",
+  "invalidFileType": "Invalid file type",
+  "selectValidCsv": "Please select a valid CSV file",
+  "fileTooLarge": "File too large",
+  "maxFileSize": "Maximum file size is 10MB",
+  "failedToParseCsv": "Failed to parse CSV",
+  "unknownError": "Unknown error",
+  "saveOrDiscardComment": "Please save or discard your comment before proceeding",
+  "compareExperimentsHelp": "Compare your experiments side by side",
+  "newExperiment": "New experiment",
+  "selectRunsToCompare": "Select runs to compare",
+  "experimentsNavLabel": "Experiments",
+  "noRunItemsMatchFiltersHint": "Adjust or clear filters to compare items again."
 }

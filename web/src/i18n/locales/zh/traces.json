@@ -50,7 +50,8 @@
     "user": "用户",
     "observations": "Observations",
     "status": "状态",
-    "action": "操作"
+    "action": "操作",
+    "observationsTooltip": "Trace 中的 Observation 数量。"
   },
   "toast": {
     "tracesAddedToQueue": "已加入队列",

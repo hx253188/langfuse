@@ -157,7 +157,11 @@ export function DuplicateFolderButton({ folderPath }: { folderPath: string }) {
                 name="targetPath"
                 render={({ field }) => (
                   <FormItem className="flex flex-col gap-2">
-                    <FormLabel>Target folder path</FormLabel>
+                    <FormLabel>
+                      {t("targetFolderPath", {
+                        defaultValue: "Target folder path",
+                      })}
+                    </FormLabel>
                     <FormControl>
                       <Input {...field} type="text" />
                     </FormControl>
@@ -170,7 +174,11 @@ export function DuplicateFolderButton({ folderPath }: { folderPath: string }) {
                 name="copySettings"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Version settings</FormLabel>
+                    <FormLabel>
+                      {t("versionSettings", {
+                        defaultValue: "Version settings",
+                      })}
+                    </FormLabel>
                     <FormControl>
                       <RadioGroup
                         value={field.value}

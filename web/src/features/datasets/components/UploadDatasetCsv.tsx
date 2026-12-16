@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import {
   Card,
   CardContent,
@@ -28,26 +29,35 @@ export const UploadDatasetCsv = ({
   setPreview: (preview: CsvPreviewResult | null) => void;
   setCsvFile: (file: File | null) => void;
 }) => {
+  const { t } = useTranslation("datasets");
   const handleFiles = async (files: File[]) => {
     const file = files[0];
     if (!file) return;
 
     const result = FileSchema.safeParse(file);
     if (!result.success) {
-      showErrorToast("Invalid file type", "Please select a valid CSV file", {
-        operation: "dataset_items.import",
-        errorOrigin: "frontend",
-        errorCategory: "user_input",
-      });
+      showErrorToast(
+        t("invalidFileType", { defaultValue: "Invalid file type" }),
+        t("selectValidCsv", { defaultValue: "Please select a valid CSV file" }),
+        {
+          operation: "dataset_items.import",
+          errorOrigin: "frontend",
+          errorCategory: "user_input",
+        },
+      );
       return;
     }
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      showErrorToast("File too large", "Maximum file size is 10MB", {
-        operation: "dataset_items.import",
-        errorOrigin: "frontend",
-        errorCategory: "resource_limit",
-      });
+      showErrorToast(
+        t("fileTooLarge", { defaultValue: "File too large" }),
+        t("maxFileSize", { defaultValue: "Maximum file size is 10MB" }),
+        {
+          operation: "dataset_items.import",
+          errorOrigin: "frontend",
+          errorCategory: "resource_limit",
+        },
+      );
       return;
     }
 
@@ -70,8 +80,10 @@ export const UploadDatasetCsv = ({
       setPreview(preview);
     } catch (error) {
       showErrorToast(
-        "Failed to parse CSV",
-        error instanceof Error ? error.message : "Unknown error",
+        t("failedToParseCsv", { defaultValue: "Failed to parse CSV" }),
+        error instanceof Error
+          ? error.message
+          : t("unknownError", { defaultValue: "Unknown error" }),
         {
           operation: "dataset_items.import",
           errorOrigin: "frontend",

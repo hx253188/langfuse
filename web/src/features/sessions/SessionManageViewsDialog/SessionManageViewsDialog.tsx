@@ -1,4 +1,5 @@
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type ColumnDef } from "@tanstack/react-table";
 import {
   ArrowUp,
@@ -33,148 +34,190 @@ type SessionViewRow = ComponentProps<
   onSetDefaultPin: (() => void) | undefined;
 };
 
-const columns: ColumnDef<SessionViewRow>[] = [
-  {
-    id: "pinned",
-    header: "For me",
-    sensitive: true,
-    enableResizing: false,
-    size: 80,
-    cell: ({ row }) => {
-      const view = row.original;
-      const { isPinned } = view;
-      const pinLabel = `${isPinned ? "Unpin" : "Pin"} ${view.name}`;
-      return (
-        <Tooltip label={isPinned ? "Unpin for me" : "Pin for me"}>
-          {({ getTriggerProps }) => (
+function getColumns(
+  t: ReturnType<typeof useTranslation<"sessions">>["t"],
+): ColumnDef<SessionViewRow>[] {
+  return [
+    {
+      id: "pinned",
+      header: t("forMe", { defaultValue: "For me" }),
+      sensitive: true,
+      enableResizing: false,
+      size: 80,
+      cell: ({ row }) => {
+        const view = row.original;
+        const { isPinned } = view;
+        const pinLabel = t("pinViewAria", {
+          defaultValue: "{{action}} {{name}}",
+          action: isPinned
+            ? t("unpin", { defaultValue: "Unpin" })
+            : t("pin", { defaultValue: "Pin" }),
+          name: view.name,
+        });
+        return (
+          <Tooltip
+            label={
+              isPinned
+                ? t("unpinForMe", { defaultValue: "Unpin for me" })
+                : t("pinForMe", { defaultValue: "Pin for me" })
+            }
+          >
+            {({ getTriggerProps }) => (
+              <IconButton
+                icon={isPinned ? PinOff : Pin}
+                label={pinLabel}
+                {...getTriggerProps({
+                  onClick: view.onTogglePin,
+                })}
+              />
+            )}
+          </Tooltip>
+        );
+      },
+    },
+    {
+      accessorKey: "name",
+      header: t("name", { defaultValue: "Name" }),
+      sensitive: true,
+      enableResizing: false,
+      cell: ({ row }) => (
+        <span className="block truncate" title={row.original.name}>
+          {row.original.name}
+          {row.original.ownership !== "PRIVATE" &&
+            row.original.isPinnedByDefaultForProject && (
+              <span className="text-muted-foreground block text-xs">
+                {t("pinnedByDefault", { defaultValue: "Pinned by default" })}
+              </span>
+            )}
+        </span>
+      ),
+    },
+    {
+      id: "ownership",
+      header: t("visibility", { defaultValue: "Visibility" }),
+      enableResizing: false,
+      size: 100,
+      cell: ({ row }) => {
+        if (row.original.id === "messages")
+          return t("builtIn", { defaultValue: "Built-in" });
+        const labels = {
+          PRIVATE: t("private", { defaultValue: "Private" }),
+          PROJECT: t("project", { defaultValue: "Project" }),
+        } satisfies Record<NonNullable<SessionViewRow["ownership"]>, string>;
+        return labels[row.original.ownership ?? "PROJECT"];
+      },
+    },
+    createUserTableColumn<SessionViewRow>({
+      id: "createdBy",
+      accessorFn: (view) => view.createdByUser,
+      header: t("createdBy", { defaultValue: "Created by" }),
+      enableResizing: false,
+      hideBelowMd: true,
+      variant: "avatar",
+      emptyValue: t("unknownUser", { defaultValue: "Unknown user" }),
+      nullValue: t("builtIn", { defaultValue: "Built-in" }),
+      getUser: (user, { row }) => {
+        if (row.original.id === "messages") return undefined;
+        return { type: "user", user: user ?? {} };
+      },
+    }),
+    {
+      id: "actions",
+      header: "",
+      sensitive: true,
+      headerClassName: "text-right",
+      cellClassName: "text-right",
+      enableResizing: false,
+      hideBelowMd: true,
+      size: 160,
+      cell: ({ row }) => {
+        const view = row.original;
+        return (
+          <div className="flex w-full items-center justify-end gap-2">
+            {view.onSetDefaultPin && (
+              <Tooltip
+                label={
+                  view.isPinnedByDefaultForProject
+                    ? t("removeDefaultPinTooltip", {
+                        defaultValue:
+                          "Remove the default pin for this project.\nPersonal pin choices are kept.",
+                      })
+                    : t("pinDefaultTooltip", {
+                        defaultValue:
+                          "Pin by default for everyone in this project.\nPersonal pin choices are kept.",
+                      })
+                }
+              >
+                {({ getTriggerProps }) => (
+                  <IconButton
+                    icon={view.isPinnedByDefaultForProject ? PinOff : Pin}
+                    label={
+                      view.isPinnedByDefaultForProject
+                        ? t("removeDefaultPinFor", {
+                            defaultValue: "Remove default pin for {{name}}",
+                            name: view.name,
+                          })
+                        : t("pinByDefaultFor", {
+                            defaultValue: "Pin {{name}} by default",
+                            name: view.name,
+                          })
+                    }
+                    {...getTriggerProps({ onClick: view.onSetDefaultPin })}
+                  />
+                )}
+              </Tooltip>
+            )}
             <IconButton
-              icon={isPinned ? PinOff : Pin}
-              label={pinLabel}
-              {...getTriggerProps({
-                onClick: view.onTogglePin,
+              icon={ArrowUp}
+              label={t("moveUpFor", {
+                defaultValue: "Move {{name}} up",
+                name: view.name,
               })}
+              disabled={!view.onMoveUp}
+              onClick={view.onMoveUp}
             />
-          )}
-        </Tooltip>
-      );
-    },
-  },
-  {
-    accessorKey: "name",
-    header: "Name",
-    sensitive: true,
-    enableResizing: false,
-    cell: ({ row }) => (
-      <span className="block truncate" title={row.original.name}>
-        {row.original.name}
-        {row.original.ownership !== "PRIVATE" &&
-          row.original.isPinnedByDefaultForProject && (
-            <span className="text-muted-foreground block text-xs">
-              Pinned by default
-            </span>
-          )}
-      </span>
-    ),
-  },
-  {
-    id: "ownership",
-    header: "Visibility",
-    enableResizing: false,
-    size: 100,
-    cell: ({ row }) => {
-      if (row.original.id === "messages") return "Built-in";
-      const labels = {
-        PRIVATE: "Private",
-        PROJECT: "Project",
-      } satisfies Record<NonNullable<SessionViewRow["ownership"]>, string>;
-      return labels[row.original.ownership ?? "PROJECT"];
-    },
-  },
-  createUserTableColumn<SessionViewRow>({
-    id: "createdBy",
-    accessorFn: (view) => view.createdByUser,
-    header: "Created by",
-    enableResizing: false,
-    hideBelowMd: true,
-    variant: "avatar",
-    emptyValue: "Unknown user",
-    nullValue: "Built-in",
-    getUser: (user, { row }) => {
-      if (row.original.id === "messages") return undefined;
-      return { type: "user", user: user ?? {} };
-    },
-  }),
-  {
-    id: "actions",
-    header: "",
-    sensitive: true,
-    headerClassName: "text-right",
-    cellClassName: "text-right",
-    enableResizing: false,
-    hideBelowMd: true,
-    size: 160,
-    cell: ({ row }) => {
-      const view = row.original;
-      return (
-        <div className="flex w-full items-center justify-end gap-2">
-          {view.onSetDefaultPin && (
-            <Tooltip
-              label={
-                view.isPinnedByDefaultForProject
-                  ? "Remove the default pin for this project.\nPersonal pin choices are kept."
-                  : "Pin by default for everyone in this project.\nPersonal pin choices are kept."
-              }
-            >
-              {({ getTriggerProps }) => (
+            <IconButton
+              icon={ArrowDown}
+              label={t("moveDownFor", {
+                defaultValue: "Move {{name}} down",
+                name: view.name,
+              })}
+              disabled={!view.onMoveDown}
+              onClick={view.onMoveDown}
+            />
+            {view.showEditActions && (
+              <>
                 <IconButton
-                  icon={view.isPinnedByDefaultForProject ? PinOff : Pin}
-                  label={
-                    view.isPinnedByDefaultForProject
-                      ? `Remove default pin for ${view.name}`
-                      : `Pin ${view.name} by default`
-                  }
-                  {...getTriggerProps({ onClick: view.onSetDefaultPin })}
+                  icon={Pencil}
+                  label={t("editFor", {
+                    defaultValue: "Edit {{name}}",
+                    name: view.name,
+                  })}
+                  disabled={!view.canEdit}
+                  onClick={view.onEdit}
                 />
-              )}
-            </Tooltip>
-          )}
-          <IconButton
-            icon={ArrowUp}
-            label={`Move ${view.name} up`}
-            disabled={!view.onMoveUp}
-            onClick={view.onMoveUp}
-          />
-          <IconButton
-            icon={ArrowDown}
-            label={`Move ${view.name} down`}
-            disabled={!view.onMoveDown}
-            onClick={view.onMoveDown}
-          />
-          {view.showEditActions && (
-            <>
-              <IconButton
-                icon={Pencil}
-                label={`Edit ${view.name}`}
-                disabled={!view.canEdit}
-                onClick={view.onEdit}
-              />
-              <IconButton
-                icon={Trash2}
-                label={`Delete ${view.name}`}
-                disabled={!view.canEdit}
-                onClick={view.onDelete}
-              />
-            </>
-          )}
-        </div>
-      );
+                <IconButton
+                  icon={Trash2}
+                  label={t("deleteFor", {
+                    defaultValue: "Delete {{name}}",
+                    name: view.name,
+                  })}
+                  disabled={!view.canEdit}
+                  onClick={view.onDelete}
+                />
+              </>
+            )}
+          </div>
+        );
+      },
     },
-  },
-];
+  ];
+}
 
 /** The inline action column's actions, as a menu for screens where it is hidden. */
 function getViewActions(
   view: SessionViewRow,
+  t: ReturnType<typeof useTranslation<"sessions">>["t"],
 ): ComponentProps<typeof DropdownMenu>["items"] {
   return [
     ...(view.onSetDefaultPin
@@ -183,8 +226,8 @@ function getViewActions(
             type: "item" as const,
             id: "default-pin",
             title: view.isPinnedByDefaultForProject
-              ? "Remove default pin"
-              : "Pin by default",
+              ? t("removeDefaultPin", { defaultValue: "Remove default pin" })
+              : t("pinByDefault", { defaultValue: "Pin by default" }),
             icon: view.isPinnedByDefaultForProject ? PinOff : Pin,
             onClick: view.onSetDefaultPin,
           },
@@ -195,7 +238,7 @@ function getViewActions(
           {
             type: "item" as const,
             id: "move-up",
-            title: "Move up",
+            title: t("moveUp", { defaultValue: "Move up" }),
             icon: ArrowUp,
             onClick: view.onMoveUp,
           },
@@ -206,7 +249,7 @@ function getViewActions(
           {
             type: "item" as const,
             id: "move-down",
-            title: "Move down",
+            title: t("moveDown", { defaultValue: "Move down" }),
             icon: ArrowDown,
             onClick: view.onMoveDown,
           },
@@ -217,21 +260,31 @@ function getViewActions(
           {
             type: "item" as const,
             id: "edit",
-            title: "Edit",
+            title: t("edit", { defaultValue: "Edit" }),
             icon: Pencil,
             disabled: !view.canEdit
-              ? { reason: "You don’t have permission to edit this view." }
+              ? {
+                  reason: t("noPermissionEditView", {
+                    defaultValue:
+                      "You don’t have permission to edit this view.",
+                  }),
+                }
               : undefined,
             onClick: view.onEdit,
           },
           {
             type: "item" as const,
             id: "delete",
-            title: "Delete",
+            title: t("delete", { defaultValue: "Delete" }),
             icon: Trash2,
             variant: "destructive" as const,
             disabled: !view.canEdit
-              ? { reason: "You don’t have permission to delete this view." }
+              ? {
+                  reason: t("noPermissionDeleteView", {
+                    defaultValue:
+                      "You don’t have permission to delete this view.",
+                  }),
+                }
               : undefined,
             onClick: view.onDelete,
           },
@@ -277,6 +330,7 @@ function SessionManageViewsList({
   onMove: (id: string, direction: "up" | "down") => void;
   onSetDefaultPin?: (id: string, isPinnedByDefaultForProject: boolean) => void;
 }) {
+  const { t } = useTranslation("sessions");
   const [tab, setTab] = useState("all");
   const reorderableViews = views.filter(
     (view) => view.id !== "messages" && pinnedViewIds.includes(view.id),
@@ -327,18 +381,30 @@ function SessionManageViewsList({
       }),
     };
   })();
+  const columns = useMemo(() => getColumns(t), [t]);
   const noResultsMessage = (() => {
-    if (tab === "private") return "No private views yet.";
-    if (tab === "project") return "No project views yet.";
-    return "No saved views yet.";
+    if (tab === "private")
+      return t("noPrivateViews", { defaultValue: "No private views yet." });
+    if (tab === "project")
+      return t("noProjectViews", { defaultValue: "No project views yet." });
+    return t("noSavedViews", { defaultValue: "No saved views yet." });
   })();
   return (
     <div className="flex min-h-[min(24rem,50dvh)] flex-col gap-2">
       <Tabs value={tab} onValueChange={setTab}>
         <Tabs.List variant="inset" size="md">
-          <Tabs.Trigger value="all" label="All views" />
-          <Tabs.Trigger value="private" label="Private views" />
-          <Tabs.Trigger value="project" label="Project views" />
+          <Tabs.Trigger
+            value="all"
+            label={t("allViews", { defaultValue: "All views" })}
+          />
+          <Tabs.Trigger
+            value="private"
+            label={t("privateViews", { defaultValue: "Private views" })}
+          />
+          <Tabs.Trigger
+            value="project"
+            label={t("projectViews", { defaultValue: "Project views" })}
+          />
         </Tabs.List>
       </Tabs>
       <div className="overflow-hidden rounded-md border">
@@ -347,7 +413,7 @@ function SessionManageViewsList({
           data={data}
           noResultsMessage={noResultsMessage}
           columns={columns}
-          actions={getViewActions}
+          actions={(view) => getViewActions(view, t)}
           actionsVisibility="belowMd"
           topBorder={false}
         />
@@ -381,6 +447,7 @@ export function SessionManageViewsDialog({
   onDeleteView: (id: string) => void;
   onSetDefaultPin?: (id: string, isPinnedByDefaultForProject: boolean) => void;
 }) {
+  const { t } = useTranslation("sessions");
   const customViews = [...views].sort((left, right) => {
     const leftIndex = pinnedViewIds.indexOf(left.id);
     const rightIndex = pinnedViewIds.indexOf(right.id);
@@ -390,11 +457,19 @@ export function SessionManageViewsDialog({
     );
   });
   return (
-    <Dialog title="Manage views" closeLabel="Done" size="lg">
+    <Dialog
+      title={t("manageViews", { defaultValue: "Manage views" })}
+      closeLabel={t("done", { defaultValue: "Done" })}
+      size="lg"
+    >
       <Dialog.Body>
         <SessionManageViewsList
           views={[
-            { id: "messages", name: "Messages", canEdit: false },
+            {
+              id: "messages",
+              name: t("messagesViewName", { defaultValue: "Messages" }),
+              canEdit: false,
+            },
             ...customViews,
           ]}
           pinnedViewIds={pinnedViewIds}

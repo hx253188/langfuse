@@ -304,7 +304,10 @@ function DatasetCompareRunsTableInternal(props: {
                 })}
               </span>
               <span className="text-xs">
-                Adjust or clear filters to compare items again.
+                {t("noRunItemsMatchFiltersHint", {
+                  defaultValue:
+                    "Adjust or clear filters to compare items again.",
+                })}
               </span>
             </div>
           ) : undefined

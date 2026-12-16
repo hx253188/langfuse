@@ -142,5 +142,17 @@
   "noVersionsFound": "未找到版本",
   "itemModifiedInVersion": "此版本中条目有修改",
   "howToUseInExperiments": "如何在实验中使用",
-  "closeAnnotationPanel": "关闭标注面板"
+  "closeAnnotationPanel": "关闭标注面板",
+  "invalidFileType": "文件类型无效",
+  "selectValidCsv": "请选择有效的 CSV 文件",
+  "fileTooLarge": "文件过大",
+  "maxFileSize": "文件大小上限为 10MB",
+  "failedToParseCsv": "解析 CSV 失败",
+  "unknownError": "未知错误",
+  "saveOrDiscardComment": "请先保存或放弃当前评论，再继续操作",
+  "compareExperimentsHelp": "并排对比你的实验",
+  "newExperiment": "新建实验",
+  "selectRunsToCompare": "选择要对比的实验",
+  "experimentsNavLabel": "实验",
+  "noRunItemsMatchFiltersHint": "调整或清除筛选条件后重新对比条目。"
 }

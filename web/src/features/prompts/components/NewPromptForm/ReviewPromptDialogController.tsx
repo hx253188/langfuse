@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { type Prompt } from "@langfuse/shared";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -36,6 +37,7 @@ export const ReviewPromptDialogController: React.FC<
 > = (props) => {
   const { initialPrompt, children, getNewPromptValues, onConfirm, isLoading } =
     props;
+  const { t } = useTranslation("prompts");
 
   return (
     <DialogController<NewPromptFormSchemaType>
@@ -55,13 +57,18 @@ export const ReviewPromptDialogController: React.FC<
         return (
           <Dialog
             size="xxl"
-            title="Review Prompt Changes"
-            closeLabel="Cancel"
+            title={t("reviewPromptChanges", {
+              defaultValue: "Review Prompt Changes",
+            })}
+            closeLabel={t("cancel", { defaultValue: "Cancel" })}
             actions={[
               {
                 label: state.isActive
-                  ? "Save new version and promote to production"
-                  : "Save new version",
+                  ? t("saveNewVersionAndPromote", {
+                      defaultValue:
+                        "Save new version and promote to production",
+                    })
+                  : t("saveNewVersion", { defaultValue: "Save new version" }),
                 loading: isLoading,
                 onClick: onConfirm,
                 variant: state.isActive ? "destructive" : "default",

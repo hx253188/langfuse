@@ -88,5 +88,13 @@
   "lastUsed": "Last used",
   "collapseAllRows": "Collapse all rows",
   "expandAllRows": "Expand all rows",
-  "promptNameAlreadyExists": "Prompt name already exists."
+  "promptNameAlreadyExists": "Prompt name already exists.",
+  "reviewPromptChanges": "Review Prompt Changes",
+  "saveNewVersionAndPromote": "Save new version and promote to production",
+  "saveNewVersion": "Save new version",
+  "cancel": "Cancel",
+  "name": "Name",
+  "settings": "Settings",
+  "targetFolderPath": "Target folder path",
+  "versionSettings": "Version settings"
 }

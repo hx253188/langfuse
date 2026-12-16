@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import { MultiSelectKeyValues } from "@/src/features/scores/components/MultiSelectKeyValues";
 import { CompareViewAdapter } from "@/src/features/scores/adapters/index";
@@ -45,6 +46,7 @@ import {
 import { VisualizationFrame } from "@/src/components/design-system/charts/VisualizationFrame/VisualizationFrame";
 
 function DatasetCompareChartsLegacy() {
+  const { t } = useTranslation("datasets");
   const router = useRouter();
   const capture = usePostHogClientCapture();
   const projectId = router.query.projectId as string;
@@ -103,12 +105,14 @@ function DatasetCompareChartsLegacy() {
             href: `/project/${projectId}/datasets/${datasetId}`,
           },
           {
-            name: "Experiments",
+            name: t("experimentsNavLabel", { defaultValue: "Experiments" }),
             href: `/project/${projectId}/datasets/${datasetId}/experiments`,
           },
         ],
         help: {
-          description: "Compare your experiments side by side",
+          description: t("compareExperimentsHelp", {
+            defaultValue: "Compare your experiments side by side",
+          }),
         },
         actionButtonsRight: (
           <>
@@ -124,7 +128,9 @@ function DatasetCompareChartsLegacy() {
                   onClick={() => capture("dataset_run:new_form_open")}
                 >
                   <FlaskConical size="base" color="default" />
-                  <span className="ml-2 hidden md:block">New experiment</span>
+                  <span className="ml-2 hidden md:block">
+                    {t("newExperiment", { defaultValue: "New experiment" })}
+                  </span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-h-[90vh] overflow-y-auto">
@@ -142,9 +148,11 @@ function DatasetCompareChartsLegacy() {
             </Dialog>
             <MultiSelectKeyValues
               key="select-runs"
-              title="Experiments"
+              title={t("experimentsNavLabel", { defaultValue: "Experiments" })}
               showSelectedValueStrings={false}
-              placeholder="Select runs to compare"
+              placeholder={t("selectRunsToCompare", {
+                defaultValue: "Select runs to compare",
+              })}
               className="w-fit"
               variant="outline"
               hideClearButton

@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { type z } from "zod";
 import {
   type SessionViewInputSchema,
@@ -30,6 +31,7 @@ export function SessionDuplicateViewDialog({
   ) => Promise<void>;
   allowedOwnerships: SessionViewInput["ownership"][];
 }) {
+  const { t } = useTranslation("sessions");
   const canSavePrivate = allowedOwnerships.includes("PRIVATE");
   const canSaveProject = allowedOwnerships.includes("PROJECT");
   const formId = useId();
@@ -38,15 +40,17 @@ export function SessionDuplicateViewDialog({
   );
   const canSave = ownership === "PRIVATE" ? canSavePrivate : canSaveProject;
   const form = useForm({
-    defaultValues: { name: `${view.name} (copy)` },
+    defaultValues: {
+      name: `${view.name} ${t("copySuffix", { defaultValue: "(copy)" })}`,
+    },
     mode: "onChange",
   });
   return (
     <Dialog
-      title="Duplicate view"
+      title={t("duplicateView", { defaultValue: "Duplicate view" })}
       actions={[
         {
-          label: "Save view",
+          label: t("filters.saveView", { defaultValue: "Save view" }),
           type: "submit",
           form: formId,
           loading: isPending,
@@ -64,7 +68,7 @@ export function SessionDuplicateViewDialog({
             await onSubmit(name, ownership);
           })}
         >
-          <Form.Field label="View name">
+          <Form.Field label={t("viewName", { defaultValue: "View name" })}>
             {({ id }) => (
               <Input
                 id={id}
@@ -77,22 +81,37 @@ export function SessionDuplicateViewDialog({
             )}
           </Form.Field>
           <RadioCardGroup<SessionViewInput["ownership"]>
-            aria-label="View ownership"
+            aria-label={t("viewOwnership", { defaultValue: "View ownership" })}
             value={ownership}
             onValueChange={setOwnership}
             options={[
               ...(canSavePrivate
-                ? [{ value: "PRIVATE" as const, label: "Private view" }]
+                ? [
+                    {
+                      value: "PRIVATE" as const,
+                      label: t("privateView", { defaultValue: "Private view" }),
+                    },
+                  ]
                 : []),
               ...(canSaveProject
-                ? [{ value: "PROJECT" as const, label: "Project view" }]
+                ? [
+                    {
+                      value: "PROJECT" as const,
+                      label: t("projectView", { defaultValue: "Project view" }),
+                    },
+                  ]
                 : []),
             ]}
           />
           <p className="text-muted-foreground text-sm">
             {ownership === "PRIVATE"
-              ? "Only you can see and edit this copy."
-              : "This copy is shared with the project and can be used by annotation queues."}
+              ? t("privateCopyDescription", {
+                  defaultValue: "Only you can see and edit this copy.",
+                })
+              : t("projectCopyDescription", {
+                  defaultValue:
+                    "This copy is shared with the project and can be used by annotation queues.",
+                })}
           </p>
           {error && (
             <p role="alert" className="text-destructive text-sm">

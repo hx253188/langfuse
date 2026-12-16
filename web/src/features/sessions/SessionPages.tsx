@@ -360,15 +360,24 @@ const LoadedSessionPage: React.FC<{
   const virtualItems = virtualizer.getVirtualItems();
 
   if (session.error?.data?.code === "UNAUTHORIZED")
-    return <ErrorPage message="You do not have access to this session." />;
+    return (
+      <ErrorPage
+        message={t("noAccessToSession", {
+          defaultValue: "You do not have access to this session.",
+        })}
+      />
+    );
 
   if (session.error?.data?.code === "NOT_FOUND")
     return (
       <ErrorPage
-        title="Session not found"
-        message="The session is either still being processed or has been deleted."
+        title={t("sessionNotFound", { defaultValue: "Session not found" })}
+        message={t("sessionNotFoundMessage", {
+          defaultValue:
+            "The session is either still being processed or has been deleted.",
+        })}
         additionalButton={{
-          label: "Retry",
+          label: t("retry", { defaultValue: "Retry" }),
           onClick: () => window.location.reload(),
         }}
       />
@@ -631,18 +640,28 @@ export const SessionEventsWorkspace: React.FC<
       retry: shouldRetryResourceQuery,
     },
   );
+  const { t } = useTranslation("sessions");
 
   function renderWorkspace() {
     if (session.error?.data?.code === "UNAUTHORIZED")
-      return <ErrorPage message="You do not have access to this session." />;
+      return (
+        <ErrorPage
+          message={t("noAccessToSession", {
+            defaultValue: "You do not have access to this session.",
+          })}
+        />
+      );
 
     if (session.error?.data?.code === "NOT_FOUND")
       return (
         <ErrorPage
-          title="Session not found"
-          message="The session is either still being processed or has been deleted."
+          title={t("sessionNotFound", { defaultValue: "Session not found" })}
+          message={t("sessionNotFoundMessage", {
+            defaultValue:
+              "The session is either still being processed or has been deleted.",
+          })}
           additionalButton={{
-            label: "Retry",
+            label: t("retry", { defaultValue: "Retry" }),
             onClick: () => window.location.reload(),
           }}
         />
@@ -651,10 +670,14 @@ export const SessionEventsWorkspace: React.FC<
     if (session.error && !session.data && !session.isFetching) {
       return (
         <ErrorPage
-          title="Failed to load session"
-          message="The session could not be loaded. Please try again."
+          title={t("failedToLoadSession", {
+            defaultValue: "Failed to load session",
+          })}
+          message={t("failedToLoadSessionMessage", {
+            defaultValue: "The session could not be loaded. Please try again.",
+          })}
           additionalButton={{
-            label: "Retry",
+            label: t("retry", { defaultValue: "Retry" }),
             onClick: () => {
               session.refetch();
             },

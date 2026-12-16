@@ -643,10 +643,8 @@ function DatasetRunsTableInternal(
                             : {
                                 type: "empty",
                                 description: t("runs.chartNoData", {
-                                  defaultValue: t("noChartData", {
-                                    defaultValue:
-                                      "No chart data available for the selected runs.",
-                                  }),
+                                  defaultValue:
+                                    "No chart data available for the selected runs.",
                                 }),
                               }
                         }

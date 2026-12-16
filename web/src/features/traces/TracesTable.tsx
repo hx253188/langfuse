@@ -1099,7 +1099,9 @@ function TracesTableInternal({
       header: t("traces:column.observations", "Observations"),
       size: 120,
       headerTooltip: {
-        description: "The number of observations in the trace.",
+        description: t("column.observationsTooltip", {
+          defaultValue: "The number of observations in the trace.",
+        }),
       },
       enableHiding: true,
       defaultHidden: true,
@@ -1756,6 +1758,7 @@ const TracesDynamicCell = ({
 };
 
 export default function TracesTable(props: TracesTableProps) {
+  const { t } = useTranslation("traces");
   const [traceIdToDelete, setTraceIdToDelete] = useState<string | null>(null);
   const capture = usePostHogClientCapture();
   const utils = api.useUtils();
@@ -1768,9 +1771,12 @@ export default function TracesTable(props: TracesTableProps) {
 
   return (
     <ConfirmationDialogController
-      title="Please confirm"
-      text="This action cannot be undone. It removes all the data associated with this trace. Trace deletion happens asynchronously and may take up to 24 hours."
-      confirmLabel="Delete trace"
+      title={t("pleaseConfirm", { defaultValue: "Please confirm" })}
+      text={t("deleteTraceWarning", {
+        defaultValue:
+          "This action cannot be undone. It removes all the data associated with this trace. Trace deletion happens asynchronously and may take up to 24 hours.",
+      })}
+      confirmLabel={t("deleteTrace", { defaultValue: "Delete trace" })}
       variant="destructive"
       loading={traceMutation.isPending}
       onConfirm={async () => {

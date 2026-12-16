@@ -50,7 +50,8 @@
     "user": "User",
     "observations": "Observations",
     "status": "Status",
-    "action": "Action"
+    "action": "Action",
+    "observationsTooltip": "The number of observations in the trace."
   },
   "toast": {
     "tracesAddedToQueue": "Traces added to queue",

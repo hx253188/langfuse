@@ -121,7 +121,7 @@ const DuplicatePromptForm: React.FC<{
             name="name"
             render={({ field }) => (
               <FormItem className="flex flex-col gap-2">
-                <FormLabel>Name</FormLabel>
+                <FormLabel>{t("name", { defaultValue: "Name" })}</FormLabel>
                 <FormControl>
                   <Input {...field} type="text" />
                 </FormControl>
@@ -134,7 +134,9 @@ const DuplicatePromptForm: React.FC<{
             name="isCopySingleVersion"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Settings</FormLabel>
+                <FormLabel>
+                  {t("settings", { defaultValue: "Settings" })}
+                </FormLabel>
                 <FormControl>
                   <RadioGroup
                     value={field.value}
@@ -227,7 +229,9 @@ export const DuplicatePromptButton: React.FC<{
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] min-h-0">
         <DialogHeader>
-          <DialogTitle>Duplicate prompt</DialogTitle>
+          <DialogTitle>
+            {t("duplicatePrompt", { defaultValue: "Duplicate prompt" })}
+          </DialogTitle>
         </DialogHeader>
         <DuplicatePromptForm
           projectId={projectId}
