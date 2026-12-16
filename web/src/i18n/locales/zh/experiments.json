@@ -243,5 +243,9 @@
   "checkUrlConfigRetry": "请检查 URL 和配置后重试。",
   "triggerRemoved": "该远程数据集运行触发器已从此数据集移除。",
   "unavailableExperiment": "不可用的实验（{{target}}）",
-  "loadingScores": "正在加载评分…"
+  "loadingScores": "正在加载评分…",
+  "experimentsRemoteTriggeredTitle": "远程实验已触发",
+  "experimentsRemoteTriggeredDescription": "远程实验可能需要几分钟才能完成。",
+  "experimentsRemoteTriggerFailed": "触发远程实验失败",
+  "experimentsRemoteTriggerFailedHint": "请重试或检查你的远程实验配置。"
 }

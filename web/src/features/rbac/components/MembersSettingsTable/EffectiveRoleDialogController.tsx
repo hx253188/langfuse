@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import Link from "next/link";
 import { Building, Check, House } from "@langfuse/icons";
 import { type Role } from "@langfuse/shared";
@@ -41,11 +43,19 @@ function levelNote(
   return grant.level === "project" ? "project" : "org";
 }
 
-function inheritNoneDescription(orgRole: Role): string {
+function inheritNoneDescription(
+  orgRole: Role,
+  t: TFunction<"settings">,
+): string {
   if (orgRole === "AI_GATEWAY" || orgRole === "NONE") {
-    return "No direct access to this project.";
+    return t("rbacNoDirectProjectAccess", {
+      defaultValue: "No direct access to this project.",
+    });
   }
-  return `Uses the organization role (${roleName(orgRole)}).`;
+  return t("rbacUsesOrgRole", {
+    defaultValue: "Uses the organization role ({{role}}).",
+    role: roleName(orgRole),
+  });
 }
 
 const joinNames = (names: string[]) => [...new Set(names)].join(", ");
@@ -111,7 +121,11 @@ const floorGrants = (effective: EffectiveRole) =>
   effective.grants.filter((grant) => grant.role === effective.groupFloor);
 
 export const belowGroupFloor =
-  (effective: EffectiveRole, { allowNone }: { allowNone: boolean }) =>
+  (
+    effective: EffectiveRole,
+    { allowNone }: { allowNone: boolean },
+    t: TFunction<"settings">,
+  ) =>
   (role: Role) => {
     const floor = effective.groupFloor;
     if (!floor || role === floor || !subsumesRole(floor, role, effective.level))
@@ -120,7 +134,11 @@ export const belowGroupFloor =
     const names = joinNames(
       floorGrants(effective).map((grant) => grant.groupName),
     );
-    return `${names} already gives ${roleName(floor)}`;
+    return t("rbacGroupGivesRole", {
+      defaultValue: "{{names}} already gives {{role}}",
+      names,
+      role: roleName(floor),
+    });
   };
 
 type GroupReason = MemberGroupRole & {
@@ -206,12 +224,24 @@ function raisingGrants(effective: EffectiveRole) {
   );
 }
 
-function sourceTag(effective: EffectiveRole, onProject: boolean) {
+function sourceTag(
+  effective: EffectiveRole,
+  onProject: boolean,
+  t: TFunction<"settings">,
+) {
   const raising = raisingGrants(effective);
   if (raising.length > 0)
-    return `From ${joinNames(raising.map((grant) => grant.groupName))}`;
-  if (effective.directIsOrgDefault) return "Inherited from organization";
-  return onProject ? "Set on this project" : "Set directly";
+    return t("rbacFromGroups", {
+      defaultValue: "From {{names}}",
+      names: joinNames(raising.map((grant) => grant.groupName)),
+    });
+  if (effective.directIsOrgDefault)
+    return t("rbacInheritedFromOrganization", {
+      defaultValue: "Inherited from organization",
+    });
+  return onProject
+    ? t("rbacSetOnThisProject", { defaultValue: "Set on this project" })
+    : t("rbacSetDirectly", { defaultValue: "Set directly" });
 }
 
 export type DirectRoleEditor = {
@@ -236,12 +266,17 @@ type EffectiveRoleSourceProps = {
 };
 
 function GroupName({ group }: { group: GroupReason }) {
+  const { t } = useTranslation("settings");
+  const levelNoteLabel =
+    group.levelNote === "project"
+      ? t("rbacLevelNoteProject", { defaultValue: "project" })
+      : t("rbacLevelNoteOrg", { defaultValue: "org" });
   const label = (
     <>
       <GroupNameLabel name={group.groupName} />
       {group.levelNote && (
         <span className="text-foreground-tertiary shrink-0">
-          ({group.levelNote})
+          ({levelNoteLabel})
         </span>
       )}
     </>
@@ -313,12 +348,17 @@ function ReadOnlyRole({ role }: { role: Role }) {
 }
 
 function EffectiveMarker() {
+  const { t } = useTranslation("settings");
   return (
-    <Tooltip label="This role applies">
+    <Tooltip
+      label={t("rbacThisRoleApplies", { defaultValue: "This role applies" })}
+    >
       {({ getTriggerProps }) => (
         <span
           role="img"
-          aria-label="This role applies"
+          aria-label={t("rbacThisRoleApplies", {
+            defaultValue: "This role applies",
+          })}
           className="bg-dark-green text-light-green inline-flex size-4 shrink-0 items-center justify-center rounded-full"
           {...getTriggerProps()}
         >
@@ -329,12 +369,23 @@ function EffectiveMarker() {
   );
 }
 
-function lockNote(effective: EffectiveRole, firstName: string) {
+function lockNote(
+  effective: EffectiveRole,
+  firstName: string,
+  t: TFunction<"settings">,
+) {
   const names = [
     ...new Set(floorGrants(effective).map((grant) => grant.groupName)),
   ];
   const groups = names.length > 1 ? "those groups" : "the group";
-  return `Anything below ${roleName(effective.groupFloor ?? effective.role)} has no effect while ${firstName} is in ${names.join(", ")}. To lower it, remove ${firstName} from ${groups}.`;
+  return t("rbacGroupLockNote", {
+    defaultValue:
+      "Anything below {{role}} has no effect while {{firstName}} is in {{groups}}. To lower it, remove {{firstName}} from {{groupNoun}}.",
+    role: roleName(effective.groupFloor ?? effective.role),
+    firstName,
+    groups: names.join(", "),
+    groupNoun: groups,
+  });
 }
 
 function RoleDialog({
@@ -376,24 +427,30 @@ function RoleDialog({
   // With a single role listed there is nothing to tell apart.
   const isEffective = (role: Role) =>
     listedRoleCount > 1 && effective.roles.includes(role);
-  const displayName = member.name ?? member.email ?? "This member";
+  const { t } = useTranslation("settings");
+  const displayName =
+    member.name ??
+    member.email ??
+    t("rbacThisMember", { defaultValue: "This member" });
   const firstName = displayName.split(" ")[0] ?? displayName;
   const isLockedByGroup = editor.roles.some(
     (role) =>
-      belowGroupFloor(saved, { allowNone: editor.isProjectRole })(role) !==
+      belowGroupFloor(saved, { allowNone: editor.isProjectRole }, t)(role) !==
       undefined,
   );
 
   const picker = (
     <RoleField
-      aria-label="Directly assigned role"
+      aria-label={t("rbacDirectlyAssignedRole", {
+        defaultValue: "Directly assigned role",
+      })}
       variant="inline"
       roles={editor.roles}
       value={selected}
       onChange={setSelected}
       disabled={editor.disabledReason !== undefined}
       noneDescription={
-        editor.isProjectRole ? inheritNoneDescription(orgRole) : undefined
+        editor.isProjectRole ? inheritNoneDescription(orgRole, t) : undefined
       }
       optionDisabledReason={editor.optionDisabledReason}
     />
@@ -403,14 +460,20 @@ function RoleDialog({
     <Dialog
       noCapture
       icon={onProject ? House : Building}
-      title={onProject ? "Project access" : "Organization access"}
+      title={
+        onProject
+          ? t("rbacProjectAccess", { defaultValue: "Project access" })
+          : t("rbacOrganizationAccess", {
+              defaultValue: "Organization access",
+            })
+      }
       description={[member.email ?? displayName, projectName]
         .filter(Boolean)
         .join(" · ")}
-      closeLabel="Cancel"
+      closeLabel={t("rbacCancel", { defaultValue: "Cancel" })}
       actions={[
         {
-          label: "Save",
+          label: t("rbacSave", { defaultValue: "Save" }),
           disabled:
             editor.disabledReason !== undefined || selected === editor.value,
           onClick: () => {
@@ -424,7 +487,11 @@ function RoleDialog({
         <section className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="font-bold">
-              {groups.length > 0 ? "Access granted through" : "Access"}
+              {groups.length > 0
+                ? t("rbacAccessGrantedThrough", {
+                    defaultValue: "Access granted through",
+                  })
+                : t("rbacAccess", { defaultValue: "Access" })}
             </h3>
             {effective.role !== "NONE" && (
               <RolePermissionsLink role={effective.roles} />
@@ -438,13 +505,21 @@ function RoleDialog({
               </SourceRow>
             ))}
             {organizationRole && (
-              <SourceRow label="Organization role">
+              <SourceRow
+                label={t("orgRoleColumn", {
+                  defaultValue: "Organization role",
+                })}
+              >
                 {!isOrganizationRoleReplaced &&
                   isEffective(organizationRole) && <EffectiveMarker />}
                 <ReadOnlyRole role={organizationRole} />
               </SourceRow>
             )}
-            <SourceRow label="Directly assigned">
+            <SourceRow
+              label={t("rbacDirectlyAssigned", {
+                defaultValue: "Directly assigned",
+              })}
+            >
               {(!organizationRole || isOrganizationRoleReplaced) &&
                 isEffective(effective.direct) && <EffectiveMarker />}
               {editor.disabledReason ? (
@@ -458,7 +533,7 @@ function RoleDialog({
           </ul>
           {isLockedByGroup && (
             <p className="text-muted-foreground text-xs">
-              {lockNote(saved, firstName)}
+              {lockNote(saved, firstName, t)}
             </p>
           )}
         </section>
@@ -467,20 +542,35 @@ function RoleDialog({
   );
 }
 
-export function describeRoleCell(effective: EffectiveRole, onProject: boolean) {
-  const tag = sourceTag(effective, onProject);
+export function describeRoleCell(
+  effective: EffectiveRole,
+  onProject: boolean,
+  t: TFunction<"settings">,
+) {
+  const tag = sourceTag(effective, onProject, t);
   const names = effective.roles.map(roleName).join(", ");
   return {
     roles: effective.roles,
-    label: `${names}, ${tag}. Open role details`,
-    groupHint: groupHint(effective, tag),
+    label: t("rbacRoleCellAria", {
+      defaultValue: "{{names}}, {{tag}}. Open role details",
+      names,
+      tag,
+    }),
+    groupHint: groupHint(effective, tag, t),
   };
 }
 
-function groupHint(effective: EffectiveRole, tag: string) {
+function groupHint(
+  effective: EffectiveRole,
+  tag: string,
+  t: TFunction<"settings">,
+) {
   if (raisingGrants(effective).length > 0) return tag;
   if (effective.grants.length === 0) return undefined;
-  return `Also in ${joinNames(effective.grants.map((grant) => grant.groupName))}`;
+  return t("rbacAlsoInGroups", {
+    defaultValue: "Also in {{names}}",
+    names: joinNames(effective.grants.map((grant) => grant.groupName)),
+  });
 }
 
 export function EffectiveRoleDialogController({

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { type SystemRole } from "@langfuse/shared/src/db";
+import { useTranslation } from "react-i18next";
 
 import { BadgeShell } from "@/src/components/design-system/Badge/Badge";
 import {
@@ -39,6 +40,7 @@ export function RolePermissionPopup({
   /** Where the focus goes on close; opened without a trigger, it would otherwise fall to the page. */
   onCloseAutoFocus?: (event: Event) => void;
 }) {
+  const { t } = useTranslation("settings");
   const shownRoles = role ? toRoles(role).map(display) : [];
   const shown = shownRoles[0] && {
     Icon: shownRoles[0].Icon,
@@ -68,7 +70,7 @@ export function RolePermissionPopup({
                     <span className="font-bold">
                       {rolePermissionCount(role)}
                     </span>{" "}
-                    {rolePermissionNoun(role)}
+                    {rolePermissionNoun(role, t)}
                   </BadgeShell>
                 </span>
               </DialogTitle>

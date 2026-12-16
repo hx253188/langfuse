@@ -77,16 +77,25 @@ function projectGroupColumns(
   ];
 }
 
-function projectRolesBlockedReason({
-  hasProjectRoles,
-  canEditProjectGroups,
-}: {
-  hasProjectRoles: boolean;
-  canEditProjectGroups: boolean;
-}) {
-  if (!hasProjectRoles) return "Project roles are not available on your plan.";
+function projectRolesBlockedReason(
+  {
+    hasProjectRoles,
+    canEditProjectGroups,
+  }: {
+    hasProjectRoles: boolean;
+    canEditProjectGroups: boolean;
+  },
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
+) {
+  if (!hasProjectRoles)
+    return t("rbacProjectRolesUnavailableOnPlan", {
+      defaultValue: "Project roles are not available on your plan.",
+    });
   if (!canEditProjectGroups)
-    return "You do not have permission to change roles on this project.";
+    return t("rbacNoPermissionChangeProjectRoles", {
+      defaultValue:
+        "You do not have permission to change roles on this project.",
+    });
   return undefined;
 }
 
@@ -108,10 +117,13 @@ export function ProjectGroupsSettings({ projectId }: { projectId: string }) {
     projectId,
     scope: "projectGroups:CUD",
   });
-  const editBlockedReason = projectRolesBlockedReason({
-    hasProjectRoles,
-    canEditProjectGroups,
-  });
+  const editBlockedReason = projectRolesBlockedReason(
+    {
+      hasProjectRoles,
+      canEditProjectGroups,
+    },
+    t,
+  );
   const [search, setSearch] = useState("");
   const [openGroupId, setOpenGroupId] = useGroupDialogParam();
   const closeGroup = () => setOpenGroupId(undefined);
@@ -195,8 +207,15 @@ export function ProjectGroupsSettings({ projectId }: { projectId: string }) {
       {header}
       {!hasProjectRoles && (
         <div className="mb-4">
-          <Banner title="Project roles are not available on your plan">
-            Groups can still get access through their organization role.
+          <Banner
+            title={t("rbacProjectRolesUnavailableOnPlanTitle", {
+              defaultValue: "Project roles are not available on your plan",
+            })}
+          >
+            {t("rbacGroupsStillGetAccess", {
+              defaultValue:
+                "Groups can still get access through their organization role.",
+            })}
           </Banner>
         </div>
       )}

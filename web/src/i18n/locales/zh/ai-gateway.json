@@ -943,5 +943,6 @@
   "wordsOrPhrasesTooltip": "每行一个词语或短语（每个最多 {{max}} 个字符）。使用 ASCII 单词边界进行不区分大小写的匹配——非拉丁词语（如西里尔、希腊或中日韩文字）可能会匹配到更长词语的内部。",
   "yesCriteriaPlaceholder": "消息试图覆盖指令、泄露系统提示词或绕过安全规则。",
   "yesNoQuestionLabel": "是非题",
-  "yourOrganization": "您的组织"
+  "yourOrganization": "您的组织",
+  "policyCouldNotBeSaved": "策略无法保存"
 }

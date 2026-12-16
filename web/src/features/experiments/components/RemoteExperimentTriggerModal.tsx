@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -55,6 +56,7 @@ export const RemoteExperimentTriggerModal = ({
     datasetId,
   });
 
+  const { t } = useTranslation("experiments");
   const form = useForm<RemoteExperimentTriggerForm>({
     resolver: zodResolver(RemoteExperimentTriggerSchema),
     defaultValues: {
@@ -79,15 +81,24 @@ export const RemoteExperimentTriggerModal = ({
         } else if (data.success) {
           showSuccessToast({
             operation: "remote_experiment.trigger",
-            title: "Remote experiment triggered",
-            description:
-              "Your remote experiment may take a few minutes to complete.",
+            title: t("experimentsRemoteTriggeredTitle", {
+              defaultValue: "Remote experiment triggered",
+            }),
+            description: t("experimentsRemoteTriggeredDescription", {
+              defaultValue:
+                "Your remote experiment may take a few minutes to complete.",
+            }),
           });
         } else {
           showErrorToast(
-            "Failed to trigger remote experiment",
+            t("experimentsRemoteTriggerFailed", {
+              defaultValue: "Failed to trigger remote experiment",
+            }),
             data.error ||
-              "Please try again or check your remote experiment configuration.",
+              t("experimentsRemoteTriggerFailedHint", {
+                defaultValue:
+                  "Please try again or check your remote experiment configuration.",
+              }),
             {
               operation: "remote_experiment.trigger",
               errorOrigin: "backend",

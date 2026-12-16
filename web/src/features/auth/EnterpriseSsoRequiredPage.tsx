@@ -135,7 +135,10 @@ export default function EnterpriseSsoRequiredPage() {
         extra: { context: "auth.enterpriseSso" },
       });
       setError(
-        "Something went wrong while checking your Enterprise SSO configuration. Please try again.",
+        t("authEnterpriseSsoCheckFailed", {
+          defaultValue:
+            "Something went wrong while checking your Enterprise SSO configuration. Please try again.",
+        }),
       );
     } finally {
       setLoading(false);

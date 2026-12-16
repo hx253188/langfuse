@@ -2,6 +2,7 @@
 import { SquareArrowOutUpRight } from "@langfuse/icons";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -101,10 +102,13 @@ function ConnectedDeleteEvalTemplateDialogContent({
   onSuccess: () => void;
 }) {
   const utils = api.useUtils();
+  const { t } = useTranslation("evals");
   const templateMutation = api.evals.deleteEvalTemplate.useMutation({
     onError: (error) =>
       showErrorToast(
-        "Failed to delete evaluator",
+        t("evalsDeleteEvaluatorFailed", {
+          defaultValue: "Failed to delete evaluator",
+        }),
         error.message,
         classifyTrpcToastError(error, "evaluator.delete"),
       ),

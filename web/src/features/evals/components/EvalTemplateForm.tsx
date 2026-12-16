@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-length-as-boolean */
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated, @typescript-eslint/no-use-before-define -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import Link from "next/link";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -201,6 +202,7 @@ const InnerEvalTemplateForm = (props: {
   preventRedirect?: boolean;
   cloneSourceId?: string | null;
 }) => {
+  const { t } = useTranslation("evals");
   const capture = usePostHogClientCapture();
   const [formError, setFormError] = useState<string | null>(null);
   const codeEvalCapabilities = useIsCodeEvalEnabled();
@@ -615,7 +617,9 @@ const InnerEvalTemplateForm = (props: {
               <div className="w-full max-w-4xl">
                 <Banner
                   variant="warning"
-                  title="Please verify your SDK version"
+                  title={t("evalsVerifySdkVersionTitle", {
+                    defaultValue: "Please verify your SDK version",
+                  })}
                   actions={[
                     {
                       text: "Learn more",

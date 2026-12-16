@@ -1,5 +1,6 @@
 import { SquareArrowOutUpRight } from "@langfuse/icons";
 import { type SystemRole } from "@langfuse/shared/src/db";
+import { useTranslation } from "react-i18next";
 
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
 import { SelectItem } from "@/src/components/ui/select";
@@ -27,6 +28,7 @@ export const RoleSelectItem = ({
   showPermissionCount?: boolean;
   onViewPermissions: (role: SystemRole) => void;
 }) => {
+  const { t } = useTranslation("settings");
   const { name: label, description } = display(role);
   const keepDefaultNote = role === "NONE" && isProjectRole;
 
@@ -40,11 +42,15 @@ export const RoleSelectItem = ({
         <div className="flex flex-col">
           <span className="font-bold">
             {label}
-            {keepDefaultNote ? " (keep default role)" : ""}
+            {keepDefaultNote
+              ? ` ${t("rbacKeepDefaultRole", {
+                  defaultValue: "(keep default role)",
+                })}`
+              : ""}
             {showPermissionCount && role !== "NONE" && (
               <span className="text-muted-foreground text-xs font-normal">
                 {" "}
-                · {rolePermissionCountLabel(role)}
+                · {rolePermissionCountLabel(role, t)}
               </span>
             )}
           </span>
@@ -55,7 +61,11 @@ export const RoleSelectItem = ({
             </span>
           )}
         </div>
-        <Tooltip label="View permissions" hoverableContent={false} delay={0}>
+        <Tooltip
+          label={t("rbacViewPermissions", { defaultValue: "View permissions" })}
+          hoverableContent={false}
+          delay={0}
+        >
           {({ getTriggerProps }) => (
             <button
               type="button"
@@ -67,7 +77,10 @@ export const RoleSelectItem = ({
                 e.stopPropagation();
                 onViewPermissions(role);
               }}
-              aria-label={`View ${label} permissions`}
+              aria-label={t("rbacViewRolePermissions", {
+                defaultValue: "View {{role}} permissions",
+                role: label,
+              })}
               className="text-muted-foreground hover:bg-background hover:text-foreground pointer-events-auto ml-auto flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-full opacity-0 group-hover:opacity-100 group-data-disabled:opacity-100 group-data-highlighted:opacity-100 focus-visible:opacity-100"
             >
               <SquareArrowOutUpRight size="base" />

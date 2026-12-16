@@ -6,7 +6,8 @@ import {
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Role } from "@langfuse/shared";
 import { TRPCClientError } from "@trpc/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll } from "vitest";
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 
 import { LayerProvider } from "@/src/context/LayerContext/LayerContext";
 import { ConnectedCreateProjectMemberDialogController } from "@/src/features/rbac/components/ConnectedCreateProjectMemberDialogController";
@@ -165,6 +166,10 @@ function addAddresses(...emails: string[]) {
 function sendInvites() {
   fireEvent.click(screen.getByRole("button", { name: "Send invites" }));
 }
+
+beforeAll(async () => {
+  await getBrowserI18nInstance().changeLanguage("en");
+});
 
 describe("member invite errors", () => {
   let warnSpy: ReturnType<typeof vi.spyOn>;

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { type SystemRole } from "@langfuse/shared";
 
@@ -19,11 +20,15 @@ export function RolePermissionsLink({
   display?: (role: SystemRole) => RoleDisplay;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useTranslation("settings");
   return (
     <>
       <span className="inline-flex text-xs">
         <InlineButton
-          text={`View ${rolePermissionCountLabel(role)}`}
+          text={t("rbacViewPermissionsLabel", {
+            defaultValue: "View {{label}}",
+            label: rolePermissionCountLabel(role, t),
+          })}
           onClick={() => setIsOpen(true)}
         />
       </span>

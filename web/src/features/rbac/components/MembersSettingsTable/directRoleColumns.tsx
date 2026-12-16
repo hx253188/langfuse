@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { type Role } from "@langfuse/shared";
+import type { TFunction } from "i18next";
 
 import { HoverCard } from "@/src/components/design-system/HoverCard/HoverCard";
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
@@ -46,28 +47,33 @@ function OwnerLockTooltip({
  * directRoleColumns shows each member's direct organization role and, on a
  * project, their direct project role, each as an editable role select.
  */
-export function directRoleColumns({
-  orgId,
-  project,
-  orgRoles,
-  projectRoles,
-  ownerLockedLabel,
-  hasOrgCudAccess,
-  hasProjectCudAccess,
-  canManageOrgOwnership,
-  canManageProjectOwnership,
-  projectRolesEntitlement,
-  updatingOrgRoleMembershipIds,
-  updatingProjectRoleMembershipIds,
-  onUpdateOrgRole,
-  onUpdateProjectRole,
-}: DirectRoleColumnsContext): LangfuseColumnDef<MembersSettingsTableRow>[] {
+export function directRoleColumns(
+  {
+    orgId,
+    project,
+    orgRoles,
+    projectRoles,
+    ownerLockedLabel,
+    hasOrgCudAccess,
+    hasProjectCudAccess,
+    canManageOrgOwnership,
+    canManageProjectOwnership,
+    projectRolesEntitlement,
+    updatingOrgRoleMembershipIds,
+    updatingProjectRoleMembershipIds,
+    onUpdateOrgRole,
+    onUpdateProjectRole,
+  }: DirectRoleColumnsContext,
+  t: TFunction<"settings">,
+): LangfuseColumnDef<MembersSettingsTableRow>[] {
   const orgRoleColumn: LangfuseColumnDef<MembersSettingsTableRow> = {
     accessorKey: "orgRole",
-    header: "Organization Role",
+    header: t("orgRoleColumn", { defaultValue: "Organization role" }),
     headerTooltip: {
-      description:
-        "The organization role is the default role for this user across the organization and its projects.",
+      description: t("rbacOrgRoleColumnTooltip", {
+        defaultValue:
+          "The organization role is the default role for this user across the organization and its projects.",
+      }),
       href: "https://langfuse.com/docs/administration/rbac",
     },
     size: 160,
@@ -106,12 +112,17 @@ export function directRoleColumns({
           content={
             <div className="w-64 p-3">
               <p className="text-xs">
-                The organization-level role can be edited in the{" "}
+                {t("rbacOrgRoleEditHintPrefix", {
+                  defaultValue:
+                    "The organization-level role can be edited in the",
+                })}{" "}
                 <Link
                   href={`/organization/${orgId}/settings/members`}
                   className="underline"
                 >
-                  organization settings
+                  {t("rbacOrgSettingsLink", {
+                    defaultValue: "organization settings",
+                  })}
                 </Link>
                 .
               </p>
@@ -134,15 +145,18 @@ export function directRoleColumns({
     orgRoleColumn,
     {
       accessorKey: "projectRole",
-      header: "Project Role",
+      header: t("projectRoleColumn", { defaultValue: "Project role" }),
       headerTooltip: {
-        description:
-          "The project role applies to this project and overrides the default organization role.",
+        description: t("rbacProjectRoleColumnTooltip", {
+          defaultValue:
+            "The project role applies to this project and overrides the default organization role.",
+        }),
         href: "https://langfuse.com/docs/administration/rbac",
       },
       size: 160,
       cell: ({ row }) => {
-        if (!projectRolesEntitlement) return "N/A on plan";
+        if (!projectRolesEntitlement)
+          return t("rbacNaOnPlan", { defaultValue: "N/A on plan" });
         const hasRoleAccess = hasOrgCudAccess || hasProjectCudAccess;
         const isOwnerLocked =
           (row.original.projectRole === "OWNER" &&

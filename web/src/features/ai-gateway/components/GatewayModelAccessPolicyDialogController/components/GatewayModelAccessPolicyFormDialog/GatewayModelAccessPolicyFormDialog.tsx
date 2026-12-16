@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useId, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
@@ -101,6 +102,7 @@ export function GatewayModelAccessPolicyFormDialog({
   errorMessage,
   onSubmit,
 }: GatewayModelAccessPolicyFormDialogProps) {
+  const { t } = useGatewayTranslation();
   const formId = useId();
   const form = useForm<GatewayModelAccessPolicyFormValues>({
     resolver: zodResolver(formSchema),
@@ -285,7 +287,12 @@ export function GatewayModelAccessPolicyFormDialog({
           </FormField>
 
           {errorMessage !== null ? (
-            <Banner variant="error" title="Policy could not be saved">
+            <Banner
+              variant="error"
+              title={t("policyCouldNotBeSaved", {
+                defaultValue: "Policy could not be saved",
+              })}
+            >
               {errorMessage}
             </Banner>
           ) : null}

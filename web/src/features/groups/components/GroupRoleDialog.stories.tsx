@@ -5,6 +5,7 @@ import preview from "../../../../.storybook/preview";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import { rolePermissionCountLabel } from "@/src/features/rbac/components/RolePermissionList";
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 
 import { type GroupMember } from "@/src/features/groups/groupMember";
 import { GroupMembersSection } from "./GroupMembersSection";
@@ -95,7 +96,7 @@ const pickRole = async (
 };
 
 const viewPermissions = (role: Role) =>
-  `View ${rolePermissionCountLabel(role)}`;
+  `View ${rolePermissionCountLabel(role, getBrowserI18nInstance().getFixedT(null, "settings"))}`;
 
 export const Default = meta.story({
   args: {

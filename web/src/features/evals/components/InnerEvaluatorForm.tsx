@@ -1,5 +1,6 @@
 /* oxlint-disable no-param-reassign -- baseline before rule enablement */
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { type UseFormReturn, useForm } from "react-hook-form";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { Input } from "@/src/components/ui/input";
@@ -393,6 +394,7 @@ export const InnerEvaluatorForm = (props: {
     (props.mode === "edit" &&
       isLegacyEvalTarget(props.existingEvaluator?.targetObject ?? ""));
 
+  const { t } = useTranslation("evals");
   // Custom hooks for managing evaluator state
   const {
     userFacingTarget,
@@ -596,6 +598,7 @@ export const InnerEvaluatorForm = (props: {
   const evalVersionCalloutContent = getEvalVersionCalloutContent(
     watchedTarget,
     props.evalCapabilities,
+    t,
   );
   const eventsPreviewFilterState = useMemo(
     () =>
@@ -644,7 +647,9 @@ export const InnerEvaluatorForm = (props: {
     if (form.getValues("timeScope").length === 0) {
       form.setError("timeScope", {
         type: "manual",
-        message: "Please select at least one.",
+        message: t("evalsSelectAtLeastOne", {
+          defaultValue: "Please select at least one.",
+        }),
       });
       return;
     }
@@ -652,7 +657,9 @@ export const InnerEvaluatorForm = (props: {
     if (validatedFilter.success === false) {
       form.setError("filter", {
         type: "manual",
-        message: "Please fill out all filter fields",
+        message: t("evalsFillAllFilterFields", {
+          defaultValue: "Please fill out all filter fields",
+        }),
       });
       return;
     }
@@ -692,6 +699,7 @@ export const InnerEvaluatorForm = (props: {
           data: getCodeEvalVariableMapping(),
         }
       : validateAndTransformVariableMapping(
+          t,
           values.mapping,
           values.target as EvalTargetObject,
         );

@@ -1,5 +1,6 @@
 import { type Role } from "@langfuse/shared";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 
 import preview from "../../../../../.storybook/preview";
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -18,7 +19,7 @@ const meta = preview.meta({
 });
 
 const viewPermissions = (role: Role) =>
-  `View ${rolePermissionCountLabel(role)}`;
+  `View ${rolePermissionCountLabel(role, getBrowserI18nInstance().getFixedT(null, "settings"))}`;
 
 const names = [
   "Demo User",
@@ -112,9 +113,11 @@ const dialogArgs = ({
       value: onProject ? (projectRole ?? "NONE") : orgRole,
       isProjectRole: onProject,
       disabledReason,
-      optionDisabledReason: belowGroupFloor(effective, {
-        allowNone: onProject,
-      }),
+      optionDisabledReason: belowGroupFloor(
+        effective,
+        { allowNone: onProject },
+        getBrowserI18nInstance().getFixedT(null, "settings"),
+      ),
       onChange: fn(),
     },
     children: (openDialog: () => void) => (

@@ -243,5 +243,9 @@
   "checkUrlConfigRetry": "Please check your URL and config and try again.",
   "triggerRemoved": "The remote dataset run trigger has been removed from this dataset.",
   "unavailableExperiment": "Unavailable experiment ({{target}})",
-  "loadingScores": "Loading scores…"
+  "loadingScores": "Loading scores…",
+  "experimentsRemoteTriggeredTitle": "Remote experiment triggered",
+  "experimentsRemoteTriggeredDescription": "Your remote experiment may take a few minutes to complete.",
+  "experimentsRemoteTriggerFailed": "Failed to trigger remote experiment",
+  "experimentsRemoteTriggerFailedHint": "Please try again or check your remote experiment configuration."
 }

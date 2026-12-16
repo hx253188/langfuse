@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { getSeatState } from "@/src/features/rbac/fns/getSeatState";
 
@@ -24,15 +27,15 @@ type SeatLineCopy = {
   note?: string;
 };
 
-const countOpenSeats = (count: number) =>
-  count === 1 ? "1 open seat" : `${count} open seats`;
-
-const UNLIMITED_UPGRADE = "Upgrade for unlimited seats ↗";
-const OWNER_CAN_UPGRADE = "An owner can upgrade for unlimited seats.";
+const countOpenSeats = (count: number, t: TFunction<"settings">) =>
+  count === 1
+    ? t("rbacOneOpenSeat", { defaultValue: "1 open seat" })
+    : t("rbacOpenSeats", { defaultValue: "{{count}} open seats", count });
 
 function getSeatLineCopy(
   seatLimit: InviteSeatLimit,
   chipCount: number,
+  t: TFunction<"settings">,
 ): SeatLineCopy {
   const { used, max, planName, upgradePlanName } = seatLimit;
   const openSeats = Math.max(0, max - used);
@@ -41,31 +44,71 @@ function getSeatLineCopy(
   if (seatState === "full") {
     return {
       tone: "error",
-      text: `Your ${max} ${planName} ${max === 1 ? "seat is" : "seats are"} taken.`,
+      text: t("rbacSeatsTaken", {
+        defaultValue: "Your {{plan}} {{count}} {{noun}} taken.",
+        plan: planName,
+        count: max,
+        noun:
+          max === 1
+            ? t("rbacSeat", { defaultValue: "seat" })
+            : t("rbacSeats", { defaultValue: "seats" }),
+      }),
       upgrade: {
         link: upgradePlanName
-          ? `Upgrade to ${upgradePlanName} for unlimited seats ↗`
-          : UNLIMITED_UPGRADE,
+          ? t("rbacUpgradeToPlan", {
+              defaultValue: "Upgrade to {{plan}} for unlimited seats ↗",
+              plan: upgradePlanName,
+            })
+          : t("rbacUpgradeUnlimited", {
+              defaultValue: "Upgrade for unlimited seats ↗",
+            }),
       },
       note: upgradePlanName
-        ? `Ask an owner to upgrade to ${upgradePlanName}.`
-        : "Ask an owner to upgrade.",
+        ? t("rbacAskOwnerUpgradePlan", {
+            defaultValue: "Ask an owner to upgrade to {{plan}}.",
+            plan: upgradePlanName,
+          })
+        : t("rbacAskOwnerUpgrade", {
+            defaultValue: "Ask an owner to upgrade.",
+          }),
     };
   }
   if (chipCount === 0) {
     return {
       tone: "neutral",
-      text: `You have ${countOpenSeats(openSeats)} on ${planName}.`,
-      upgrade: { prompt: "Need more?", link: UNLIMITED_UPGRADE },
-      note: OWNER_CAN_UPGRADE,
+      text: t("rbacYouHaveSeatsOnPlan", {
+        defaultValue: "You have {{seats}} on {{plan}}.",
+        seats: countOpenSeats(openSeats, t),
+        plan: planName,
+      }),
+      upgrade: {
+        prompt: t("rbacNeedMore", { defaultValue: "Need more?" }),
+        link: t("rbacUpgradeUnlimited", {
+          defaultValue: "Upgrade for unlimited seats ↗",
+        }),
+      },
+      note: t("rbacOwnerCanUpgrade", {
+        defaultValue: "An owner can upgrade for unlimited seats.",
+      }),
     };
   }
   if (seatState === "over") {
     return {
       tone: "error",
-      text: `You have ${countOpenSeats(openSeats)}, so ${chipCount - openSeats} of these won't be sent.`,
-      upgrade: { link: UNLIMITED_UPGRADE },
-      note: "Ask an owner to upgrade.",
+      text: t("rbacOverSeats", {
+        defaultValue:
+          "You have {{seats}}, so {{count}} of these won’t be sent.",
+        seats: countOpenSeats(openSeats, t),
+        count: chipCount - openSeats,
+      }),
+      upgrade: {
+        link: t("rbacUpgradeUnlimited", {
+          defaultValue: "Upgrade for unlimited seats ↗",
+        }),
+      },
+      note: t("rbacAskOwnerUpgrade", {
+        defaultValue: "Ask an owner to upgrade.",
+      }),
     };
   }
   if (seatState === "last") {
@@ -73,16 +116,34 @@ function getSeatLineCopy(
       tone: "warning",
       text:
         openSeats === 1
-          ? "This uses your last seat."
-          : `These use your last ${openSeats} seats.`,
-      upgrade: { prompt: "Want more?", link: UNLIMITED_UPGRADE },
-      note: OWNER_CAN_UPGRADE,
+          ? t("rbacLastSeat", { defaultValue: "This uses your last seat." })
+          : t("rbacLastSeats", {
+              defaultValue: "These use your last {{count}} seats.",
+              count: openSeats,
+            }),
+      upgrade: {
+        prompt: t("rbacWantMore", { defaultValue: "Want more?" }),
+        link: t("rbacUpgradeUnlimited", {
+          defaultValue: "Upgrade for unlimited seats ↗",
+        }),
+      },
+      note: t("rbacOwnerCanUpgrade", {
+        defaultValue: "An owner can upgrade for unlimited seats.",
+      }),
     };
   }
   return {
     tone: "neutral",
-    text: `Uses ${chipCount} of ${openSeats} open seats.`,
-    upgrade: { link: UNLIMITED_UPGRADE },
+    text: t("rbacUsesSeats", {
+      defaultValue: "Uses {{count}} of {{open}} open seats.",
+      count: chipCount,
+      open: openSeats,
+    }),
+    upgrade: {
+      link: t("rbacUpgradeUnlimited", {
+        defaultValue: "Upgrade for unlimited seats ↗",
+      }),
+    },
   };
 }
 
@@ -100,7 +161,12 @@ export function InviteSeatLine({
   /** Called on the link's click, before the new tab opens. */
   onBeforeOpenBilling: () => void;
 }) {
-  const { tone, text, upgrade, note } = getSeatLineCopy(seatLimit, chipCount);
+  const { t } = useTranslation("settings");
+  const { tone, text, upgrade, note } = getSeatLineCopy(
+    seatLimit,
+    chipCount,
+    t,
+  );
   const { billingHref } = seatLimit;
 
   return (

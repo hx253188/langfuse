@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import { type PaginationBarState } from "@/src/components/design-system/PaginationBar/PaginationBar";
@@ -33,6 +34,7 @@ export function ConnectedMembershipInvitesSettingsTable({
   paginationState: PaginationBarState;
   setPaginationState: (state: PaginationBarState) => void;
 }) {
+  const { t } = useTranslation("settings");
   const hasCudAccess = useHasOrganizationAccess({
     organizationId: orgId,
     scope: "organizationMembers:CUD",
@@ -51,7 +53,11 @@ export function ConnectedMembershipInvitesSettingsTable({
     if (query.isError) {
       return {
         status: "error",
-        error: query.error?.message ?? "Failed to load membership invites",
+        error:
+          query.error?.message ??
+          t("rbacInvitesLoadFailed", {
+            defaultValue: "Failed to load membership invites",
+          }),
       };
     }
     return {
@@ -68,7 +74,7 @@ export function ConnectedMembershipInvitesSettingsTable({
         invitedByUser: invite.invitedByUser,
       })),
     };
-  }, [query.data, query.error, query.isError, query.isPending, projectId]);
+  }, [query.data, query.error, query.isError, query.isPending, projectId, t]);
 
   return (
     <ConfirmationDialogController<MembershipInvitesSettingsTableRow>

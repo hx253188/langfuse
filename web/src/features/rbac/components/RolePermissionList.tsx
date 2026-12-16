@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { Fragment, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 
 import {
   systemRoleAccessRights,
@@ -9,9 +11,12 @@ import { type SystemRole } from "@langfuse/shared/src/db";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { cn } from "@/src/utils/tailwind";
 
-const resourceKindLabels: Record<ResourceKind, string> = {
-  organization: "Organization",
-  project: "Project",
+const resourceKindLabelKeys: Record<
+  ResourceKind,
+  "rbacResourceKindOrganization" | "rbacResourceKindProject"
+> = {
+  organization: "rbacResourceKindOrganization",
+  project: "rbacResourceKindProject",
 };
 
 const resourceKindOrder: ResourceKind[] = ["organization", "project"];
@@ -26,58 +31,59 @@ const actionOrder = [
   "CRUD",
 ];
 
-const entityLabels: Record<string, string> = {
-  projects: "Project management",
-  organization: "Organization",
-  organizationMembers: "Organization members",
-  langfuseCloudBilling: "Billing",
-  orgAuditLogs: "Organization audit logs",
-  projectAuditLogs: "Project audit logs",
-  projectMembers: "Project members",
-  apiKeys: "API keys",
-  objects: "Objects",
-  traces: "Traces",
-  media: "Media",
-  scores: "Scores",
-  scoreConfigs: "Score configs",
-  annotationQueues: "Annotation queues",
-  annotationQueueAssignments: "Annotation queue assignments",
-  project: "Project",
-  integrations: "Integrations",
-  datasets: "Datasets",
-  prompts: "Prompts",
-  promptProtectedLabels: "Prompt protected labels",
-  dashboards: "Dashboards",
-  models: "Models",
-  batchExports: "Batch exports",
-  evaluator: "Evaluators",
-  evaluationRule: "Evaluation rules",
-  evalJobExecution: "Eval job execution",
-  evalDefaultModel: "Eval default model",
-  llmApiKeys: "LLM API keys",
-  llmSchemas: "LLM schemas",
-  llmTools: "LLM tools",
-  playground: "Playground",
-  comments: "Comments",
-  promptExperiments: "Prompt experiments",
-  TableViewPresets: "Table view presets",
-  automations: "Automations",
-  alerts: "Alerts",
-  gateway: "AI Gateway",
-  experiments: "Experiments",
-  sessions: "Sessions",
-  metrics: "Metrics",
-  feedback: "Feedback",
+const entityLabelKeys: Record<string, RbacEntityLabelKey> = {
+  projects: "rbacEntityProjects",
+  organization: "rbacEntityOrganization",
+  organizationMembers: "rbacEntityOrganizationMembers",
+  langfuseCloudBilling: "rbacEntityBilling",
+  orgAuditLogs: "rbacEntityOrgAuditLogs",
+  projectAuditLogs: "rbacEntityProjectAuditLogs",
+  projectMembers: "rbacEntityProjectMembers",
+  apiKeys: "rbacEntityApiKeys",
+  objects: "rbacEntityObjects",
+  traces: "rbacEntityTraces",
+  media: "rbacEntityMedia",
+  scores: "rbacEntityScores",
+  scoreConfigs: "rbacEntityScoreConfigs",
+  annotationQueues: "rbacEntityAnnotationQueues",
+  annotationQueueAssignments: "rbacEntityAnnotationQueueAssignments",
+  project: "rbacEntityProject",
+  integrations: "rbacEntityIntegrations",
+  datasets: "rbacEntityDatasets",
+  prompts: "rbacEntityPrompts",
+  promptProtectedLabels: "rbacEntityPromptProtectedLabels",
+  dashboards: "rbacEntityDashboards",
+  models: "rbacEntityModels",
+  batchExports: "rbacEntityBatchExports",
+  evaluator: "rbacEntityEvaluators",
+  evaluationRule: "rbacEntityEvaluationRules",
+  evalJobExecution: "rbacEntityEvalJobExecution",
+  evalDefaultModel: "rbacEntityEvalDefaultModel",
+  llmApiKeys: "rbacEntityLlmApiKeys",
+  llmSchemas: "rbacEntityLlmSchemas",
+  llmTools: "rbacEntityLlmTools",
+  playground: "rbacEntityPlayground",
+  comments: "rbacEntityComments",
+  promptExperiments: "rbacEntityPromptExperiments",
+  TableViewPresets: "rbacEntityTableViewPresets",
+  automations: "rbacEntityAutomations",
+  alerts: "rbacEntityAlerts",
+  gateway: "rbacEntityAiGateway",
+  experiments: "rbacEntityExperiments",
+  sessions: "rbacEntitySessions",
+  metrics: "rbacEntityMetrics",
+  feedback: "rbacEntityFeedback",
 };
 
 /** RolePermissionList groups permissions by resource kind and entity. */
 export const RolePermissionList = ({ role }: { role: RoleOrRoles }) => {
+  const { t } = useTranslation("settings");
   const policies = rolePolicies(role);
 
   if (policies.length === 0)
     return (
       <p className="text-muted-foreground text-xs italic">
-        No permissions granted.
+        {t("rbacNoPermissions", { defaultValue: "No permissions granted." })}
       </p>
     );
 
@@ -91,8 +97,8 @@ export const RolePermissionList = ({ role }: { role: RoleOrRoles }) => {
 
         return (
           <Fragment key={kind}>
-            <SectionHeader label={resourceKindLabels[kind]} />
-            {groupByEntity(scopes).map((group) => (
+            <SectionHeader label={t(resourceKindLabelKeys[kind])} />
+            {groupByEntity(scopes, t).map((group) => (
               <div key={group.entity} className="contents">
                 <span className="pl-4 text-xs leading-tight font-bold whitespace-nowrap">
                   {group.title}
@@ -150,7 +156,10 @@ const SectionHeader = ({ label }: { label: string }) => {
 };
 
 /** groupByEntity groups scope actions by entity and sorts each group. */
-const groupByEntity = (scopes: string[]): EntityGroup[] => {
+const groupByEntity = (
+  scopes: string[],
+  t: TFunction<"settings">,
+): EntityGroup[] => {
   const byEntity = new Map<string, string[]>();
   for (const scope of scopes) {
     const separator = scope.indexOf(":");
@@ -160,11 +169,14 @@ const groupByEntity = (scopes: string[]): EntityGroup[] => {
     if (!actions.includes(action)) actions.push(action);
     byEntity.set(entity, actions);
   }
-  return Array.from(byEntity.entries()).map(([entity, actions]) => ({
-    entity,
-    title: entityLabels[entity] ?? entity,
-    actions: [...actions].sort(compareActions),
-  }));
+  return Array.from(byEntity.entries()).map(([entity, actions]) => {
+    const labelKey = entityLabelKeys[entity];
+    return {
+      entity,
+      title: labelKey ? t(labelKey) : entity,
+      actions: [...actions].sort(compareActions),
+    };
+  });
 };
 
 /** compareActions puts unranked actions last, alphabetically. */
@@ -177,11 +189,18 @@ const compareActions = (a: string, b: string): number => {
   return rankA - rankB;
 };
 
-export const rolePermissionCountLabel = (role: RoleOrRoles): string =>
-  `${rolePermissionCount(role)} ${rolePermissionNoun(role)}`;
+export const rolePermissionCountLabel = (
+  role: RoleOrRoles,
+  t: TFunction<"settings">,
+): string => `${rolePermissionCount(role)} ${rolePermissionNoun(role, t)}`;
 
-export const rolePermissionNoun = (role: RoleOrRoles): string =>
-  rolePermissionCount(role) === 1 ? "permission" : "permissions";
+export const rolePermissionNoun = (
+  role: RoleOrRoles,
+  t: TFunction<"settings">,
+): string =>
+  rolePermissionCount(role) === 1
+    ? t("rbacPermissionOne", { defaultValue: "permission" })
+    : t("rbacPermissionMany", { defaultValue: "permissions" });
 
 export const rolePermissionCount = (role: RoleOrRoles): number =>
   new Set(
@@ -199,6 +218,49 @@ export const toRoles = (role: RoleOrRoles): readonly SystemRole[] =>
 export type RoleOrRoles = SystemRole | readonly SystemRole[];
 
 type ResourceKind = SystemRolePolicy["resourceKind"];
+
+type RbacEntityLabelKey =
+  | "rbacEntityProjects"
+  | "rbacEntityOrganization"
+  | "rbacEntityOrganizationMembers"
+  | "rbacEntityBilling"
+  | "rbacEntityOrgAuditLogs"
+  | "rbacEntityProjectAuditLogs"
+  | "rbacEntityProjectMembers"
+  | "rbacEntityApiKeys"
+  | "rbacEntityObjects"
+  | "rbacEntityTraces"
+  | "rbacEntityMedia"
+  | "rbacEntityScores"
+  | "rbacEntityScoreConfigs"
+  | "rbacEntityAnnotationQueues"
+  | "rbacEntityAnnotationQueueAssignments"
+  | "rbacEntityProject"
+  | "rbacEntityIntegrations"
+  | "rbacEntityDatasets"
+  | "rbacEntityPrompts"
+  | "rbacEntityPromptProtectedLabels"
+  | "rbacEntityDashboards"
+  | "rbacEntityModels"
+  | "rbacEntityBatchExports"
+  | "rbacEntityEvaluators"
+  | "rbacEntityEvaluationRules"
+  | "rbacEntityEvalJobExecution"
+  | "rbacEntityEvalDefaultModel"
+  | "rbacEntityLlmApiKeys"
+  | "rbacEntityLlmSchemas"
+  | "rbacEntityLlmTools"
+  | "rbacEntityPlayground"
+  | "rbacEntityComments"
+  | "rbacEntityPromptExperiments"
+  | "rbacEntityTableViewPresets"
+  | "rbacEntityAutomations"
+  | "rbacEntityAlerts"
+  | "rbacEntityAiGateway"
+  | "rbacEntityExperiments"
+  | "rbacEntitySessions"
+  | "rbacEntityMetrics"
+  | "rbacEntityFeedback";
 
 type EntityGroup = {
   entity: string;

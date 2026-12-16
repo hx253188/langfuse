@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { type EvalCapabilities } from "@/src/features/evals/hooks/useEvalCapabilities";
 import {
@@ -20,6 +21,7 @@ interface CalloutContent {
 export const getEvalVersionCalloutContent = (
   targetObject: string,
   evalCapabilities: EvalCapabilities,
+  t: TFunction<"evals">,
 ) => {
   // For event/observation target
   if (isEventTarget(targetObject)) {
@@ -28,11 +30,15 @@ export const getEvalVersionCalloutContent = (
     }
 
     return {
-      title: "Please verify your SDK version",
-      description:
-        "This evaluator targets observations, which require JS SDK v4+ or Python SDK v3+. You can still configure this evaluator now—it will start running once you upgrade.",
+      title: t("evalsVerifySdkVersionTitle", {
+        defaultValue: "Please verify your SDK version",
+      }),
+      description: t("evalsVerifySdkVersionDescription", {
+        defaultValue:
+          "This evaluator targets observations, which require JS SDK v4+ or Python SDK v3+. You can still configure this evaluator now—it will start running once you upgrade.",
+      }),
       action: {
-        text: "Learn more",
+        text: t("evalsLearnMore", { defaultValue: "Learn more" }),
         href: "https://langfuse.com/docs/observability/sdk/upgrade-path",
       },
     };
@@ -42,11 +48,17 @@ export const getEvalVersionCalloutContent = (
   if (isExperimentTarget(targetObject)) {
     if (!evalCapabilities.isNewCompatible) {
       return {
-        title: "Please verify you are using the Experiment Runner SDK",
-        description:
-          "The Experiment Runner SDK requires JS SDK v4.4+ or Python SDK v3.9+. You can still configure this evaluator now—it will start running once you upgrade.",
+        title: t("evalsVerifyRunnerSdkTitle", {
+          defaultValue: "Please verify you are using the Experiment Runner SDK",
+        }),
+        description: t("evalsVerifyRunnerSdkDescription", {
+          defaultValue:
+            "The Experiment Runner SDK requires JS SDK v4.4+ or Python SDK v3.9+. You can still configure this evaluator now—it will start running once you upgrade.",
+        }),
         action: {
-          text: "Learn more about the Experiment Runner SDK",
+          text: t("evalsLearnMoreRunnerSdk", {
+            defaultValue: "Learn more about the Experiment Runner SDK",
+          }),
           href: "https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk#experiment-runner-sdk",
         },
       };

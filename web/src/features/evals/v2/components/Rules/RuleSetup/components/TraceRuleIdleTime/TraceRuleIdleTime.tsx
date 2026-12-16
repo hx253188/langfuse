@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { TRPCClientError } from "@trpc/client";
 
 import { Badge } from "@/src/components/design-system/Badge/Badge";
@@ -29,6 +30,7 @@ function formatProjectIdleTime(traceIdleMs: number | null | undefined) {
  * A blank value is the deployment default; this app does not know that default.
  */
 export function TraceRuleIdleTime({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("evals");
   const utils = api.useUtils();
   const settings = api.evalsV2.rules.tracingReadinessSettings.useQuery({
     projectId,
@@ -78,7 +80,9 @@ export function TraceRuleIdleTime({ projectId }: { projectId: string }) {
       setNote(
         error instanceof TRPCClientError
           ? error.message
-          : "Could not save the idle time.",
+          : t("evalsIdleTimeSaveFailed", {
+              defaultValue: "Could not save the idle time.",
+            }),
       );
     }
   };

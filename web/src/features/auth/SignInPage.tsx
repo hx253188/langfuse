@@ -155,6 +155,7 @@ export function SSOButtons({
   lastUsedMethod?: NextAuthProvider | null;
   onProviderSelect?: (provider: NextAuthProvider) => void;
 }) {
+  const { t } = useTranslation("auth");
   const capture = usePostHogClientCapture();
   const clickEvent =
     action === "sign up" ? "sign_up:button_click" : "sign_in:button_click";
@@ -405,7 +406,9 @@ export function SSOButtons({
                   label="WorkOS (organization)"
                   onClick={() => {
                     const organization = window.prompt(
-                      "Please enter your organization ID",
+                      t("authEnterOrgIdPrompt", {
+                        defaultValue: "Please enter your organization ID",
+                      }),
                     );
                     if (organization) {
                       capture(clickEvent, { provider: "workos" });
@@ -425,7 +428,9 @@ export function SSOButtons({
                   label="WorkOS (connection)"
                   onClick={() => {
                     const connection = window.prompt(
-                      "Please enter your connection ID",
+                      t("authEnterConnectionIdPrompt", {
+                        defaultValue: "Please enter your connection ID",
+                      }),
                     );
                     if (connection) {
                       capture(clickEvent, { provider: "workos" });
@@ -498,11 +503,14 @@ export function useHuggingFaceRedirect(runningOnHuggingFaceSpaces: boolean) {
   }, [router, runningOnHuggingFaceSpaces]);
 }
 
-const signInErrors = [
+const signInErrors: readonly {
+  code: string;
+  descriptionKey: "authOAuthAccountNotLinked";
+}[] = [
   {
     code: "OAuthAccountNotLinked",
-    description:
-      "Please sign in with the same provider (e.g. Google, GitHub, Azure AD, etc.) that you used to create this account.",
+    /** Rendered inside the component, where the translation function lives. */
+    descriptionKey: "authOAuthAccountNotLinked",
   },
 ];
 
@@ -524,10 +532,12 @@ export default function SignInPage({
       : null;
 
   // Use error_description from IdP if available, otherwise use mapped error or error code
+  const mappedSignInError = signInErrors.find((e) => e.code === nextAuthError);
   const errorMessage = nextAuthErrorDescription
     ? nextAuthErrorDescription
-    : (signInErrors.find((e) => e.code === nextAuthError)?.description ??
-      nextAuthError);
+    : mappedSignInError?.descriptionKey
+      ? t(mappedSignInError.descriptionKey)
+      : nextAuthError;
 
   useEffect(() => {
     if (!nextAuthError) return;

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { PlusIcon } from "@langfuse/icons";
 import { useSession } from "next-auth/react";
@@ -37,6 +38,7 @@ export function ConnectedMembersSettingsTable({
   project?: { id: string; name: string };
 }) {
   const session = useSession();
+  const { t } = useTranslation("settings");
 
   const utils = api.useUtils();
 
@@ -161,8 +163,10 @@ export function ConnectedMembersSettingsTable({
       if (data.userId === session.data?.user?.id) session.update();
       showSuccessToast({
         operation: "organization_role.update",
-        title: "Saved",
-        description: "Organization role updated successfully",
+        title: t("rbacSaved", { defaultValue: "Saved" }),
+        description: t("rbacOrgRoleUpdated", {
+          defaultValue: "Organization role updated successfully",
+        }),
         duration: 2000,
       });
     },
@@ -174,8 +178,10 @@ export function ConnectedMembersSettingsTable({
       if (data.userId === session.data?.user?.id) session.update();
       showSuccessToast({
         operation: "project_role.update",
-        title: "Saved",
-        description: "Project role updated successfully",
+        title: t("rbacSaved", { defaultValue: "Saved" }),
+        description: t("rbacProjectRoleUpdated", {
+          defaultValue: "Project role updated successfully",
+        }),
         duration: 2000,
       });
     },
@@ -217,8 +223,11 @@ export function ConnectedMembersSettingsTable({
 
   if (project ? !hasProjectViewAccess : !hasOrgViewAccess) {
     return (
-      <Banner title="Access denied">
-        You do not have permission to view members of this organization.
+      <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+        {t("rbacNoPermissionViewMembers", {
+          defaultValue:
+            "You do not have permission to view members of this organization.",
+        })}
       </Banner>
     );
   }
@@ -334,8 +343,12 @@ export function ConnectedMembersSettingsTable({
             {
               id: "add-member",
               label: hasOnlySingleProjectAccess
-                ? "Add project member"
-                : "Add new member",
+                ? t("rbacAddProjectMember", {
+                    defaultValue: "Add project member",
+                  })
+                : t("rbacAddNewMember", {
+                    defaultValue: "Add new member",
+                  }),
               variant: "secondary",
               hasAccess,
               icon: <PlusIcon size="base" aria-hidden="true" />,
@@ -346,7 +359,9 @@ export function ConnectedMembersSettingsTable({
               ? [
                   {
                     id: "org-members",
-                    label: "Organization members",
+                    label: t("Organization Members", {
+                      defaultValue: "Organization members",
+                    }),
                     variant: "outline" as const,
                     href: `/organization/${orgId}/settings/members`,
                   },

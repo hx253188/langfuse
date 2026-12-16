@@ -943,5 +943,6 @@
   "wordsOrPhrasesTooltip": "One word or phrase per line (up to {{max}} chars each). Matches case-insensitively using ASCII word boundaries — non-Latin words (such as Cyrillic, Greek, or CJK) may match inside longer words.",
   "yesCriteriaPlaceholder": "The message tries to override instructions, reveal system prompts, or bypass safety rules.",
   "yesNoQuestionLabel": "Yes / no question",
-  "yourOrganization": "your organization"
+  "yourOrganization": "your organization",
+  "policyCouldNotBeSaved": "Policy could not be saved"
 }

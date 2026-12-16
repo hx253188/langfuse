@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useMemo } from "react";
 import { Trash } from "@langfuse/icons";
 import { type Role } from "@langfuse/shared";
@@ -35,40 +36,41 @@ export function MembershipInvitesSettingsTable({
   onDelete: (invite: MembershipInvitesSettingsTableRow) => void;
   pagination: PaginationBarProps;
 }) {
+  const { t } = useTranslation("settings");
   const columns = useMemo<
     LangfuseColumnDef<MembershipInvitesSettingsTableRow>[]
   >(
     () => [
       createTextTableColumn<MembershipInvitesSettingsTableRow>({
         accessorKey: "email",
-        header: "Email",
+        header: t("rbacColumnEmail", { defaultValue: "Email" }),
       }),
       createBadgeTableColumn<MembershipInvitesSettingsTableRow>({
         accessorKey: "orgRole",
-        header: "Organization Role",
+        header: t("orgRoleColumn", { defaultValue: "Organization role" }),
       }),
       ...(showProjectRole
         ? [
             createBadgeTableColumn<MembershipInvitesSettingsTableRow>({
               accessorKey: "projectRole",
-              header: "Project Role",
+              header: t("projectRoleColumn", { defaultValue: "Project role" }),
               nullValue: "-",
             }),
           ]
         : []),
       createUserTableColumn<MembershipInvitesSettingsTableRow>({
         accessorKey: "invitedByUser",
-        header: "Invited By",
+        header: t("rbacColumnInvitedBy", { defaultValue: "Invited By" }),
         variant: "avatar",
         nullValue: "-",
       }),
       createDateTableColumn<MembershipInvitesSettingsTableRow>({
         accessorKey: "createdAt",
-        header: "Invited On",
+        header: t("rbacColumnInvitedOn", { defaultValue: "Invited On" }),
         mode: "relative",
       }),
     ],
-    [showProjectRole],
+    [showProjectRole, t],
   );
   const actions = useCallback<
     NonNullable<TableProps<MembershipInvitesSettingsTableRow>["actions"]>
@@ -77,16 +79,23 @@ export function MembershipInvitesSettingsTable({
       {
         id: "delete",
         type: "item",
-        title: "Cancel invitation",
+        title: t("rbacCancelInvitation", {
+          defaultValue: "Cancel invitation",
+        }),
         icon: Trash,
         variant: "destructive",
         disabled: hasCudAccess
           ? undefined
-          : { reason: "You do not have permission to cancel this invitation" },
+          : {
+              reason: t("rbacNoPermissionCancelInvitation", {
+                defaultValue:
+                  "You do not have permission to cancel this invitation",
+              }),
+            },
         onClick: () => onDelete(invite),
       },
     ],
-    [hasCudAccess, onDelete],
+    [hasCudAccess, onDelete, t],
   );
 
   return (
