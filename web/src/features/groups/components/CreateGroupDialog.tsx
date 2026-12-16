@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type Role } from "@langfuse/shared";
 import { useId } from "react";
@@ -39,6 +40,7 @@ export function CreateGroupDialog({
   error?: string;
   onSubmit: (group: NewGroup) => void;
 }) {
+  const { t } = useTranslation("settings");
   const formId = useId();
   const roleId = useId();
   const form = useForm<NewGroup>({
@@ -50,11 +52,11 @@ export function CreateGroupDialog({
   return (
     <Dialog
       noCapture
-      title="New group"
-      closeLabel="Cancel"
+      title={t("newGroup", { defaultValue: "New group" })}
+      closeLabel={t("cancelAction", { defaultValue: "Cancel" })}
       actions={[
         {
-          label: "Create group",
+          label: t("createGroup", { defaultValue: "Create group" }),
           type: "submit",
           form: formId,
           loading: isPending,
@@ -69,11 +71,13 @@ export function CreateGroupDialog({
         })}
       >
         <Dialog.Body>
-          <FormField label="Name">
+          <FormField label={t("nameLabel", { defaultValue: "Name" })}>
             {({ id }) => (
               <Input
                 id={id}
-                placeholder="e.g. platform-admins"
+                placeholder={t("groupNamePlaceholder", {
+                  defaultValue: "e.g. platform-admins",
+                })}
                 maxLength={256}
                 autoFocus
                 {...form.register("displayName")}
@@ -90,7 +94,9 @@ export function CreateGroupDialog({
                     htmlFor={roleId}
                     className="text-sm leading-none font-bold"
                   >
-                    Role in the organization
+                    {t("roleInOrg", {
+                      defaultValue: "Role in the organization",
+                    })}
                   </label>
                   {field.value !== "NONE" && (
                     <RolePermissionsLink role={field.value} />
@@ -106,17 +112,30 @@ export function CreateGroupDialog({
               </div>
             )}
           />
-          <FormField control={form.control} name="userIds" label="Members">
+          <FormField
+            control={form.control}
+            name="userIds"
+            label={t("membersLabel", { defaultValue: "Members" })}
+          >
             {({ id, value, onChange }) => (
               <MultiSelectInput
                 id={id}
                 value={value}
                 options={people}
                 onValueChange={onChange}
-                placeholder="Select organization members"
-                selectedLabel={`${memberCountLabel(value.length)} selected`}
-                searchPlaceholder="Search members"
-                emptyMessage="No organization members"
+                placeholder={t("selectOrgMembers", {
+                  defaultValue: "Select organization members",
+                })}
+                selectedLabel={t("nMembersSelected", {
+                  defaultValue: "{{count}} selected",
+                  count: memberCountLabel(value.length, t),
+                })}
+                searchPlaceholder={t("searchMembers", {
+                  defaultValue: "Search members",
+                })}
+                emptyMessage={t("noOrgMembers", {
+                  defaultValue: "No organization members",
+                })}
                 disabled={isLoadingPeople}
               />
             )}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { Clock, Layers, Radio, Sparkles } from "@langfuse/icons";
 import { type TopicFacet } from "@langfuse/shared/topics";
@@ -23,13 +24,14 @@ export function NewMapDialogView({
   errors,
   onStart,
 }: NewMapDialogViewProps) {
+  const { t } = useTranslation("nav");
   return (
     <Dialog
-      title="New live map"
+      title={t("newLiveMap", { defaultValue: "New live map" })}
       size="md"
       actions={[
         {
-          label: "Create live map",
+          label: t("createLiveMap", { defaultValue: "Create live map" }),
           disabled: !canStart || Boolean(disabledReason),
           loading: starting,
           onClick: onStart,
@@ -38,10 +40,14 @@ export function NewMapDialogView({
     >
       <Dialog.Body separators="both">
         <div className="ph-no-capture flex flex-col gap-6">
-          <TopicSliceFields.Section label="Name">
+          <TopicSliceFields.Section
+            label={t("nameLabel", { defaultValue: "Name" })}
+          >
             <Input
-              aria-label="Map name"
-              placeholder="e.g. Support agent"
+              aria-label={t("mapName", { defaultValue: "Map name" })}
+              placeholder={t("mapNamePlaceholder", {
+                defaultValue: "e.g. Support agent",
+              })}
               value={name}
               maxLength={100}
               onChange={(event) => onNameChange(event.target.value)}
@@ -56,31 +62,45 @@ export function NewMapDialogView({
           {samplingField}
           {disabledReason ? (
             <div className="bg-light-yellow text-dark-yellow rounded-md px-4 py-2.5 text-sm">
-              {disabledReason} Create a snapshot instead.
+              {disabledReason}{" "}
+              {t("createSnapshotInstead", {
+                defaultValue: "Create a snapshot instead.",
+              })}
             </div>
           ) : (
             <div className="bg-light-blue text-dark-blue flex flex-col gap-1.5 rounded-md px-4 py-2.5 text-sm">
               <span className="flex items-center gap-2">
                 <Layers size="base" aria-hidden="true" />
-                First map from up to{" "}
-                {TOPIC_SETUP_BACKFILL_LIMIT.toLocaleString("en-US")} recent
-                matching traces; existing summaries are reused
+                {t("firstMapFromLimit", {
+                  defaultValue:
+                    "First map from up to {{limit}} recent matching traces; existing summaries are reused",
+                  limit: TOPIC_SETUP_BACKFILL_LIMIT.toLocaleString("en-US"),
+                })}
               </span>
               <span className="flex items-center gap-2">
                 <Sparkles size="base" aria-hidden="true" />
-                Summarizes only the missing ones for {
-                  facetIds.length
-                } selected{" "}
-                {facetIds.length === 1 ? "facet" : "facets"}
+                {t("summarizesMissing", {
+                  defaultValue:
+                    "Summarizes only the missing ones for {{count}} selected {{unit}}",
+                  count: facetIds.length,
+                  unit:
+                    facetIds.length === 1
+                      ? t("facetOne", { defaultValue: "facet" })
+                      : t("facetsPlural", { defaultValue: "facets" }),
+                })}
               </span>
               <span className="flex items-center gap-2">
                 <Clock size="base" aria-hidden="true" />
-                Usually ready in 3–5 minutes.
+                {t("usuallyReadyIn", {
+                  defaultValue: "Usually ready in 3–5 minutes.",
+                })}
               </span>
               <span className="flex items-center gap-2">
                 <Radio size="base" aria-hidden="true" />
-                Then analyzes new matching traces as they arrive and refits
-                nightly.
+                {t("analyzesNewTraces", {
+                  defaultValue:
+                    "Then analyzes new matching traces as they arrive and refits nightly.",
+                })}
               </span>
             </div>
           )}

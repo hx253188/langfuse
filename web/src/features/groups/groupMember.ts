@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { type ComponentProps } from "react";
 
 import { type MultiSelectInput } from "@/src/components/design-system/fields/MultiSelectInput/MultiSelectInput";
@@ -18,8 +19,13 @@ export const memberDisplayName = (member: {
   email: string | null;
 }) => member.name ?? member.email ?? "";
 
-export const memberCountLabel = (count: number) =>
-  `${count} ${count === 1 ? "member" : "members"}`;
+export const memberCountLabel = (count: number, t?: TFunction<"settings">) => {
+  const unit =
+    count === 1
+      ? (t?.("memberOne", { defaultValue: "member" }) ?? "member")
+      : (t?.("membersPlural", { defaultValue: "members" }) ?? "members");
+  return `${count} ${unit}`;
+};
 
 export const toMemberOption = (user: {
   id: string;

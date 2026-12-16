@@ -142,14 +142,21 @@ export default function TopicsPage() {
   const topicsEnabled = useCanViewTopics(projectId);
   if (!topicsEnabled) {
     return (
-      <ErrorPage title="Not found" message="This page is not available." />
+      <ErrorPage
+        title={t("pageNotFound", { defaultValue: "Not found" })}
+        message={t("pageNotAvailable", {
+          defaultValue: "This page is not available.",
+        })}
+      />
     );
   }
   return projectId ? (
     <TopicsWorkspace key={projectId} projectId={projectId} />
   ) : (
     <Page headerProps={{ title: t("nav:Topics", { defaultValue: "Topics" }) }}>
-      <Spinner message="Loading topics" />
+      <Spinner
+        message={t("loadingTopics", { defaultValue: "Loading topics" })}
+      />
     </Page>
   );
 }
@@ -212,6 +219,7 @@ function TopicsWorkspaceView({
   modelSettings,
   openSetup,
 }: TopicsWorkspaceViewProps) {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const utils = api.useUtils();
   const deleteRule = api.topics.deleteRule.useMutation();
@@ -256,15 +264,25 @@ function TopicsWorkspaceView({
       {({ openDialog: openConfigure }) => (
         <ConfirmationDialogController<TopicDeleteTarget>
           title={(target) =>
-            target.kind === "rule" ? "Delete live map" : "Delete snapshot"
+            target.kind === "rule"
+              ? t("deleteLiveMap", { defaultValue: "Delete live map" })
+              : t("deleteSnapshot", { defaultValue: "Delete snapshot" })
           }
           text={(target) =>
             target.kind === "rule"
-              ? `This stops live updates and permanently deletes “${target.name}” along with its clustering runs. Existing trace summaries and facets stay intact.`
-              : `This permanently deletes the snapshot “${target.name}” and its clustering runs. Existing trace summaries and facets stay intact.`
+              ? t("deleteLiveMapText", {
+                  defaultValue:
+                    "This stops live updates and permanently deletes “{{name}}” along with its clustering runs. Existing trace summaries and facets stay intact.",
+                  name: target.name,
+                })
+              : t("deleteSnapshotText", {
+                  defaultValue:
+                    "This permanently deletes the snapshot “{{name}}” and its clustering runs. Existing trace summaries and facets stay intact.",
+                  name: target.name,
+                })
           }
           confirmationText={(target) => target.name}
-          confirmLabel="Delete"
+          confirmLabel={t("deleteAction", { defaultValue: "Delete" })}
           variant="destructive"
           error={(deleteRule.error ?? deleteAnalysis.error)?.message}
           onAfterDismiss={() => {
@@ -334,7 +352,8 @@ function TopicsWorkspaceContent({
   );
   const [mountedAt] = useState(Date.now);
   const facetName = (facetId: string) =>
-    facets.data?.find((item) => item.id === facetId)?.name ?? "Facet";
+    facets.data?.find((item) => item.id === facetId)?.name ??
+    t("facetFallback", { defaultValue: "Facet" });
   const executionId =
     typeof router.query.executionId === "string"
       ? router.query.executionId
@@ -352,8 +371,8 @@ function TopicsWorkspaceContent({
     },
   );
   const selectedRunTitle = selectedExecution.data
-    ? runLabel(selectedExecution.data.input)
-    : "Run";
+    ? runLabel(selectedExecution.data.input, t)
+    : t("runTitle", { defaultValue: "Run" });
   const completedAt = Math.max(
     0,
     ...[...(executions.data ?? []), selectedExecution.data].flatMap(
@@ -504,7 +523,7 @@ function TopicsWorkspaceContent({
   const analyzingTraces =
     modelSettings.automaticProcessing.state.status === "on" &&
     Boolean(maps.data?.rules.length);
-  const setupBlockedReason = startBlockedReason(running, analyzingTraces);
+  const setupBlockedReason = startBlockedReason(running, analyzingTraces, t);
   const awaitingSetupMap =
     selectedRule !== undefined &&
     !selectedRule.lastRefitAt &&
@@ -576,7 +595,10 @@ function TopicsWorkspaceContent({
     (maps.data?.rules.length ?? 0) + (maps.data?.analyses.length ?? 0);
   const mapLimitReason =
     (maps.data?.rules.length ?? 0) >= TOPICS_MAX_RULES
-      ? `A project can have at most ${TOPICS_MAX_RULES} maps.`
+      ? t("mapLimitReason", {
+          defaultValue: "A project can have at most {{limit}} maps.",
+          limit: TOPICS_MAX_RULES,
+        })
       : undefined;
   const hasStoredSummaries = Boolean(results.data?.hasStoredSummaries);
   const shownFacets = shownResults.data?.facets ?? [];
@@ -661,14 +683,14 @@ function TopicsWorkspaceContent({
               checked={showUnassigned}
               onCheckedChange={setShowUnassigned}
             />
-            Unassigned
+            {t("unassigned", { defaultValue: "Unassigned" })}
           </label>
         );
         const viewControls = (
           <>
             {headerFacetId && (
               <span className="text-muted-foreground flex shrink-0 items-center gap-2.5 text-sm whitespace-nowrap">
-                Analyze
+                {t("analyzeLabel", { defaultValue: "Analyze" })}
                 <TopicsFacetTabs
                   facets={shownFacets}
                   selectedFacet={headerFacetId}
@@ -694,7 +716,7 @@ function TopicsWorkspaceContent({
             {/* Handheld results pick their visualization from their own Visualize tab. */}
             {!isHandheld && (
               <span className="text-muted-foreground flex shrink-0 items-center gap-2 text-sm whitespace-nowrap">
-                Visualize as
+                {t("visualizeAs", { defaultValue: "Visualize as" })}
                 <TopicsResultsViewSelect
                   value={resultsView}
                   onValueChange={setResultsView}
@@ -729,14 +751,18 @@ function TopicsWorkspaceContent({
             id: selectedRule.id,
             name: selectedRule.name,
           };
-          selectedDeleteLabel = "Delete live map";
+          selectedDeleteLabel = t("deleteLiveMap", {
+            defaultValue: "Delete live map",
+          });
         } else if (selectedAnalysis) {
           selectedDeleteTarget = {
             kind: "analysis",
             id: selectedAnalysis.id,
             name: selectedAnalysis.label,
           };
-          selectedDeleteLabel = "Delete snapshot";
+          selectedDeleteLabel = t("deleteSnapshot", {
+            defaultValue: "Delete snapshot",
+          });
         }
         const refreshMapEntry = (rule: NonNullable<typeof selectedRule>) => ({
           onSelect: () => openSliceDialog({ kind: "refresh", rule }),
@@ -827,8 +853,10 @@ function TopicsWorkspaceContent({
             headerProps={{
               title: t("nav:Topics", { defaultValue: "Topics" }),
               help: {
-                description:
-                  "Topics clusters your traces into named topics, so you can spot recurring patterns without reading every trace.",
+                description: t("topicsHelpDescription", {
+                  defaultValue:
+                    "Topics clusters your traces into named topics, so you can spot recurring patterns without reading every trace.",
+                }),
                 href: "https://langfuse.com/topics",
               },
               className: "@container/topics-header",
@@ -937,7 +965,9 @@ function TopicsWorkspaceContent({
                       </SheetTitle>
                     ) : (
                       <SheetHeader className="border-b px-5 py-4">
-                        <SheetTitle>Run history</SheetTitle>
+                        <SheetTitle>
+                          {t("runHistory", { defaultValue: "Run history" })}
+                        </SheetTitle>
                       </SheetHeader>
                     )}
                     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -1051,7 +1081,9 @@ function TopicsWorkspaceContent({
         <Page
           headerProps={{ title: t("nav:Topics", { defaultValue: "Topics" }) }}
         >
-          <Spinner message="Loading topics" />
+          <Spinner
+            message={t("loadingTopics", { defaultValue: "Loading topics" })}
+          />
         </Page>
       }
     >
@@ -1165,6 +1197,7 @@ function ExecutionPanel({
   canWrite: boolean;
   onBack: () => void;
 }) {
+  const { t } = useTranslation("nav");
   const utils = api.useUtils();
   const retry = api.topics.retry.useMutation({
     onSuccess: () =>
@@ -1180,7 +1213,7 @@ function ExecutionPanel({
         <header className="flex items-center border-b py-3.5 pr-12 pl-3">
           <IconButton
             icon={ChevronLeft}
-            label="All runs"
+            label={t("allRuns", { defaultValue: "All runs" })}
             variant="ghost"
             size="sm"
             onClick={onBack}
@@ -1191,7 +1224,9 @@ function ExecutionPanel({
             <TopicsErrorMessage message={query.error.message} />
           </div>
         ) : (
-          <p className="p-4 text-sm">Loading execution…</p>
+          <p className="p-4 text-sm">
+            {t("loadingExecution", { defaultValue: "Loading execution…" })}
+          </p>
         )}
       </>
     );
@@ -1229,11 +1264,20 @@ function topicsPageState(shown: {
   return "results";
 }
 
-function startBlockedReason(running: boolean, automaticOn: boolean) {
+function startBlockedReason(
+  running: boolean,
+  automaticOn: boolean,
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
+) {
   if (running)
-    return "Snapshot is running. Topics appear here when it finishes.";
+    return t("startBlockedRunning", {
+      defaultValue: "Snapshot is running. Topics appear here when it finishes.",
+    });
   if (automaticOn)
-    return "Automatic processing is on. Topics appear here as traces are summarized.";
+    return t("startBlockedAutomaticOn", {
+      defaultValue:
+        "Automatic processing is on. Topics appear here as traces are summarized.",
+    });
   return null;
 }
 

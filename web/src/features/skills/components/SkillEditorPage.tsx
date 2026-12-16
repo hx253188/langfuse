@@ -1,5 +1,6 @@
 /* eslint-disable @repo/component-file-structure */
 import { type ComponentProps, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { TRPCClientError } from "@trpc/client";
 import { useStore } from "zustand";
@@ -33,6 +34,7 @@ import { api } from "@/src/utils/api";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 
 export function NewSkillPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = useProjectIdFromURL();
   const canCreate = useHasProjectAccess({
@@ -68,11 +70,21 @@ export function NewSkillPage() {
       }}
       renderDialog={({ closeDialog }) => (
         <Dialog
-          title="Continue your draft?"
-          text="You have an unsaved skill draft from earlier in this tab."
+          title={t("continueYourDraft", {
+            defaultValue: "Continue your draft?",
+          })}
+          text={t("unsavedDraftText", {
+            defaultValue:
+              "You have an unsaved skill draft from earlier in this tab.",
+          })}
           requireExplicitClose
-          closeLabel="Start new"
-          actions={[{ label: "Continue draft", onClick: closeDialog }]}
+          closeLabel={t("startNew", { defaultValue: "Start new" })}
+          actions={[
+            {
+              label: t("continueDraft", { defaultValue: "Continue draft" }),
+              onClick: closeDialog,
+            },
+          ]}
         />
       )}
     >

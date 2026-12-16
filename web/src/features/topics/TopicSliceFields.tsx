@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { Checkbox } from "@/src/components/design-system/Checkbox/Checkbox";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
@@ -42,12 +43,13 @@ function TopicFacetChecklist({
   onChange: (ids: string[]) => void;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation("nav");
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-sm font-bold">
-        Facets{" "}
+        {t("facetsTitle", { defaultValue: "Facets" })}{" "}
         <span className="text-muted-foreground font-normal">
-          · What to look for
+          {t("facetsSubtitle", { defaultValue: "· What to look for" })}
         </span>
       </h3>
       <div className="divide-y rounded-md border">
@@ -92,9 +94,22 @@ function samplePercentFromInput(value: string) {
   return percent;
 }
 
-function dailyVolumeLabel(perDay: string) {
-  if (perDay === "<1") return "<1 new trace a day at this rate.";
-  return `~${perDay} new ${perDay === "1" ? "trace" : "traces"} a day at this rate.`;
+function dailyVolumeLabel(
+  perDay: string,
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
+) {
+  if (perDay === "<1")
+    return t("lessThanOneTraceADay", {
+      defaultValue: "<1 new trace a day at this rate.",
+    });
+  return t("tracesADayAtRate", {
+    defaultValue: "~{{perDay}} new {{unit}} a day at this rate.",
+    perDay,
+    unit:
+      perDay === "1"
+        ? t("traceOne", { defaultValue: "trace" })
+        : t("tracesPlural", { defaultValue: "traces" }),
+  });
 }
 
 /** One row: the share of matching traces a scan analyzes, with its daily volume. */
@@ -112,14 +127,15 @@ function TopicSamplingField({
   disabled?: boolean;
   tooltip: string;
 }) {
+  const { t } = useTranslation("nav");
   const perDay =
     dailyTraces === null ? null : dailyEstimate(dailyTraces, value);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <SectionHeader
-        title="Sampling rate"
+        title={t("samplingRate", { defaultValue: "Sampling rate" })}
         meta={null}
-        description={perDay === null ? null : dailyVolumeLabel(perDay)}
+        description={perDay === null ? null : dailyVolumeLabel(perDay, t)}
         tooltip={tooltip}
         trailing={null}
       />
@@ -130,7 +146,7 @@ function TopicSamplingField({
             max={100}
             step={1}
             value={[value]}
-            aria-label="Sampling rate"
+            aria-label={t("samplingRate", { defaultValue: "Sampling rate" })}
             disabled={disabled}
             onValueChange={(next) => onChange(next[0] ?? value)}
           />
@@ -140,7 +156,9 @@ function TopicSamplingField({
             type="number"
             min={1}
             inputMode="numeric"
-            aria-label="Sampling rate percent"
+            aria-label={t("samplingRatePercent", {
+              defaultValue: "Sampling rate percent",
+            })}
             value={String(value)}
             disabled={disabled}
             onChange={(event) => {
@@ -155,14 +173,30 @@ function TopicSamplingField({
   );
 }
 
-function liveUpdatesDescription(on: boolean, topicsOff: boolean) {
+function liveUpdatesDescription(
+  on: boolean,
+  topicsOff: boolean,
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
+) {
   if (topicsOff)
     return on
-      ? "Topics is off for this project. This map resumes when you turn Topics back on in Settings."
-      : "Topics is off for this project. Turn Topics on in Settings to change live updates.";
+      ? t("topicsOffResumes", {
+          defaultValue:
+            "Topics is off for this project. This map resumes when you turn Topics back on in Settings.",
+        })
+      : t("topicsOffChangeLiveUpdates", {
+          defaultValue:
+            "Topics is off for this project. Turn Topics on in Settings to change live updates.",
+        });
   return on
-    ? "Analyzes new matching traces as they arrive and refits nightly."
-    : "Paused. The map keeps its current topics; new traces aren’t analyzed.";
+    ? t("analyzesNewTraces", {
+        defaultValue:
+          "Then analyzes new matching traces as they arrive and refits nightly.",
+      })
+    : t("pausedDescription", {
+        defaultValue:
+          "Paused. The map keeps its current topics; new traces aren’t analyzed.",
+      });
 }
 
 /** Whether a map takes new traces: on is LIVE, off pauses it; `children` (the sample rate) show while on. */
@@ -178,16 +212,17 @@ function TopicLiveUpdatesField({
   topicsOff?: boolean;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("nav");
   const id = useId();
   const live = on && !topicsOff;
-  const description = liveUpdatesDescription(on, topicsOff);
+  const description = liveUpdatesDescription(on, topicsOff, t);
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <span className="flex items-center gap-2">
             <label htmlFor={id} className="text-sm leading-none font-bold">
-              Live updates
+              {t("liveUpdates", { defaultValue: "Live updates" })}
             </label>
             {live ? (
               <Badge text="LIVE" size="sm" color="success" />

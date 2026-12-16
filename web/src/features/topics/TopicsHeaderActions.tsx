@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { EllipsisVertical, MessageSquare, Pencil } from "@langfuse/icons";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -7,11 +8,12 @@ import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
 import { type TopicsActions } from "./prepare-topics-actions";
 
 export function TopicsHeaderActions({ actions }: { actions: TopicsActions }) {
+  const { t } = useTranslation("nav");
   return (
     <div className="ph-no-capture flex shrink-0 items-center justify-end gap-1">
       {actions.giveFeedback && (
         <Button
-          text="Give feedback"
+          text={t("giveFeedback", { defaultValue: "Give feedback" })}
           icon={MessageSquare}
           size="default"
           variant="ghost"
@@ -20,7 +22,7 @@ export function TopicsHeaderActions({ actions }: { actions: TopicsActions }) {
       )}
       {actions.editRun && <EditMapButton editRun={actions.editRun} />}
       <DropdownMenu
-        ariaLabel="Topics actions"
+        ariaLabel={t("topicsActions", { defaultValue: "Topics actions" })}
         placement="bottom-end"
         items={[
           ...actions.menu.map((action) => ({
@@ -61,7 +63,7 @@ export function TopicsHeaderActions({ actions }: { actions: TopicsActions }) {
           <IconButton
             {...getTriggerProps()}
             icon={EllipsisVertical}
-            label="Topics actions"
+            label={t("topicsActions", { defaultValue: "Topics actions" })}
             size="md"
           />
         )}
@@ -75,10 +77,11 @@ function EditMapButton({
 }: {
   editRun: NonNullable<TopicsActions["editRun"]>;
 }) {
+  const { t } = useTranslation("nav");
   if (!editRun.disabledReason)
     return (
       <Button
-        text="Edit map"
+        text={t("editMap", { defaultValue: "Edit map" })}
         icon={Pencil}
         size="default"
         variant="ghost"
@@ -94,7 +97,7 @@ function EditMapButton({
           className="inline-flex cursor-not-allowed [&>button]:pointer-events-none"
         >
           <Button
-            text="Edit map"
+            text={t("editMap", { defaultValue: "Edit map" })}
             icon={Pencil}
             size="default"
             variant="ghost"

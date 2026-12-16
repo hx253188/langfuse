@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId, useMemo, useState } from "react";
 import { PencilLine, PlusIcon, Trash, Users } from "@langfuse/icons";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
@@ -70,6 +71,7 @@ const toRow = (group: Group): GroupRow => ({
 });
 
 export function GroupsSettings({ orgId }: { orgId: string }) {
+  const { t } = useTranslation("settings");
   const hasEntitlement = useHasEntitlement("admin-api");
   const hasAccess = useHasOrganizationAccess({
     organizationId: orgId,
@@ -82,11 +84,12 @@ export function GroupsSettings({ orgId }: { orgId: string }) {
 
   const header = (
     <>
-      <Header title="Groups" />
+      <Header title={t("groupsTitle", { defaultValue: "Groups" })} />
       <p className="text-muted-foreground mb-4 text-sm">
-        {
-          "Groups are synced from your identity provider through SCIM or created here. Synced groups are locked. You can manage and sync their members in your identity provider."
-        }
+        {t("groupsHeaderDescription", {
+          defaultValue:
+            "Groups are synced from your identity provider through SCIM or created here. Synced groups are locked. You can manage and sync their members in your identity provider.",
+        })}
       </p>
     </>
   );
@@ -95,9 +98,11 @@ export function GroupsSettings({ orgId }: { orgId: string }) {
     return (
       <div>
         {header}
-        <Banner title="Not available">
-          Groups are not available on your plan. Please upgrade to access this
-          feature.
+        <Banner title={t("notAvailable", { defaultValue: "Not available" })}>
+          {t("groupsNotOnPlan", {
+            defaultValue:
+              "Groups are not available on your plan. Please upgrade to access this feature.",
+          })}
         </Banner>
       </div>
     );
@@ -107,8 +112,11 @@ export function GroupsSettings({ orgId }: { orgId: string }) {
     return (
       <div>
         {header}
-        <Banner title="Access denied">
-          You do not have permission to view the groups of this organization.
+        <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+          {t("groupsNoPermissionView", {
+            defaultValue:
+              "You do not have permission to view the groups of this organization.",
+          })}
         </Banner>
       </div>
     );
@@ -124,6 +132,7 @@ export function GroupsSettings({ orgId }: { orgId: string }) {
 
 function groupColumns(
   onOpenGroup: (group: Group) => void,
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
 ): LangfuseColumnDef<GroupRow>[] {
   const shared = groupTableColumns<GroupRow>();
   return [
@@ -131,7 +140,7 @@ function groupColumns(
     shared.source,
     createTextTableColumn<GroupRow>({
       accessorKey: "externalId",
-      header: "IdP ID",
+      header: t("idpIdColumn", { defaultValue: "IdP ID" }),
       nullValue: "-",
       enableHiding: true,
       defaultHidden: true,
@@ -139,10 +148,12 @@ function groupColumns(
     shared.members,
     {
       accessorKey: "orgRole",
-      header: "Organization role",
+      header: t("orgRoleColumn", { defaultValue: "Organization role" }),
       headerTooltip: {
-        description:
-          "Every member of the group gets this role in the organization, on top of their own role.",
+        description: t("orgRoleColumnTooltip", {
+          defaultValue:
+            "Every member of the group gets this role in the organization, on top of their own role.",
+        }),
         href: "https://langfuse.com/docs/administration/rbac",
       },
       size: 160,
@@ -159,7 +170,7 @@ function groupColumns(
     },
     createDateTableColumn<GroupRow>({
       accessorKey: "updatedAt",
-      header: "Updated",
+      header: t("updatedColumn", { defaultValue: "Updated" }),
       enableHiding: true,
       defaultHidden: true,
       mode: "relative",
@@ -266,19 +277,22 @@ function GroupsSettingsTable({
   onRename: (group: Group) => void;
   onDelete: (group: Group) => void;
 }) {
+  const { t } = useTranslation("settings");
   const actions: NonNullable<TableProps<GroupRow>["actions"]> = ({ group }) => [
     {
       id: "members",
       type: "item",
       title:
-        canEdit && !isScimManaged(group) ? "Manage members" : "View members",
+        canEdit && !isScimManaged(group)
+          ? t("manageMembers", { defaultValue: "Manage members" })
+          : t("viewMembers", { defaultValue: "View members" }),
       icon: Users,
       onClick: () => onOpenGroup(group),
     },
     {
       id: "rename",
       type: "item",
-      title: "Rename",
+      title: t("renameAction", { defaultValue: "Rename" }),
       icon: PencilLine,
       disabled: blockedReason(canEdit, group, "Change"),
       onClick: () => onRename(group),
@@ -286,7 +300,7 @@ function GroupsSettingsTable({
     {
       id: "delete",
       type: "item",
-      title: "Delete group",
+      title: t("deleteGroup", { defaultValue: "Delete group" }),
       icon: Trash,
       variant: "destructive",
       disabled: blockedReason(canEdit, group, "Delete"),
@@ -297,17 +311,22 @@ function GroupsSettingsTable({
   return (
     <TableCard
       tableName="organization groups"
-      columns={groupColumns(onOpenGroup)}
+      columns={groupColumns(onOpenGroup, t)}
       data={data}
       actions={actions}
       onRowClick={(row) => onOpenGroup(row.group)}
       getRowLabel={(row) => row.displayName}
       columnVisibilityKey="groupsColumnVisibilityOrg"
       columnOrderKey="groupsColumnOrderOrg"
-      noResultsMessage="No groups yet. Push groups from your identity provider or create one here."
+      noResultsMessage={t("noGroupsYetIdp", {
+        defaultValue:
+          "No groups yet. Push groups from your identity provider or create one here.",
+      })}
       search={{
         value: search,
-        placeholder: "Search name or IdP ID",
+        placeholder: t("searchNameOrIdp", {
+          defaultValue: "Search name or IdP ID",
+        }),
         onChange: onSearchChange,
       }}
       toolbarActions={
@@ -315,7 +334,7 @@ function GroupsSettingsTable({
           ? [
               {
                 id: "create-group",
-                label: "New group",
+                label: t("newGroup", { defaultValue: "New group" }),
                 variant: "secondary",
                 icon: <PlusIcon size="base" aria-hidden="true" />,
                 onClick: onCreate,
@@ -367,17 +386,18 @@ function RenameGroupDialog({
   error?: string;
   onSubmit: (displayName: string) => void;
 }) {
+  const { t } = useTranslation("settings");
   const formId = useId();
   const [name, setName] = useState(initialName);
   const trimmed = name.trim();
   return (
     <Dialog
       noCapture
-      title="Rename group"
+      title={t("renameGroup", { defaultValue: "Rename group" })}
       size="sm"
       actions={[
         {
-          label: "Save",
+          label: t("saveAction", { defaultValue: "Save" }),
           type: "submit",
           form: formId,
           loading: isPending,
@@ -395,8 +415,10 @@ function RenameGroupDialog({
         <Dialog.Body>
           <div className="flex flex-col gap-2">
             <Input
-              aria-label="Group name"
-              placeholder="e.g. platform-admins"
+              aria-label={t("groupName", { defaultValue: "Group name" })}
+              placeholder={t("groupNamePlaceholder", {
+                defaultValue: "e.g. platform-admins",
+              })}
               value={name}
               maxLength={256}
               autoFocus
@@ -448,18 +470,30 @@ function DeleteGroupDialogController({
   orgId: string;
   children: (open: OpenWith<Group>) => React.ReactNode;
 }) {
+  const { t } = useTranslation("settings");
   const remove = useDeleteGroup();
   return (
     <ConfirmationDialogController<Group>
       noCapture
-      title={(group) => `Delete ${group.displayName}?`}
+      title={(group) =>
+        t("deleteGroupConfirmTitle", {
+          defaultValue: "Delete {{name}}?",
+          name: group.displayName,
+        })
+      }
       text={(group) =>
-        `${group.members.length} ${
-          group.members.length === 1 ? "member loses" : "members lose"
-        } the roles this group grants. Their own roles stay.`
+        t("deleteGroupConfirmText", {
+          defaultValue:
+            "{{count}} {{unit}} the roles this group grants. Their own roles stay.",
+          count: group.members.length,
+          unit:
+            group.members.length === 1
+              ? t("memberLoses", { defaultValue: "member loses" })
+              : t("membersLose", { defaultValue: "members lose" }),
+        })
       }
       confirmationText={(group) => group.displayName}
-      confirmLabel="Delete group"
+      confirmLabel={t("deleteGroup", { defaultValue: "Delete group" })}
       variant="destructive"
       loading={remove.isPending}
       error={remove.error?.message}

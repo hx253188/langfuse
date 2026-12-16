@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import {
   COMMIT_MESSAGE_MAX_LENGTH,
@@ -31,6 +32,7 @@ export function ImportSkillsDialog({
   projectId: string;
   children: (openDialog: () => void) => ReactNode;
 }) {
+  const { t } = useTranslation("nav");
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
   const [tab, setTab] = useState("local");
@@ -247,13 +249,20 @@ export function ImportSkillsDialog({
       onBeforeClose={canCloseDialog}
       renderDialog={({ closeDialog }) => (
         <Dialog
-          title="Import skills"
+          title={t("importSkills", { defaultValue: "Import skills" })}
           size="lg"
           actions={
             tab === "local" && discovery
               ? [
                   {
-                    label: `Import ${selectedSkills.length} ${selectedSkills.length === 1 ? "skill" : "skills"}`,
+                    label: t("importN", {
+                      defaultValue: "Import {{count}} {{unit}}",
+                      count: selectedSkills.length,
+                      unit:
+                        selectedSkills.length === 1
+                          ? t("skillOne", { defaultValue: "skill" })
+                          : t("skillsPlural", { defaultValue: "skills" }),
+                    }),
                     loading: isImporting,
                     disabled: busy || selectedSkills.length === 0,
                     onClick: createImportHandler(closeDialog),
@@ -268,10 +277,20 @@ export function ImportSkillsDialog({
                 variant="inset"
                 size="md"
                 layout="full"
-                aria-label="Import method"
+                aria-label={t("importMethod", {
+                  defaultValue: "Import method",
+                })}
               >
-                <Tabs.Trigger value="local" label="Upload" disabled={busy} />
-                <Tabs.Trigger value="cli" label="CLI" disabled={busy} />
+                <Tabs.Trigger
+                  value="local"
+                  label={t("uploadTab", { defaultValue: "Upload" })}
+                  disabled={busy}
+                />
+                <Tabs.Trigger
+                  value="cli"
+                  label={t("cliTab", { defaultValue: "CLI" })}
+                  disabled={busy}
+                />
               </Tabs.List>
               <div className="pt-4">
                 <Tabs.Content value="cli">
@@ -301,8 +320,13 @@ export function ImportSkillsDialog({
                       <>
                         <div className="ph-no-capture">
                           <Input
-                            aria-label="Search skills"
-                            placeholder="Search skills by name, description, or path"
+                            aria-label={t("searchSkills", {
+                              defaultValue: "Search skills",
+                            })}
+                            placeholder={t("searchSkillsPlaceholder", {
+                              defaultValue:
+                                "Search skills by name, description, or path",
+                            })}
                             value={search}
                             onChange={handleSearchChange}
                           />

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { projectRoleAccessRights, type Role } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import { type TableProps } from "@/src/components/design-system/table/Table";
@@ -42,6 +43,7 @@ type ProjectGroupRow = {
 
 function projectGroupColumns(
   onOpenGroup: (group: ProjectGroup) => void,
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
 ): LangfuseColumnDef<ProjectGroupRow>[] {
   const shared = groupTableColumns<ProjectGroupRow>();
   return [
@@ -50,7 +52,7 @@ function projectGroupColumns(
     shared.members,
     {
       accessorKey: "projectRole",
-      header: "Project role",
+      header: t("projectRoleColumn", { defaultValue: "Project role" }),
       headerTooltip: {
         description:
           "What every member of the group gets on this project: the group's organization role, or a higher project role set here. Click it to change the project role.",
@@ -89,6 +91,7 @@ function projectRolesBlockedReason({
 }
 
 export function ProjectGroupsSettings({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("settings");
   const session = useSession();
   const hasAdminApi = useHasEntitlement("admin-api");
   const hasProjectRoles = useHasEntitlement("rbac-project-roles");
@@ -156,7 +159,7 @@ export function ProjectGroupsSettings({ projectId }: { projectId: string }) {
 
   const header = (
     <>
-      <Header title="Project groups" />
+      <Header title={t("projectGroups", { defaultValue: "Project groups" })} />
       <p className="text-muted-foreground mb-4 text-sm">
         {
           "Give your organization's groups a role on this project. Members keep their own role and gain the group role's permissions on top. Groups and their members are managed in the organization settings."
@@ -169,7 +172,7 @@ export function ProjectGroupsSettings({ projectId }: { projectId: string }) {
     return (
       <div>
         {header}
-        <Banner title="Not available">
+        <Banner title={t("notAvailable", { defaultValue: "Not available" })}>
           Groups are not available on your plan. Please upgrade to access this
           feature.
         </Banner>
@@ -180,7 +183,7 @@ export function ProjectGroupsSettings({ projectId }: { projectId: string }) {
     return (
       <div>
         {header}
-        <Banner title="Access denied">
+        <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
           You do not have permission to view the members of this project.
         </Banner>
       </div>
@@ -199,7 +202,12 @@ export function ProjectGroupsSettings({ projectId }: { projectId: string }) {
       )}
       {setRole.error && (
         <div className="mb-4">
-          <Banner variant="error" title="Could not save the group role">
+          <Banner
+            variant="error"
+            title={t("saveGroupRoleFailed", {
+              defaultValue: "Could not save the group role",
+            })}
+          >
             {setRole.error.message}
           </Banner>
         </div>
@@ -243,16 +251,21 @@ export function ProjectGroupsSettings({ projectId }: { projectId: string }) {
         {() => (
           <TableCard
             tableName="project groups"
-            columns={projectGroupColumns((group) => setOpenGroupId(group.id))}
+            columns={projectGroupColumns(
+              (group) => setOpenGroupId(group.id),
+              t,
+            )}
             data={data}
             onRowClick={(row) => setOpenGroupId(row.group.id)}
             getRowLabel={(row) => row.displayName}
             columnVisibilityKey="groupsColumnVisibilityProject"
             columnOrderKey="groupsColumnOrderProject"
-            noResultsMessage="This organization has no groups yet."
+            noResultsMessage={t("noGroupsYet", {
+              defaultValue: "This organization has no groups yet.",
+            })}
             search={{
               value: search,
-              placeholder: "Search name",
+              placeholder: t("searchName", { defaultValue: "Search name" }),
               onChange: setSearch,
             }}
             toolbarActions={
