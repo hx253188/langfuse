@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ControlledDropdownMenu } from "@/src/components/design-system/ControlledDropdownMenu/ControlledDropdownMenu";
 import { Building, PlusIcon, Settings } from "@langfuse/icons";
 import { type Session } from "next-auth";
@@ -29,6 +30,7 @@ export function ControlledOrganizationDropdownMenu(
       "open" | "onOpenChange"
     >,
 ) {
+  const { t } = useTranslation("common");
   const {
     canCreateOrganizations,
     children,
@@ -81,7 +83,9 @@ export function ControlledOrganizationDropdownMenu(
             {
               type: "item" as const,
               id: "organization-settings",
-              title: "Organization settings",
+              title: t("organizationSettings", {
+                defaultValue: "Organization settings",
+              }),
               icon: Settings,
               href: `/organization/${currentOrganizationId}/settings`,
             },
@@ -92,27 +96,33 @@ export function ControlledOrganizationDropdownMenu(
             {
               type: "item" as const,
               id: "new-organization",
-              title: "New organization",
+              title: t("newOrganization", { defaultValue: "New organization" }),
               icon: PlusIcon,
               href: createOrganizationRoute,
             },
           ]
         : []),
     ],
-    [canCreateOrganizations, currentOrganizationId],
+    [canCreateOrganizations, currentOrganizationId, t],
   );
 
   const menuProps: ComponentProps<typeof ControlledDropdownMenu> = {
     open: props.open,
     onOpenChange: props.onOpenChange,
-    ariaLabel: "Organizations",
+    ariaLabel: t("organizations", { defaultValue: "Organizations" }),
     items,
     footerItems,
     width: "wide",
     // Caps the list; settings and New stay pinned below it.
     maxHeight: "min(28rem, calc(100dvh - 4rem))",
-    search: { placeholder: "Search organizations..." },
-    emptyText: "No organization found.",
+    search: {
+      placeholder: t("searchOrganizations", {
+        defaultValue: "Search organizations...",
+      }),
+    },
+    emptyText: t("noOrganizationFound", {
+      defaultValue: "No organization found.",
+    }),
     children,
   };
 

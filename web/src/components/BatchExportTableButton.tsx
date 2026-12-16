@@ -28,7 +28,7 @@ export const BatchExportTableButton: React.FC<BatchExportTableButtonProps> = (
   props,
 ) => {
   const [isExporting, setIsExporting] = React.useState(false);
-  const { t } = useTranslation("nav");
+  const { t } = useTranslation("table");
   const createExport = api.batchExport.create.useMutation({
     onSettled: () => {
       setIsExporting(false);
@@ -37,11 +37,13 @@ export const BatchExportTableButton: React.FC<BatchExportTableButtonProps> = (
       showSuccessToast({
         operation: "export.queue",
         title: t("Export queued", { defaultValue: "Export queued" }),
-        description: "You will receive an email when the export is ready.",
+        description: t("exportEmailNotification", {
+          defaultValue: "You will receive an email when the export is ready.",
+        }),
         duration: 10000,
         link: {
           href: `/project/${props.projectId}/settings/exports`,
-          text: "View exports",
+          text: t("viewExports", { defaultValue: "View exports" }),
         },
       });
     },
@@ -65,13 +67,25 @@ export const BatchExportTableButton: React.FC<BatchExportTableButtonProps> = (
   const getWarningMessage = () => {
     switch (props.tableName) {
       case BatchTableNames.Traces:
-        return "Note: Filters on observation-level columns (Level, Tokens, Cost, Latency) and Comments are not included in trace exports. You may receive more data than expected.";
+        return t("observationFiltersNotInTraceExports", {
+          defaultValue:
+            "Note: Filters on observation-level columns (Level, Tokens, Cost, Latency) and Comments are not included in trace exports. You may receive more data than expected.",
+        });
       case BatchTableNames.Observations:
-        return "Note: Filters on trace-level columns (Trace Name, Trace Tags, User ID, Trace Environment) and Comments are not included in observation exports. You may receive more data than expected.";
+        return t("traceFiltersNotInObservationExports", {
+          defaultValue:
+            "Note: Filters on trace-level columns (Trace Name, Trace Tags, User ID, Trace Environment) and Comments are not included in observation exports. You may receive more data than expected.",
+        });
       case BatchTableNames.Events:
-        return "Note: Filters on Comments are not included in event exports. You may receive more data than expected.";
+        return t("commentFiltersNotInEventExports", {
+          defaultValue:
+            "Note: Filters on Comments are not included in event exports. You may receive more data than expected.",
+        });
       case BatchTableNames.Sessions:
-        return "Note: Filters on Comments are not included in session exports. You may receive more data than expected.";
+        return t("commentFiltersNotInSessionExports", {
+          defaultValue:
+            "Note: Filters on Comments are not included in session exports. You may receive more data than expected.",
+        });
       case BatchTableNames.AuditLogs:
         return "Note: Filters are not applied to audit log exports. All audit logs for this project will be exported.";
       default:

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId, useState } from "react";
 import { ChevronDown } from "@langfuse/icons";
 
@@ -35,6 +36,7 @@ export function BooleanCriteriaEditor({
   noPlaceholder = DEFAULT_NO_PLACEHOLDER,
   disabled = false,
 }: BooleanCriteriaEditorProps) {
+  const { t } = useTranslation("common");
   const id = useId();
   const hasContent = Boolean(criteria.true.trim() || criteria.false.trim());
   const hasErrors = Boolean(errors?.true || errors?.false);
@@ -69,7 +71,9 @@ export function BooleanCriteriaEditor({
       {isOpen ? (
         <div className="grid gap-3 @md:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-true`}>Yes means</Label>
+            <Label htmlFor={`${id}-true`}>
+              {t("yesMeans", { defaultValue: "Yes means" })}
+            </Label>
             <Textarea
               id={`${id}-true`}
               value={criteria.true}
@@ -87,7 +91,9 @@ export function BooleanCriteriaEditor({
             ) : null}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-false`}>No means</Label>
+            <Label htmlFor={`${id}-false`}>
+              {t("noMeans", { defaultValue: "No means" })}
+            </Label>
             <Textarea
               id={`${id}-false`}
               value={criteria.false}

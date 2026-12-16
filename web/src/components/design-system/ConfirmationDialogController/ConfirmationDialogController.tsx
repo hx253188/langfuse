@@ -1,4 +1,5 @@
-"use client";
+import { useTranslation } from "react-i18next";
+("use client");
 
 import * as React from "react";
 
@@ -51,6 +52,7 @@ function ConfirmationDialogController<TValue = undefined>({
   title: ConfirmationDialogContent<TValue>;
   variant: "default" | "destructive";
 }) {
+  const { t } = useTranslation("common");
   const [confirmationInput, setConfirmationInput] = React.useState("");
   const [confirming, setConfirming] = React.useState(false);
   const loading = externalLoading || confirming;
@@ -128,7 +130,11 @@ function ConfirmationDialogController<TValue = undefined>({
                   htmlFor={confirmationInputId}
                   className="flex flex-wrap items-center gap-1.5"
                 >
-                  <span>To confirm, enter the required value:</span>
+                  <span>
+                    {t("confirmEnterRequiredValue", {
+                      defaultValue: "To confirm, enter the required value:",
+                    })}
+                  </span>
                   <code className="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-sm leading-none">
                     {resolvedConfirmationText}
                   </code>

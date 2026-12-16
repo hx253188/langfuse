@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/src/utils/tailwind";
 import { useState } from "react";
 import Link from "next/link";
@@ -76,6 +77,7 @@ export const ResizableImage = ({
   compactWidth?: string;
   onLoad?: () => void;
 }) => {
+  const { t } = useTranslation("table");
   const safeSrc = getSafeImageUrl(src);
   const [isZoomedIn, setIsZoomedIn] = useState(true);
   const [hasFetchError, setHasFetchError] = useState(false);
@@ -94,7 +96,9 @@ export const ResizableImage = ({
     return (
       <ImageErrorDisplay
         src={src}
-        displayError="Images not rendered on public traces and observations"
+        displayError={t("imagesNotRenderedOnPublic", {
+          defaultValue: "Images not rendered on public traces and observations",
+        })}
       />
     );
   }
@@ -174,7 +178,7 @@ export const ResizableImage = ({
           ) : (
             <div className="bg-muted/30 text-muted-foreground/60 flex w-full items-center gap-2 rounded border border-dashed p-2 text-xs">
               <Button
-                title="Render image"
+                title={t("renderImage", { defaultValue: "Render image" })}
                 type="button"
                 size="sm"
                 variant="secondary"

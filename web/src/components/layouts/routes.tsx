@@ -428,10 +428,13 @@ function GatewayKeyReminderDot() {
     typeof router.query.organizationId === "string"
       ? router.query.organizationId
       : undefined;
+  const { t } = useTranslation("nav");
   const showReminder = useGatewayKeyReminder(organizationId);
   return showReminder ? (
     <span
-      aria-label="Get your AI Gateway API key"
+      aria-label={t("Get your AI Gateway API key", {
+        defaultValue: "Get your AI Gateway API key",
+      })}
       className="size-1.75 shrink-0 rounded-full bg-orange-400"
     />
   ) : null;

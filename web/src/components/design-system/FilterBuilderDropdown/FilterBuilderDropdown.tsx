@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { isEqual } from "lodash";
 import { WandSparkles } from "@langfuse/icons";
@@ -144,6 +145,7 @@ function AiFilterPanel({
   config: AiFilterGenerationConfig;
   onGenerated: (filters: FilterState) => void;
 }) {
+  const { t } = useTranslation("table");
   const [expanded, setExpanded] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [error, setError] = useState<string>();
@@ -193,7 +195,11 @@ function AiFilterPanel({
     } catch (error) {
       if (!controller.signal.aborted) {
         setError(
-          error instanceof Error ? error.message : "Failed to generate filters",
+          error instanceof Error
+            ? error.message
+            : t("failedToGenerateFilters", {
+                defaultValue: "Failed to generate filters",
+              }),
         );
       }
     } finally {
@@ -212,7 +218,11 @@ function AiFilterPanel({
         disabled={pending}
         onClick={() => setExpanded(!expanded)}
         icon={WandSparkles}
-        text={expanded ? "Cancel" : "Create Filter with AI"}
+        text={
+          expanded
+            ? t("cancel", { defaultValue: "Cancel" })
+            : t("createFilterWithAi", { defaultValue: "Create Filter with AI" })
+        }
       />
       {expanded && (
         <>
@@ -236,7 +246,11 @@ function AiFilterPanel({
             type="button"
             disabled={!canGenerate}
             onClick={generate}
-            text={pending ? "Loading..." : "Generate filters"}
+            text={
+              pending
+                ? t("loading", { defaultValue: "Loading..." })
+                : t("generateFilters", { defaultValue: "Generate filters" })
+            }
           />
           {error && <Banner variant="error">{error}</Banner>}
         </>

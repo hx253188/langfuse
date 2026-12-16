@@ -229,5 +229,9 @@
   "automationDeletedTitle": "Automation deleted",
   "automationDeletedDesc": "The automation has been deleted successfully.",
   "noDeletePermission": "You don't have permission to delete this automation.",
-  "webhookUrlExists": "A webhook with this URL already exists on this automation."
+  "webhookUrlExists": "A webhook with this URL already exists on this automation.",
+  "Running evaluator deleted": "Running evaluator deleted",
+  "The running evaluator has been deleted successfully": "The running evaluator has been deleted successfully",
+  "Default evaluation model deleted": "Default evaluation model deleted",
+  "The default evaluation model has been deleted. Any running evaluations relying on the default model will be inactivated. Queued jobs will fail.": "The default evaluation model has been deleted. Any running evaluations relying on the default model will be inactivated. Queued jobs will fail."
 }

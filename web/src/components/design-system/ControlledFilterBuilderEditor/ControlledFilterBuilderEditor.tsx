@@ -2,6 +2,7 @@ import { operatorSelectValue } from "@/src/utils/filterOperators/operatorSelectV
 import { parseOperatorSelectValue } from "@/src/utils/filterOperators/parseOperatorSelectValue";
 import { textAndNumericOperatorOptions } from "@/src/utils/filterOperators/textAndNumericOperatorOptions";
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Plus, X } from "@langfuse/icons";
 import {
   filterOperators,
@@ -129,6 +130,7 @@ export function ControlledFilterBuilderEditor({
   disabled?: boolean;
   onAnalyticsEvent?: (event: FilterBuilderAnalyticsEvent) => void;
 }) {
+  const { t } = useTranslation("table");
   const picker = pickerState.status === "open" ? pickerState : null;
   const findColumn = (identifier: string | undefined) =>
     columns.find((column) => column.name === identifier) ??
@@ -223,7 +225,7 @@ export function ControlledFilterBuilderEditor({
             type="button"
             variant="outline"
             size="sm"
-            text="Add filter"
+            text={t("addFilter", { defaultValue: "Add filter" })}
             icon={Plus}
             onClick={addFilter}
           />
@@ -320,6 +322,7 @@ function FilterRow({
   updateRow: (filter: FilterDraft) => void;
   onRemove: () => void;
 }) {
+  const { t } = useTranslation("table");
   const pickerState = (field: NonNullable<typeof picker>["field"]) => {
     const active = picker?.field === field ? picker : null;
     const onOpenChange = (open: boolean) => {
@@ -442,13 +445,15 @@ function FilterRow({
       >
         {layout === "indented" && (
           <span className="text-muted-foreground col-start-1 row-start-1 text-sm">
-            {index === 0 ? "Where" : "And"}
+            {index === 0
+              ? t("where", { defaultValue: "Where" })
+              : t("and", { defaultValue: "And" })}
           </span>
         )}
         <FilterRowField layout={layout} hasKey={hasKey}>
           <ControlledSelectInput
-            aria-label="Column"
-            placeholder="Column"
+            aria-label={t("column", { defaultValue: "Column" })}
+            placeholder={t("column", { defaultValue: "Column" })}
             {...searchableOptions(
               columns
                 .filter(
@@ -461,7 +466,9 @@ function FilterRow({
             )}
             openState={columnPicker.openState}
             search={{
-              placeholder: "Search columns",
+              placeholder: t("searchColumns", {
+                defaultValue: "Search columns",
+              }),
               ...columnPicker.searchState,
             }}
             noCapture
@@ -480,11 +487,11 @@ function FilterRow({
                 })),
                 filter.key ?? "",
                 pickerState("key").searchState.value,
-                customOption(pickerState("key").searchState.value.trim()),
+                customOption(pickerState("key").searchState.value.trim(), t),
               )}
               openState={pickerState("key").openState}
               search={{
-                placeholder: "Search keys",
+                placeholder: t("searchKeys", { defaultValue: "Search keys" }),
                 ...pickerState("key").searchState,
               }}
 
@@ -535,15 +542,26 @@ function FilterRow({
           <FilterRowField width="key" layout={layout}>
             <ControlledSelectInput
               search={false}
-              aria-label="Position"
+              aria-label={t("position", { defaultValue: "Position" })}
               openState={pickerState("position").openState}
-              placeholder="Position"
+              placeholder={t("position", { defaultValue: "Position" })}
               {...fixedOptions(
                 [
-                  { value: "first", label: "First" },
-                  { value: "last", label: "Last" },
-                  { value: "nthFromStart", label: "Nth from start" },
-                  { value: "nthFromEnd", label: "Nth from end" },
+                  {
+                    value: "first",
+                    label: t("first", { defaultValue: "First" }),
+                  },
+                  { value: "last", label: t("last", { defaultValue: "Last" }) },
+                  {
+                    value: "nthFromStart",
+                    label: t("nthFromStart", {
+                      defaultValue: "Nth from start",
+                    }),
+                  },
+                  {
+                    value: "nthFromEnd",
+                    label: t("nthFromEnd", { defaultValue: "Nth from end" }),
+                  },
                 ],
                 position ?? "last",
               )}
@@ -610,9 +628,18 @@ function FilterRow({
   );
 }
 
-function customOption(query: string) {
+function customOption(
+  query: string,
+  t: ReturnType<typeof useTranslation<"table">>["t"],
+) {
   return query
-    ? { value: query, label: query, secondaryLabel: "Use custom value" }
+    ? {
+        value: query,
+        label: query,
+        secondaryLabel: t("useCustomValue", {
+          defaultValue: "Use custom value",
+        }),
+      }
     : undefined;
 }
 
@@ -632,6 +659,7 @@ function FilterValueFields({
   };
   onValueChange: (value: FilterDraft["value"]) => void;
 }) {
+  const { t } = useTranslation("table");
   const position = normalizeLegacySessionPositionInTraceKey(filter.key);
   const needsOrdinal = position === "nthFromStart" || position === "nthFromEnd";
   const numberColumn = column?.type === "number" ? column : undefined;
@@ -695,7 +723,7 @@ function FilterValueFields({
     matchingValues.push({
       value: query,
       label: query,
-      secondaryLabel: "Add value",
+      secondaryLabel: t("addValue", { defaultValue: "Add value" }),
     });
   }
   const selectedOptions = selectedValues.map(
@@ -714,7 +742,7 @@ function FilterValueFields({
             {suggestStringValue ? (
               <ControlledSelectInput
                 aria-label="Value"
-                placeholder="Value"
+                placeholder={t("valuePlaceholder", { defaultValue: "Value" })}
                 {...searchableOptions(
                   valueSuggestions.map(({ value, displayValue, count }) => ({
                     value,
@@ -727,11 +755,13 @@ function FilterValueFields({
                   })),
                   typeof filter.value === "string" ? filter.value : "",
                   picker.searchState.value,
-                  customOption(picker.searchState.value.trim()),
+                  customOption(picker.searchState.value.trim(), t),
                 )}
                 openState={picker.openState}
                 search={{
-                  placeholder: "Search values",
+                  placeholder: t("searchValues", {
+                    defaultValue: "Search values",
+                  }),
                   ...picker.searchState,
                 }}
 
@@ -741,7 +771,7 @@ function FilterValueFields({
             ) : (
               <Input
                 aria-label="Value"
-                placeholder="Value"
+                placeholder={t("valuePlaceholder", { defaultValue: "Value" })}
                 value={typeof filter.value === "string" ? filter.value : ""}
                 noCapture
                 onChange={(event) => onValueChange(event.target.value)}
@@ -755,7 +785,7 @@ function FilterValueFields({
         <FilterRowField width="value" layout={layout}>
           <Input
             aria-label="Value"
-            placeholder="Value"
+            placeholder={t("valuePlaceholder", { defaultValue: "Value" })}
             type="number"
             min={filter.type === "positionInTrace" ? 1 : numberColumn?.min}
             step={
@@ -802,7 +832,7 @@ function FilterValueFields({
           <ControlledSelectInput
             search={false}
             aria-label="Value"
-            placeholder="Value"
+            placeholder={t("valuePlaceholder", { defaultValue: "Value" })}
             openState={picker.openState}
             {...fixedOptions(
               [
@@ -821,12 +851,19 @@ function FilterValueFields({
           <ControlledMultiSelectTagInput
             dropdownWidth="wide"
             openState={picker.openState}
-            aria-label="Values"
-            placeholder="Value"
-            search={{ placeholder: "Search values", ...picker.searchState }}
-            selectAllLabel={query ? undefined : "Select all"}
+            aria-label={t("valuesLabel", { defaultValue: "Values" })}
+            placeholder={t("valuePlaceholder", { defaultValue: "Value" })}
+            search={{
+              placeholder: t("searchValues", { defaultValue: "Search values" }),
+              ...picker.searchState,
+            }}
+            selectAllLabel={
+              query ? undefined : t("selectAll", { defaultValue: "Select all" })
+            }
             emptyMessage={
-              column?.optionsLoading ? "Loading values…" : "No values found."
+              column?.optionsLoading
+                ? t("loadingValues", { defaultValue: "Loading values…" })
+                : t("noValuesFound", { defaultValue: "No values found." })
             }
             options={matchingValues}
             value={selectedOptions}

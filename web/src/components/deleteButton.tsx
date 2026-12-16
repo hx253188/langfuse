@@ -248,6 +248,7 @@ export function DeleteEvalConfigButton(
     | "aria-label"
   >,
 ) {
+  const { t } = useTranslation("monitors");
   const utils = api.useUtils();
   const { itemId, projectId } = props;
 
@@ -255,8 +256,12 @@ export function DeleteEvalConfigButton(
     onSuccess: () => {
       showSuccessToast({
         operation: "evaluator.delete",
-        title: "Running evaluator deleted",
-        description: "The running evaluator has been deleted successfully",
+        title: t("Running evaluator deleted", {
+          defaultValue: "Running evaluator deleted",
+        }),
+        description: t("The running evaluator has been deleted successfully", {
+          defaultValue: "The running evaluator has been deleted successfully",
+        }),
       });
       utils.evals.invalidate();
     },
@@ -300,6 +305,7 @@ export function DeleteEvalConfigButton(
 export function DeleteEvaluationModelButton(
   props: Pick<DeleteButtonProps, "projectId" | "scope">,
 ) {
+  const { t } = useTranslation("monitors");
   const utils = api.useUtils();
   const { projectId, scope = "evalDefaultModel:CUD" } = props;
 
@@ -308,9 +314,16 @@ export function DeleteEvaluationModelButton(
       onSuccess: () => {
         showSuccessToast({
           operation: "evaluation_model.delete",
-          title: "Default evaluation model deleted",
-          description:
+          title: t("Default evaluation model deleted", {
+            defaultValue: "Default evaluation model deleted",
+          }),
+          description: t(
             "The default evaluation model has been deleted. Any running evaluations relying on the default model will be inactivated. Queued jobs will fail.",
+            {
+              defaultValue:
+                "The default evaluation model has been deleted. Any running evaluations relying on the default model will be inactivated. Queued jobs will fail.",
+            },
+          ),
         });
         utils.defaultLlmModel.fetchDefaultModel.invalidate({ projectId });
       },

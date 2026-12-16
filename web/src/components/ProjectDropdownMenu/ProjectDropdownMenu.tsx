@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { DropdownMenu } from "@/src/components/design-system/DropdownMenu/DropdownMenu";
 import { createProjectRoute } from "@/src/features/setup/setupRoutes";
 import { House, PlusIcon, Settings } from "@langfuse/icons";
@@ -24,6 +25,7 @@ type ProjectDropdownMenuProps = {
 );
 
 export function ProjectDropdownMenu(props: ProjectDropdownMenuProps) {
+  const { t } = useTranslation("common");
   const {
     children,
     organizationId,
@@ -60,7 +62,7 @@ export function ProjectDropdownMenu(props: ProjectDropdownMenuProps) {
             {
               type: "item" as const,
               id: "project-settings",
-              title: "Project settings",
+              title: t("projectSettings", { defaultValue: "Project settings" }),
               icon: Settings,
               href: `/project/${currentProjectId}/settings`,
             },
@@ -71,26 +73,30 @@ export function ProjectDropdownMenu(props: ProjectDropdownMenuProps) {
             {
               type: "item" as const,
               id: "new-project",
-              title: "New project",
+              title: t("newProject", { defaultValue: "New project" }),
               icon: PlusIcon,
               href: createProjectRoute(organizationId),
             },
           ]
         : []),
     ],
-    [canCreateProjects, currentProjectId, organizationId],
+    [canCreateProjects, currentProjectId, organizationId, t],
   );
 
   return (
     <DropdownMenu
-      ariaLabel="Projects"
+      ariaLabel={t("projects", { defaultValue: "Projects" })}
       items={items}
       footerItems={footerItems}
       width="wide"
       // Caps the list; settings and New stay pinned below it.
       maxHeight="min(28rem, calc(100dvh - 4rem))"
-      search={{ placeholder: "Search projects..." }}
-      emptyText="No project found."
+      search={{
+        placeholder: t("searchProjects", {
+          defaultValue: "Search projects...",
+        }),
+      }}
+      emptyText={t("noProjectFound", { defaultValue: "No project found." })}
     >
       {children}
     </DropdownMenu>

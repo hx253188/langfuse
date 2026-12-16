@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable @repo/component-file-structure, @typescript-eslint/no-use-before-define */
 import { OpenAIContentParts, OpenAIContentSchema } from "@langfuse/shared";
 import { Button } from "@/src/components/ui/button";
@@ -22,6 +23,7 @@ export function MarkdownJsonViewHeader({
   copyButton,
   controlButtons,
 }: MarkdownJsonViewHeaderProps) {
+  const { t } = useTranslation("common");
   const [isCopied, setIsCopied] = useState(false);
 
   return (
@@ -33,7 +35,7 @@ export function MarkdownJsonViewHeader({
         {controlButtons}
         {copyButton && (
           <Button
-            title="Copy to clipboard"
+            title={t("copyToClipboard", { defaultValue: "Copy to clipboard" })}
             variant="ghost"
             size="icon-xs"
             type="button"

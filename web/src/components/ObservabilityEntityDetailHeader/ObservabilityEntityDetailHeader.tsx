@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type PageHeader from "@/src/components/layouts/page-header";
 import {
@@ -260,6 +261,7 @@ function EntityDetailHeaderChrome({
 }: EntityDetailHeaderConfiguration & {
   children?: React.ReactNode;
 }) {
+  const { t } = useTranslation("common");
   const {
     title,
     itemType,
@@ -457,7 +459,11 @@ function EntityDetailHeaderChrome({
           },
         ];
       const disabled = action.disabled
-        ? { reason: "Action unavailable" }
+        ? {
+            reason: t("actionUnavailable", {
+              defaultValue: "Action unavailable",
+            }),
+          }
         : undefined;
       if (action.type === "dropdown") {
         if (action.placement === "trailing" && !action.disabled)
@@ -563,7 +569,7 @@ function EntityDetailHeaderChrome({
               {({ getTriggerProps }) => (
                 <HeaderActionButton
                   {...getTriggerProps()}
-                  label="More actions"
+                  label={t("moreActions", { defaultValue: "More actions" })}
                   icon={<MoreVertical size="base" />}
                 />
               )}
@@ -610,6 +616,7 @@ function MetricChip({ metric }: { metric: HeaderMetric }) {
 }
 
 function MetricContent({ metric }: { metric: HeaderMetric }) {
+  const { t } = useTranslation("common");
   if (metric.type === "missing-cost")
     return (
       <CostBadge
@@ -630,7 +637,9 @@ function MetricContent({ metric }: { metric: HeaderMetric }) {
     return (
       <button
         type="button"
-        title="Create model definition"
+        title={t("createModelDefinition", {
+          defaultValue: "Create model definition",
+        })}
         className="inline-flex cursor-pointer font-mono"
         onClick={metric.onCreate}
       >
@@ -775,6 +784,7 @@ function MetricContent({ metric }: { metric: HeaderMetric }) {
 const PAGE_SIZE = 20;
 
 function EntityMetrics({ metrics }: { metrics: readonly HeaderMetric[] }) {
+  const { t } = useTranslation("common");
   const [search, setSearch] = useState("");
   const [isOverflowOpen, setOverflowOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -846,7 +856,9 @@ function EntityMetrics({ metrics }: { metrics: readonly HeaderMetric[] }) {
                       setSearch(event.target.value);
                       setVisibleCount(PAGE_SIZE);
                     }}
-                    placeholder="Search details"
+                    placeholder={t("searchDetails", {
+                      defaultValue: "Search details",
+                    })}
                     aria-label="Search details"
                     className="h-8 pl-8 text-xs"
                   />

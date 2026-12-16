@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   SplashScreen,
   type ValueProposition,
@@ -22,35 +23,52 @@ export function AnnotationQueuesOnboarding({
   usageLimit: ComponentProps<typeof ActionButton>["usageLimit"];
   onClick: () => void;
 }) {
+  const { t } = useTranslation("common");
   const getValuePropositions = (
     openInviteDialog: ((opener: HTMLElement) => void) | undefined,
   ): ValueProposition[] => [
     {
-      title: "Manage scoring workflows",
-      description:
-        "Create and manage annotation queues to streamline your scoring workflows",
+      title: t("manageScoringWorkflows", {
+        defaultValue: "Manage scoring workflows",
+      }),
+      description: t("manageScoringWorkflowsDescription", {
+        defaultValue:
+          "Create and manage annotation queues to streamline your scoring workflows",
+      }),
       icon: ClipboardCheck,
     },
     {
-      title: "Collaborate with annotators",
-      description:
-        "Invite team members to annotate and evaluate your LLM outputs.",
+      title: t("collaborateWithAnnotators", {
+        defaultValue: "Collaborate with annotators",
+      }),
+      description: t("collaborateWithAnnotatorsDescription", {
+        defaultValue:
+          "Invite team members to annotate and evaluate your LLM outputs.",
+      }),
       action: openInviteDialog && {
-        label: "Invite teammates",
+        label: t("inviteTeammates", { defaultValue: "Invite teammates" }),
         onClick: (event) => openInviteDialog(event.currentTarget),
       },
       icon: Users,
     },
     {
-      title: "Track annotation metrics",
-      description:
-        "Monitor annotation progress and quality metrics across your team",
+      title: t("trackAnnotationMetrics", {
+        defaultValue: "Track annotation metrics",
+      }),
+      description: t("trackAnnotationMetricsDescription", {
+        defaultValue:
+          "Monitor annotation progress and quality metrics across your team",
+      }),
       icon: BarChart4,
     },
     {
-      title: "Baseline evaluation efforts",
-      description:
-        "Use annotation data as a baseline to evaluate your other evaluation metrics",
+      title: t("baselineEvaluationEfforts", {
+        defaultValue: "Baseline evaluation efforts",
+      }),
+      description: t("baselineEvaluationEffortsDescription", {
+        defaultValue:
+          "Use annotation data as a baseline to evaluate your other evaluation metrics",
+      }),
       icon: GitMerge,
     },
   ];

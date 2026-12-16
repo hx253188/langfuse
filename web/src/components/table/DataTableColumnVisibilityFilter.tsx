@@ -144,6 +144,7 @@ function ColumnVisibilityListItem<TData, TValue>({
   columnVisibility: VisibilityState;
   isOrderable?: boolean;
 }) {
+  const { t } = useTranslation("nav");
   const isFixedPosition = column.isFixedPosition ?? false;
   const { attributes, isDragging, listeners, setNodeRef, transform } =
     useSortable({
@@ -155,7 +156,10 @@ function ColumnVisibilityListItem<TData, TValue>({
   const isLocked = !column.enableHiding || isFixedPosition;
   const checkboxId = `col-${column.accessorKey}`;
   const lockReason = (() => {
-    if (!column.enableHiding) return "This column may not be hidden";
+    if (!column.enableHiding)
+      return t("This column may not be hidden", {
+        defaultValue: "This column may not be hidden",
+      });
     if (isFixedPosition)
       return "This column is fixed in position and cannot be hidden";
     return undefined;
@@ -215,7 +219,9 @@ function ColumnVisibilityListItem<TData, TValue>({
           {...listeners}
           variant="ghost"
           size="xs"
-          title="Drag and drop to reorder columns"
+          title={t("Drag and drop to reorder columns", {
+            defaultValue: "Drag and drop to reorder columns",
+          })}
           className="invisible shrink-0 group-focus-within:visible group-hover:visible"
         >
           <Menu size="sm" color="default" />
@@ -245,6 +251,7 @@ function GroupVisibilityHeader<TData, TValue>({
   /** A search shows only part of the list: whole-group actions are off. */
   isFiltered?: boolean;
 }) {
+  const { t } = useTranslation("nav");
   const { attributes, isDragging, listeners, setNodeRef, transform } =
     useSortable({
       id: column.accessorKey,
@@ -317,7 +324,9 @@ function GroupVisibilityHeader<TData, TValue>({
               {...listeners}
               variant="ghost"
               size="xs"
-              title="Drag and drop to reorder columns"
+              title={t("Drag and drop to reorder columns", {
+                defaultValue: "Drag and drop to reorder columns",
+              })}
               className="invisible group-focus-within:visible group-hover:visible"
             >
               <Menu size="sm" color="default" />
@@ -552,7 +561,9 @@ export function DataTableColumnVisibilityFilter<TData, TValue>({
                 value={search}
                 onChange={setSearch}
                 onSubmit={setSearch}
-                placeholder="Search columns"
+                placeholder={t("Search columns", {
+                  defaultValue: "Search columns",
+                })}
                 autoFocus
               />
             </div>

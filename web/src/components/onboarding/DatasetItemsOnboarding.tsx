@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { useRef, useState } from "react";
 import { SplashScreen } from "@/src/components/ui/SplashScreen";
 import { Braces, Code, ListTree, Upload } from "@langfuse/icons";
@@ -31,6 +32,7 @@ const DatasetItemEntryPointRow = ({
   onClick,
   hasAccess = true,
 }: DatasetItemEntryPointRowProps) => {
+  const { t } = useTranslation("common");
   const disabled = !hasAccess;
   return (
     <div
@@ -56,7 +58,10 @@ const DatasetItemEntryPointRow = ({
       }
       title={
         !hasAccess
-          ? "You don't have access to this feature, please contact your administrator"
+          ? t("noFeatureAccessContactAdmin", {
+              defaultValue:
+                "You don't have access to this feature, please contact your administrator",
+            })
           : undefined
       }
     >
@@ -76,6 +81,7 @@ export const DatasetItemsOnboarding = ({
   projectId: string;
   datasetId: string;
 }) => {
+  const { t } = useTranslation("common");
   const capture = usePostHogClientCapture();
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [isNewItemDialogOpen, setIsNewItemDialogOpen] = useState(false);
@@ -88,8 +94,13 @@ export const DatasetItemsOnboarding = ({
 
   return (
     <SplashScreen
-      title="Add items to your dataset"
-      description="Datasets are collections of specific edge cases and underrepresented patterns used to evaluate your application."
+      title={t("addItemsToDataset", {
+        defaultValue: "Add items to your dataset",
+      })}
+      description={t("addItemsToDatasetDescription", {
+        defaultValue:
+          "Datasets are collections of specific edge cases and underrepresented patterns used to evaluate your application.",
+      })}
     >
       <div className="flex flex-col gap-4">
         <CsvUploadDialog
@@ -123,7 +134,9 @@ export const DatasetItemsOnboarding = ({
             <DatasetItemEntryPointRow
               icon={<Braces size="lg" />}
               title="Add Manually"
-              description="Manually input a single item"
+              description={t("manuallyInputSingleItem", {
+                defaultValue: "Manually input a single item",
+              })}
               onClick={() => {
                 if (hasProjectAccess) {
                   capture("dataset_item:new_form_open");
@@ -134,7 +147,11 @@ export const DatasetItemsOnboarding = ({
           </DialogTrigger>
           <DialogContent size="lg">
             <DialogHeader>
-              <DialogTitle>Create dataset item</DialogTitle>
+              <DialogTitle>
+                {t("createDatasetItem", {
+                  defaultValue: "Create dataset item",
+                })}
+              </DialogTitle>
             </DialogHeader>
             <NewDatasetItemForm
               projectId={projectId}

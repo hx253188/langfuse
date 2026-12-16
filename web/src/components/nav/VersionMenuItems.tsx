@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import {
   ArrowUp10,
   BadgeCheck,
@@ -27,6 +28,7 @@ export function VersionMenuItems({
   state: SidebarVersionState;
   details: ReturnType<typeof describeVersionState>;
 }) {
+  const { t } = useTranslation("nav");
   const { selfHostedPlanLabel, backgroundMigrationStatus, update } = details;
   return (
     <>
@@ -40,7 +42,11 @@ export function VersionMenuItems({
       ) : null}
       {!update && state.deployment === "self-hosted" ? (
         <>
-          <DropdownMenuLabel>This is the latest release</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            {t("This is the latest release", {
+              defaultValue: "This is the latest release",
+            })}
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
         </>
       ) : null}
@@ -48,7 +54,9 @@ export function VersionMenuItems({
         <>
           <DropdownMenuLabel className="flex items-center font-normal">
             <BadgeCheck size="base" __rawClassName="mr-2" />
-            {selfHostedPlanLabel.long}
+            {t(selfHostedPlanLabel.long, {
+              defaultValue: selfHostedPlanLabel.long,
+            })}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
         </>
@@ -59,18 +67,22 @@ export function VersionMenuItems({
           target="_blank"
         >
           <SiGithub size="base" color="default" __rawClassName="mr-2" />
-          Releases
+          {t("Releases", { defaultValue: "Releases" })}
         </Link>
       </DropdownMenuItem>
       {state.deployment === "self-hosted" && (
         <DropdownMenuItem asChild>
           <Link href="/background-migrations">
             <ArrowUp10 size="base" color="default" __rawClassName="mr-2" />
-            Background migrations
+            {t("Background migrations", {
+              defaultValue: "Background migrations",
+            })}
             {backgroundMigrationStatus && (
               <span className="ml-2 inline-flex">
                 <VersionAttentionDot
-                  label="Background migration running"
+                  label={t("Background migration running", {
+                    defaultValue: "Background migration running",
+                  })}
                   tone="migration"
                 />
               </span>
@@ -111,11 +123,13 @@ export function VersionMenuItems({
                 color="default"
                 __rawClassName="mr-2"
               />
-              Update
+              {t("Update", { defaultValue: "Update" })}
               {!backgroundMigrationStatus && (
                 <span className="ml-2 inline-flex">
                   <VersionAttentionDot
-                    label="Update available"
+                    label={t("Update available", {
+                      defaultValue: "Update available",
+                    })}
                     tone={update.updateType}
                   />
                 </span>

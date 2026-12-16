@@ -15,7 +15,9 @@ const fallbackTranslate: ColumnTranslate = (key, options) =>
  * render English. The strict per-namespace key typing is intentionally
  * loosened: factory call sites translate keys built at runtime.
  */
-export function getColumnTranslate(namespace: "table"): ColumnTranslate {
+export function getColumnTranslate(
+  namespace: "table" | "common",
+): ColumnTranslate {
   const i18n = getI18n();
   if (i18n?.isInitialized) {
     const fixed = i18n.getFixedT(null, namespace) as unknown as ColumnTranslate;

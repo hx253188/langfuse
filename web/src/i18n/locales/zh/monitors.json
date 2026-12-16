@@ -229,5 +229,9 @@
   "automationDeletedTitle": "自动化已删除",
   "automationDeletedDesc": "自动化已成功删除。",
   "noDeletePermission": "你没有删除此自动化的权限。",
-  "webhookUrlExists": "此自动化上已存在使用该 URL 的 webhook。"
+  "webhookUrlExists": "此自动化上已存在使用该 URL 的 webhook。",
+  "Running evaluator deleted": "运行中评估器已删除",
+  "The running evaluator has been deleted successfully": "运行中的评估器已成功删除",
+  "Default evaluation model deleted": "默认评估模型已删除",
+  "The default evaluation model has been deleted. Any running evaluations relying on the default model will be inactivated. Queued jobs will fail.": "默认评估模型已删除。依赖默认模型的运行中评估将失效，排队任务会失败。"
 }

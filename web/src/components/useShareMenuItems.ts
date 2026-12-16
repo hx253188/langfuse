@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Globe, Link, Share2 } from "@langfuse/icons";
 
 import { type DropdownMenuItemDefinition } from "@/src/components/design-system/DropdownMenu/DropdownMenu";
@@ -36,6 +37,7 @@ export function useShareMenuItems({
   timestamp?: Date;
   openShareDialog: OpenPublicShareDialog;
 }): DropdownMenuItemDefinition[] {
+  const { t } = useTranslation("common");
   const publish = usePublishObject({ kind, projectId, objectId, timestamp });
   const capture = usePostHogClientCapture();
   const label = kind === "trace" ? "Trace" : "Session";
@@ -44,7 +46,11 @@ export function useShareMenuItems({
   if (!publish.hasAccess) {
     disabled = { reason: `You don't have permission to share this ${kind}.` };
   } else if (publish.isPending) {
-    disabled = { reason: "Updating sharing status." };
+    disabled = {
+      reason: t("updatingSharingStatus", {
+        defaultValue: "Updating sharing status.",
+      }),
+    };
   }
 
   const toggle = (nextPublic: boolean) => {
@@ -78,7 +84,7 @@ export function useShareMenuItems({
       {
         type: "item",
         id: "copy-share-link",
-        title: "Copy share link",
+        title: t("copyShareLink", { defaultValue: "Copy share link" }),
         icon: Link,
         onClick: () => {
           capture("public_share:link_copied", { kind });

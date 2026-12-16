@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, type ChangeEvent, type Ref } from "react";
 
 import { Input } from "@/src/components/design-system/fields/Input/Input";
@@ -6,11 +7,20 @@ import { findBaseUrlPreset } from "@/src/components/BaseUrlPicker/fns/findBaseUr
 import type { BaseUrlPreset } from "@/src/types/baseUrlPreset";
 
 const CUSTOM_OPTION = "custom";
-const CUSTOM_URL_OPTION = {
+const getCustomUrlOption = (
+  t: ReturnType<typeof useTranslation<"common">>["t"],
+) => ({
   value: CUSTOM_OPTION,
-  label: "Custom URL",
-  badges: [{ text: "Proxy or other endpoint", color: "outline" as const }],
-};
+  label: t("customUrl", { defaultValue: "Custom URL" }),
+  badges: [
+    {
+      text: t("proxyOrOtherEndpoint", {
+        defaultValue: "Proxy or other endpoint",
+      }),
+      color: "outline" as const,
+    },
+  ],
+});
 
 export type BaseUrlPickerProps = {
   id?: string;
@@ -38,6 +48,7 @@ export function BaseUrlPicker({
   "aria-invalid": ariaInvalid,
   ref,
 }: BaseUrlPickerProps) {
+  const { t } = useTranslation("common");
   const matchedPreset = findBaseUrlPreset(presets, value);
   // Custom stays selected until a preset is picked, so clearing or retyping a
   // custom URL never swaps the input out from under the user.
@@ -49,7 +60,7 @@ export function BaseUrlPicker({
     {
       type: "group" as const,
       id: "presets",
-      label: "Regions",
+      label: t("regions", { defaultValue: "Regions" }),
       options: presets.map((preset) => ({
         value: preset.url,
         label: preset.label,
@@ -79,9 +90,9 @@ export function BaseUrlPicker({
         id={id}
         value={isCustom ? CUSTOM_OPTION : matchedPreset.url}
         options={options}
-        getAdditionalOption={() => CUSTOM_URL_OPTION}
+        getAdditionalOption={() => getCustomUrlOption(t)}
         onValueChange={handleOptionChange}
-        placeholder="Select a base URL"
+        placeholder={t("selectBaseUrl", { defaultValue: "Select a base URL" })}
         noCapture
         disabled={disabled}
         aria-describedby={ariaDescribedBy}
