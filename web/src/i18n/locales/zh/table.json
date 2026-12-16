@@ -70,6 +70,8 @@
   "searchMetadata": "搜索 ({{fields}})",
   "filters": "筛选",
   "closeFilters": "关闭筛选",
+  "hideFilters": "收起筛选",
+  "showFilters": "显示筛选",
   "addFilter": "添加筛选",
   "searchColumns": "搜索列",
   "where": "其中",

@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   useDropzone,
   type DropzoneState,
@@ -33,6 +34,7 @@ export function DropzoneController({
   children,
   ...options
 }: DropzoneControllerProps) {
+  const { t } = useTranslation("common");
   const [isDragActive, setIsDragActive] = useState(false);
   const handleError = (error: Error) => {
     setIsDragActive(false);
@@ -48,13 +50,20 @@ export function DropzoneController({
       try {
         if (rejections.length) {
           throw new Error(
-            rejections[0]?.errors[0]?.message ?? "Could not read files.",
+            rejections[0]?.errors[0]?.message ??
+              t("couldNotReadFiles", { defaultValue: "Could not read files." }),
           );
         }
         await onDrop(files);
       } catch (error) {
         onError?.(
-          error instanceof Error ? error : new Error("Could not read files."),
+          error instanceof Error
+            ? error
+            : new Error(
+                t("couldNotReadFiles", {
+                  defaultValue: "Could not read files.",
+                }),
+              ),
         );
       }
     },

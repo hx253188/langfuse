@@ -186,7 +186,11 @@ function AiFilterPanel({
       const filters = await config.generate(trimmedPrompt);
       if (controller.signal.aborted) return;
       if (filters.length === 0) {
-        setError("Failed to generate filters, try again");
+        setError(
+          t("failedToGenerateFiltersRetry", {
+            defaultValue: "Failed to generate filters, try again",
+          }),
+        );
         return;
       }
       onGenerated(filters);

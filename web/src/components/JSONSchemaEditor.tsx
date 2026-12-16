@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-style-props */
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "@langfuse/icons";
 import { Button } from "@/src/components/ui/button";
 import { CodeMirrorEditor } from "@/src/components/editor/CodeMirrorEditor";
@@ -35,6 +36,7 @@ export const JSONSchemaEditor: React.FC<JSONSchemaEditorProps> = ({
   className = "max-h-[25vh]",
   disabled = false,
 }) => {
+  const { t } = useTranslation("common");
   const prettifyJson = () => {
     try {
       const parsedJson = JSON.parse(value);
@@ -42,8 +44,12 @@ export const JSONSchemaEditor: React.FC<JSONSchemaEditorProps> = ({
       onChange(prettified);
     } catch {
       showErrorToast(
-        "Failed to prettify JSON",
-        "Please verify your input is valid JSON",
+        t("prettifyJsonFailed", {
+          defaultValue: "Failed to prettify JSON",
+        }),
+        t("verifyValidJson", {
+          defaultValue: "Please verify your input is valid JSON",
+        }),
         {
           operation: "json_schema.prettify",
           errorOrigin: "frontend",

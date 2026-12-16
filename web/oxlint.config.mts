@@ -8,6 +8,9 @@ const PURE_TRUSTED_IMPORTS = [
   "react",
   "react-dom",
   "react/jsx-runtime",
+  // i18n presentation: pure components resolve their own labels (Dropzone,
+  // ExpandToggle) without app services.
+  "react-i18next",
   "next/link",
   "next/image",
   "clsx",

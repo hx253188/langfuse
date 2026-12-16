@@ -70,6 +70,8 @@
   "search": "Search...",
   "searchMetadata": "Search ({{fields}})",
   "closeFilters": "Close filters",
+  "hideFilters": "Hide filters",
+  "showFilters": "Show filters",
   "addFilter": "Add filter",
   "searchColumns": "Search columns",
   "where": "Where",

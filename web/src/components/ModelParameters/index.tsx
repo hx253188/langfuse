@@ -239,7 +239,13 @@ export const ModelParameters: React.FC<ModelParamsContext> = ({
     >
       {!isEmbedded ? (
         <div className="flex items-center justify-between">
-          {customHeader ? customHeader : <p className="font-bold">Model</p>}
+          {customHeader ? (
+            customHeader
+          ) : (
+            <p className="font-bold">
+              {t("modelLabel", { defaultValue: "Model" })}
+            </p>
+          )}
           {SettingsButton}
         </div>
       ) : customHeader ? (
@@ -254,7 +260,7 @@ export const ModelParameters: React.FC<ModelParamsContext> = ({
       <div className="space-y-4">
         <div className="space-y-3">
           <ModelParamsSelect
-            title="Provider"
+            title={t("provider", { defaultValue: "Provider" })}
             modelParamsKey="provider"
             disabled={formDisabled}
             value={modelParams.provider.value}
@@ -295,7 +301,7 @@ export const ModelParameterSettings = ({
   return (
     <div className="space-y-4">
       <ModelParamsSlider
-        title="Temperature"
+        title={t("temperature", { defaultValue: "Temperature" })}
         modelParamsKey="temperature"
         formDisabled={formDisabled}
         enabled={modelParams.temperature.enabled}
@@ -304,7 +310,10 @@ export const ModelParameterSettings = ({
         min={0}
         max={modelParams.maxTemperature.value}
         step={0.01}
-        tooltip="The sampling temperature. Higher values will make the output more random, while lower values will make it more focused and deterministic."
+        tooltip={t("temperatureTooltip", {
+          defaultValue:
+            "The sampling temperature. Higher values will make the output more random, while lower values will make it more focused and deterministic.",
+        })}
         updateModelParam={updateModelParamValue}
       />
       <ModelParamsSlider
@@ -317,11 +326,14 @@ export const ModelParameterSettings = ({
         min={1}
         max={65535}
         step={1}
-        tooltip="The maximum number of tokens that can be generated in the chat completion."
+        tooltip={t("maxTokensTooltip", {
+          defaultValue:
+            "The maximum number of tokens that can be generated in the chat completion.",
+        })}
         updateModelParam={updateModelParamValue}
       />
       <ModelParamsSlider
-        title="Top P"
+        title={t("topP", { defaultValue: "Top P" })}
         modelParamsKey="top_p"
         formDisabled={formDisabled}
         enabled={modelParams.top_p.enabled}
@@ -330,13 +342,18 @@ export const ModelParameterSettings = ({
         min={0}
         max={1}
         step={0.01}
-        tooltip="An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. We generally recommend altering this or temperature but not both."
+        tooltip={t("topPTooltip", {
+          defaultValue:
+            "An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. We generally recommend altering this or temperature but not both.",
+        })}
         updateModelParam={updateModelParamValue}
       />
       {modelParams.adapter.value === LLMAdapter.VertexAI &&
         modelParams.maxReasoningTokens && (
           <ModelParamsSlider
-            title="Max. Reasoning Tokens"
+            title={t("maxReasoningTokens", {
+              defaultValue: "Max. Reasoning Tokens",
+            })}
             modelParamsKey="maxReasoningTokens"
             formDisabled={formDisabled}
             enabled={modelParams.maxReasoningTokens.enabled}
@@ -345,7 +362,10 @@ export const ModelParameterSettings = ({
             min={-1}
             max={24576}
             step={1}
-            tooltip="Maximum tokens for model thinking/reasoning. Set to -1 for default (auto) thinking, 0 to disable. Only supported on Gemini 2.5+ models."
+            tooltip={t("maxReasoningTokensTooltip", {
+              defaultValue:
+                "Maximum tokens for model thinking/reasoning. Set to -1 for default (auto) thinking, 0 to disable. Only supported on Gemini 2.5+ models.",
+            })}
             updateModelParam={updateModelParamValue}
           />
         )}

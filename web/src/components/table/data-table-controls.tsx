@@ -820,7 +820,9 @@ export function DataTableControls({
             <PopoverContent align="start" className="w-56 p-0">
               <InputCommand shouldFilter={false}>
                 <InputCommandInput
-                  placeholder="Search filters"
+                  placeholder={t("searchFilters", {
+                    defaultValue: "Search filters",
+                  })}
                   variant="bottom"
                   value={addFilterSearch}
                   onValueChange={(query) => {
@@ -878,7 +880,10 @@ export function DataTableControls({
         {/* Mirror the expanded header's metrics (h-10 row, border-b, 24px
             button) so the toggle icon doesn't shift when collapsing. */}
         <div className="flex h-10 w-full shrink-0 items-center justify-center border-b">
-          <Tooltip label="Show filters" placement="right">
+          <Tooltip
+            label={t("showFilters", { defaultValue: "Show filters" })}
+            placement="right"
+          >
             {({ getTriggerProps }) => (
               <Button
                 {...getTriggerProps()}
@@ -888,7 +893,7 @@ export function DataTableControls({
                   setOpen(true);
                   emitSidebarToggled(true, "rail");
                 }}
-                aria-label="Show filters"
+                aria-label={t("showFilters", { defaultValue: "Show filters" })}
                 className="h-6 w-6"
               >
                 <PanelLeftOpen size="base" color="default" />
@@ -973,14 +978,18 @@ export function DataTableControls({
                   setOpen(false);
                   emitSidebarToggled(false, "header");
                 }}
-                aria-label="Close filters"
+                aria-label={t("closeFilters", {
+                  defaultValue: "Close filters",
+                })}
                 className="-ml-1 h-6 w-6"
               >
                 <X size="base" color="default" />
               </Button>
             )}
             {layout !== "inline" && !isMobile && (
-              <Tooltip label="Hide filters">
+              <Tooltip
+                label={t("hideFilters", { defaultValue: "Hide filters" })}
+              >
                 {({ getTriggerProps }) => (
                   <Button
                     {...getTriggerProps()}
@@ -990,7 +999,9 @@ export function DataTableControls({
                       setOpen(false);
                       emitSidebarToggled(false, "header");
                     }}
-                    aria-label="Hide filters"
+                    aria-label={t("hideFilters", {
+                      defaultValue: "Hide filters",
+                    })}
                     className="-ml-1 h-6 w-6"
                   >
                     <PanelLeftClose size="base" color="default" />

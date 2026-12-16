@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import { ChevronDown, ChevronUp } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 const expandToggleVariants = cva(
   "ring-offset-background focus-visible:ring-ring inline-flex items-center gap-1.5 rounded-md whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden",
@@ -45,14 +46,15 @@ type ExpandToggleProps = {
 export function ExpandToggle({
   expanded,
   onExpandedChange,
-  label = "Show more",
-  expandedLabel = "Show less",
+  label,
+  expandedLabel,
   variant = "plain",
   iconPosition = "left",
   size = "xs",
   emphasis = "muted",
   controls,
 }: ExpandToggleProps) {
+  const { t } = useTranslation("common");
   const handleClick = () => {
     onExpandedChange(!expanded);
   };
@@ -69,7 +71,9 @@ export function ExpandToggle({
       onClick={handleClick}
     >
       {iconPosition === "left" ? icon : null}
-      {expanded ? expandedLabel : label}
+      {expanded
+        ? (expandedLabel ?? t("showLess", { defaultValue: "Show less" }))
+        : (label ?? t("showMore", { defaultValue: "Show more" }))}
       {iconPosition === "right" ? icon : null}
     </button>
   );
