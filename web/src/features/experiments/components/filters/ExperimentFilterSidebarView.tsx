@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId, useState } from "react";
 import { type FilterState } from "@langfuse/shared";
 import { Filter, PanelLeftClose } from "@langfuse/icons";
@@ -30,6 +31,7 @@ export function ExperimentFilterSidebarView({
   onOpenChange,
   onActiveOnlyChange,
 }: ExperimentFilterSidebarViewProps) {
+  const { t } = useTranslation("experiments");
   const [showOnlyActive, setShowOnlyActive] = useState(true);
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(
     null,
@@ -54,7 +56,7 @@ export function ExperimentFilterSidebarView({
       <div className="flex h-full justify-center pt-2">
         <IconButton
           icon={Filter}
-          label="Open filters"
+          label={t("openFilters", { defaultValue: "Open filters" })}
           size="md"
           onClick={handleOpen}
         />
@@ -77,7 +79,7 @@ export function ExperimentFilterSidebarView({
             </span>
             <IconButton
               icon={PanelLeftClose}
-              label="Collapse filters"
+              label={t("collapseFilters", { defaultValue: "Collapse filters" })}
               size="sm"
               onClick={handleCollapse}
             />
@@ -103,7 +105,7 @@ export function ExperimentFilterSidebarView({
             </label>
             {filters.length > 0 && (
               <Button
-                text="Clear all"
+                text={t("clearAll", { defaultValue: "Clear all" })}
                 variant="ghost"
                 size="sm"
                 onClick={onClearAll}
@@ -114,7 +116,7 @@ export function ExperimentFilterSidebarView({
             <div role="alert" className="flex flex-col gap-2 text-xs">
               <p>{optionsError}</p>
               <Button
-                text="Retry options"
+                text={t("retryOptions", { defaultValue: "Retry options" })}
                 variant="secondary"
                 size="sm"
                 onClick={onRetryOptions}

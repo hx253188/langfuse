@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ReactNode } from "react";
 import { HoverCard } from "@/src/components/design-system/HoverCard/HoverCard";
 import { DiffLabel } from "@/src/features/datasets/components/DiffLabel";
@@ -51,6 +52,7 @@ const ComparisonHoverCard = ({
   hasBaseline: boolean;
   children: ReactNode;
 }) => {
+  const { t } = useTranslation("experiments");
   const { baseline, comparison, movement } = summary;
 
   return (
@@ -59,7 +61,11 @@ const ComparisonHoverCard = ({
       content={
         <div className="flex w-64 flex-col gap-1 p-3 font-normal">
           <SummaryRow
-            label={hasBaseline ? "Baseline" : "This experiment"}
+            label={
+              hasBaseline
+                ? t("baseline", { defaultValue: "Baseline" })
+                : t("thisExperiment", { defaultValue: "This experiment" })
+            }
             value={
               baseline ? formatScoreColumnAggregate(baseline) : "no values"
             }
@@ -76,7 +82,7 @@ const ComparisonHoverCard = ({
               />
               {dataType === "CATEGORICAL" ? (
                 <SummaryRow
-                  label="Changed value"
+                  label={t("changedValue", { defaultValue: "Changed value" })}
                   value={`↻${movement.changed}`}
                 />
               ) : (
@@ -100,7 +106,10 @@ const ComparisonHoverCard = ({
                 </>
               )}
               <SummaryRow label="Unchanged" value={movement.unchanged} />
-              <SummaryRow label="Not scored" value={movement.notComparable} />
+              <SummaryRow
+                label={t("notScored", { defaultValue: "Not scored" })}
+                value={movement.notComparable}
+              />
             </>
           )}
         </div>

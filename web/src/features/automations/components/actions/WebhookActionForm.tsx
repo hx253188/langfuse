@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated, @typescript-eslint/no-use-before-define -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { Form } from "@/src/components/design-system/Form/Form";
 import { Button as DesignButton } from "@/src/components/design-system/Button/Button";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
@@ -80,6 +81,7 @@ export const WebhookActionForm: React.FC<WebhookActionFormProps> = ({
   projectId,
   action,
 }) => {
+  const { t } = useTranslation("monitors");
   const {
     fields: headerFields,
     append: appendHeader,
@@ -123,7 +125,7 @@ export const WebhookActionForm: React.FC<WebhookActionFormProps> = ({
       <Form.InputField
         control={form.control}
         name="webhook.url"
-        label="Webhook URL"
+        label={t("webhookUrl", { defaultValue: "Webhook URL" })}
         required
         placeholder="https://example.com/webhook"
         disabled={disabled}
@@ -177,7 +179,9 @@ export const WebhookActionForm: React.FC<WebhookActionFormProps> = ({
             );
             const valuePlaceholder =
               wasSecret && isUrlChanged
-                ? "Re-enter secret value"
+                ? t("reenterSecretValue", {
+                    defaultValue: "Re-enter secret value",
+                  })
                 : displayValue || "Value";
 
             return (
@@ -188,14 +192,14 @@ export const WebhookActionForm: React.FC<WebhookActionFormProps> = ({
                 <Form.InputField
                   control={form.control}
                   name={`webhook.headers.${originalIndex}.name`}
-                  label="Header name"
-                  placeholder="Header name"
+                  label={t("headerName", { defaultValue: "Header name" })}
+                  placeholder={t("headerName", { defaultValue: "Header name" })}
                   disabled={disabled}
                 />
                 <Form.Field
                   control={form.control}
                   name={`webhook.headers.${originalIndex}.value`}
-                  label="Value"
+                  label={t("valueLabel", { defaultValue: "Value" })}
                 >
                   {(valueField) => (
                     <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
@@ -215,10 +219,18 @@ export const WebhookActionForm: React.FC<WebhookActionFormProps> = ({
                       />
                       <IconButton
                         icon={isSecret ? Lock : LockOpen}
-                        label="Secret header"
+                        label={t("secretHeader", {
+                          defaultValue: "Secret header",
+                        })}
                         aria-pressed={isSecret}
                         title={
-                          isSecret ? "Make header public" : "Make header secret"
+                          isSecret
+                            ? t("makeHeaderPublic", {
+                                defaultValue: "Make header public",
+                              })
+                            : t("makeHeaderSecret", {
+                                defaultValue: "Make header secret",
+                              })
                         }
                         onClick={() => toggleHeaderSecret(originalIndex)}
                         disabled={disabled}
@@ -241,7 +253,7 @@ export const WebhookActionForm: React.FC<WebhookActionFormProps> = ({
             onClick={addHeader}
             disabled={disabled}
             icon={Plus}
-            text="Add custom header"
+            text={t("addCustomHeader", { defaultValue: "Add custom header" })}
           />
         </CardContent>
       </Card>
@@ -303,14 +315,20 @@ const RegenerateWebhookSecretButton = ({
     null,
   );
 
+  const { t } = useTranslation("monitors");
   const utils = api.useUtils();
   const regenerateSecretMutation =
     api.automations.regenerateWebhookSecret.useMutation({
       onSuccess: (data) => {
         showSuccessToast({
           operation: "webhook_secret.regenerate",
-          title: "Webhook Secret Regenerated",
-          description: "Your webhook secret has been successfully regenerated.",
+          title: t("webhookSecretRegeneratedTitle", {
+            defaultValue: "Webhook Secret Regenerated",
+          }),
+          description: t("webhookSecretRegeneratedDesc", {
+            defaultValue:
+              "Your webhook secret has been successfully regenerated.",
+          }),
         });
         setRegeneratedSecret(data.webhookSecret);
         setShowRegenerateDialog(true);

@@ -108,8 +108,10 @@ export function MonitorsTable() {
             : t("alertResumed", { defaultValue: "Alert resumed" }),
         description:
           variables.status === "PAUSED"
-            ? "Evaluations are halted until you resume."
-            : "Evaluations have resumed.",
+            ? t("evalsHalted", {
+                defaultValue: "Evaluations are halted until you resume.",
+              })
+            : t("evalsResumed", { defaultValue: "Evaluations have resumed." }),
       });
     },
     onError: (e) =>

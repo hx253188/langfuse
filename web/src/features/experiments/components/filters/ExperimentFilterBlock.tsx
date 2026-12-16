@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { filterOperators } from "@langfuse/shared";
@@ -30,10 +31,11 @@ export function ExperimentFilterBlock({
   onApply,
   onRemove,
 }: ExperimentFilterBlockProps) {
+  const { t } = useTranslation("experiments");
   const form = useForm<ExperimentFilterDraft>({ defaultValues: initialDraft });
   const draft = form.watch();
   const id = useId();
-  const state = prepareBlockState(draft, targets, options, optionsError);
+  const state = prepareBlockState(draft, targets, options, optionsError, t);
   const isDirty = form.formState.isDirty;
 
   function handleApply(values: ExperimentFilterDraft) {
@@ -85,8 +87,14 @@ export function ExperimentFilterBlock({
           value={draft.target}
           options={state.targets}
           onValueChange={handleTargetChange}
-          placeholder="Select experiment"
-          search={{ placeholder: "Search experiments" }}
+          placeholder={t("selectExperiment", {
+            defaultValue: "Select experiment",
+          })}
+          search={{
+            placeholder: t("searchExperiments", {
+              defaultValue: "Search experiments",
+            }),
+          }}
           error={!state.target}
         />
       </div>
@@ -102,8 +110,10 @@ export function ExperimentFilterBlock({
             value={draft.key}
             options={state.scoreNames}
             onValueChange={handleScoreChange}
-            placeholder="Select score"
-            search={{ placeholder: "Search scores" }}
+            placeholder={t("selectScore", { defaultValue: "Select score" })}
+            search={{
+              placeholder: t("searchScores", { defaultValue: "Search scores" }),
+            }}
             emptyMessage={state.emptyScoresMessage}
             error={state.invalidType}
           />
@@ -119,7 +129,7 @@ export function ExperimentFilterBlock({
       {state.isMetadata && (
         <Input
           aria-label="Metadata key"
-          placeholder="Metadata key"
+          placeholder={t("metadataKey", { defaultValue: "Metadata key" })}
           {...form.register("key")}
         />
       )}
@@ -131,7 +141,7 @@ export function ExperimentFilterBlock({
           label: value,
         }))}
         onValueChange={handleOperatorChange}
-        placeholder="Select operator"
+        placeholder={t("selectOperator", { defaultValue: "Select operator" })}
       />
       {!state.isPresence && (
         <ExperimentFilterValueEditor
@@ -152,7 +162,7 @@ export function ExperimentFilterBlock({
       )}
       {isDirty && (
         <Button
-          text="Apply changes"
+          text={t("applyChanges", { defaultValue: "Apply changes" })}
           type="submit"
           size="sm"
           disabled={!state.canApply}
@@ -167,6 +177,7 @@ function prepareBlockState(
   targets: readonly ExperimentFilterTarget[],
   options: ExperimentFilterOptions | undefined,
   optionsError: string | null,
+  t: ReturnType<typeof useTranslation<"experiments">>["t"],
 ) {
   const kind = EXPERIMENT_FILTER_KINDS.find(
     (entry) => entry.column === draft.column,
@@ -191,11 +202,22 @@ function prepareBlockState(
   if (!target)
     availableTargets.push({
       value: draft.target,
-      label: `Unavailable experiment (${draft.target})`,
+      label: t("unavailableExperiment", {
+        defaultValue: "Unavailable experiment ({{target}})",
+        target: draft.target,
+      }),
     });
-  let emptyScoresMessage = "Loading scores…";
-  if (options) emptyScoresMessage = "No scores of this type";
-  if (optionsError) emptyScoresMessage = "Score options unavailable";
+  let emptyScoresMessage = t("loadingScores", {
+    defaultValue: "Loading scores…",
+  });
+  if (options)
+    emptyScoresMessage = t("noScoresOfType", {
+      defaultValue: "No scores of this type",
+    });
+  if (optionsError)
+    emptyScoresMessage = t("scoreOptionsUnavailable", {
+      defaultValue: "Score options unavailable",
+    });
   return {
     title: kind?.label ?? draft.column,
     target,

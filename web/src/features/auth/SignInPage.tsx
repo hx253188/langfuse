@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary, @repo/component-file-structure */
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { LanguageToggle } from "@/src/features/app-shell/components/LanguageToggle";
 import { Button } from "@/src/components/ui/button";
 import {
@@ -61,12 +62,15 @@ import { TURNSTILE_ACTIONS } from "@/src/features/auth/constants";
 const PREVIEW_DEMO_USER_EMAIL = "demo@langfuse.com";
 const PREVIEW_DEMO_USER_PASSWORD = "password";
 
-const credentialAuthForm = z.object({
-  email: z.email(),
-  password: z.string().min(8, {
-    message: "Password must be at least 8 characters long",
-  }),
-});
+const getCredentialAuthFormSchema = (t: TFunction<"auth">) =>
+  z.object({
+    email: z.email(),
+    password: z.string().min(8, {
+      message: t("passwordMinLength", {
+        defaultValue: "Password must be at least 8 characters long",
+      }),
+    }),
+  });
 
 // Also used in src/pages/auth/sign-up.tsx
 export type PageProps = {
@@ -590,7 +594,7 @@ export default function SignInPage({
 
   // Credentials
   const credentialsForm = useForm({
-    resolver: zodResolver(credentialAuthForm),
+    resolver: zodResolver(getCredentialAuthFormSchema(t)),
     defaultValues: {
       email: emailParam ?? "",
       password: "",
@@ -628,7 +632,7 @@ export default function SignInPage({
     : "/auth/reset-password";
 
   async function onCredentialsSubmit(
-    values: z.infer<typeof credentialAuthForm>,
+    values: z.infer<ReturnType<typeof getCredentialAuthFormSchema>>,
   ) {
     setCredentialsFormError(null);
     try {
@@ -650,7 +654,11 @@ export default function SignInPage({
         // or server state the server owns, not an app failure here). It then
         // navigates to the error page itself; when the server is up, that
         // lands on /auth/error?error=undefined, which still captures.
-        setCredentialsFormError("An unexpected error occurred.");
+        setCredentialsFormError(
+          t("unexpectedError", {
+            defaultValue: "An unexpected error occurred.",
+          }),
+        );
         reportError(new Error("Sign in result is undefined"), {
           area: "auth.signIn.credentials",
           expected: true,
@@ -665,7 +673,10 @@ export default function SignInPage({
           );
         }
         setCredentialsFormError(
-          result?.error ?? "An unexpected error occurred.",
+          result?.error ??
+            t("unexpectedError", {
+              defaultValue: "An unexpected error occurred.",
+            }),
         );
       }
     } catch (error) {
@@ -680,7 +691,9 @@ export default function SignInPage({
       } else {
         captureUnknownError("auth.signIn.credentials", error);
       }
-      setCredentialsFormError("An unexpected error occurred.");
+      setCredentialsFormError(
+        t("unexpectedError", { defaultValue: "An unexpected error occurred." }),
+      );
     } finally {
       // The token was redeemed (or rejected) by this attempt either way.
       turnstileRef.current?.reset();
@@ -734,7 +747,10 @@ export default function SignInPage({
         if (result?.ok) return; // session updates and useAuthGuard navigates
         setPreviewAutoSignInPending(false);
         setCredentialsFormError(
-          result?.error ?? "Automatic preview sign-in failed.",
+          result?.error ??
+            t("previewSignInFailed", {
+              defaultValue: "Automatic preview sign-in failed.",
+            }),
         );
       })
       .catch((error) => {
@@ -747,9 +763,13 @@ export default function SignInPage({
           captureUnknownError("auth.signIn.previewAutoSignIn", error);
         }
         setPreviewAutoSignInPending(false);
-        setCredentialsFormError("Automatic preview sign-in failed.");
+        setCredentialsFormError(
+          t("previewSignInFailed", {
+            defaultValue: "Automatic preview sign-in failed.",
+          }),
+        );
       });
-  }, [previewAutoSignInEnabled, sessionStatus, targetPath]);
+  }, [previewAutoSignInEnabled, sessionStatus, targetPath, t]);
 
   /**
    * First-step handler ("Continue" button).

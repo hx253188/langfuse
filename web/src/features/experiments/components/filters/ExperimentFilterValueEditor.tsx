@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ChangeEvent } from "react";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
 import { SelectInput } from "@/src/components/design-system/fields/SelectInput/SelectInput";
@@ -10,6 +11,7 @@ export function ExperimentFilterValueEditor({
   options,
   onChange,
 }: ExperimentFilterValueEditorProps) {
+  const { t } = useTranslation("experiments");
   function handleTextChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.target.value);
   }
@@ -29,10 +31,16 @@ export function ExperimentFilterValueEditor({
           label: value,
         }))}
         onValueChange={onChange}
-        placeholder="Select values"
+        placeholder={t("selectValues", { defaultValue: "Select values" })}
         selectedLabel={values.join(", ")}
-        searchPlaceholder="Search values"
-        emptyMessage={options ? "No values for this score" : "Loading values…"}
+        searchPlaceholder={t("searchValues", { defaultValue: "Search values" })}
+        emptyMessage={
+          options
+            ? t("noValuesForScore", {
+                defaultValue: "No values for this score",
+              })
+            : t("loadingValues", { defaultValue: "Loading values…" })
+        }
       />
     );
   }
@@ -46,7 +54,7 @@ export function ExperimentFilterValueEditor({
           { value: "false", label: "false" },
         ]}
         onValueChange={onChange}
-        placeholder="Select value"
+        placeholder={t("selectValue", { defaultValue: "Select value" })}
       />
     );
   return (

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ReactNode } from "react";
 import { Switch } from "@/src/components/design-system/Switch/Switch";
 import { LockIcon } from "@langfuse/icons";
@@ -20,6 +21,7 @@ export function AIFeatureSettingRow({
   disabled,
   locked,
 }: AIFeatureSettingRowProps) {
+  const { t } = useTranslation("settings");
   return (
     <div className="flex flex-row items-center justify-between gap-4">
       <div className="flex flex-col gap-1">
@@ -28,7 +30,7 @@ export function AIFeatureSettingRow({
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {locked && (
-          <span title="No access">
+          <span title={t("No access", { defaultValue: "No access" })}>
             <LockIcon size="base" color="muted" />
           </span>
         )}

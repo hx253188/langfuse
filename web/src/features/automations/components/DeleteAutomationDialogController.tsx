@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import type * as React from "react";
 
@@ -22,6 +23,7 @@ export const DeleteAutomationDialogController = ({
   onSuccess,
   children,
 }: DeleteAutomationDialogControllerProps) => {
+  const { t } = useTranslation("monitors");
   const utils = api.useUtils();
   const hasAccess = useHasProjectAccess({
     projectId,
@@ -33,8 +35,12 @@ export const DeleteAutomationDialogController = ({
       onSuccess: () => {
         showSuccessToast({
           operation: "automation.delete",
-          title: "Automation deleted",
-          description: "The automation has been deleted successfully.",
+          title: t("automationDeletedTitle", {
+            defaultValue: "Automation deleted",
+          }),
+          description: t("automationDeletedDesc", {
+            defaultValue: "The automation has been deleted successfully.",
+          }),
         });
 
         onSuccess?.();
@@ -46,7 +52,11 @@ export const DeleteAutomationDialogController = ({
 
   const disabled = hasAccess
     ? undefined
-    : { reason: "You don't have permission to delete this automation." };
+    : {
+        reason: t("noDeletePermission", {
+          defaultValue: "You don't have permission to delete this automation.",
+        }),
+      };
 
   const handleDelete = async (closeDialog: () => void) => {
     try {

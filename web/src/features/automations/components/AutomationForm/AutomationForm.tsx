@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   Card,
   CardContent,
@@ -62,6 +63,7 @@ export function AutomationForm({
   onCancel: () => void;
   onSubmit: NonNullable<ComponentProps<"form">["onSubmit"]>;
 }) {
+  const { t } = useTranslation("monitors");
   return (
     <form
       // Keep validation in the resolver and action handler for design-system fields.
@@ -75,14 +77,20 @@ export function AutomationForm({
             <Form.InputField
               control={control}
               name="name"
-              label="Automation name"
-              placeholder="Automation name"
+              label={t("automationName", { defaultValue: "Automation name" })}
+              placeholder={t("automationName", {
+                defaultValue: "Automation name",
+              })}
               required
               autoFocus={autoFocusName}
               disabled={fieldsDisabled}
             />
           </div>
-          <Form.Field control={control} name="status" label="Active">
+          <Form.Field
+            control={control}
+            name="status"
+            label={t("activeStatus", { defaultValue: "Active" })}
+          >
             {(field) => (
               <Switch
                 id={field.id}
@@ -114,8 +122,10 @@ export function AutomationForm({
               <Form.Field
                 control={control}
                 name="eventSource"
-                label="Event source"
-                description="The event that triggers this automation."
+                label={t("eventSource", { defaultValue: "Event source" })}
+                description={t("eventSourceDescription", {
+                  defaultValue: "The event that triggers this automation.",
+                })}
               >
                 {(field) => (
                   <SelectInput<TriggerEventSource | "planned">
@@ -132,7 +142,9 @@ export function AutomationForm({
                     }}
                     value={field.value}
                     disabled={fieldsDisabled}
-                    placeholder="Select an event source"
+                    placeholder={t("selectEventSource", {
+                      defaultValue: "Select an event source",
+                    })}
                     options={[
                       { value: TriggerEventSource.Prompt, label: "Prompt" },
                       { value: TriggerEventSource.Skill, label: "Skill" },
@@ -146,7 +158,9 @@ export function AutomationForm({
                         : []),
                       {
                         value: "planned",
-                        label: "More coming soon...",
+                        label: t("moreComingSoon", {
+                          defaultValue: "More coming soon...",
+                        }),
                         disabled: true,
                         disabledReason:
                           "Additional event sources are not available yet.",
@@ -158,10 +172,14 @@ export function AutomationForm({
             )}
             {trigger.details.kind === "monitor" ? (
               <Banner
-                title="How alerts connect"
+                title={t("howAlertsConnect", {
+                  defaultValue: "How alerts connect",
+                })}
                 actions={[
                   {
-                    text: "Create alerts page",
+                    text: t("createAlertsPage", {
+                      defaultValue: "Create alerts page",
+                    }),
                     href: `/project/${trigger.details.projectId}/alerts/new`,
                   },
                 ]}
@@ -194,8 +212,11 @@ export function AutomationForm({
           <Form.Field
             control={control}
             name="actionType"
-            label="Action type"
-            description="The type of action to perform when the trigger fires."
+            label={t("actionType", { defaultValue: "Action type" })}
+            description={t("actionTypeDescription", {
+              defaultValue:
+                "The type of action to perform when the trigger fires.",
+            })}
           >
             {(field) => (
               <SelectInput<ActionTypes | "planned">
@@ -210,7 +231,9 @@ export function AutomationForm({
                 }}
                 value={field.value}
                 disabled={fieldsDisabled}
-                placeholder="Select an action type"
+                placeholder={t("selectActionType", {
+                  defaultValue: "Select an action type",
+                })}
                 options={[
                   ...availableActionTypes.map((actionType) => ({
                     value: actionType,
@@ -274,6 +297,7 @@ function VersionTriggerFields({
   optionsLoading: boolean;
   onOptionsOpen: () => void;
 }) {
+  const { t } = useTranslation("monitors");
   const filters = useWatch({ control, name: "filter" }) ?? [];
   const editor = useFilterEditorSession({
     appliedFilters: filters,
@@ -287,8 +311,11 @@ function VersionTriggerFields({
       <Form.Field
         control={control}
         name="eventAction"
-        label="Event action"
-        description="The actions on the event source that trigger this automation."
+        label={t("eventAction", { defaultValue: "Event action" })}
+        description={t("eventActionDescription", {
+          defaultValue:
+            "The actions on the event source that trigger this automation.",
+        })}
       >
         {(field) => (
           <div
@@ -297,8 +324,8 @@ function VersionTriggerFields({
             aria-describedby={field.inputDescribedById}
           >
             <MultiSelect
-              title="Event actions"
-              label="Actions"
+              title={t("eventActions", { defaultValue: "Event actions" })}
+              label={t("actionsLabel", { defaultValue: "Actions" })}
               values={field.value}
               onValueChange={field.onChange}
               options={[
@@ -325,8 +352,11 @@ function VersionTriggerFields({
       <Form.Field
         control={control}
         name="filter"
-        label="Filter"
-        description="Add conditions to narrow down when this trigger fires."
+        label={t("filterLabel", { defaultValue: "Filter" })}
+        description={t("filterDescription", {
+          defaultValue:
+            "Add conditions to narrow down when this trigger fires.",
+        })}
       >
         {(field) => (
           <div

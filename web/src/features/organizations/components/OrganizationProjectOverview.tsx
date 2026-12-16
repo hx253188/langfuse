@@ -343,6 +343,7 @@ const SingleOrganizationPage = ({
 };
 
 export const OrganizationProjectOverview = () => {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const queryOrgId = router.query.organizationId;
   const session = useSession();
@@ -380,8 +381,16 @@ export const OrganizationProjectOverview = () => {
   if (landing && !landing.canUseGateway) {
     return (
       <ErrorPage
-        title="No access to this organization"
-        message="AI Gateway is not enabled for this organization. Ask an organization admin to change your role."
+        title={t("No access to this organization", {
+          defaultValue: "No access to this organization",
+        })}
+        message={t(
+          "AI Gateway is not enabled for this organization. Ask an organization admin to change your role.",
+          {
+            defaultValue:
+              "AI Gateway is not enabled for this organization. Ask an organization admin to change your role.",
+          },
+        )}
       />
     );
   }
@@ -393,8 +402,16 @@ export const OrganizationProjectOverview = () => {
   if (!org) {
     return (
       <ErrorPage
-        title="Organization not found"
-        message="This organization does not exist or you do not have access to it."
+        title={t("Organization not found", {
+          defaultValue: "Organization not found",
+        })}
+        message={t(
+          "This organization does not exist or you do not have access to it.",
+          {
+            defaultValue:
+              "This organization does not exist or you do not have access to it.",
+          },
+        )}
       />
     );
   }

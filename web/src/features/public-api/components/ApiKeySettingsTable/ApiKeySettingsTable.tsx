@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useMemo } from "react";
 import { Pencil, Trash } from "@langfuse/icons";
 
@@ -11,14 +12,21 @@ import {
 } from "@/src/components/TableCard/TableCard";
 import { type LangfuseColumnDef } from "@/src/components/table/types";
 import { isApiKeyExpired } from "@/src/features/apiKey/helpers/isApiKeyExpired";
+import type { TFunction } from "i18next";
 import { type RouterOutput } from "@/src/utils/types";
 
 const EXCLUDE_GATEWAY_KEYS = "exclude-gateway";
 const ALL_KEYS = "all";
 
-const GATEWAY_KEY_FILTER_OPTIONS = [
-  { value: EXCLUDE_GATEWAY_KEYS, label: "Exclude gateway keys" },
-  { value: ALL_KEYS, label: "All API keys" },
+const getGatewayKeyFilterOptions = (t: TFunction<"settings">) => [
+  {
+    value: EXCLUDE_GATEWAY_KEYS,
+    label: t("Exclude gateway keys", { defaultValue: "Exclude gateway keys" }),
+  },
+  {
+    value: ALL_KEYS,
+    label: t("All API keys", { defaultValue: "All API keys" }),
+  },
 ];
 
 export type ApiKeySettingsTableRow =
@@ -33,26 +41,27 @@ export function ApiKeySettingsTable({
   gatewayKeyFilter,
   ...tableProps
 }: ApiKeySettingsTableProps) {
+  const { t } = useTranslation("settings");
   const columns = useMemo<LangfuseColumnDef<ApiKeySettingsTableRow>[]>(
     () => [
       createTextTableColumn<ApiKeySettingsTableRow>({
         id: "note",
         accessorFn: (apiKey) => apiKey.note || null,
-        header: "Name",
+        header: t("Name", { defaultValue: "Name" }),
         enableResizing: false,
         nullValue: "—",
         trailingAction: editNameAction.hasAccess
           ? {
               type: "custom",
               icon: Pencil,
-              label: "Edit name",
+              label: t("Edit name", { defaultValue: "Edit name" }),
               onClick: ({ row }) => editNameAction.onClick(row.original),
             }
           : undefined,
       }),
       createUserTableColumn<ApiKeySettingsTableRow>({
         accessorKey: "createdByUser",
-        header: "Created By",
+        header: t("Created By", { defaultValue: "Created By" }),
         variant: "avatar",
         nullValue: "—",
         hideBelowMd: true,
@@ -62,7 +71,10 @@ export function ApiKeySettingsTable({
           if (user) {
             return {
               type: "user",
-              user: { name: "Unknown user", image: user.image },
+              user: {
+                name: t("Unknown user", { defaultValue: "Unknown user" }),
+                image: user.image,
+              },
             };
           }
           if (row.original.createdByApiKey) {
@@ -76,32 +88,34 @@ export function ApiKeySettingsTable({
       }),
       createTextTableColumn<ApiKeySettingsTableRow>({
         accessorKey: "publicKey",
-        header: "Public Key",
+        header: t("Public Key", { defaultValue: "Public Key" }),
         trailingAction: { type: "copy-to-clipboard" },
         enableResizing: false,
       }),
       createTextTableColumn<ApiKeySettingsTableRow>({
         accessorKey: "displaySecretKey",
-        header: "Secret Key",
+        header: t("Secret Key", { defaultValue: "Secret Key" }),
         enableResizing: false,
       }),
       createDateTableColumn<ApiKeySettingsTableRow>({
         accessorKey: "expiresAt",
-        header: "Expiration",
+        header: t("Expiration", { defaultValue: "Expiration" }),
         hideBelowMd: true,
         enableResizing: false,
-        emptyValue: "No expiration",
+        emptyValue: t("No expiration", { defaultValue: "No expiration" }),
         getPrefix: (expiresAt) =>
-          isApiKeyExpired(expiresAt) ? "Expired on " : null,
+          isApiKeyExpired(expiresAt)
+            ? t("Expired on ", { defaultValue: "Expired on " })
+            : null,
       }),
       createDateTableColumn<ApiKeySettingsTableRow>({
         accessorKey: "createdAt",
-        header: "Created",
+        header: t("Created", { defaultValue: "Created" }),
         hideBelowMd: true,
         enableResizing: false,
       }),
     ],
-    [editNameAction],
+    [editNameAction, t],
   );
 
   const actions = useCallback<
@@ -111,16 +125,21 @@ export function ApiKeySettingsTable({
       {
         id: "delete",
         type: "item",
-        title: "Delete API key",
+        title: t("Delete API key", { defaultValue: "Delete API key" }),
         icon: Trash,
         variant: "destructive",
         disabled: hasWriteAccess
           ? undefined
-          : { reason: "You do not have permission to delete this API key" },
+          : {
+              reason: t("You do not have permission to delete this API key", {
+                defaultValue:
+                  "You do not have permission to delete this API key",
+              }),
+            },
         onClick: () => onDelete(apiKey),
       },
     ],
-    [hasWriteAccess, onDelete],
+    [hasWriteAccess, onDelete, t],
   );
 
   return (
@@ -129,10 +148,13 @@ export function ApiKeySettingsTable({
       columnOrderKey="apiKeysColumnOrder-v2"
       columns={columns}
       actions={actions}
-      search={{ ...search, placeholder: "Search by name" }}
+      search={{
+        ...search,
+        placeholder: t("Search by name", { defaultValue: "Search by name" }),
+      }}
       filters={
         gatewayKeyFilter
-          ? [toGatewayKeySettingsFilter(gatewayKeyFilter)]
+          ? [toGatewayKeySettingsFilter(gatewayKeyFilter, t)]
           : undefined
       }
       {...tableProps}
@@ -140,16 +162,18 @@ export function ApiKeySettingsTable({
   );
 }
 
-function toGatewayKeySettingsFilter({
-  includeGatewayKeys,
-  onIncludeGatewayKeysChange,
-}: GatewayKeyFilter): SettingsTableFilter {
+function toGatewayKeySettingsFilter(
+  { includeGatewayKeys, onIncludeGatewayKeysChange }: GatewayKeyFilter,
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
+): SettingsTableFilter {
   return {
     type: "select",
     id: "gatewayKeys",
-    label: "Gateway keys",
-    placeholder: "Exclude gateway keys",
-    options: GATEWAY_KEY_FILTER_OPTIONS,
+    label: t("Gateway keys", { defaultValue: "Gateway keys" }),
+    placeholder: t("Exclude gateway keys", {
+      defaultValue: "Exclude gateway keys",
+    }),
+    options: getGatewayKeyFilterOptions(t),
     value: includeGatewayKeys ? ALL_KEYS : EXCLUDE_GATEWAY_KEYS,
     onChange: (value) => onIncludeGatewayKeysChange(value === ALL_KEYS),
   };

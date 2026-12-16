@@ -36,12 +36,18 @@ import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 import { useTranslation } from "react-i18next";
 import { type TFunction } from "i18next";
 
-const displayNameSchema = z.object({
-  name: StringNoHTML.min(1, "Name cannot be empty").max(
-    100,
-    "Name must be at most 100 characters",
-  ),
-});
+const getDisplayNameSchema = (t: TFunction<"settings">) =>
+  z.object({
+    name: StringNoHTML.min(
+      1,
+      t("Name cannot be empty", { defaultValue: "Name cannot be empty" }),
+    ).max(
+      100,
+      t("Name must be at most 100 characters", {
+        defaultValue: "Name must be at most 100 characters",
+      }),
+    ),
+  });
 
 function UpdateDisplayName() {
   const { t } = useTranslation("settings");
@@ -49,7 +55,7 @@ function UpdateDisplayName() {
   const utils = api.useUtils();
 
   const form = useForm({
-    resolver: zodResolver(displayNameSchema),
+    resolver: zodResolver(getDisplayNameSchema(t)),
     defaultValues: {
       name: "",
     },
@@ -62,14 +68,18 @@ function UpdateDisplayName() {
       form.reset();
       showSuccessToast({
         operation: "account.display_name_update",
-        title: "Display Name Updated",
-        description: "Your display name has been successfully updated.",
+        title: t("Display Name Updated", {
+          defaultValue: "Display Name Updated",
+        }),
+        description: t("Your display name has been successfully updated.", {
+          defaultValue: "Your display name has been successfully updated.",
+        }),
       });
     },
     onError: (error) => form.setError("name", { message: error.message }),
   });
 
-  function onSubmit(values: z.infer<typeof displayNameSchema>) {
+  function onSubmit(values: z.infer<ReturnType<typeof getDisplayNameSchema>>) {
     updateDisplayName.mutate({ name: values.name });
   }
 
@@ -158,16 +168,24 @@ function DeleteAccountButton() {
       await deleteAccount.mutateAsync();
       showSuccessToast({
         operation: "account.delete",
-        title: "Account Deleted",
-        description: "Your account has been successfully deleted.",
+        title: t("Account Deleted", { defaultValue: "Account Deleted" }),
+        description: t("Your account has been successfully deleted.", {
+          defaultValue: "Your account has been successfully deleted.",
+        }),
       });
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await signOutCleanly();
     } catch (error) {
       reportNonTrpcError(error, "account");
       showErrorToast(
-        "Failed to Delete Account",
-        error instanceof Error ? error.message : "An unexpected error occurred",
+        t("Failed to Delete Account", {
+          defaultValue: "Failed to Delete Account",
+        }),
+        error instanceof Error
+          ? error.message
+          : t("An unexpected error occurred", {
+              defaultValue: "An unexpected error occurred",
+            }),
         classifyTrpcToastError(error, "account.delete"),
       );
     }
@@ -267,14 +285,24 @@ function SignOutAllSessionsButton() {
       await signOutAllSessions.mutateAsync();
       showSuccessToast({
         operation: "account.revoke_sessions",
-        title: "Signed Out of All Sessions",
-        description: "All sessions have been invalidated.",
+        title: t("Signed Out of All Sessions", {
+          defaultValue: "Signed Out of All Sessions",
+        }),
+        description: t("All sessions have been invalidated.", {
+          defaultValue: "All sessions have been invalidated.",
+        }),
       });
     } catch (error) {
       reportNonTrpcError(error, "account");
       showErrorToast(
-        "Failed to Sign Out of All Sessions",
-        error instanceof Error ? error.message : "An unexpected error occurred",
+        t("Failed to Sign Out of All Sessions", {
+          defaultValue: "Failed to Sign Out of All Sessions",
+        }),
+        error instanceof Error
+          ? error.message
+          : t("An unexpected error occurred", {
+              defaultValue: "An unexpected error occurred",
+            }),
         classifyTrpcToastError(error, "account.revoke_sessions"),
       );
       throw error;

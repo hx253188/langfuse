@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Head from "next/head";
@@ -24,7 +26,7 @@ import { TRPCClientError } from "@trpc/client";
 import Link from "next/link";
 import { ErrorPage } from "@/src/components/ErrorPage";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
-import { passwordSchema } from "@/src/features/auth/lib/signupSchema";
+import { getPasswordSchema } from "@/src/features/auth/lib/signupSchema";
 import { useLangfuseCloudRegion } from "@/src/features/organizations/hooks";
 import {
   PASSWORD_RESET_EMAIL_CODE_MAX_AGE_SECONDS,
@@ -39,18 +41,23 @@ import {
   type TurnstileWidgetHandle,
 } from "@/src/features/auth/components/TurnstileWidget";
 
-const resetPasswordSchema = z
-  .object({
-    token: z.string().regex(/^\d{6}$/, {
-      message: "Verification code must be 6 digits.",
-    }),
-    password: passwordSchema,
-    confirmPassword: passwordSchema,
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+const getResetPasswordSchema = (t: TFunction<"auth">) =>
+  z
+    .object({
+      token: z.string().regex(/^\d{6}$/, {
+        message: t("codeSixDigits", {
+          defaultValue: "Verification code must be 6 digits.",
+        }),
+      }),
+      password: getPasswordSchema(t),
+      confirmPassword: getPasswordSchema(t),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t("passwordsDoNotMatch", {
+        defaultValue: "Passwords do not match",
+      }),
+      path: ["confirmPassword"],
+    });
 
 export function ResetPasswordPage({
   passwordResetAvailable,
@@ -73,6 +80,7 @@ export function ResetPasswordPage({
     intent === "setup" && Boolean(initialEmail),
   );
 
+  const { t } = useTranslation("auth");
   const capture = usePostHogClientCapture();
 
   const isSetMode =
@@ -102,7 +110,7 @@ export function ResetPasswordPage({
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   const form = useForm({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(getResetPasswordSchema(t)),
     defaultValues: {
       token: "",
       password: "",
@@ -122,11 +130,15 @@ export function ResetPasswordPage({
     }
   }, [initialEmail, intent]);
 
-  async function onSubmit(values: z.infer<typeof resetPasswordSchema>) {
+  async function onSubmit(
+    values: z.infer<ReturnType<typeof getResetPasswordSchema>>,
+  ) {
     setFormError(null);
     setIsSuccess(false);
     if (!z.email().safeParse(effectiveEmail).success) {
-      setFormError("Enter a valid email address.");
+      setFormError(
+        t("enterValidEmail", { defaultValue: "Enter a valid email address." }),
+      );
       return;
     }
     capture(
@@ -179,7 +191,9 @@ export function ResetPasswordPage({
         setFormError(error.message);
       } else {
         console.error(error);
-        setFormError("An unknown error occurred");
+        setFormError(
+          t("unknownError", { defaultValue: "An unknown error occurred" }),
+        );
       }
     }
   }
@@ -187,18 +201,26 @@ export function ResetPasswordPage({
   if (!passwordResetAvailable)
     return (
       <ErrorPage
-        title="Not available"
-        message="Password reset is not configured on this instance"
+        title={t("notAvailable", { defaultValue: "Not available" })}
+        message={t("resetNotConfigured", {
+          defaultValue: "Password reset is not configured on this instance",
+        })}
         additionalButton={{
-          label: "Setup instructions",
+          label: t("setupInstructions", { defaultValue: "Setup instructions" }),
           href: "https://langfuse.com/self-hosting/security/authentication-and-sso#auth-email-password",
         }}
       />
     );
 
-  const title = isSetMode ? "Set your password" : "Reset your password";
-  const pageTitle = isSetMode ? "Set password" : "Reset password";
-  const submitLabel = isSetMode ? "Set password" : "Update Password";
+  const title = isSetMode
+    ? t("setYourPasswordTitle", { defaultValue: "Set your password" })
+    : t("resetYourPasswordTitle", { defaultValue: "Reset your password" });
+  const pageTitle = isSetMode
+    ? t("setPassword", { defaultValue: "Set password" })
+    : t("resetPassword", { defaultValue: "Reset password" });
+  const submitLabel = isSetMode
+    ? t("setPassword", { defaultValue: "Set password" })
+    : t("updatePassword", { defaultValue: "Update Password" });
   const successMessage = isSetMode
     ? "Password set successfully. Redirecting ..."
     : "Password successfully updated. Redirecting ...";
@@ -357,7 +379,9 @@ export function ResetPasswordPage({
                           setTurnstileToken(undefined);
                           setTurnstileAction(TURNSTILE_ACTIONS.login);
                         }}
-                        label="Send another code"
+                        label={t("sendAnotherCode", {
+                          defaultValue: "Send another code",
+                        })}
                         variant="secondary"
                         sharedTurnstile={
                           turnstileSiteKey

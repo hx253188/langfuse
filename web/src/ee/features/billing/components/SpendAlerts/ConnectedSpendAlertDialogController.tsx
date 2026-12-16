@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,19 +21,34 @@ import { showToast } from "@/src/features/notifications/showToast";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 import { Info } from "@langfuse/icons";
 
-const spendAlertSchema = z.object({
-  title: z
-    .string()
-    .min(1, "Title is required")
-    .max(100, "Title must be less than 100 characters"),
-  limit: z.coerce
-    .number()
-    .positive("Limit must be positive")
-    .max(1000000, "Limit must be less than $1,000,000"),
-});
+const getSpendAlertSchema = (
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
+) =>
+  z.object({
+    title: z
+      .string()
+      .min(1, t("Title is required", { defaultValue: "Title is required" }))
+      .max(
+        100,
+        t("Title must be less than 100 characters", {
+          defaultValue: "Title must be less than 100 characters",
+        }),
+      ),
+    limit: z.coerce
+      .number()
+      .positive(
+        t("Limit must be positive", { defaultValue: "Limit must be positive" }),
+      )
+      .max(
+        1000000,
+        t("Limit must be less than $1,000,000", {
+          defaultValue: "Limit must be less than $1,000,000",
+        }),
+      ),
+  });
 
-type SpendAlertFormInput = z.input<typeof spendAlertSchema>;
-type SpendAlertFormOutput = z.output<typeof spendAlertSchema>;
+type SpendAlertFormInput = z.input<ReturnType<typeof getSpendAlertSchema>>;
+type SpendAlertFormOutput = z.output<ReturnType<typeof getSpendAlertSchema>>;
 
 type SpendAlertDialogState =
   | { mode: "create" }
@@ -56,6 +72,7 @@ export function ConnectedSpendAlertDialogController({
   >["children"];
 }) {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("settings");
   const createMutation = api.spendAlerts.createSpendAlert.useMutation();
   const updateMutation = api.spendAlerts.updateSpendAlert.useMutation();
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
@@ -80,7 +97,9 @@ export function ConnectedSpendAlertDialogController({
         });
         showSuccessToast({
           operation: "spend_alert.update",
-          title: "Spend alert updated successfully",
+          title: t("Spend alert updated successfully", {
+            defaultValue: "Spend alert updated successfully",
+          }),
           description: "",
         });
       } else {
@@ -95,7 +114,9 @@ export function ConnectedSpendAlertDialogController({
         });
         showSuccessToast({
           operation: "spend_alert.create",
-          title: "Spend alert created successfully",
+          title: t("Spend alert created successfully", {
+            defaultValue: "Spend alert created successfully",
+          }),
           description: "",
         });
       }
@@ -139,9 +160,10 @@ function SpendAlertDialog({
   isSubmitting: boolean;
   onSubmit: (data: SpendAlertFormOutput) => Promise<void>;
 }) {
+  const { t } = useTranslation("settings");
   const formId = useId();
   const form = useForm<SpendAlertFormInput, undefined, SpendAlertFormOutput>({
-    resolver: zodResolver(spendAlertSchema),
+    resolver: zodResolver(getSpendAlertSchema(t)),
     defaultValues: {
       title: state.mode === "edit" ? state.alert.title : "",
       limit:

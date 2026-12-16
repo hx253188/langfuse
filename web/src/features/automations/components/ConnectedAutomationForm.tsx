@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { useState, type ComponentProps } from "react";
@@ -202,6 +203,7 @@ export const ConnectedAutomationForm = ({
   lockedEventSource,
   allowedActionTypes,
 }: AutomationFormProps) => {
+  const { t } = useTranslation("monitors");
   const router = useRouter();
   const { isLangfuseCloud } = useLangfuseCloudRegion();
   const hasAccess = useHasProjectAccess({
@@ -371,7 +373,10 @@ export const ConnectedAutomationForm = ({
     if (!validation.isValid) {
       showErrorToast(
         "Validation Error",
-        validation.errors?.join(", ") || "Please fill in all required fields",
+        validation.errors?.join(", ") ||
+          t("fillAllRequiredFields", {
+            defaultValue: "Please fill in all required fields",
+          }),
         {
           operation: isEditing ? "automation.update" : "automation.create",
           errorOrigin: "frontend",
@@ -407,8 +412,13 @@ export const ConnectedAutomationForm = ({
 
       showSuccessToast({
         operation: "automation.update",
-        title: "Automation Updated",
-        description: `Successfully updated automation "${resolvedName}".`,
+        title: t("automationUpdatedTitle", {
+          defaultValue: "Automation Updated",
+        }),
+        description: t("automationUpdatedDesc", {
+          defaultValue: 'Successfully updated automation "{{name}}".',
+          name: resolvedName,
+        }),
       });
 
       onSuccess?.(automation.id);
@@ -427,8 +437,13 @@ export const ConnectedAutomationForm = ({
 
       showSuccessToast({
         operation: "automation.create",
-        title: "Automation Created",
-        description: `Successfully created automation "${resolvedName}".`,
+        title: t("automationCreatedTitle", {
+          defaultValue: "Automation Created",
+        }),
+        description: t("automationCreatedDesc", {
+          defaultValue: 'Successfully created automation "{{name}}".',
+          name: resolvedName,
+        }),
       });
 
       onSuccess?.(
@@ -441,7 +456,9 @@ export const ConnectedAutomationForm = ({
 
   // Update button text based on if we're editing an existing automation
   const submitButtonText =
-    isEditing && automation ? "Update automation" : "Save automation";
+    isEditing && automation
+      ? t("updateAutomation", { defaultValue: "Update automation" })
+      : t("saveAutomation", { defaultValue: "Save automation" });
 
   // Update required fields based on action type
   const handleActionTypeChange = (value: ActionTypes) => {

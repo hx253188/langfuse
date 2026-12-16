@@ -68,5 +68,9 @@
     "Small": "小",
     "Medium": "中",
     "Large": "大"
-  }
+  },
+  "No access to this organization": "无法访问该组织",
+  "Organization not found": "未找到组织",
+  "AI Gateway is not enabled for this organization. Ask an organization admin to change your role.": "该组织未启用 AI 网关。请联系组织管理员调整你的角色。",
+  "This organization does not exist or you do not have access to it.": "该组织不存在，或你没有访问权限。"
 }

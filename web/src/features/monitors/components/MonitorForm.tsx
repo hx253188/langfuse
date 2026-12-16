@@ -239,7 +239,9 @@ export const MonitorForm = ({
         t("couldNotGenerateAlertTitle", {
           defaultValue: "Couldn't generate an alert title",
         }),
-        "Please enter a title manually.",
+        t("enterTitleManually", {
+          defaultValue: "Please enter a title manually.",
+        }),
         classifyTrpcToastError(error, "monitor_title.generate"),
       );
       return;
@@ -249,7 +251,9 @@ export const MonitorForm = ({
         t("couldNotGenerateAlertTitle", {
           defaultValue: "Couldn't generate an alert title",
         }),
-        "Please enter a title manually.",
+        t("enterTitleManually", {
+          defaultValue: "Please enter a title manually.",
+        }),
         {
           operation: "monitor_title.generate",
           errorOrigin: "backend",
@@ -323,7 +327,9 @@ export const MonitorForm = ({
           t("couldNotGenerateAlertTitle", {
             defaultValue: "Couldn't generate an alert title",
           }),
-          "Please enter a title manually and try again.",
+          t("enterTitleManuallyRetry", {
+            defaultValue: "Please enter a title manually and try again.",
+          }),
           classifyTrpcToastError(error, "monitor_title.generate"),
         );
         return;
@@ -333,7 +339,9 @@ export const MonitorForm = ({
           t("couldNotGenerateAlertTitle", {
             defaultValue: "Couldn't generate an alert title",
           }),
-          "Please enter a title manually and try again.",
+          t("enterTitleManuallyRetry", {
+            defaultValue: "Please enter a title manually and try again.",
+          }),
           {
             operation: "monitor_title.generate",
             errorOrigin: "backend",
@@ -347,7 +355,9 @@ export const MonitorForm = ({
           t("couldNotGenerateAlertTitle", {
             defaultValue: "Couldn't generate an alert title",
           }),
-          "Please enter a title manually and try again.",
+          t("enterTitleManuallyRetry", {
+            defaultValue: "Please enter a title manually and try again.",
+          }),
           {
             operation: isEdit ? "monitor.update" : "monitor.create",
             errorOrigin: "frontend",

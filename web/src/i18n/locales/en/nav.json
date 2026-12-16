@@ -68,5 +68,9 @@
     "Small": "Small",
     "Medium": "Medium",
     "Large": "Large"
-  }
+  },
+  "No access to this organization": "No access to this organization",
+  "Organization not found": "Organization not found",
+  "AI Gateway is not enabled for this organization. Ask an organization admin to change your role.": "AI Gateway is not enabled for this organization. Ask an organization admin to change your role.",
+  "This organization does not exist or you do not have access to it.": "This organization does not exist or you do not have access to it."
 }

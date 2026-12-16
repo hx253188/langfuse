@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ComponentProps } from "react";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import { api, reportNonTrpcError } from "@/src/utils/api";
@@ -17,6 +18,7 @@ export function ConnectedDeleteSpendAlertDialogController({
     typeof ConfirmationDialogController<string>
   >["children"];
 }) {
+  const { t } = useTranslation("settings");
   const capture = usePostHogClientCapture();
 
   const deleteMutation = api.spendAlerts.deleteSpendAlert.useMutation();
@@ -33,7 +35,9 @@ export function ConnectedDeleteSpendAlertDialogController({
       });
       showSuccessToast({
         operation: "spend_alert.delete",
-        title: "Spend alert deleted successfully",
+        title: t("Spend alert deleted successfully", {
+          defaultValue: "Spend alert deleted successfully",
+        }),
         description: "",
       });
       onSuccess();
