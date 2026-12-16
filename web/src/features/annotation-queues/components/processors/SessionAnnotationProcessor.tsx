@@ -3,6 +3,7 @@ import {
   type ScoreConfigDomain,
   type SessionViewConfig,
 } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 import type { AnnotationCommentFlush } from "@/src/features/scores/types";
 import { AnnotationDrawerSection } from "../shared/AnnotationDrawerSection";
 import { AnnotationProcessingLayout } from "../shared/AnnotationProcessingLayout";
@@ -66,6 +67,7 @@ export const SessionAnnotationProcessor: React.FC<
   commentFlushRef,
   sessionViewConfig,
 }) => {
+  const { t } = useTranslation("nav");
   const [sessionDetailStore] = useState(() =>
     createSessionDetailStore({
       initialSessionId: item.objectId,
@@ -199,7 +201,9 @@ export const SessionAnnotationProcessor: React.FC<
                 ) : (
                   <>
                     <MessageSquare size="base" color="default" />
-                    <span>Add comment</span>
+                    <span>
+                      {t("Add comment", { defaultValue: "Add comment" })}
+                    </span>
                     {getNumberFromMap(
                       sessionCommentCounts.data,
                       item.objectId,
@@ -227,10 +231,18 @@ export const SessionAnnotationProcessor: React.FC<
               )}
               <Badge
                 color="outline"
-                text={`Total traces: ${totalTracesForBadge}`}
+                text={t("totalTracesBadge", {
+                  defaultValue: "Total traces: {{count}}",
+                  count: totalTracesForBadge,
+                })}
               />
               {isV4 && isSessionTimelineEnabled && sessionViewConfig && (
-                <Badge color="outline" text="Custom session view" />
+                <Badge
+                  color="outline"
+                  text={t("Custom session view", {
+                    defaultValue: "Custom session view",
+                  })}
+                />
               )}
             </div>
           </div>

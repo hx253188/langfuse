@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { ActionButton } from "@/src/components/ActionButton";
 import { Spinner } from "@/src/components/design-system/Spinner/Spinner";
 import { SelectInput } from "@/src/components/design-system/fields/SelectInput/SelectInput";
@@ -57,6 +58,7 @@ export function AddTracesToAnnotationQueueSelectDialogContent({
   hasAccess,
   batchActionState,
 }: AddTracesToAnnotationQueueSelectDialogContentProps) {
+  const { t } = useTranslation("nav");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const form = useForm<SelectFormValues>({
     defaultValues: { targetId: initialTargetId },
@@ -79,7 +81,11 @@ export function AddTracesToAnnotationQueueSelectDialogContent({
   return (
     <>
       <DialogHeader variant="action">
-        <DialogTitle>Add to Annotation Queue</DialogTitle>
+        <DialogTitle>
+          {t("Add to Annotation Queue", {
+            defaultValue: "Add to Annotation Queue",
+          })}
+        </DialogTitle>
       </DialogHeader>
       <Form {...form}>
         <form className="space-y-6" onSubmit={form.handleSubmit(handleSubmit)}>

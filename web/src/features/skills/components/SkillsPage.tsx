@@ -192,7 +192,7 @@ function SkillsHeaderActions({
         />
       )}
       <DropdownMenu
-        ariaLabel="Use skill"
+        ariaLabel={t("Use skill", { defaultValue: "Use skill" })}
         items={[
           {
             type: "item",
@@ -220,7 +220,7 @@ function SkillsHeaderActions({
       >
         {({ getTriggerProps }) => (
           <DesignSystemButton
-            text="Use skill"
+            text={t("Use skill", { defaultValue: "Use skill" })}
             icon={ChevronDown}
             variant="secondary"
             {...getTriggerProps()}
@@ -230,13 +230,15 @@ function SkillsHeaderActions({
       <ImportSkillsDialog key={projectId} projectId={projectId}>
         {(openDialog) => (
           <DropdownMenu
-            ariaLabel="New skill"
+            ariaLabel={t("New skill", { defaultValue: "New skill" })}
             disabled={!canCreate}
             items={[
               {
                 type: "item",
                 id: "create",
-                title: "Create manually",
+                title: t("Create manually", {
+                  defaultValue: "Create manually",
+                }),
                 icon: Plus,
                 href: `/project/${projectId}/skills/new`,
                 onAfterNavigate: () => {
@@ -406,14 +408,14 @@ function SkillsList({
     }),
     createNumberTableColumn<SkillRow>({
       accessorKey: "latestVersion",
-      header: "Latest version",
+      header: t("Latest version", { defaultValue: "Latest version" }),
       enableSorting: true,
       size: 100,
       formatter: (version) => `v${version}`,
     }),
     createNumberTableColumn<SkillRow>({
       accessorKey: "productionVersion",
-      header: "Production version",
+      header: t("Production version", { defaultValue: "Production version" }),
       size: 140,
       formatter: (version) => `v${version}`,
       emptyValue: "Not set",

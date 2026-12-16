@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type RouterOutputs } from "@/src/utils/api";
 import { MoreHorizontal, X } from "@langfuse/icons";
 import { Button } from "@/src/components/ui/button";
@@ -42,6 +43,7 @@ export const UserAssignmentSection = ({
   onRemove,
   onInvite,
 }: UserAssignmentSectionProps) => {
+  const { t } = useTranslation("nav");
   const containerRef = useRef<HTMLDivElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const selectedUsers = selectedUserIds.map((id) => {
@@ -78,8 +80,10 @@ export const UserAssignmentSection = ({
           }))}
         loading={isLoading ? { message: "Loading users..." } : undefined}
         disabled={!canWrite}
-        placeholder="Search users to add..."
-        emptyMessage="No users found."
+        placeholder={t("Search users to add...", {
+          defaultValue: "Search users to add...",
+        })}
+        emptyMessage={t("No users found.", { defaultValue: "No users found." })}
         openState={{
           open: pickerOpen,
           onOpenChange: (open) => {
@@ -106,14 +110,21 @@ export const UserAssignmentSection = ({
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-1 text-xs">
           <span>
             {hasNoReviewers
-              ? "No one assigned yet."
-              : "Only project members can be assigned. Missing someone?"}
+              ? t("No one assigned yet.", {
+                  defaultValue: "No one assigned yet.",
+                })
+              : t("Only project members can be assigned. Missing someone?", {
+                  defaultValue:
+                    "Only project members can be assigned. Missing someone?",
+                })}
           </span>
           <InlineButton
             text={
               hasNoReviewers
-                ? "Invite teammates to review this queue"
-                : "Invite teammates"
+                ? t("Invite teammates to review this queue", {
+                    defaultValue: "Invite teammates to review this queue",
+                  })
+                : t("Invite teammates", { defaultValue: "Invite teammates" })
             }
             onClick={(event) => onInvite(event.currentTarget)}
           />

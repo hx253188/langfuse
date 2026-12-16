@@ -1,6 +1,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import {
   CreateQueueWithAssignmentsData,
@@ -66,6 +67,7 @@ export function AnnotationQueueFormDialogContent({
   onSubmit,
   submitLabel,
 }: AnnotationQueueFormDialogContentProps) {
+  const { t } = useTranslation("nav");
   const formId = useId();
   const form = useForm<CreateQueueWithAssignments>({
     resolver: zodResolver(
@@ -82,7 +84,9 @@ export function AnnotationQueueFormDialogContent({
           context.addIssue({
             code: "custom",
             path: ["name"],
-            message: "Queue name already exists.",
+            message: t("Queue name already exists.", {
+              defaultValue: "Queue name already exists.",
+            }),
           });
         }
       }),
@@ -99,7 +103,13 @@ export function AnnotationQueueFormDialogContent({
   return (
     <Dialog
       stopPropagationOnEnterSpace={false}
-      title={mode === "edit" ? "Queue settings" : "New annotation queue"}
+      title={
+        mode === "edit"
+          ? t("Queue settings", { defaultValue: "Queue settings" })
+          : t("New annotation queue", {
+              defaultValue: "New annotation queue",
+            })
+      }
       actions={[
         {
           label: submitLabel,
@@ -123,7 +133,11 @@ export function AnnotationQueueFormDialogContent({
             }),
           )}
         >
-          <Form.Field control={form.control} name="name" label="Name">
+          <Form.Field
+            control={form.control}
+            name="name"
+            label={t("Name", { defaultValue: "Name" })}
+          >
             {(field) => (
               <Input
                 id={field.id}
@@ -145,7 +159,9 @@ export function AnnotationQueueFormDialogContent({
           <Form.Field
             control={form.control}
             name="description"
-            label="Description (optional)"
+            label={t("Description (optional)", {
+              defaultValue: "Description (optional)",
+            })}
           >
             {(field) => (
               <Textarea
@@ -155,7 +171,9 @@ export function AnnotationQueueFormDialogContent({
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 ref={field.ref}
-                placeholder="Add description..."
+                placeholder={t("Add description...", {
+                  defaultValue: "Add description...",
+                })}
                 aria-describedby={field.inputDescribedById}
                 aria-invalid={!!field.error}
               />
@@ -165,8 +183,10 @@ export function AnnotationQueueFormDialogContent({
             <Form.Field
               control={form.control}
               name="scoreConfigIds"
-              label="Score configs"
-              description="Choose the fields annotators will fill in."
+              label={t("Score configs", { defaultValue: "Score configs" })}
+              description={t("Choose the fields annotators will fill in.", {
+                defaultValue: "Choose the fields annotators will fill in.",
+              })}
             >
               {(field) => (
                 <div>

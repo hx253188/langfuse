@@ -15,6 +15,7 @@ import {
   type ScoreConfigDomain,
 } from "@langfuse/shared";
 import { TriangleAlertIcon } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 import { useSession } from "next-auth/react";
 import { type WithStringifiedMetadata } from "@/src/utils/clientSideDomainTypes";
 
@@ -42,6 +43,7 @@ export const AnnotationDrawerSection: React.FC<
   isV4,
   commentFlushRef,
 }) => {
+  const { t } = useTranslation("nav");
   const session = useSession();
 
   const isLockedByOtherUser = item.lockedByUserId !== session.data?.user?.id;
@@ -99,7 +101,7 @@ export const AnnotationDrawerSection: React.FC<
                 <Badge
                   color="outline"
                   size="md"
-                  label="Source"
+                  label={t("Source", { defaultValue: "Source" })}
                   text={score.source}
                 />
               </li>

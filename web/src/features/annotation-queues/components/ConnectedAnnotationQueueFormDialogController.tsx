@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type CreateQueueWithAssignments } from "@langfuse/shared";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -18,13 +19,20 @@ export function ConnectedAnnotationQueueFormDialogController(
   props: ConnectedAnnotationQueueFormDialogControllerProps,
 ) {
   const { projectId, onSuccess, mode, children } = props;
+  const { t } = useTranslation("nav");
   const hasQueueAccess = useHasProjectAccess({
     projectId,
     scope: "annotationQueues:CUD",
   });
   const disabled = hasQueueAccess
     ? undefined
-    : { reason: `You don't have permission to ${mode} annotation queues.` };
+    : {
+        reason: t("noPermissionManageQueues", {
+          defaultValue:
+            "You don't have permission to {{action}} annotation queues.",
+          action: mode,
+        }),
+      };
   // Outside the queue dialog: inside it, the invite controller's dialog root would capture the queue dialog's parts.
   return (
     <ConnectedCreateProjectMemberDialogController surface="annotation_queue_assignment">
@@ -76,6 +84,7 @@ function ConnectedAnnotationQueueDialogData({
   /** Opens the invite dialog; set only for someone who may invite. */
   onInvite: ((opener: HTMLElement) => void) | undefined;
 }) {
+  const { t } = useTranslation("nav");
   const [createdQueueId, setCreatedQueueId] = useState<string>();
   const [selectedSessionViewId, setSelectedSessionViewId] = useState<
     string | null | undefined
@@ -121,8 +130,11 @@ function ConnectedAnnotationQueueDialogData({
         closeDialog();
       } catch (error) {
         showErrorToast(
-          "Operation failed",
-          "Failed to create or update queue or assign users. Please try again.",
+          t("Operation failed", { defaultValue: "Operation failed" }),
+          t("failedToSaveQueue", {
+            defaultValue:
+              "Failed to create or update queue or assign users. Please try again.",
+          }),
           classifyTrpcToastError(error, "annotation_queue.save"),
         );
       }
@@ -147,7 +159,13 @@ function ConnectedAnnotationQueueDialogData({
   if ((mode === "create" && !configs) || !initialValues || !queues) {
     return (
       <Dialog
-        title={mode === "edit" ? "Queue settings" : "New annotation queue"}
+        title={
+          mode === "edit"
+            ? t("Queue settings", { defaultValue: "Queue settings" })
+            : t("New annotation queue", {
+                defaultValue: "New annotation queue",
+              })
+        }
       >
         <Dialog.Body>
           <div className="bg-skeleton h-64 w-full rounded-md" />
@@ -181,7 +199,11 @@ function ConnectedAnnotationQueueDialogData({
           hasQueueAssignmentsReadAccess={hasQueueAssignmentsReadAccess}
           isSubmitting={isSubmitting}
           onSubmit={handleSubmit}
-          submitLabel={mode === "edit" ? "Save queue" : "Create queue"}
+          submitLabel={
+            mode === "edit"
+              ? t("Save queue", { defaultValue: "Save queue" })
+              : t("Create queue", { defaultValue: "Create queue" })
+          }
         >
           {({ value, onChange }) => (
             <QueueScoreConfigFields

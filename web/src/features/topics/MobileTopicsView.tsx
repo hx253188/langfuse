@@ -1,5 +1,6 @@
 import { useContext, useMemo, useState, type ComponentProps } from "react";
 import { type FilterState } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 import { SelectInput } from "@/src/components/design-system/fields/SelectInput/SelectInput";
@@ -72,6 +73,7 @@ export function MobileTopicsView({
   showUnassigned,
   mapActions,
 }: MobileTopicsViewProps) {
+  const { t } = useTranslation("nav");
   const capture = useTopicsCapture();
   const [navigation, setNavigation] = useState({
     view,
@@ -223,14 +225,15 @@ export function MobileTopicsView({
               <div className="shrink-0 border-b px-4 py-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="min-w-0 flex-1 text-sm font-bold [overflow-wrap:anywhere]">
-                    {selectedTopic?.name ?? "Trace summaries"}
+                    {selectedTopic?.name ??
+                      t("Trace summaries", { defaultValue: "Trace summaries" })}
                   </h3>
                   <span className="text-muted-foreground text-xs tabular-nums">
                     ~
                     {(
                       selectedTopic?.count ?? facet.counts.total
                     ).toLocaleString()}{" "}
-                    traces
+                    {t("traces", { defaultValue: "traces" })}
                   </span>
                 </div>
                 {selectedTopic?.description && (
@@ -241,7 +244,9 @@ export function MobileTopicsView({
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {(filters.length > 0 || searchQuery) && (
                     <Button
-                      text="Show all traces"
+                      text={t("Show all traces", {
+                        defaultValue: "Show all traces",
+                      })}
                       variant="ghost"
                       size="sm"
                       onClick={showAllTraces}

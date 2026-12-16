@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SearchInput } from "@/src/components/design-system/fields/SearchInput/SearchInput";
 import { getScoreDataTypeIcon } from "@/src/features/scores/lib/scoreColumns";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
@@ -46,6 +47,7 @@ export function AnnotationQueueDetails({
   scoreConfigs: ScoreField[];
   editAction: ReactNode;
 }) {
+  const { t } = useTranslation("nav");
   const [search, setSearch] = useState("");
   const visibleConfigs = scoreConfigs.filter((config) =>
     config.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
@@ -80,7 +82,9 @@ export function AnnotationQueueDetails({
               value={search}
               onChange={setSearch}
               onSubmit={setSearch}
-              placeholder="Find a score config..."
+              placeholder={t("Find a score config...", {
+                defaultValue: "Find a score config...",
+              })}
             />
           )}
         </div>
@@ -112,7 +116,12 @@ export function AnnotationQueueDetails({
               >
                 {config.name}
               </span>
-              {config.isArchived && <Badge text="Archived" size="sm" />}
+              {config.isArchived && (
+                <Badge
+                  text={t("Archived", { defaultValue: "Archived" })}
+                  size="sm"
+                />
+              )}
             </li>
           ))}
           {search && visibleConfigs.length === 0 && (

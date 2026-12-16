@@ -1,4 +1,5 @@
 import { useId, useState, type ChangeEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Accordion } from "@/src/components/design-system/Accordion/Accordion";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
@@ -13,6 +14,7 @@ export function CliSkillImportInstructions({
   projectId: string;
   host: string;
 }) {
+  const { t } = useTranslation("nav");
   const id = useId();
   const [scope, setScope] = useState("all");
   const [directory, setDirectory] = useState(".agents/skills");
@@ -60,8 +62,16 @@ Check the selected folder contains the intended SKILL.md files before pushing. T
                     variant="inset"
                     size="md"
                   >
-                    <Tabs.Trigger value="all" label="All skills" />
-                    <Tabs.Trigger value="single" label="Single skill" />
+                    <Tabs.Trigger
+                      value="all"
+                      label={t("All skills", { defaultValue: "All skills" })}
+                    />
+                    <Tabs.Trigger
+                      value="single"
+                      label={t("Single skill", {
+                        defaultValue: "Single skill",
+                      })}
+                    />
                   </Tabs.List>
                 </Tabs>
                 <div className="flex flex-col gap-2">
@@ -69,7 +79,11 @@ Check the selected folder contains the intended SKILL.md files before pushing. T
                     className="text-muted-foreground text-xs"
                     htmlFor={`${id}-path`}
                   >
-                    {scope === "all" ? "Skills directory" : "Skill folder"}
+                    {scope === "all"
+                      ? t("Skills directory", {
+                          defaultValue: "Skills directory",
+                        })
+                      : t("Skill folder", { defaultValue: "Skill folder" })}
                   </label>
                   <Input
                     id={`${id}-path`}

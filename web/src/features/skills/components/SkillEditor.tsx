@@ -422,8 +422,11 @@ export function SkillEditor({
       capture("skills:version_download", { fileCount: result.fileCount });
     } catch (error) {
       showErrorToast(
-        "Download failed",
-        "Could not download this skill version. Please try again.",
+        t("Download failed", { defaultValue: "Download failed" }),
+        t("downloadFailedDescription", {
+          defaultValue:
+            "Could not download this skill version. Please try again.",
+        }),
         classifyTrpcToastError(error, "skill_version.download"),
       );
     } finally {
@@ -501,7 +504,7 @@ export function SkillEditor({
       ) : null}
       {baseVersion !== null && !isDraft ? (
         <DropdownMenu
-          ariaLabel="Use skill"
+          ariaLabel={t("Use skill", { defaultValue: "Use skill" })}
           items={[
             {
               type: "item",
@@ -1105,7 +1108,11 @@ function SkillEditMenu(
     >
       {({ getTriggerProps }) => (
         <DesignSystemButton
-          text={props.hasDraft ? "Resume draft" : "Edit"}
+          text={
+            props.hasDraft
+              ? t("Resume draft", { defaultValue: "Resume draft" })
+              : t("Edit", { defaultValue: "Edit" })
+          }
           variant="primary"
           icon={ChevronDown}
           {...getTriggerProps()}

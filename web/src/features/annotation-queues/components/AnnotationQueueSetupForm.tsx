@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { CreateQueueWithAssignmentsData } from "@langfuse/shared";
 
@@ -70,6 +71,7 @@ export function AnnotationQueueSetupForm({
   renderLayout,
   renderSessionViewSettings,
 }: AnnotationQueueSetupFormProps) {
+  const { t } = useTranslation("nav");
   const formId = useId();
   const [saveFailed, setSaveFailed] = useState(false);
   const [activeTab, setActiveTab] = useState("settings");
@@ -96,7 +98,9 @@ export function AnnotationQueueSetupForm({
           context.addIssue({
             code: "custom",
             path: ["name"],
-            message: "Queue name already exists.",
+            message: t("Queue name already exists.", {
+              defaultValue: "Queue name already exists.",
+            }),
           });
         }
       }),
@@ -148,9 +152,17 @@ export function AnnotationQueueSetupForm({
     <div className="isolate flex h-full min-h-0 w-full flex-col">
       <Tabs value={activeTab} onValueChange={setActiveTab} layout="fill">
         <div className="shrink-0 px-3">
-          <Tabs.List variant="underline" layout="full" aria-label="Queue setup">
-            <Tabs.Trigger value="settings">Settings</Tabs.Trigger>
-            <Tabs.Trigger value="annotation">Annotation panel</Tabs.Trigger>
+          <Tabs.List
+            variant="underline"
+            layout="full"
+            aria-label={t("Queue setup", { defaultValue: "Queue setup" })}
+          >
+            <Tabs.Trigger value="settings">
+              {t("Settings", { defaultValue: "Settings" })}
+            </Tabs.Trigger>
+            <Tabs.Trigger value="annotation">
+              {t("Annotation panel", { defaultValue: "Annotation panel" })}
+            </Tabs.Trigger>
           </Tabs.List>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-3">
@@ -166,7 +178,11 @@ export function AnnotationQueueSetupForm({
           >
             <Tabs.Content value="settings">
               <div className="flex flex-col gap-4">
-                <Form.Field control={form.control} name="name" label="Name">
+                <Form.Field
+                  control={form.control}
+                  name="name"
+                  label={t("Name", { defaultValue: "Name" })}
+                >
                   {(field) => (
                     <Input
                       id={field.id}
@@ -188,7 +204,9 @@ export function AnnotationQueueSetupForm({
                 <Form.Field
                   control={form.control}
                   name="description"
-                  label="Description (optional)"
+                  label={t("Description (optional)", {
+                    defaultValue: "Description (optional)",
+                  })}
                 >
                   {(field) => (
                     <Textarea
@@ -287,19 +305,22 @@ export function AnnotationQueueSetupForm({
       <div className="flex shrink-0 flex-col gap-2 border-t p-3">
         {saveFailed ? (
           <p role="alert" className="text-destructive text-sm">
-            Could not save queue setup. Your changes are still here. Try again.
+            {t("couldNotSaveQueueSetup", {
+              defaultValue:
+                "Could not save queue setup. Your changes are still here. Try again.",
+            })}
           </p>
         ) : null}
         <div className="flex gap-2">
           <Button
-            text="Save changes"
+            text={t("Save changes", { defaultValue: "Save changes" })}
             type="submit"
             form={formId}
             loading={submitting}
             disabled={disabled || !isDirty || !isValid || missingScoreConfigs}
           />
           <Button
-            text="Discard"
+            text={t("Discard", { defaultValue: "Discard" })}
             variant="secondary"
             disabled={disabled || !isDirty}
             onClick={() => {

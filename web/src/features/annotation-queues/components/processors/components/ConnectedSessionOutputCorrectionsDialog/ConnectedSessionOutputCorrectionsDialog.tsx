@@ -1,4 +1,5 @@
 /* eslint-disable boundaries/dependencies -- TODO: component privacy */
+import { useTranslation } from "react-i18next";
 import {
   filterAndValidateDbScoreList,
   parseJsonIfString,
@@ -23,6 +24,7 @@ export function ConnectedSessionOutputCorrectionsDialog({
   trace: EventSessionTrace;
   isOpen: boolean;
 }) {
+  const { t } = useTranslation("nav");
   const observations = api.sessions.observationsForTraceFromEvents.useQuery(
     { projectId, sessionId, traceId: trace.id, filter: [] },
     { enabled: isOpen, retry: shouldRetryResourceQuery },
@@ -41,7 +43,11 @@ export function ConnectedSessionOutputCorrectionsDialog({
     getVisibleSessionObservations(observations.data, trace.id);
 
   return (
-    <Dialog title="Output corrections" size="lg" noCapture>
+    <Dialog
+      title={t("Output corrections", { defaultValue: "Output corrections" })}
+      size="lg"
+      noCapture
+    >
       <Dialog.Body>
         <p className="text-muted-foreground">
           {trace.name ?? "Trace"}
@@ -101,7 +107,11 @@ export function ConnectedSessionOutputCorrectionsDialog({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {isTraceOutput ? "Open trace" : "Open observation"}
+                        {isTraceOutput
+                          ? t("Open trace", { defaultValue: "Open trace" })
+                          : t("Open observation", {
+                              defaultValue: "Open observation",
+                            })}
                       </a>
                     </div>
                     <p className="text-muted-foreground text-xs">

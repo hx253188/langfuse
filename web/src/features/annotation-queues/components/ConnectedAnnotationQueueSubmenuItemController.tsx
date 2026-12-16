@@ -6,6 +6,7 @@ import { type ReactNode, useCallback, useMemo } from "react";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import { type DropdownMenuItemDefinition } from "@/src/components/design-system/DropdownMenu/DropdownMenu";
 import { ConnectedAnnotationQueueFormDialogController } from "@/src/features/annotation-queues/components/ConnectedAnnotationQueueFormDialogController";
+import { useTranslation } from "react-i18next";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import { type AnalyticsData } from "@/src/features/scores/types";
@@ -50,6 +51,7 @@ export function ConnectedAnnotationQueueSubmenuItemController(
   props: ConnectedAnnotationQueueSubmenuItemControllerProps,
 ) {
   const { projectId, objectId, objectType, analyticsData } = props;
+  const { t } = useTranslation("nav");
   const capture = usePostHogClientCapture();
   const utils = api.useUtils();
   const removeFromQueueMutation =
@@ -63,7 +65,9 @@ export function ConnectedAnnotationQueueSubmenuItemController(
     >
       {({ disabled: createQueueDisabled, openDialog: openQueueDialog }) => (
         <ConfirmationDialogController<QueueRemoval>
-          title="Remove from annotation queue"
+          title={t("Remove from annotation queue", {
+            defaultValue: "Remove from annotation queue",
+          })}
           text={({ queueName }) =>
             `Are you sure you want to remove this item from the queue "${queueName}"?`
           }
@@ -117,6 +121,7 @@ function ConnectedAnnotationQueueSubmenuItemControllerContent({
   openQueueDialog: () => void;
   openRemoveQueueDialog: (queueRemoval: QueueRemoval) => void;
 }) {
+  const { t } = useTranslation("nav");
   const capture = usePostHogClientCapture();
   const session = useSession();
   const queues = api.annotationQueues.byObjectId.useQuery(
@@ -184,15 +189,24 @@ function ConnectedAnnotationQueueSubmenuItemControllerContent({
     () => ({
       type: "submenu",
       id: "annotation-queue",
-      title: "Annotation queue",
+      title: t("Annotation queue", { defaultValue: "Annotation queue" }),
       icon: ListPlus,
-      search: { placeholder: "Search annotation queues…" },
+      search: {
+        placeholder: t("Search annotation queues…", {
+          defaultValue: "Search annotation queues…",
+        }),
+      },
       disabled:
         !hasAnnotationQueueAccess || queuesAreLoading
           ? {
               reason: !hasAnnotationQueueAccess
-                ? "You don't have permission to add items to annotation queues."
-                : "Annotation queues are loading.",
+                ? t("noPermissionAddItemsToQueues", {
+                    defaultValue:
+                      "You don't have permission to add items to annotation queues.",
+                  })
+                : t("Annotation queues are loading.", {
+                    defaultValue: "Annotation queues are loading.",
+                  }),
             }
           : undefined,
       items: queuesAreLoading
@@ -215,9 +229,13 @@ function ConnectedAnnotationQueueSubmenuItemControllerContent({
                   {
                     id: "no-queues",
                     type: "item" as const,
-                    title: "No queues defined",
+                    title: t("No queues defined", {
+                      defaultValue: "No queues defined",
+                    }),
                     disabled: {
-                      reason: "No annotation queues are defined.",
+                      reason: t("No annotation queues are defined.", {
+                        defaultValue: "No annotation queues are defined.",
+                      }),
                     },
                     onClick: () => undefined,
                   },
@@ -232,7 +250,9 @@ function ConnectedAnnotationQueueSubmenuItemControllerContent({
                   {
                     id: "create-queue",
                     type: "item" as const,
-                    title: "Create new queue",
+                    title: t("Create new queue", {
+                      defaultValue: "Create new queue",
+                    }),
                     icon: PlusIcon,
                     onClick: openQueueDialog,
                   },
@@ -247,6 +267,7 @@ function ConnectedAnnotationQueueSubmenuItemControllerContent({
       openQueueDialog,
       queues.data?.queues,
       queuesAreLoading,
+      t,
     ],
   );
 

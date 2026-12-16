@@ -1,6 +1,7 @@
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated, react/no-unstable-nested-components -- Legacy UI usage retained during migration to design-system components. */
 import { DataTable } from "@/src/components/table/data-table";
 import { type LangfuseColumnDef } from "@/src/components/table/types";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { safeExtract } from "@/src/utils/map-utils";
 import { useQueryParams, withDefault, NumberParam } from "use-query-params";
@@ -50,6 +51,7 @@ const QueueItemTableMultiSelectAction = ({
   isV4: boolean;
   onDeleteSuccess: () => void;
 }) => {
+  const { t } = useTranslation("nav");
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
   const [open, setOpen] = useState(false);
@@ -103,11 +105,15 @@ const QueueItemTableMultiSelectAction = ({
           {
             type: "item",
             id: "delete",
-            title: "Delete",
+            title: t("Delete", { defaultValue: "Delete" }),
             icon: Trash,
             disabled: hasDeleteAccess
               ? undefined
-              : { reason: "Missing permission to delete queue items" },
+              : {
+                  reason: t("Missing permission to delete queue items", {
+                    defaultValue: "Missing permission to delete queue items",
+                  }),
+                },
             onClick: () => {
               setOpen(true);
             },
@@ -116,7 +122,10 @@ const QueueItemTableMultiSelectAction = ({
       >
         {({ getTriggerProps }) => (
           <Button disabled={selectedItemIds.length < 1} {...getTriggerProps()}>
-            Actions ({selectedItemIds.length} selected)
+            {t("actionsWithSelectedCount", {
+              defaultValue: "Actions ({{count}} selected)",
+              count: selectedItemIds.length,
+            })}
             <DropdownIndicator nudge />
           </Button>
         )}
@@ -131,11 +140,19 @@ const QueueItemTableMultiSelectAction = ({
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete queue items</DialogTitle>
+            <DialogTitle>
+              {t("Delete queue items", { defaultValue: "Delete queue items" })}
+            </DialogTitle>
             <DialogDescription>
-              This action cannot be undone and removes the selected annotation
-              queue item(s), but
-              <strong> does not delete associated scores.</strong>
+              {t("deleteQueueItemsDescriptionPrefix", {
+                defaultValue:
+                  "This action cannot be undone and removes the selected annotation queue item(s), but",
+              })}{" "}
+              <strong>
+                {t("deleteQueueItemsDescriptionStrong", {
+                  defaultValue: "does not delete associated scores.",
+                })}
+              </strong>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="sm:justify-start">
@@ -203,6 +220,7 @@ export function AnnotationQueueItemsTable({
   projectId: string;
   queueId: string;
 }) {
+  const { t } = useTranslation("nav");
   const { isV4 } = useReadPath();
   const [paginationState, setPaginationState] = useQueryParams({
     pageIndex: withDefault(NumberParam, 0),
@@ -276,7 +294,7 @@ export function AnnotationQueueItemsTable({
     },
     createLinkTableColumn<QueueItemRowData>({
       accessorKey: "id",
-      header: "Id",
+      header: t("Id", { defaultValue: "Id" }),
       size: 70,
       isFixedPosition: true,
       getCell: (id) => {
@@ -295,7 +313,7 @@ export function AnnotationQueueItemsTable({
     }),
     {
       accessorKey: "objectType",
-      header: "Type",
+      header: t("Type", { defaultValue: "Type" }),
       id: "objectType",
       size: 50,
       cell: ({ row }) => {
@@ -306,7 +324,7 @@ export function AnnotationQueueItemsTable({
     },
     createLinkTableColumn<QueueItemRowData, QueueItemRowData["source"]>({
       accessorKey: "source",
-      header: "Source",
+      header: t("Source", { defaultValue: "Source" }),
       headerTooltip: {
         description:
           "Link to the source trace, observation or session based on which this item was added",
@@ -350,14 +368,14 @@ export function AnnotationQueueItemsTable({
     }),
     createIdTableColumn<QueueItemRowData>({
       accessorKey: "sourceId",
-      header: "Source ID",
+      header: t("Source ID", { defaultValue: "Source ID" }),
       size: 50,
       enableHiding: true,
       defaultHidden: true,
     }),
     createStatusTableColumn<QueueItemRowData, AnnotationQueueStatus>({
       accessorKey: "status",
-      header: "Status",
+      header: t("Status", { defaultValue: "Status" }),
       getStatus: (status) =>
         status
           ? (
@@ -372,7 +390,7 @@ export function AnnotationQueueItemsTable({
     }),
     {
       accessorKey: "completedAt",
-      header: "Completed At",
+      header: t("Completed At", { defaultValue: "Completed At" }),
       id: "completedAt",
       defaultHidden: true,
       enableHiding: true,
@@ -380,7 +398,7 @@ export function AnnotationQueueItemsTable({
     },
     createUserTableColumn<QueueItemRowData, QueueItemRowData["annotatorUser"]>({
       accessorKey: "annotatorUser",
-      header: "Completed by",
+      header: t("Completed by", { defaultValue: "Completed by" }),
       enableHiding: true,
       size: 80,
       variant: "avatar",

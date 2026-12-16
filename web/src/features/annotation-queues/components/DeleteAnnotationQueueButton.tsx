@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { DeleteButton } from "@/src/components/deleteButton";
 import { api } from "@/src/utils/api";
 
@@ -10,6 +11,7 @@ export const DeleteAnnotationQueueButton = ({
   projectId,
   queueId,
 }: DeleteAnnotationQueueButtonProps) => {
+  const { t } = useTranslation("nav");
   const utils = api.useUtils();
   const deleteMutation = api.annotationQueues.delete.useMutation();
 
@@ -22,7 +24,7 @@ export const DeleteAnnotationQueueButton = ({
       icon
       variant="ghost"
       size="icon-xs"
-      title="Delete"
+      title={t("Delete", { defaultValue: "Delete" })}
       aria-label="delete"
       captureDeleteOpen={() => undefined}
       captureDeleteSuccess={() => undefined}
