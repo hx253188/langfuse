@@ -70,10 +70,7 @@
   "apiKeyTooltipAfterDocs": ".",
   "apiKeyTooltipUse": "Use",
   "appliesTo": "Applies to",
-  "ariaSetupInstructions": [
-    "Setup instructions",
-    "设置说明"
-  ],
+  "ariaSetupInstructions": "Setup instructions",
   "atLeastOneQuestionRequired": "At least one question is required",
   "authentication": "Authentication",
   "autoDetected": "Auto-detected",
@@ -191,17 +188,11 @@
   "connections": "Connections",
   "connectionsAndModels": "Connections & Models",
   "contactSupport": "Contact support",
-  "containsPlaceholder": [
-    "confidential\ninternal only\ndo not share",
-    "机密信息\n仅限内部使用\n请勿外传"
-  ],
+  "containsPlaceholder": "confidential\ninternal only\ndo not share",
   "copied": "Copied",
   "continueAction": "Continue",
   "copiedLabel": "Copied {{slug}}",
-  "copyForAgent": [
-    "Copy for agent",
-    "复制给 agent"
-  ],
+  "copyForAgent": "Copy for agent",
   "copyKeyNow": "Copy the key now. It is shown only once.",
   "copyLabel": "Copy {{slug}}",
   "copyModelId": "Copy model ID",
@@ -439,24 +430,15 @@
   "guardrailsNotRecordingManager": "Flagged request counts come from the traces the gateway writes to its ingestion project. Turn on usage or full ingestion on the Overview page to see counts here.",
   "guardrailsNotRecordingMember": "Ask your organization admin to turn on usage or full ingestion for the AI Gateway to see flagged request counts here.",
   "hasBudget": "Has a budget",
-  "hideKey": [
-    "Hide key",
-    "隐藏密钥"
-  ],
+  "hideKey": "Hide key",
   "hipaaRegion": "HIPAA region",
   "hipaaRegionDescription": "Requests are forwarded to the provider you configure, using your provider connection and on your instruction. Make sure you have a BAA with that provider before sending PHI.",
   "howAnalyticsWork": "How gateway analytics work",
   "howGatewayKeysWork": "How gateway keys work",
   "howIngestionModesWork": "How ingestion modes work",
   "howProviderConnectionsWork": "How provider connections work",
-  "howToCallGatewayApi": [
-    "How to call the gateway API",
-    "如何调用网关 API"
-  ],
-  "howToConnectAgent": [
-    "How to connect {{agent}}",
-    "如何连接 {{agent}}"
-  ],
+  "howToCallGatewayApi": "How to call the gateway API",
+  "howToConnectAgent": "How to connect {{agent}}",
   "howToSetUpGateway": "How to set up the gateway",
   "ingestionChangeLater": "You can change this later.",
   "ingestionSummaryFULL": "Recording full requests and responses",
@@ -734,10 +716,7 @@
   "removeUserBudgetConfirmation": "These users' keys are no longer capped by a custom user budget.",
   "renamingChangesModelSlugs": "Renaming changes model slugs",
   "renamingChangesModelSlugsDescription": "Requests using model slugs with the old connection name will stop resolving.",
-  "replaceKeyHint": [
-    "Replace {{placeholder}} with your gateway key.",
-    "将 {{placeholder}} 替换为您的网关密钥。"
-  ],
+  "replaceKeyHint": "Replace {{placeholder}} with your gateway key.",
   "replaceWarningAll": "All selected {{subject}}s already have a budget. Saving replaces them with this one.",
   "replaceWarningSelected": "Selected {{subject}}s that already have a budget get this one instead.",
   "replaceWarningSome": "{{existingCount}} of the selected {{subject}}s already have a budget. Saving replaces them with this one.",
@@ -864,22 +843,10 @@
   "setupGuide": "Setup guide",
   "setupHeroDescription": "Route Claude Code, Codex, OpenCode, and your own apps through Langfuse. Each call becomes a full trace, along with who made it and what it cost.",
   "setupHeroTitle": "Set up Langfuse AI Gateway",
-  "setupInstructionsLoadErrorBody": [
-    "Your key works. Follow the docs to connect your tools.",
-    "密钥已生效。请按文档连接您的工具。"
-  ],
-  "setupInstructionsLoadErrorTitle": [
-    "Setup instructions could not be loaded",
-    "设置说明无法加载"
-  ],
-  "showAllSteps": [
-    "Show all steps",
-    "显示全部步骤"
-  ],
-  "showKey": [
-    "Show key",
-    "显示密钥"
-  ],
+  "setupInstructionsLoadErrorBody": "Your key works. Follow the docs to connect your tools.",
+  "setupInstructionsLoadErrorTitle": "Setup instructions could not be loaded",
+  "showAllSteps": "Show all steps",
+  "showKey": "Show key",
   "skipForNow": "Skip for now",
   "shareFeedbackWithSupport": "Share feedback with support",
   "showTraces": "Show traces",
@@ -916,10 +883,7 @@
   "unpricedUsageDetail": "{{summary}} used models without a price ({{models}}), so the cost widgets count them as $0.",
   "untitledQuestion": "Untitled question",
   "usageInstructions": "Usage instructions",
-  "usageInstructionsDescription": [
-    "Call the gateway from your code or connect an AI tool to it. Each tab has the steps for one tool.",
-    "从您的代码调用网关，或将 AI 工具连接到网关。每个标签页包含一个工具的步骤。"
-  ],
+  "usageInstructionsDescription": "Call the gateway from your code or connect an AI tool to it. Each tab has the steps for one tool.",
   "useDefaultBudget": "Use default budget",
   "useDefaultBudgets": "Use default budgets",
   "user": "User",

@@ -70,10 +70,7 @@
   "apiKeyTooltipAfterDocs": "。",
   "apiKeyTooltipUse": "使用",
   "appliesTo": "适用于",
-  "ariaSetupInstructions": [
-    "Setup instructions",
-    "设置说明"
-  ],
+  "ariaSetupInstructions": "设置说明",
   "atLeastOneQuestionRequired": "至少需要一个问题",
   "authentication": "身份验证",
   "autoDetected": "自动检测",
@@ -191,17 +188,11 @@
   "connections": "连接",
   "connectionsAndModels": "连接与模型",
   "contactSupport": "联系支持",
-  "containsPlaceholder": [
-    "confidential\ninternal only\ndo not share",
-    "机密信息\n仅限内部使用\n请勿外传"
-  ],
+  "containsPlaceholder": "机密信息\n仅限内部使用\n请勿外传",
   "copied": "已复制",
   "continueAction": "继续",
   "copiedLabel": "已复制 {{slug}}",
-  "copyForAgent": [
-    "Copy for agent",
-    "复制给 agent"
-  ],
+  "copyForAgent": "复制给 agent",
   "copyKeyNow": "请立即复制密钥。它只会显示一次。",
   "copyLabel": "复制 {{slug}}",
   "copyModelId": "复制模型 ID",
@@ -439,24 +430,15 @@
   "guardrailsNotRecordingManager": "被标记请求计数来自网关写入其摄入项目的 Trace。请在概览页启用用量或完整摄入，以在此查看计数。",
   "guardrailsNotRecordingMember": "请让组织管理员为 AI 网关启用用量或完整摄入，以在此查看被标记请求计数。",
   "hasBudget": "已有预算",
-  "hideKey": [
-    "Hide key",
-    "隐藏密钥"
-  ],
+  "hideKey": "隐藏密钥",
   "hipaaRegion": "HIPAA 区域",
   "hipaaRegionDescription": "请求将使用您配置的提供商连接并按照您的指示转发给您配置的提供商。在发送 PHI 之前，请确保您与该提供商签有 BAA。",
   "howAnalyticsWork": "网关分析如何工作",
   "howGatewayKeysWork": "网关密钥如何工作",
   "howIngestionModesWork": "摄入模式如何工作",
   "howProviderConnectionsWork": "提供商连接如何工作",
-  "howToCallGatewayApi": [
-    "How to call the gateway API",
-    "如何调用网关 API"
-  ],
-  "howToConnectAgent": [
-    "How to connect {{agent}}",
-    "如何连接 {{agent}}"
-  ],
+  "howToCallGatewayApi": "如何调用网关 API",
+  "howToConnectAgent": "如何连接 {{agent}}",
   "howToSetUpGateway": "如何配置网关",
   "ingestionChangeLater": "您可以稍后更改。",
   "ingestionSummaryFULL": "记录完整请求与响应",
@@ -734,10 +716,7 @@
   "removeUserBudgetConfirmation": "这些用户的密钥将不再受自定义用户预算限制。",
   "renamingChangesModelSlugs": "重命名会更改模型 slug",
   "renamingChangesModelSlugsDescription": "使用旧连接名称的模型 slug 的请求将停止解析。",
-  "replaceKeyHint": [
-    "Replace {{placeholder}} with your gateway key.",
-    "将 {{placeholder}} 替换为您的网关密钥。"
-  ],
+  "replaceKeyHint": "将 {{placeholder}} 替换为您的网关密钥。",
   "replaceWarningAll": "所有选中的{{subject}}都已有预算。保存将用此预算替换它们。",
   "replaceWarningSelected": "选中的已有预算的{{subject}}将改为此预算。",
   "replaceWarningSome": "选中的{{subject}}中有 {{existingCount}} 个已有预算。保存将用此预算替换它们。",
@@ -864,22 +843,10 @@
   "setupGuide": "配置指南",
   "setupHeroDescription": "通过 Langfuse 路由 Claude Code、Codex、OpenCode 和您自己的应用。每次调用都会成为完整 Trace，并记录发起者和成本。",
   "setupHeroTitle": "配置 Langfuse AI 网关",
-  "setupInstructionsLoadErrorBody": [
-    "Your key works. Follow the docs to connect your tools.",
-    "密钥已生效。请按文档连接您的工具。"
-  ],
-  "setupInstructionsLoadErrorTitle": [
-    "Setup instructions could not be loaded",
-    "设置说明无法加载"
-  ],
-  "showAllSteps": [
-    "Show all steps",
-    "显示全部步骤"
-  ],
-  "showKey": [
-    "Show key",
-    "显示密钥"
-  ],
+  "setupInstructionsLoadErrorBody": "密钥已生效。请按文档连接您的工具。",
+  "setupInstructionsLoadErrorTitle": "设置说明无法加载",
+  "showAllSteps": "显示全部步骤",
+  "showKey": "显示密钥",
   "skipForNow": "暂时跳过",
   "shareFeedbackWithSupport": "向支持团队反馈",
   "showTraces": "查看 Trace",
@@ -916,10 +883,7 @@
   "unpricedUsageDetail": "{{summary}} 使用了没有价格的模型（{{models}}），因此成本组件将其计为 $0。",
   "untitledQuestion": "未命名问题",
   "usageInstructions": "使用说明",
-  "usageInstructionsDescription": [
-    "Call the gateway from your code or connect an AI tool to it. Each tab has the steps for one tool.",
-    "从您的代码调用网关，或将 AI 工具连接到网关。每个标签页包含一个工具的步骤。"
-  ],
+  "usageInstructionsDescription": "从您的代码调用网关，或将 AI 工具连接到网关。每个标签页包含一个工具的步骤。",
   "useDefaultBudget": "使用默认预算",
   "useDefaultBudgets": "使用默认预算",
   "user": "用户",
