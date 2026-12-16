@@ -37,12 +37,15 @@
 ## 批次十三+（低频/收尾）
 
 - [x] 各页 help 长说明 + 对话框/配置字段 description 长尾（batch 13a/13b：dashboards 区 7→230 键全收；auth/automations/monitors/organizations/billing PlanPicker+SpendAlerts 全收；共享件 table+63/common+30。**dashboards 区提交后曾报 4 处 hook 依赖告警，已在 86de3f114 修复——fork 报告的 lint 清零不等于全仓清零，提交前必须自己跑 lint**）
-- [ ] 追踪核心区第二轮（fork A 报告的残留，按量排序）：topics 186、in-app-agent 164、skills 139、sessions 105、datasets 95、search-bar 74、rbac 74、annotation-queues 71、prompts 65、traces 61、groups 50；另有 homeWidgetRecipes 数据层 ~45 条（需先决策保存时翻译固化问题）、DashboardMarkdownEditor toolbar 常量、formulaInputModel 模型层、server/dashboard-router zod 消息（服务端）
-- [ ] 共享件第二轮（fork C 截断的 ~28 文件）：fields 件群 7 文件、ControlledFilterBuilderEditor、FilterBuilderDropdown、Dropzone×2、onboarding×4、Organization/ProjectDropdownMenu、CodeJsonViewer、CodeMirrorEditor 校验消息、ConfirmationDialogController、ChatMessages 等；其中 DataTableColumnVisibilityFilter/layouts/routes/TopbarAccount/BatchExportTableButton/deleteButton 需 nav/monitors ns（跨 ns 所有权，注意分工）
-- [ ] 错误消息正文（~405 处 grep 口径；先筛掉服务端不可见的，只做 UI 层）
-- [x] zod 校验文案（automations/createLLMConnection/coupon/addDomain/spendAlert schema 均已工厂化+translate ✓）
+- [x] 追踪核心区第二轮（batch 13c：sessions ~47 处 16 文件 / datasets ~37 处 13 文件 / prompts ~41 处 12 文件 / traces ~15 处 4 文件；sessions +53、datasets +56、prompts +47、traces +15 键。**homeWidgetRecipes 决策：不译**——widget 定义持久化进 DB，保存时翻译会固化文本）
+- [x] 共享件第二轮（batch 13d：~30 文件，common 37→134、table 73→131、monitors +4；含筛选编辑器/view-preset toast/媒体与 JSON 查看器/CodeMirror 诊断/onboarding 全套/对话框与下拉菜单）
+- [x] nav 区第二批（batch 13e：topics 13 文件 + skills 6 文件 + C2 转来的 routes/列可见性/版本菜单/sidebar 通知，nav 70→366）
+- [ ] 第三轮残余（按量）：skills 第二梯队 ~107、topics 第二梯队 ~121（ScatterTopicsView 653 行等 9 文件）、annotation-queues ~76、rbac ~36、groups ~30、search-bar 真实仅 ~12（需先读其 README）、in-app-agent ~56（无自然 ns 归属）、SessionManageViewsDialog 16 / SessionPages 11 / IOPreviewPretty 7 等 A2 清单外文件
+- [ ] 错误消息正文（~405 处 grep 口径；服务端抛出的错误经 toast 直达用户但服务端无 i18n 基建——只做 web/src 客户端组合的错误文案；ImportPromptsButtonDialogController 4 条 thrown Error 需 t 穿参重构）
+- [x] zod 校验文案（automations/createLLMConnection/coupon/addDomain/spendAlert/promptName schema 均已工厂化+translate ✓）
 - 时间线画布深层 idle 标注（`Timeline.tsx` 的 `timeline.idle` 已做，检查剩余 idle 变体）
 - 搜索语法示例保留英文（查询语法教学，不做）
+- Dropzone.pure/ExpandToggle.pure 翻译需把 react-i18next 加入 PURE_TRUSTED_IMPORTS 白名单（**需用户批准**，AGENTS 规则禁止擅动）
 
 ## 已固化的关键规范（新会话必读）
 
@@ -59,6 +62,10 @@
 11. **【batch 12 新增】Storybook 故事测试已全局固定 en**：`.storybook/vitest.setup.ts` beforeEach 里 `getBrowserI18nInstance().changeLanguage("en")`。原因：browser 单例兜底会读 `navigator.languages`，中文开发机上故事断言英文会挂。clienttest 若断言翻译文本，同样在 beforeAll 固定 en（参照 ModelPriceTooltip 两个 clienttest）。
 12. **【batch 12 新增】zh 人称不一致现状**：settings ns 用「你」，ai-gateway ns 用「您」。新键跟随所在 ns 惯例；术语「提供方」已统一为「提供商」（batch 12e）。
 13. **【batch 12 新增】TableCard 的 `tableName` prop 是分析/列配置键，不翻译**（如 "Project LLM connections"）。
+14. **【batch 13 新增】clienttest 无 I18nProvider 时 plain `useTranslation` 落到未初始化全局实例——t() 返回裸键、不插值、不用 defaultValue**。已修复：`src/__tests__/i18n-client-setup.ts` 注册 browser 单例为默认实例（node-env 项目有 try/catch 兜底），已在 `vitest.client.config.mts` setupFiles 注册。
+15. **【batch 13 新增】全量 typecheck 超 600 秒会被前台超时截断，输出截断会伪装"0 错误"；tsc `--incremental` 缓存会假绿**。验证必须跑两次全量或用后台长超时。
+16. **【batch 13 新增】fork 批量脚本插桩的两大误伤模式**：①把 `const { t } = useTranslation()` 插进参数解构或不该插的作用域，t() 调用却在更深的子组件域（53 处 "Cannot find name 't'"）；②把 [en, zh] 双语数组同时写进两个词表（12 键，已修 bd823397b）。fork 报告后必须：全量 typecheck ×2 + 扫描词表数组值（`Object.values(d).some(Array.isArray)`）。
+17. **【batch 13 新增】oxlint exhaustive-deps 一次只报一个**，修一处出新一处，需多轮迭代到 exit 0。
 
 ## 验证命令速查
 
