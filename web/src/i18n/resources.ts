@@ -18,6 +18,7 @@ import evalsEn from "./locales/en/evals.json";
 import experimentsEn from "./locales/en/experiments.json";
 import aiGatewayEn from "./locales/en/ai-gateway.json";
 import notificationsEn from "./locales/en/notifications.json";
+import inAppAgentEn from "./locales/en/in-app-agent.json";
 import commonZh from "./locales/zh/common.json";
 import navZh from "./locales/zh/nav.json";
 import authZh from "./locales/zh/auth.json";
@@ -33,6 +34,7 @@ import evalsZh from "./locales/zh/evals.json";
 import experimentsZh from "./locales/zh/experiments.json";
 import aiGatewayZh from "./locales/zh/ai-gateway.json";
 import notificationsZh from "./locales/zh/notifications.json";
+import inAppAgentZh from "./locales/zh/in-app-agent.json";
 
 export const resources = {
   en: {
@@ -51,6 +53,7 @@ export const resources = {
     experiments: experimentsEn,
     "ai-gateway": aiGatewayEn,
     notifications: notificationsEn,
+    "in-app-agent": inAppAgentEn,
   },
   zh: {
     common: commonZh,
@@ -68,5 +71,6 @@ export const resources = {
     experiments: experimentsZh,
     "ai-gateway": aiGatewayZh,
     notifications: notificationsZh,
+    "in-app-agent": inAppAgentZh,
   },
 } as const;

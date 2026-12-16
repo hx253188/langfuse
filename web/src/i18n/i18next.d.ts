@@ -16,6 +16,7 @@ import type evals from "./locales/en/evals.json";
 import type experiments from "./locales/en/experiments.json";
 import type aiGateway from "./locales/en/ai-gateway.json";
 import type notifications from "./locales/en/notifications.json";
+import type inAppAgent from "./locales/en/in-app-agent.json";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -36,6 +37,7 @@ declare module "i18next" {
       experiments: typeof experiments;
       "ai-gateway": typeof aiGateway;
       notifications: typeof notifications;
+      "in-app-agent": typeof inAppAgent;
     };
   }
 }

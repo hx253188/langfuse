@@ -18,6 +18,7 @@ export const I18N_NAMESPACES = [
   "experiments",
   "ai-gateway",
   "notifications",
+  "in-app-agent",
 ] as const;
 
 // Inline resources make initialization synchronous (i18next ≥27 always

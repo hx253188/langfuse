@@ -32,7 +32,7 @@
 - [x] Settings LLM Connections tab 内容深层（batch 12e：表格列/删除确认/创建更新对话框/项目级连接列表全译，settings ns）
 - [x] Billing 深层（batch 12f：CouponRedemptionForm/BillingDiscountCodeButton/BillingUsageChart/Chb 两个 Banner/ScheduleNotification；PlanPicker/SpendAlerts 未动）
 - [x] VerifiedDomainsSettingsTable/AddDomainDialog（batch 12f；VerifyDomainDialogController 尚有 ~1 处残留）
-- [ ] components/ 共享件残留约 460 串（分散，随页面批次顺带处理）
+- [x] components/ 共享件残留（batch 13d/13f/13g 三轮收尾，实测残余仅 63 个 grep 命中且多为误报/低频； PURE_TRUSTED_IMPORTS 已批加 react-i18next）
 
 ## 批次十三+（低频/收尾）
 
