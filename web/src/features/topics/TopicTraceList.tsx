@@ -1,4 +1,5 @@
 /* eslint-disable react/no-unstable-nested-components */
+import { useTranslation } from "react-i18next";
 import {
   type PointerEvent,
   type ComponentProps,
@@ -92,6 +93,7 @@ export function TopicTraceList({
   topicColors,
   emptyMessage = "No trace summaries.",
 }: TopicTraceListProps) {
+  const { t } = useTranslation("nav");
   const { rows } = traces;
   const [sizeRef, tableSize] = useElementSize<HTMLDivElement>();
   // Default widths: 20% trace ID, 30% topic and the rest summary of the measured
@@ -219,7 +221,11 @@ export function TopicTraceList({
       size: summaryWidth,
       minSize: 180,
       cell: ({ row }) => {
-        const summary = row.original.summary || "No applicable summary.";
+        const summary =
+          row.original.summary ||
+          t("No applicable summary.", {
+            defaultValue: "No applicable summary.",
+          });
         return (
           <p
             className={cn(
@@ -236,7 +242,7 @@ export function TopicTraceList({
   ];
   return (
     <section
-      aria-label="Topic traces"
+      aria-label={t("Topic traces", { defaultValue: "Topic traces" })}
       ref={tracePanelRef}
       onScrollCapture={onScrollCapture}
       className={cn(
@@ -268,10 +274,15 @@ export function TopicTraceList({
             {matchCount ? (
               <span
                 className="text-muted-foreground shrink-0 font-mono text-xs"
-                title="Counted on the map's traces"
+                title={t("Counted on the map's traces", {
+                  defaultValue: "Counted on the map's traces",
+                })}
               >
-                · {matchCount.matched.toLocaleString()} of{" "}
-                {traceCountLabel(matchCount.mapped)} match
+                {t("{{matched}} of {{mapped}} match", {
+                  defaultValue: "{{matched}} of {{mapped}} match",
+                  matched: matchCount.matched.toLocaleString(),
+                  mapped: traceCountLabel(matchCount.mapped),
+                })}
               </span>
             ) : (
               totalCount !== null && (
@@ -291,7 +302,9 @@ export function TopicTraceList({
             {tracingHref && (
               <Button
                 href={tracingHref}
-                text="Open in Tracing"
+                text={t("Open in Tracing", {
+                  defaultValue: "Open in Tracing",
+                })}
                 variant="ghost"
                 size="sm"
                 icon={SquareArrowOutUpRight}
@@ -325,7 +338,9 @@ export function TopicTraceList({
               }}
               className="min-h-0 overscroll-contain"
               cellPadding="relaxed"
-              noResultsMessage={emptyMessage}
+              noResultsMessage={t(emptyMessage, {
+                defaultValue: emptyMessage,
+              })}
               peekView={peekView}
               rowSelection={{}}
               rowHeight={rowHeight}

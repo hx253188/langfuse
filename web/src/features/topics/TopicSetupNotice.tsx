@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { Banner } from "@/src/components/design-system/Banner/Banner";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { type TopicSetupNoticeState } from "./useTopicSettings";
 import { TopicPilesIllustration } from "./TopicPilesIllustration";
@@ -27,20 +28,27 @@ export function TopicSetupNotice({
   onTurnBackOn,
   showOnboarding = notice.status?.kind === "setup",
 }: TopicSetupNoticeProps) {
+  const { t } = useTranslation("nav");
   const { status } = notice;
   return (
     <>
       {status?.kind === "paused" ? (
         <Banner
           variant="warning"
-          title="Automatic Topics processing is paused"
+          title={t("Automatic Topics processing is paused", {
+            defaultValue: "Automatic Topics processing is paused",
+          })}
           actions={[
             {
-              text: "Turn back on",
+              text: t("Turn back on", { defaultValue: "Turn back on" }),
               disabled: !canWrite || !canConfigure,
               onClick: onTurnBackOn,
             },
-            { text: "Keep off", disabled: !canWrite, onClick: onKeepOff },
+            {
+              text: t("Keep off", { defaultValue: "Keep off" }),
+              disabled: !canWrite,
+              onClick: onKeepOff,
+            },
           ]}
         >
           <p className="break-words">{status.message}</p>
@@ -48,14 +56,27 @@ export function TopicSetupNotice({
       ) : null}
       {showOnboarding ? (
         <div className="flex flex-1 flex-col items-center-safe justify-center-safe gap-7 overflow-y-auto px-4 pb-24">
-          <TopicPilesIllustration piles={LANDING_PILES} slips={LANDING_SLIPS} />
+          <TopicPilesIllustration
+            piles={LANDING_PILES}
+            slips={LANDING_SLIPS.map((slip) => ({
+              ...slip,
+              text: t(slip.text, { defaultValue: slip.text }),
+            }))}
+          />
           <div className="flex flex-col items-center gap-2 text-center">
             <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance">
-              See what your traces are about
+              {t("See what your traces are about", {
+                defaultValue: "See what your traces are about",
+              })}
             </h2>
             <p className="text-muted-foreground max-w-100 text-base text-pretty">
-              Every trace is labeled by intent, sentiment, outcome and issues,
-              so recurring patterns surface on their own.
+              {t(
+                "Every trace is labeled by intent, sentiment, outcome and issues, so recurring patterns surface on their own.",
+                {
+                  defaultValue:
+                    "Every trace is labeled by intent, sentiment, outcome and issues, so recurring patterns surface on their own.",
+                },
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -65,14 +86,14 @@ export function TopicSetupNotice({
               </p>
             ) : (
               <Button
-                text="Set up topics"
+                text={t("Set up topics", { defaultValue: "Set up topics" })}
                 disabled={!canWrite || !canConfigure}
                 onClick={onStart}
               />
             )}
             <Button
               variant="outline"
-              text="Learn more"
+              text={t("Learn more", { defaultValue: "Learn more" })}
               href="https://langfuse.com/topics"
             />
           </div>

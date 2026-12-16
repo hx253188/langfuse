@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SkillLinkedTraces } from "./SkillLinkedTraces";
 import { Filter, RefreshCw } from "@langfuse/icons";
 import {
@@ -56,6 +57,7 @@ function SkillAnalyticsDashboard({
   paths,
   timeRange,
 }: SkillAnalyticsProps & { timeRange: TimeRange }) {
+  const { t } = useTranslation("nav");
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
     id: "skill-usage-split",
@@ -90,8 +92,8 @@ function SkillAnalyticsDashboard({
       <PageHeaderControlsPortal>
         <IconButton
           icon={RefreshCw}
-          label="Refresh metrics"
-          title="Refresh metrics"
+          label={t("Refresh metrics", { defaultValue: "Refresh metrics" })}
+          title={t("Refresh metrics", { defaultValue: "Refresh metrics" })}
           variant="outline"
           onClick={handleRefresh}
           disabled={
@@ -109,22 +111,26 @@ function SkillAnalyticsDashboard({
         ) : null}
         <div className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2">
           <Metric
-            label="Available"
+            label={t("Available", { defaultValue: "Available" })}
             value={
               available.data
                 ? Number(available.data[0]?.count_count ?? 0)
                 : null
             }
             loading={available.isPending}
-            description="Observations offering this skill version"
+            description={t("Observations offering this skill version", {
+              defaultValue: "Observations offering this skill version",
+            })}
           />
           <Metric
-            label="Loaded"
+            label={t("Loaded", { defaultValue: "Loaded" })}
             value={
               loaded.data ? Number(loaded.data[0]?.count_count ?? 0) : null
             }
             loading={loaded.isPending}
-            description="Observations loading one or more files"
+            description={t("Observations loading one or more files", {
+              defaultValue: "Observations loading one or more files",
+            })}
           />
         </div>
         {/* min-h-96 fits both panels' minimum sizes; shorter screens scroll the tab instead. */}
@@ -155,7 +161,9 @@ function SkillAnalyticsDashboard({
                       trailingAction: {
                         type: "custom",
                         icon: Filter,
-                        label: "Filter observations by this file",
+                        label: t("Filter observations by this file", {
+                          defaultValue: "Filter observations by this file",
+                        }),
                         onClick: ({ row }) =>
                           setSelectedFile(row.original.path),
                       },
@@ -178,7 +186,9 @@ function SkillAnalyticsDashboard({
             variant="gap"
             withHandle="hover"
             className="my-1.5"
-            aria-label="Resize file usage and observations"
+            aria-label={t("Resize file usage and observations", {
+              defaultValue: "Resize file usage and observations",
+            })}
           />
           <ResizablePanel
             id="observations"

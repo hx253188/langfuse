@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "react-responsive";
 import dynamic from "next/dynamic";
 import { StringParam, useQueryParam, withDefault } from "use-query-params";
@@ -250,12 +251,17 @@ export function SkillEditor({
   const cancelUpload = () => {
     if (!store.getState().isImporting) setIsUploadOpen(false);
   };
+  const { t } = useTranslation("nav");
   const createButtonTitle = canCreate
     ? (createDisabledReason ??
       (baseVersion !== null && !dirty
-        ? "Edit the skill to create a new version"
+        ? t("Edit the skill to create a new version", {
+            defaultValue: "Edit the skill to create a new version",
+          })
         : undefined))
-    : "You do not have write access";
+    : t("You do not have write access", {
+        defaultValue: "You do not have write access",
+      });
 
   const save = async (createNew: boolean): Promise<boolean> => {
     if (
@@ -282,15 +288,24 @@ export function SkillEditor({
       });
       showSuccessToast({
         operation: "skill_version.create",
-        title: "Skill version created",
-        description: `Version ${created.version} is now available.`,
+        title: t("Skill version created", {
+          defaultValue: "Skill version created",
+        }),
+        description: t("Version {{version}} is now available.", {
+          defaultValue: "Version {{version}} is now available.",
+          version: created.version,
+        }),
       });
       await onCreated(created);
       return true;
     } catch (error) {
       showErrorToast(
-        "Failed to create skill version",
-        error instanceof Error ? error.message : "Please try again.",
+        t("Failed to create skill version", {
+          defaultValue: "Failed to create skill version",
+        }),
+        error instanceof Error
+          ? error.message
+          : t("Please try again.", { defaultValue: "Please try again." }),
         classifyTrpcToastError(error, "skill_version.create"),
       );
       return false;
@@ -328,14 +343,23 @@ export function SkillEditor({
       });
       showSuccessToast({
         operation: "skill_labels.update",
-        title: "Skill labels updated",
-        description: `Version ${version} now uses the selected labels.`,
+        title: t("Skill labels updated", {
+          defaultValue: "Skill labels updated",
+        }),
+        description: t("Version {{version}} now uses the selected labels.", {
+          defaultValue: "Version {{version}} now uses the selected labels.",
+          version,
+        }),
       });
       return true;
     } catch (error) {
       showErrorToast(
-        "Failed to update skill labels",
-        error instanceof Error ? error.message : "Please try again.",
+        t("Failed to update skill labels", {
+          defaultValue: "Failed to update skill labels",
+        }),
+        error instanceof Error
+          ? error.message
+          : t("Please try again.", { defaultValue: "Please try again." }),
         classifyTrpcToastError(error, "skill_labels.update"),
       );
       return false;
@@ -362,14 +386,22 @@ export function SkillEditor({
       });
       showSuccessToast({
         operation: "skill_tags.update",
-        title: "Skill tags updated",
-        description: "All versions now use the selected tags.",
+        title: t("Skill tags updated", {
+          defaultValue: "Skill tags updated",
+        }),
+        description: t("All versions now use the selected tags.", {
+          defaultValue: "All versions now use the selected tags.",
+        }),
       });
       return true;
     } catch (error) {
       showErrorToast(
-        "Failed to update skill tags",
-        error instanceof Error ? error.message : "Please try again.",
+        t("Failed to update skill tags", {
+          defaultValue: "Failed to update skill tags",
+        }),
+        error instanceof Error
+          ? error.message
+          : t("Please try again.", { defaultValue: "Please try again." }),
         classifyTrpcToastError(error, "skill_tags.update"),
       );
       return false;
@@ -400,10 +432,17 @@ export function SkillEditor({
   };
 
   const downloadTitle = isDownloading
-    ? "Downloading…"
-    : `Download v${baseVersion} as ZIP`;
+    ? t("Downloading…", { defaultValue: "Downloading…" })
+    : t("Download v{{version}} as ZIP", {
+        defaultValue: "Download v{{version}} as ZIP",
+        version: baseVersion,
+      });
   const downloadDisabled = isDownloading
-    ? { reason: "Download in progress" }
+    ? {
+        reason: t("Download in progress", {
+          defaultValue: "Download in progress",
+        }),
+      }
     : undefined;
   const usageTab = isV4 && view.kind === "version" && baseVersion !== null && (
     <Tabs.Content value="usage" layout="fill">
@@ -494,7 +533,7 @@ export function SkillEditor({
         >
           {({ getTriggerProps }) => (
             <DesignSystemButton
-              text="Use skill"
+              text={t("Use skill", { defaultValue: "Use skill" })}
               variant="secondary"
               icon={ChevronDown}
               {...getTriggerProps()}
@@ -507,7 +546,9 @@ export function SkillEditor({
           {({ getTriggerProps }) => (
             <button
               type="button"
-              aria-label="Skill name warning"
+              aria-label={t("Skill name warning", {
+                defaultValue: "Skill name warning",
+              })}
               className="text-dark-yellow flex shrink-0 items-center"
               {...getTriggerProps()}
             >
@@ -517,12 +558,19 @@ export function SkillEditor({
         </Tooltip>
       ) : null}
       {hasNameChanged ? (
-        <Tooltip label={`Reset name to "${name}"`}>
+        <Tooltip
+          label={t('Reset name to "{{name}}"', {
+            defaultValue: 'Reset name to "{{name}}"',
+            name,
+          })}
+        >
           {({ getTriggerProps }) => (
             <IconButton
               {...getTriggerProps()}
               icon={RotateCcw}
-              label="Reset skill name"
+              label={t("Reset skill name", {
+                defaultValue: "Reset skill name",
+              })}
               size="sm"
               onClick={() => store.getState().actions.resetName()}
             />
@@ -608,11 +656,13 @@ export function SkillEditor({
         }
         return state.kind === "discard" ? (
           <Dialog
-            title="Discard draft?"
-            text="Unsaved changes will be lost."
+            title={t("Discard draft?", { defaultValue: "Discard draft?" })}
+            text={t("Unsaved changes will be lost.", {
+              defaultValue: "Unsaved changes will be lost.",
+            })}
             actions={[
               {
-                label: "Discard draft",
+                label: t("Discard draft", { defaultValue: "Discard draft" }),
                 variant: "destructive",
                 onClick: async () => {
                   if (view.kind === "draft") await view.onDiscard();
@@ -699,11 +749,17 @@ export function SkillEditor({
                     minSize={undefined}
                     isDisabled={isImporting}
                     onError={(error) => {
-                      showErrorToast("Could not add files", error.message, {
-                        operation: "skill_files.add",
-                        errorOrigin: "frontend",
-                        errorCategory: "user_input",
-                      });
+                      showErrorToast(
+                        t("Could not add files", {
+                          defaultValue: "Could not add files",
+                        }),
+                        error.message,
+                        {
+                          operation: "skill_files.add",
+                          errorOrigin: "frontend",
+                          errorCategory: "user_input",
+                        },
+                      );
                       uploadPanelRef.current?.focus();
                     }}
                     onDrop={async (files) => {
@@ -757,14 +813,23 @@ export function SkillEditor({
                     layout="fill"
                   >
                     <Tabs.List variant="underline">
-                      <Tabs.Trigger value="files" label="Files" />
+                      <Tabs.Trigger
+                        value="files"
+                        label={t("Files", { defaultValue: "Files" })}
+                      />
                       <Tabs.Trigger
                         value="usage"
-                        label="Usage"
+                        label={t("Usage", { defaultValue: "Usage" })}
                         disabled={isDraft || !isV4}
                         tooltip={
                           !isV4
-                            ? "Skill tracing is only supported in Langfuse v4."
+                            ? t(
+                                "Skill tracing is only supported in Langfuse v4.",
+                                {
+                                  defaultValue:
+                                    "Skill tracing is only supported in Langfuse v4.",
+                                },
+                              )
                             : undefined
                         }
                       />
@@ -970,15 +1035,24 @@ function SkillEditActions(props: {
   onBeforeHalo?: () => void;
 }) {
   // The Halo menu trigger cannot show a reason, so read-only users get the plain button.
+  const { t } = useTranslation("nav");
   if (!props.halo || !props.canEdit) {
     return (
       <Button
         disabled={!props.canEdit}
-        title={!props.canEdit ? "You do not have write access" : undefined}
+        title={
+          !props.canEdit
+            ? t("You do not have write access", {
+                defaultValue: "You do not have write access",
+              })
+            : undefined
+        }
         onClick={props.onEditManually}
       >
         <Pencil size="base" __rawClassName="mr-1.5" />
-        {props.hasDraft ? "Resume draft" : "Edit"}
+        {props.hasDraft
+          ? t("Resume draft", { defaultValue: "Resume draft" })
+          : t("Edit", { defaultValue: "Edit" })}
       </Button>
     );
   }
@@ -991,26 +1065,35 @@ function SkillEditMenu(
   },
 ) {
   const { isRunning, improveSkill } = useSkillHaloActions();
+  const { t } = useTranslation("nav");
   const { skillName, version } = props.halo;
   const haloBusy = isRunning
-    ? { reason: "Halo is still working on another request." }
+    ? {
+        reason: t("Halo is still working on another request.", {
+          defaultValue: "Halo is still working on another request.",
+        }),
+      }
     : undefined;
   return (
     <DropdownMenu
-      ariaLabel="Edit skill"
+      ariaLabel={t("Edit skill", { defaultValue: "Edit skill" })}
       items={[
         {
           type: "item",
           id: "edit-manually",
-          title: props.hasDraft ? "Resume draft" : "Edit manually",
+          title: props.hasDraft
+            ? t("Resume draft", { defaultValue: "Resume draft" })
+            : t("Edit manually", { defaultValue: "Edit manually" }),
           icon: Pencil,
           onClick: props.onEditManually,
         },
         {
           type: "item",
           id: "improve-with-halo",
-          title: "Improve with Halo",
-          tooltip: "Halo reviews the skill and proposes fixes.",
+          title: t("Improve with Halo", { defaultValue: "Improve with Halo" }),
+          tooltip: t("Halo reviews the skill and proposes fixes.", {
+            defaultValue: "Halo reviews the skill and proposes fixes.",
+          }),
           icon: Sparkles,
           disabled: haloBusy,
           onClick: () => {

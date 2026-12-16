@@ -6,6 +6,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 import TopicsPage from "./TopicsPage";
 import { LayerProvider } from "@/src/context/LayerContext/LayerContext";
 import { useGlobalDateRangeStore } from "@/src/features/global-time-range/globalDateRangeStore";
@@ -360,7 +361,10 @@ function renderTopicsPage() {
   });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Assertions pin the English catalog; the browser singleton otherwise
+  // follows the machine's navigator languages.
+  await getBrowserI18nInstance().changeLanguage("en");
   vi.clearAllMocks();
   state.queryCosts.mockReset().mockResolvedValue({});
   state.maps = undefined;

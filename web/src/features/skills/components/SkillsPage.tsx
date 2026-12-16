@@ -102,8 +102,16 @@ export function SkillsPage() {
             title: t("nav:Skills", { defaultValue: "Skills" }),
             titleBadges: isV3Legacy && (
               <Badge
-                text="Skill tracing requires v4"
-                title="You can still create and use skills in the legacy view."
+                text={t("Skill tracing requires v4", {
+                  defaultValue: "Skill tracing requires v4",
+                })}
+                title={t(
+                  "You can still create and use skills in the legacy view.",
+                  {
+                    defaultValue:
+                      "You can still create and use skills in the legacy view.",
+                  },
+                )}
                 color="warning"
                 size="md"
                 leadingIcon={TriangleAlert}
@@ -159,6 +167,7 @@ function SkillsHeaderActions({
   onInstall,
   closeMenu,
 }: SkillsHeaderActionsProps) {
+  const { t } = useTranslation("nav");
   const capture = usePostHogClientCapture();
   const isHaloVisible = useIsInAppAgentLauncherVisible();
   const { createSkill, isRunning: isHaloRunning } = useSkillHaloActions();
@@ -177,7 +186,7 @@ function SkillsHeaderActions({
       {canReadAutomations && (
         <DesignSystemButton
           href={`/project/${projectId}/automations`}
-          text="Automations"
+          text={t("Automations", { defaultValue: "Automations" })}
           icon={Zap}
           variant="secondary"
         />
@@ -188,10 +197,14 @@ function SkillsHeaderActions({
           {
             type: "item",
             id: "install",
-            title: "Install with CLI",
+            title: t("Install with CLI", { defaultValue: "Install with CLI" }),
             icon: Terminal,
             disabled: installDisabled
-              ? { reason: "Loading installation options" }
+              ? {
+                  reason: t("Loading installation options", {
+                    defaultValue: "Loading installation options",
+                  }),
+                }
               : undefined,
             onClick: handleInstall,
           },
@@ -237,12 +250,23 @@ function SkillsHeaderActions({
                       type: "item" as const,
                       id: "create-with-halo",
                       title: "Create with Halo",
-                      tooltip:
+                      tooltip: t(
                         "Halo asks what you need and writes the skill with you.",
+                        {
+                          defaultValue:
+                            "Halo asks what you need and writes the skill with you.",
+                        },
+                      ),
                       icon: Sparkles,
                       disabled: isHaloRunning
                         ? {
-                            reason: "Halo is still working on another request.",
+                            reason: t(
+                              "Halo is still working on another request.",
+                              {
+                                defaultValue:
+                                  "Halo is still working on another request.",
+                              },
+                            ),
                           }
                         : undefined,
                       onClick: () => {
@@ -255,7 +279,7 @@ function SkillsHeaderActions({
               {
                 type: "item",
                 id: "import",
-                title: "Import skills",
+                title: t("Import skills", { defaultValue: "Import skills" }),
                 icon: Download,
                 onClick: openDialog,
               },
@@ -263,7 +287,7 @@ function SkillsHeaderActions({
           >
             {({ getTriggerProps }) => (
               <DesignSystemButton
-                text="New skill"
+                text={t("New skill", { defaultValue: "New skill" })}
                 icon={ChevronDown}
                 disabled={!canCreate}
                 {...getTriggerProps()}
@@ -283,6 +307,7 @@ function SkillsList({
   projectId: string;
   canDelete: boolean;
 }) {
+  const { t } = useTranslation("nav");
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
   const [tableState, setTableState] = useQueryParams({
@@ -402,7 +427,9 @@ function SkillsList({
     }),
     createDateTableColumn<SkillRow>({
       accessorKey: "latestVersionCreatedAt",
-      header: "Latest version created",
+      header: t("Latest version created", {
+        defaultValue: "Latest version created",
+      }),
       enableSorting: true,
       size: 175,
     }),
@@ -445,10 +472,10 @@ function SkillsList({
             onDismiss={deleteSkill.reset}
             renderDialog={({ state: name, closeDialog }) => (
               <Dialog
-                title="Delete skill"
+                title={t("Delete skill", { defaultValue: "Delete skill" })}
                 actions={[
                   {
-                    label: "Delete skill",
+                    label: t("Delete skill", { defaultValue: "Delete skill" }),
                     variant: "destructive",
                     disabled: !canDelete,
                     loading: deleteSkill.isPending,
@@ -503,17 +530,28 @@ function SkillsList({
                     });
                   }}
                   loadingRowCount={Math.min(paginationState.pageSize, 8)}
-                  noResultsMessage="No skills match your search or filters."
+                  noResultsMessage={t(
+                    "No skills match your search or filters.",
+                    {
+                      defaultValue: "No skills match your search or filters.",
+                    },
+                  )}
                   actions={(skill) => [
                     {
                       type: "item",
                       id: "delete",
-                      title: "Delete skill",
+                      title: t("Delete skill", {
+                        defaultValue: "Delete skill",
+                      }),
                       icon: Trash,
                       variant: "destructive",
                       disabled: canDelete
                         ? undefined
-                        : { reason: "You do not have write access" },
+                        : {
+                            reason: t("You do not have write access", {
+                              defaultValue: "You do not have write access",
+                            }),
+                          },
                       onClick: () => openDialog(skill.name),
                     },
                   ]}
@@ -561,10 +599,17 @@ function NewSkillButton({
   href: string;
   onOpen: () => void;
 }) {
+  const { t } = useTranslation("nav");
   if (!canCreate) {
     return (
-      <Button disabled title="You do not have write access">
-        <Plus size="base" __rawClassName="mr-1.5" /> New skill
+      <Button
+        disabled
+        title={t("You do not have write access", {
+          defaultValue: "You do not have write access",
+        })}
+      >
+        <Plus size="base" __rawClassName="mr-1.5" />{" "}
+        {t("New skill", { defaultValue: "New skill" })}
       </Button>
     );
   }
@@ -588,10 +633,19 @@ function EmptySkills({
   onOpen: () => void;
   onImport: () => void;
 }) {
+  const { t } = useTranslation("nav");
   return (
     <SplashScreen
-      title="Get Started with Skills"
-      description="Create, version, and distribute reusable agent skills from one place. Start with a new skill or import the skills your team already uses."
+      title={t("Get Started with Skills", {
+        defaultValue: "Get Started with Skills",
+      })}
+      description={t(
+        "Create, version, and distribute reusable agent skills from one place. Start with a new skill or import the skills your team already uses.",
+        {
+          defaultValue:
+            "Create, version, and distribute reusable agent skills from one place. Start with a new skill or import the skills your team already uses.",
+        },
+      )}
       primaryAction={{
         label: "New skill",
         component: (
@@ -603,10 +657,10 @@ function EmptySkills({
         ),
       }}
       secondaryAction={{
-        label: "Import skills",
+        label: t("Import skills", { defaultValue: "Import skills" }),
         component: (
           <DesignSystemButton
-            text="Import skills"
+            text={t("Import skills", { defaultValue: "Import skills" })}
             icon={Download}
             variant="secondary"
             disabled={!canCreate}
@@ -616,27 +670,51 @@ function EmptySkills({
       }}
       valuePropositions={[
         {
-          title: "Manage Skills",
-          description:
+          title: t("Manage Skills", { defaultValue: "Manage Skills" }),
+          description: t(
             "Create a new skill directly in the Langfuse UI, upload existing skill files, or push skills from your repository with the CLI.",
+            {
+              defaultValue:
+                "Create a new skill directly in the Langfuse UI, upload existing skill files, or push skills from your repository with the CLI.",
+            },
+          ),
           icon: FileCode2,
         },
         {
-          title: "Track skill usage",
-          description:
+          title: t("Track skill usage", { defaultValue: "Track skill usage" }),
+          description: t(
             "See which skills your agents actually load and explore the traces where they are used.",
+            {
+              defaultValue:
+                "See which skills your agents actually load and explore the traces where they are used.",
+            },
+          ),
           icon: BarChart4,
         },
         {
-          title: "Version and iterate",
-          description:
+          title: t("Version and iterate", {
+            defaultValue: "Version and iterate",
+          }),
+          description: t(
             "Save changes as immutable versions and use labels to control which version your agents receive.",
+            {
+              defaultValue:
+                "Save changes as immutable versions and use labels to control which version your agents receive.",
+            },
+          ),
           icon: GitBranch,
         },
         {
-          title: "Use via CLI or SDK",
-          description:
+          title: t("Use via CLI or SDK", {
+            defaultValue: "Use via CLI or SDK",
+          }),
+          description: t(
             "Install skills into your agent's skills directory with the CLI or fetch them with the Langfuse SDK.",
+            {
+              defaultValue:
+                "Install skills into your agent's skills directory with the CLI or fetch them with the Langfuse SDK.",
+            },
+          ),
           icon: Terminal,
         },
       ]}

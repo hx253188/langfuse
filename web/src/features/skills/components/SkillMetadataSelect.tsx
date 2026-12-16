@@ -1,5 +1,6 @@
 /* eslint-disable @repo/component-file-structure */
 import { useId, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CircleCheckIcon, CircleIcon, Plus, TagIcon, X } from "@langfuse/icons";
 import { PromptLabelSchema, SKILL_LATEST_LABEL } from "@langfuse/shared";
 import { toPromptLabelListItems } from "@/src/features/prompts/utils";
@@ -45,15 +46,22 @@ export function SkillLabelsSelect({
   const labelsChanged =
     JSON.stringify([...pendingLabels].sort()) !==
     JSON.stringify([...editableLabels].sort());
+  const { t } = useTranslation("nav");
   const isPromotingToProduction =
     !value.includes("production") && pendingLabels.includes("production");
   const isDemotingFromProduction =
     value.includes("production") && !pendingLabels.includes("production");
   const saveButtonCopy = useMemo(() => {
-    if (isPromotingToProduction) return "Save and promote to production";
-    if (isDemotingFromProduction) return "Save and remove from production";
-    return "Save labels";
-  }, [isPromotingToProduction, isDemotingFromProduction]);
+    if (isPromotingToProduction)
+      return t("Save and promote to production", {
+        defaultValue: "Save and promote to production",
+      });
+    if (isDemotingFromProduction)
+      return t("Save and remove from production", {
+        defaultValue: "Save and remove from production",
+      });
+    return t("Save labels", { defaultValue: "Save labels" });
+  }, [isPromotingToProduction, isDemotingFromProduction, t]);
 
   const toggleLabel = (label: string) => {
     setPendingLabels(
@@ -116,7 +124,9 @@ export function SkillLabelsSelect({
                   createLabel();
                 }
               }}
-              placeholder="Search or create label…"
+              placeholder={t("Search or create label…", {
+                defaultValue: "Search or create label…",
+              })}
               className="mb-2 h-8"
             />
             <div id={listId} className="max-h-52 overflow-y-auto">
@@ -132,7 +142,11 @@ export function SkillLabelsSelect({
                 <CreateRow value={normalizedSearch} onCreate={createLabel} />
               ) : null}
               {visibleLabels.length === 0 && !canCreate ? (
-                <EmptyOptions copy="No matching labels" />
+                <EmptyOptions
+                  copy={t("No matching labels", {
+                    defaultValue: "No matching labels",
+                  })}
+                />
               ) : null}
             </div>
           </div>
@@ -157,7 +171,7 @@ export function SkillLabelsSelect({
         <Trigger asChild>
           <div
             role="combobox"
-            aria-label="Labels"
+            aria-label={t("Labels", { defaultValue: "Labels" })}
             aria-controls={listId}
             aria-expanded={isOpen}
             aria-disabled={disabled}
@@ -172,7 +186,9 @@ export function SkillLabelsSelect({
               type="button"
               variant="outline"
               size="icon"
-              title="Add skill label"
+              title={t("Add skill label", {
+                defaultValue: "Add skill label",
+              })}
               disabled={disabled}
               className={cn(
                 "bg-muted-gray text-primary h-6 w-6",
@@ -203,6 +219,7 @@ export function SkillTagsSelect({
   isSaving: boolean;
   onSave: (value: string[]) => Promise<boolean>;
 }) {
+  const { t } = useTranslation("nav");
   const [search, setSearch] = useState("");
   const [pendingTags, setPendingTags] = useState(value);
   const listId = useId();
@@ -276,7 +293,9 @@ export function SkillTagsSelect({
                   createTag();
                 }
               }}
-              placeholder="Search or create tag…"
+              placeholder={t("Search or create tag…", {
+                defaultValue: "Search or create tag…",
+              })}
               className="h-8 min-w-36 flex-1 border-0 px-1 shadow-none focus-visible:ring-0"
             />
           </div>
@@ -297,7 +316,11 @@ export function SkillTagsSelect({
               <CreateRow value={normalizedSearch} onCreate={createTag} />
             ) : null}
             {visibleTags.length === 0 && !canCreate ? (
-              <EmptyOptions copy="No available tags" />
+              <EmptyOptions
+                copy={t("No available tags", {
+                  defaultValue: "No available tags",
+                })}
+              />
             ) : null}
           </div>
           <Button
@@ -316,7 +339,7 @@ export function SkillTagsSelect({
         <Trigger asChild>
           <div
             role="combobox"
-            aria-label="Tags"
+            aria-label={t("Tags", { defaultValue: "Tags" })}
             aria-controls={listId}
             aria-expanded={isOpen}
             aria-disabled={disabled}

@@ -1,4 +1,5 @@
 import { useId, useState, type ChangeEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { SkillNameSchema } from "@langfuse/shared";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
@@ -65,22 +66,36 @@ export function SkillInstallationOptions({
     name: nameTarget,
   };
   const target = targets[by];
+  const { t } = useTranslation("nav");
   const invalidNameError = nameValidation.success
     ? null
-    : "Select a valid skill name.";
+    : t("Select a valid skill name.", {
+        defaultValue: "Select a valid skill name.",
+      });
   const nameError =
     names.length === 0
-      ? "No skills available in this project."
+      ? t("No skills available in this project.", {
+          defaultValue: "No skills available in this project.",
+        })
       : invalidNameError;
   const tagError = selectedTag.trim()
     ? null
-    : "Enter a tag to generate the install command.";
+    : t("Enter a tag to generate the install command.", {
+        defaultValue: "Enter a tag to generate the install command.",
+      });
   const versionError =
     pinnedVersion && !validVersion
-      ? "Enter a positive whole-number version."
+      ? t("Enter a positive whole-number version.", {
+          defaultValue: "Enter a positive whole-number version.",
+        })
       : null;
   const errors = {
-    all: names.length === 0 ? "No skills available in this project." : null,
+    all:
+      names.length === 0
+        ? t("No skills available in this project.", {
+            defaultValue: "No skills available in this project.",
+          })
+        : null,
     name: nameError ?? versionError,
     tag: tagError,
   };
@@ -121,18 +136,31 @@ Verify the skills are installed in ${JSON.stringify(directory)} and retain langf
                 <div className="grid min-w-0 gap-4 sm:grid-cols-3">
                   <Tabs value={by} onValueChange={handleByChange}>
                     <Tabs.List
-                      aria-label="Install by"
+                      aria-label={t("Install by", {
+                        defaultValue: "Install by",
+                      })}
                       variant="inset"
                       size="md"
                     >
-                      <Tabs.Trigger value="all" label="All" />
-                      <Tabs.Trigger value="name" label="Name" />
-                      <Tabs.Trigger value="tag" label="Tag" />
+                      <Tabs.Trigger
+                        value="all"
+                        label={t("All", { defaultValue: "All" })}
+                      />
+                      <Tabs.Trigger
+                        value="name"
+                        label={t("Name", { defaultValue: "Name" })}
+                      />
+                      <Tabs.Trigger
+                        value="tag"
+                        label={t("Tag", { defaultValue: "Tag" })}
+                      />
                     </Tabs.List>
                     <Tabs.Content value="name">
                       <div className="pt-3">
                         <SkillCliSelector
-                          label="Skill name"
+                          label={t("Skill name", {
+                            defaultValue: "Skill name",
+                          })}
                           options={names.map((name) => ({
                             value: name,
                             label: name,
@@ -146,7 +174,9 @@ Verify the skills are installed in ${JSON.stringify(directory)} and retain langf
                       <div className="pt-3">
                         {tags.length > 0 ? (
                           <SkillCliSelector
-                            label="Skill tag"
+                            label={t("Skill tag", {
+                              defaultValue: "Skill tag",
+                            })}
                             options={tags.map((tag) => ({
                               value: tag,
                               label: tag,
@@ -175,16 +205,21 @@ Verify the skills are installed in ${JSON.stringify(directory)} and retain langf
                   </Tabs>
                   <Tabs value={activeSelector} onValueChange={setSelector}>
                     <Tabs.List
-                      aria-label="Version selection"
+                      aria-label={t("Version selection", {
+                        defaultValue: "Version selection",
+                      })}
                       variant="inset"
                       size="md"
                     >
                       <Tabs.Trigger
                         value="version"
-                        label="Version"
+                        label={t("Version", { defaultValue: "Version" })}
                         disabled={by !== "name"}
                       />
-                      <Tabs.Trigger value="label" label="Label" />
+                      <Tabs.Trigger
+                        value="label"
+                        label={t("Label", { defaultValue: "Label" })}
+                      />
                     </Tabs.List>
                     <Tabs.Content value="version">
                       <div className="flex min-w-0 flex-col gap-2 pt-3">
@@ -206,7 +241,9 @@ Verify the skills are installed in ${JSON.stringify(directory)} and retain langf
                     <Tabs.Content value="label">
                       <div className="pt-3">
                         <SkillCliSelector
-                          label="Version label"
+                          label={t("Version label", {
+                            defaultValue: "Version label",
+                          })}
                           options={labelOptions.map((label) => ({
                             value: label,
                             label,
@@ -225,7 +262,7 @@ Verify the skills are installed in ${JSON.stringify(directory)} and retain langf
                   </Tabs>
                   <div className="flex min-w-0 flex-col gap-3 sm:pt-10">
                     <SkillCliSelector
-                      label="Install to"
+                      label={t("Install to", { defaultValue: "Install to" })}
                       options={[
                         { value: ".agents/skills", label: "Default" },
                         { value: ".claude/skills", label: "Claude Code" },

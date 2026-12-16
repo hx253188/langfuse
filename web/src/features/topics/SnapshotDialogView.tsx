@@ -86,6 +86,8 @@ export function snapshotSummarizeCount(
 }
 
 /** The New snapshot dialog without data fetching; stories render it directly. */
+import { useTranslation } from "react-i18next";
+
 export function SnapshotDialogView({
   name,
   onNameChange,
@@ -102,14 +104,15 @@ export function SnapshotDialogView({
   errors,
   onStart,
 }: SnapshotDialogViewProps) {
+  const { t } = useTranslation("nav");
   const extra = snapshotSummarizeCount(summarize, preview);
   return (
     <Dialog
-      title="New snapshot"
+      title={t("New snapshot", { defaultValue: "New snapshot" })}
       size="md"
       actions={[
         {
-          label: "Create snapshot",
+          label: t("Create snapshot", { defaultValue: "Create snapshot" }),
           disabled: !canStart,
           loading: starting,
           onClick: onStart,
@@ -120,8 +123,12 @@ export function SnapshotDialogView({
         <div className="ph-no-capture flex flex-col gap-6">
           <TopicSliceFields.Section label="Name">
             <Input
-              aria-label="Snapshot name"
-              placeholder="e.g. Billing questions"
+              aria-label={t("Snapshot name", {
+                defaultValue: "Snapshot name",
+              })}
+              placeholder={t("e.g. Billing questions", {
+                defaultValue: "e.g. Billing questions",
+              })}
               value={name}
               maxLength={100}
               onChange={(event) => onNameChange(event.target.value)}
@@ -246,6 +253,7 @@ function SummarizeSentence({
   summarize: SnapshotSummarize;
   onChange: (next: SnapshotSummarize) => void;
 }) {
+  const { t } = useTranslation("nav");
   const id = useId();
   const max = preview ? summarizeMax(preview) : 0;
   const options = countOptions(max);
@@ -263,7 +271,9 @@ function SummarizeSentence({
         onCheckedChange={(next) =>
           onChange({ ...summarize, enabled: next === true })
         }
-        aria-label="Summarize more traces"
+        aria-label={t("Summarize more traces", {
+          defaultValue: "Summarize more traces",
+        })}
       />
       <label htmlFor={id} className="ml-1.5">
         Summarize
@@ -273,7 +283,9 @@ function SummarizeSentence({
       ) : (
         <>
           <TopicInlineSelect
-            label="Traces to summarize"
+            label={t("Traces to summarize", {
+              defaultValue: "Traces to summarize",
+            })}
             value={String(value || chosenCount(summarize.count, options))}
             options={options.map((option) => ({
               value: String(option),
@@ -288,7 +300,9 @@ function SummarizeSentence({
           />
           <span>more traces, picked</span>
           <TopicInlineSelect
-            label="Which traces to summarize"
+            label={t("Which traces to summarize", {
+              defaultValue: "Which traces to summarize",
+            })}
             value={summarize.selection}
             options={selectionOptions}
             onChange={(selection) =>
@@ -311,6 +325,7 @@ function SnapshotSummary({
   extra: number;
   facetCount: number;
 }) {
+  const { t } = useTranslation("nav");
   if (!preview)
     return (
       <div className="bg-light-blue text-dark-blue flex items-center gap-2 rounded-md px-4 py-2.5 text-sm">
@@ -323,12 +338,24 @@ function SnapshotSummary({
     return (
       <div className="bg-light-yellow text-dark-yellow rounded-md px-4 py-2.5 text-sm">
         {preview.summarizedCount === 0
-          ? "No summarized traces yet."
-          : `Only ${traces(preview.summarizedCount)} summarized.`}{" "}
-        A snapshot needs at least {count(preview.smallSampleMinimumTraceCount)}.{" "}
+          ? t("No summarized traces yet.", {
+              defaultValue: "No summarized traces yet.",
+            })
+          : t("Only {{count}} summarized.", {
+              defaultValue: "Only {{count}} summarized.",
+              count: traces(preview.summarizedCount),
+            })}{" "}
+        {t("A snapshot needs at least {{count}}.", {
+          defaultValue: "A snapshot needs at least {{count}}.",
+          count: count(preview.smallSampleMinimumTraceCount),
+        })}{" "}
         {preview.unsummarizedCount !== 0
-          ? "Summarize more traces or widen the filter."
-          : "Widen the filter or time range."}
+          ? t("Summarize more traces or widen the filter.", {
+              defaultValue: "Summarize more traces or widen the filter.",
+            })
+          : t("Widen the filter or time range.", {
+              defaultValue: "Widen the filter or time range.",
+            })}
       </div>
     );
   return (
@@ -336,25 +363,51 @@ function SnapshotSummary({
       <span className="flex items-center gap-2">
         <Layers size="base" aria-hidden="true" />
         {extra > 0
-          ? `~${count(clustered)} traces will be clustered (${count(preview.summarizedCount)} summarized + up to ${count(extra)} new)`
-          : `${count(clustered)} summarized traces will be clustered`}
+          ? t(
+              "~{{total}} traces will be clustered ({{summarized}} summarized + up to {{extra}} new)",
+              {
+                defaultValue:
+                  "~{{total}} traces will be clustered ({{summarized}} summarized + up to {{extra}} new)",
+                total: count(clustered),
+                summarized: count(preview.summarizedCount),
+                extra: count(extra),
+              },
+            )
+          : t("{{total}} summarized traces will be clustered", {
+              defaultValue: "{{total}} summarized traces will be clustered",
+              total: count(clustered),
+            })}
       </span>
       {extra > 0 ? (
         <span className="flex items-center gap-2">
           <Sparkles size="base" aria-hidden="true" />
-          Summarizes up to {traces(extra)} first, for {facetCount} selected{" "}
-          {facetCount === 1 ? "facet" : "facets"}
+          {t(
+            "Summarizes up to {{count}} first, for {{facetCount}} selected {{unit}}",
+            {
+              defaultValue:
+                "Summarizes up to {{count}} first, for {{facetCount}} selected {{unit}}",
+              count: traces(extra),
+              facetCount,
+              unit: facetCount === 1 ? t("facet") : t("facets"),
+            },
+          )}
         </span>
       ) : null}
       <span className="flex items-center gap-2">
         <Clock size="base" aria-hidden="true" />
         {extra > 0
-          ? "Usually ready in 5–10 minutes."
-          : "Usually ready in 1–2 minutes."}
+          ? t("Usually ready in 5–10 minutes.", {
+              defaultValue: "Usually ready in 5–10 minutes.",
+            })
+          : t("Usually ready in 1–2 minutes.", {
+              defaultValue: "Usually ready in 1–2 minutes.",
+            })}
       </span>
       <span className="flex items-center gap-2">
         <Camera size="base" aria-hidden="true" />
-        Runs once. A snapshot doesn’t change afterwards.
+        {t("Runs once. A snapshot doesn’t change afterwards.", {
+          defaultValue: "Runs once. A snapshot doesn’t change afterwards.",
+        })}
       </span>
     </div>
   );

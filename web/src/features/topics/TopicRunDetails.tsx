@@ -37,6 +37,8 @@ type TopicRunDetailsProps = {
   onBack: () => void;
 };
 
+import { useTranslation } from "react-i18next";
+
 const phaseLabels: Record<string, string> = {
   queued: "Waiting for a worker",
   resuming: "Resuming",
@@ -137,6 +139,7 @@ function QuestionRow({
   execution: Run;
   minimum: number | null;
 }) {
+  const { t } = useTranslation("nav");
   const status = questionStatuses[progress.outcome] ?? {
     label: progress.outcome,
     dot: "bg-muted-foreground",
@@ -153,7 +156,10 @@ function QuestionRow({
         <h4 className="truncate text-sm font-bold" title={name}>
           {name}
         </h4>
-        <StatusLabel label={status.label} dot={status.dot} />
+        <StatusLabel
+          label={t(status.label, { defaultValue: status.label })}
+          dot={status.dot}
+        />
       </div>
       {stats && <p className="text-muted-foreground text-xs">{stats}</p>}
       {note && (
@@ -184,12 +190,13 @@ export function TopicRunDetails({
   const complete = perTrace
     ? Math.min(total, ...counts.map((c) => c.complete))
     : counts.reduce((sum, c) => sum + c.complete, 0);
+  const { t } = useTranslation("nav");
   const isBusy = busy(execution.status);
   const costs = execution.costBreakdown;
   const expectsSummaries = createsSummaries(execution.input);
   const summaryCost = expectsSummaries
     ? formatTopicCost(costs == null ? costs : costs.summaries)
-    : "No new summaries";
+    : t("No new summaries", { defaultValue: "No new summaries" });
   const namingCost = costs == null ? costs : costs.naming;
   const namingValue = formatTopicCost(namingCost);
   const failed = execution.status === "failed";
@@ -203,9 +210,11 @@ export function TopicRunDetails({
   const showBar = perTrace && total > 0 && (isBusy || failed);
   const summaryLabel = (() => {
     if (isBusy)
-      return (
-        phaseLabels[execution.phase] ?? execution.phase.replaceAll("_", " ")
-      );
+      return phaseLabels[execution.phase]
+        ? t(phaseLabels[execution.phase], {
+            defaultValue: phaseLabels[execution.phase],
+          })
+        : execution.phase.replaceAll("_", " ");
     return "Summaries";
   })();
   const summaryValue = (() => {
@@ -221,7 +230,7 @@ export function TopicRunDetails({
         <div className="flex min-w-0 items-center gap-2">
           <IconButton
             icon={ChevronLeft}
-            label="All runs"
+            label={t("All runs", { defaultValue: "All runs" })}
             variant="ghost"
             size="sm"
             onClick={onBack}
@@ -246,7 +255,7 @@ export function TopicRunDetails({
         <div className="px-4 pt-4">
           <Banner
             variant="error"
-            title="Run stopped"
+            title={t("Run stopped", { defaultValue: "Run stopped" })}
             actions={
               resumable
                 ? [

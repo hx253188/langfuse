@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
@@ -117,6 +118,7 @@ const SLOT_COPY = {
 
 /** Dialog content; render it from a `DialogController`. */
 export function ConfigureTopicsDialog(props: ConfigureTopicsDialogProps) {
+  const { t } = useTranslation("nav");
   const {
     closeDialog,
     draft,
@@ -164,7 +166,7 @@ export function ConfigureTopicsDialog(props: ConfigureTopicsDialogProps) {
     processingControl !== undefined &&
     processingEnabled !== processingControl.enabled &&
     activeRules.length > 0;
-  const confirmCopy = processingConfirmCopy(!processingEnabled, activeRules);
+  const confirmCopy = processingConfirmCopy(!processingEnabled, activeRules, t);
   const modelsReady = Boolean(summary && embedding && clustering);
   const testsReady =
     !slotChecks ||
@@ -228,11 +230,11 @@ export function ConfigureTopicsDialog(props: ConfigureTopicsDialogProps) {
     ).then(closeDialog);
   return (
     <Dialog
-      title="Settings"
+      title={t("Settings", { defaultValue: "Settings" })}
       size="lg"
       actions={[
         {
-          label: "Save",
+          label: t("Save", { defaultValue: "Save" }),
           type: "submit",
           form: formId,
           loading: saving,
@@ -262,8 +264,13 @@ export function ConfigureTopicsDialog(props: ConfigureTopicsDialogProps) {
           >
             <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4">
               <Banner variant="info">
-                Applies to every map in this project. Questions and filters live
-                in Edit map.
+                {t(
+                  "Applies to every map in this project. Questions and filters live in Edit map.",
+                  {
+                    defaultValue:
+                      "Applies to every map in this project. Questions and filters live in Edit map.",
+                  },
+                )}
               </Banner>
               {processingControl ? (
                 <TopicsProcessingSection
@@ -290,8 +297,14 @@ export function ConfigureTopicsDialog(props: ConfigureTopicsDialogProps) {
                 />
               ) : null}
               <SettingsSection
-                title="Models"
-                description="The connections and models used for summaries, embeddings, and clustering."
+                title={t("Models", { defaultValue: "Models" })}
+                description={t(
+                  "The connections and models used for summaries, embeddings, and clustering.",
+                  {
+                    defaultValue:
+                      "The connections and models used for summaries, embeddings, and clustering.",
+                  },
+                )}
               >
                 <ModelSlot
                   name="summary"
@@ -344,13 +357,27 @@ export function ConfigureTopicsDialog(props: ConfigureTopicsDialogProps) {
                 />
               </SettingsSection>
               <SettingsSection
-                title="Trace readiness"
-                description="Set when a trace is ready to be summarized across the project."
+                title={t("Trace readiness", {
+                  defaultValue: "Trace readiness",
+                })}
+                description={t(
+                  "Set when a trace is ready to be summarized across the project.",
+                  {
+                    defaultValue:
+                      "Set when a trace is ready to be summarized across the project.",
+                  },
+                )}
               >
                 <div className="flex items-center gap-2">
                   <div className="w-24 shrink-0">
                     <Input
-                      aria-label="Seconds to wait after the last observation"
+                      aria-label={t(
+                        "Seconds to wait after the last observation",
+                        {
+                          defaultValue:
+                            "Seconds to wait after the last observation",
+                        },
+                      )}
                       type="number"
                       inputMode="numeric"
                       min={60}
@@ -360,8 +387,13 @@ export function ConfigureTopicsDialog(props: ConfigureTopicsDialogProps) {
                     />
                   </div>
                   <p className="text-muted-foreground text-sm">
-                    seconds to wait after the last observation before
-                    considering the trace done and summarizing it.
+                    {t(
+                      "seconds to wait after the last observation before considering the trace done and summarizing it.",
+                      {
+                        defaultValue:
+                          "seconds to wait after the last observation before considering the trace done and summarizing it.",
+                      },
+                    )}
                   </p>
                 </div>
               </SettingsSection>
@@ -402,13 +434,16 @@ function ModelSlot({
   onSelect: (model: JudgeModel) => void;
   providerGroups: Array<[string, string[]]>;
 }) {
+  const { t } = useTranslation("nav");
   const [open, setOpen] = useState(false);
   const copy = SLOT_COPY[name];
   const dimensionsInput =
     dimensions !== undefined ? (
       <div className={`w-20 shrink-0 ${disabled ? "pointer-events-none" : ""}`}>
         <Input
-          aria-label="Embedding dimensions"
+          aria-label={t("Embedding dimensions", {
+            defaultValue: "Embedding dimensions",
+          })}
           type="number"
           inputMode="numeric"
           min={TOPICS_MIN_EMBEDDING_DIMENSIONS}
@@ -423,7 +458,7 @@ function ModelSlot({
   return (
     <div className="flex flex-col items-start gap-2 sm:flex-row">
       <p className="flex shrink-0 items-center text-sm font-bold sm:h-8 sm:w-36">
-        {copy.label}
+        {t(copy.label, { defaultValue: copy.label })}
       </p>
       <div className="flex w-full min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -468,8 +503,13 @@ function SlotStatus({
   check?: TopicSlotCheck;
   recommendation: string;
 }) {
+  const { t } = useTranslation("nav");
   if (check?.status === "testing")
-    return <p className="text-muted-foreground text-xs">Testing this model…</p>;
+    return (
+      <p className="text-muted-foreground text-xs">
+        {t("Testing this model…", { defaultValue: "Testing this model…" })}
+      </p>
+    );
   if (check?.status === "error" && check.message)
     return <p className="text-destructive text-xs">{check.message}</p>;
   return <p className="text-muted-foreground text-xs">{recommendation}</p>;
@@ -482,13 +522,19 @@ function EmbeddingLockedWarning({
   dimensions: string;
   model: string;
 }) {
+  const { t } = useTranslation("nav");
   return (
     <Banner variant="warning">
       <p>
-        This can&apos;t change once summaries are embedded: vectors from another
-        model or size can&apos;t be grouped with the existing ones. Keep{" "}
-        <span className="font-mono">{model}</span> at {dimensions} dimensions;
-        you can still pick it on another connection.
+        {t(
+          "This can't change once summaries are embedded: vectors from another model or size can't be grouped with the existing ones. Keep {{model}} at {{dimensions}} dimensions; you can still pick it on another connection.",
+          {
+            defaultValue:
+              "This can't change once summaries are embedded: vectors from another model or size can't be grouped with the existing ones. Keep {{model}} at {{dimensions}} dimensions; you can still pick it on another connection.",
+            model,
+            dimensions,
+          },
+        )}
       </p>
     </Banner>
   );
@@ -505,13 +551,16 @@ function PausedNotice({
   pausedAgo: string;
   shortLabel: string;
 }) {
+  const { t } = useTranslation("nav");
   return (
     <Banner
       variant="warning"
-      title="Topics paused"
+      title={t("Topics paused", { defaultValue: "Topics paused" })}
       actions={[
         {
-          text: "Open LLM connections",
+          text: t("Open LLM connections", {
+            defaultValue: "Open LLM connections",
+          }),
           onClick: onConfigureProviders,
         },
       ]}
@@ -519,12 +568,22 @@ function PausedNotice({
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-bold">{shortLabel}</span>
         <span className="bg-border h-1 w-1 rounded-full" />
-        <span>Paused {pausedAgo}</span>
+        <span>
+          {t("Paused {{pausedAgo}}", {
+            defaultValue: "Paused {{pausedAgo}}",
+            pausedAgo,
+          })}
+        </span>
       </div>
       <p className="mt-2">{message}</p>
       <p className="mt-1">
-        Saving here keeps automatic processing paused. Turn it back on once the
-        models work.
+        {t(
+          "Saving here keeps automatic processing paused. Turn it back on once the models work.",
+          {
+            defaultValue:
+              "Saving here keeps automatic processing paused. Turn it back on once the models work.",
+          },
+        )}
       </p>
     </Banner>
   );
@@ -540,25 +599,66 @@ function processingDescription(
   enabled: boolean,
   activeRuleCount: number,
   ruleCount: number,
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
 ) {
   if (ruleCount === 0)
     return enabled
-      ? "Automatic analysis is on for this project. A new live map starts analyzing traces as soon as you create it."
-      : "Automatic analysis is off for this project. Turn it on to create live maps.";
-  const resume =
-    activeRuleCount === 1 ? "1 map resumes" : `${activeRuleCount} maps resume`;
+      ? t(
+          "Automatic analysis is on for this project. A new live map starts analyzing traces as soon as you create it.",
+          {
+            defaultValue:
+              "Automatic analysis is on for this project. A new live map starts analyzing traces as soon as you create it.",
+          },
+        )
+      : t(
+          "Automatic analysis is off for this project. Turn it on to create live maps.",
+          {
+            defaultValue:
+              "Automatic analysis is off for this project. Turn it on to create live maps.",
+          },
+        );
+  const resume = t("{{count}} map resumes", {
+    defaultValue: "{{count}} map resumes",
+    count: activeRuleCount,
+  });
   if (!enabled)
     return activeRuleCount > 0
-      ? `Automatic analysis is off for this project, so every map is paused. ${resume} when you turn Topics back on.`
-      : "Automatic analysis is off for this project, and every map is paused.";
+      ? t(
+          "Automatic analysis is off for this project, so every map is paused. {{resume}} when you turn Topics back on.",
+          {
+            defaultValue:
+              "Automatic analysis is off for this project, so every map is paused. {{resume}} when you turn Topics back on.",
+            resume,
+          },
+        )
+      : t(
+          "Automatic analysis is off for this project, and every map is paused.",
+          {
+            defaultValue:
+              "Automatic analysis is off for this project, and every map is paused.",
+          },
+        );
   if (activeRuleCount > 0)
-    return "Automatic analysis is on for this project. Turning it off pauses every map and keeps each map's own setting.";
-  return "Automatic analysis is on, but every map is paused. Turn on the maps you want to run.";
+    return t(
+      "Automatic analysis is on for this project. Turning it off pauses every map and keeps each map's own setting.",
+      {
+        defaultValue:
+          "Automatic analysis is on for this project. Turning it off pauses every map and keeps each map's own setting.",
+      },
+    );
+  return t(
+    "Automatic analysis is on, but every map is paused. Turn on the maps you want to run.",
+    {
+      defaultValue:
+        "Automatic analysis is on, but every map is paused. Turn on the maps you want to run.",
+    },
+  );
 }
 
 function processingConfirmCopy(
   confirmingOff: boolean,
   activeRules: TopicsProcessingRule[],
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
 ) {
   const count = activeRules.length;
   const names = activeRules.map((rule) => rule.name).join(", ");
@@ -566,19 +666,33 @@ function processingConfirmCopy(
     count === 1 ? `1 live map (${names})` : `${count} live maps (${names})`;
   if (confirmingOff) {
     return {
-      title: "Turn off Topics?",
-      text: `New traces stop being analyzed for ${maps}. Each map keeps its setting and resumes when you turn Topics back on.`,
-      confirmLabel: "Turn off",
+      title: t("Turn off Topics?", { defaultValue: "Turn off Topics?" }),
+      text: t(
+        "New traces stop being analyzed for {{maps}}. Each map keeps its setting and resumes when you turn Topics back on.",
+        {
+          defaultValue:
+            "New traces stop being analyzed for {{maps}}. Each map keeps its setting and resumes when you turn Topics back on.",
+          maps,
+        },
+      ),
+      confirmLabel: t("Turn off", { defaultValue: "Turn off" }),
       variant: "destructive" as const,
     };
   }
   return {
-    title: "Turn on Topics?",
-    text: `This turns Topics processing on and immediately resumes ${maps}.`,
-    confirmLabel:
-      count === 1
-        ? "Turn on and resume 1 map"
-        : `Turn on and resume ${count} maps`,
+    title: t("Turn on Topics?", { defaultValue: "Turn on Topics?" }),
+    text: t(
+      "This turns Topics processing on and immediately resumes {{maps}}.",
+      {
+        defaultValue:
+          "This turns Topics processing on and immediately resumes {{maps}}.",
+        maps,
+      },
+    ),
+    confirmLabel: t("Turn on and resume {{count}} maps", {
+      defaultValue: "Turn on and resume {{count}} maps",
+      count,
+    }),
     variant: "default" as const,
   };
 }
@@ -604,6 +718,7 @@ function TopicsProcessingSection({
   onEnabledChange: (enabled: boolean) => void;
   onRuleEnabledChange: (id: string, enabled: boolean) => void;
 }) {
+  const { t } = useTranslation("nav");
   const masterId = useId();
   const activeRuleCount = rules.filter((rule) => rule.enabled).length;
   const everyMapPaused = rules.length > 0 && activeRuleCount === 0;
@@ -616,12 +731,12 @@ function TopicsProcessingSection({
               htmlFor={masterId}
               className="text-sm leading-none font-bold"
             >
-              Topics processing
+              {t("Topics processing", { defaultValue: "Topics processing" })}
             </label>
             {processingStatusBadge(enabled, everyMapPaused)}
           </span>
           <p className="text-muted-foreground text-sm">
-            {processingDescription(enabled, activeRuleCount, rules.length)}
+            {processingDescription(enabled, activeRuleCount, rules.length, t)}
           </p>
         </div>
         <Switch
@@ -635,13 +750,25 @@ function TopicsProcessingSection({
 
       {!enabled && !modelsReady ? (
         <p className="text-muted-foreground text-xs">
-          Choose all three models below before turning Topics on.
+          {t("Choose all three models below before turning Topics on.", {
+            defaultValue:
+              "Choose all three models below before turning Topics on.",
+          })}
         </p>
       ) : null}
 
       {enabled && everyMapPaused ? (
-        <Banner variant="warning" title="Every map is paused">
-          <p>Turn on the maps below that you want to run.</p>
+        <Banner
+          variant="warning"
+          title={t("Every map is paused", {
+            defaultValue: "Every map is paused",
+          })}
+        >
+          <p>
+            {t("Turn on the maps below that you want to run.", {
+              defaultValue: "Turn on the maps below that you want to run.",
+            })}
+          </p>
         </Banner>
       ) : null}
 
@@ -666,14 +793,20 @@ function TopicsProcessingSection({
                 {ruleStatusBadge(enabled, rule.enabled)}
               </span>
               <span className="text-muted-foreground text-xs">
-                {samplingLabel(rule.sampling)} sampled · {rule.facetCount}{" "}
-                {rule.facetCount === 1 ? "facet" : "facets"}
+                {t("{{sampling}} sampled · {{count}} facets", {
+                  defaultValue: "{{sampling}} sampled · {{count}} facets",
+                  sampling: samplingLabel(rule.sampling),
+                  count: rule.facetCount,
+                })}
               </span>
             </div>
             <Switch
               size="sm"
               color="green"
-              aria-label={`Toggle ${rule.name}`}
+              aria-label={t("Toggle {{name}}", {
+                defaultValue: "Toggle {{name}}",
+                name: rule.name,
+              })}
               checked={enabled && rule.enabled}
               disabled={!canWrite || !enabled}
               onCheckedChange={(next) => onRuleEnabledChange(rule.id, next)}
