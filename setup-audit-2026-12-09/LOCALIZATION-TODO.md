@@ -40,12 +40,14 @@
 - [x] 追踪核心区第二轮（batch 13c：sessions ~47 处 16 文件 / datasets ~37 处 13 文件 / prompts ~41 处 12 文件 / traces ~15 处 4 文件；sessions +53、datasets +56、prompts +47、traces +15 键。**homeWidgetRecipes 决策：不译**——widget 定义持久化进 DB，保存时翻译会固化文本）
 - [x] 共享件第二轮（batch 13d：~30 文件，common 37→134、table 73→131、monitors +4；含筛选编辑器/view-preset toast/媒体与 JSON 查看器/CodeMirror 诊断/onboarding 全套/对话框与下拉菜单）
 - [x] nav 区第二批（batch 13e：topics 13 文件 + skills 6 文件 + C2 转来的 routes/列可见性/版本菜单/sidebar 通知，nav 70→366）
-- [ ] 第三轮残余（按量）：skills 第二梯队 ~107、topics 第二梯队 ~121（ScatterTopicsView 653 行等 9 文件）、annotation-queues ~76、rbac ~36、groups ~30、search-bar 真实仅 ~12（需先读其 README）、in-app-agent ~56（无自然 ns 归属）、SessionManageViewsDialog 16 / SessionPages 11 / IOPreviewPretty 7 等 A2 清单外文件
-- [ ] 错误消息正文（~405 处 grep 口径；服务端抛出的错误经 toast 直达用户但服务端无 i18n 基建——只做 web/src 客户端组合的错误文案；ImportPromptsButtonDialogController 4 条 thrown Error 需 t 穿参重构）
+- [x] 第三轮残余（batch 13f：sessions 视图对话框/错误页全收、traces 删除确认、prompts/datasets 残余；topics 第二梯队 ~90、skills 第二梯队 ~60、groups 全收；sessions +73、traces +2、prompts +8、datasets +12、nav +127、settings +32、common +29、table +3）
+- [x] Dropzone.pure/ExpandToggle.pure/DropzoneController.pure 已翻译——**用户已批准** react-i18next 加入 PURE_TRUSTED_IMPORTS（web/oxlint.config.mts，含注释说明）
+- [ ] 第四轮残余（按量）：annotation-queues ~162（10 文件全未绑定，建议整目录单独一轮）、skills 第三梯队 ~77（SkillEditor 深处 48 hits、SkillsPage 表格 32 等）、rbac ~68、topics 第三梯队 ~31（ScatterTopicsView 653 行等）、错误消息 features 区客户端文案（ImportPromptsButtonDialogController thrown Error ×5 + zod 消息需 t 穿参重构）、search-bar ~12（先读其 README）、ProjectGroupsSettings:198 计划 Banner、GroupMemberStack helper 标签 ~2
+- [ ] in-app-agent ~56（无自然 ns 归属，需先定 ns 策略：新建专用 ns 或并入 common）
+- [ ] 错误消息正文（服务端抛出的错误经 toast 直达用户但服务端无 i18n 基建——只做 web/src 客户端组合的错误文案；components 区已完成 13f，features 区客户端文案待查）
 - [x] zod 校验文案（automations/createLLMConnection/coupon/addDomain/spendAlert/promptName schema 均已工厂化+translate ✓）
-- 时间线画布深层 idle 标注（`Timeline.tsx` 的 `timeline.idle` 已做，检查剩余 idle 变体）
+- 时间线画布深层 idle 标注（13f 已核查 traces 时间线 idle 变体，无遗漏）
 - 搜索语法示例保留英文（查询语法教学，不做）
-- Dropzone.pure/ExpandToggle.pure 翻译需把 react-i18next 加入 PURE_TRUSTED_IMPORTS 白名单（**需用户批准**，AGENTS 规则禁止擅动）
 
 ## 已固化的关键规范（新会话必读）
 
