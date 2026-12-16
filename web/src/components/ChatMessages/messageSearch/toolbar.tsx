@@ -1,6 +1,8 @@
+"use client";
+/* eslint-disable @repo/no-style-props, @repo/component-file-structure */
+
 import { useTranslation } from "react-i18next";
 /* eslint-disable @repo/no-style-props, @repo/component-file-structure */
-("use client");
 
 import {
   ChevronDown,

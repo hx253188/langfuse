@@ -1,5 +1,6 @@
+"use client";
+
 import { useTranslation } from "react-i18next";
-("use client");
 
 import { clsx } from "clsx";
 import * as React from "react";
