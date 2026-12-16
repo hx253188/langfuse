@@ -73,7 +73,7 @@ export function ConnectedHomeDashboardSelect({
         options: curated.map(toOption),
       },
     ];
-  }, [dashboards.data?.dashboards, defaultDashboardId]);
+  }, [dashboards.data?.dashboards, defaultDashboardId, t]);
 
   if (!hasCUDAccess) {
     return (

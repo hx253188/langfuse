@@ -682,6 +682,7 @@ function DashboardDetailView({
       capture,
       insertWidgetPlacement,
       isV4,
+      t,
     ],
   );
 
@@ -783,6 +784,7 @@ function DashboardDetailView({
       dashboardId,
       insertWidgetPlacement,
       projectId,
+      t,
     ],
   );
 
@@ -848,7 +850,14 @@ function DashboardDetailView({
       }
       await handleParsedWidgetPaste(parsed, source, anchor);
     },
-    [capture, dashboardId, handleParsedWidgetPaste, handlePastedPreset, isV4],
+    [
+      capture,
+      dashboardId,
+      handleParsedWidgetPaste,
+      handlePastedPreset,
+      isV4,
+      t,
+    ],
   );
 
   // Cmd/Ctrl+V on the dashboard pastes a copied widget. Only intercepts when
@@ -914,6 +923,7 @@ function DashboardDetailView({
     handlePastedPreset,
     capture,
     dashboardId,
+    t,
   ]);
 
   // Gate the dashboard-menu "Paste widget" item on the clipboard actually
@@ -1093,6 +1103,7 @@ function DashboardDetailView({
       applyDashboardDefinition,
       capture,
       dashboardId,
+      t,
     ],
   );
 
@@ -1184,6 +1195,7 @@ function DashboardDetailView({
       handlePastedPreset,
       capture,
       dashboardId,
+      t,
     ],
   );
 
@@ -1355,6 +1367,7 @@ function DashboardDetailView({
     projectId,
     dashboardId,
     router,
+    t,
   ]);
 
   // Handle widget selection from dialog

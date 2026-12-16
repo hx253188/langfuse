@@ -38,7 +38,6 @@ export function ConnectedCloneDashboardDialogController({
     openDialog: (state: CloneDashboardDialogState) => void;
   }) => ReactNode;
 }) {
-  const { t } = useTranslation("dashboards");
   const capture = usePostHogClientCapture();
   const cloneInFlightRef = useRef(false);
   const onDismissRef = useRef<(() => void) | undefined>(undefined);

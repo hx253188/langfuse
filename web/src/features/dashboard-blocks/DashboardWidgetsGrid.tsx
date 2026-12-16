@@ -24,7 +24,6 @@ export function DashboardWidgetsGrid({
   gridProps: GridProps;
   dashboardName?: string;
 }) {
-  const { t } = useTranslation("dashboards");
   return (
     <DashboardChartSyncProvider>
       {gridProps.dashboardOwner === "LANGFUSE" && dashboardName ? (
