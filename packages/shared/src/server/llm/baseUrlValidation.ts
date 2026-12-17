@@ -16,7 +16,15 @@ const EMPTY_LLM_BASE_URL_WHITELIST: LlmBaseUrlValidationWhitelist = {
 };
 
 export function llmBaseUrlWhitelistFromEnv(): LlmBaseUrlValidationWhitelist {
-  if (env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION) {
+  // On Langfuse Cloud the tenant-facing whitelist is intentionally empty:
+  // egress protection runs at the infrastructure layer instead. Self-hosted
+  // deployments behind proxies with fake-IP DNS keep operator-managed
+  // allowed hosts (`LANGFUSE_LLM_CONNECTION_ALLOWED_HOSTS`) effective so
+  // proxied resolution of public providers still passes validation.
+  if (
+    env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION &&
+    !(env.LANGFUSE_LLM_CONNECTION_ALLOWED_HOSTS || []).length
+  ) {
     return EMPTY_LLM_BASE_URL_WHITELIST;
   }
 
@@ -42,9 +50,16 @@ export async function validateLlmConnectionBaseURL(
   urlString: string,
   whitelist: LlmBaseUrlValidationWhitelist = llmBaseUrlWhitelistFromEnv(),
 ): Promise<void> {
-  const effectiveWhitelist = env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION
-    ? EMPTY_LLM_BASE_URL_WHITELIST
-    : whitelist;
+  // Self-hosted forks run behind proxies whose DNS (e.g. fake-IP modes)
+  // resolves public providers into RFC1918/benchmark ranges. Operator-managed
+  // allowed hosts (`LANGFUSE_LLM_CONNECTION_ALLOWED_HOSTS`) are the documented
+  // escape hatch, so they stay effective here; on Langfuse Cloud the operator
+  // is us and the whitelist is intentionally empty for tenant safety.
+  const operatorAllowedHosts = whitelist.allowedHosts ?? [];
+  const effectiveWhitelist =
+    env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION && operatorAllowedHosts.length === 0
+      ? EMPTY_LLM_BASE_URL_WHITELIST
+      : whitelist;
 
   const url = parseLlmBaseUrl(urlString);
 
