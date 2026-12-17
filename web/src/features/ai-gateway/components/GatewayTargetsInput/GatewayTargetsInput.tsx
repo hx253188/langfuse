@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useMemo } from "react";
 
 import {
@@ -45,6 +46,7 @@ export function GatewayTargetsInput({
   everyoneOption,
   error,
 }: GatewayTargetsInputProps) {
+  const { t } = useGatewayTranslation();
   const resolvedEveryoneOption = useMemo<AsyncAutocompleteOption>(
     () => ({
       ...EVERYONE_TARGET_OPTION,
@@ -86,12 +88,14 @@ export function GatewayTargetsInput({
     : "Add users or API keys";
   const emptyMessage = supportsGroups
     ? "No matching groups, users, or gateway keys."
-    : "No matching users or gateway keys.";
+    : t("targetsNoMatch", {
+        defaultValue: "No matching users or gateway keys.",
+      });
 
   return (
     <AsyncAutocompleteInput
       id={id}
-      aria-label="Applies to"
+      aria-label={t("appliesTo", { defaultValue: "Applies to" })}
       aria-describedby={describedById}
       value={value}
       options={options}

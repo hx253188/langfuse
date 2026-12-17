@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useId } from "react";
 import { Plus, Users } from "@langfuse/icons";
 
@@ -47,6 +48,7 @@ export function TeamInviteFields({
   errorMessage,
   memberSuggestions,
 }: TeamInviteFieldsProps) {
+  const { t } = useGatewayTranslation();
   const inputId = useId();
   const errorId = useId();
   const externalCount = emails.filter(
@@ -97,7 +99,9 @@ export function TeamInviteFields({
       >
         {memberSuggestions && isAllSelected ? (
           <Tag
-            text="All existing members"
+            text={t("teamAllExistingMembers", {
+              defaultValue: "All existing members",
+            })}
             secondaryText={String(memberSuggestions.memberCount)}
             icon={Users}
             remove={{ onRemove: handleDeselectAll }}

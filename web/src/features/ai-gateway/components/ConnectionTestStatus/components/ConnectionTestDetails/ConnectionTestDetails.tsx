@@ -6,12 +6,14 @@ import { Button } from "@/src/components/design-system/Button/Button";
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { FloatingController } from "@/src/components/design-system/FloatingController/FloatingController";
 import { useCopyToClipboard } from "@/src/hooks/useCopyToClipboard";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 /** Popover with the provider's answer to a failed test; the caller supplies the trigger. */
 export function ConnectionTestDetails({
   failure,
   children,
 }: ConnectionTestDetailsProps) {
+  const { t } = useGatewayTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const { copy, isCopied } = useCopyToClipboard();
   const statusLabel = getStatusLabel(failure);
@@ -42,18 +44,28 @@ export function ConnectionTestDetails({
           </div>
           {/* Provider answers can echo the configured host or parts of the key. */}
           <pre className="ph-no-capture bg-muted max-h-60 overflow-auto rounded-md p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
-            {failure.body || "The provider returned no details."}
+            {failure.body ||
+              t("connectionTestNoDetails", {
+                defaultValue: "The provider returned no details.",
+              })}
           </pre>
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
               size="sm"
               icon={isCopied ? Check : Copy}
-              text={isCopied ? "Copied" : "Copy"}
+              text={
+                isCopied
+                  ? t("copied", { defaultValue: "Copied" })
+                  : t("copy", { defaultValue: "Copy" })
+              }
               disabled={!failure.body}
               onClick={handleCopy}
             />
-            <InlineButton text="Close" onClick={handleClose} />
+            <InlineButton
+              text={t("close", { defaultValue: "Close" })}
+              onClick={handleClose}
+            />
           </div>
         </div>
       )}

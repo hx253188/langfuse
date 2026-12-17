@@ -2,6 +2,7 @@ import { type MutationStatus } from "@tanstack/react-query";
 
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { cn } from "@/src/utils/tailwind";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import {
   ConnectionTestDetails,
   type ConnectionTestFailure,
@@ -11,27 +12,38 @@ export type { ConnectionTestFailure };
 
 const STATUS_DISPLAY = {
   pending: {
-    label: "Testing connection…",
+    labelKey: "connectionTestPending",
     text: "text-muted-foreground",
     dot: "bg-muted-foreground animate-pulse",
   },
   success: {
-    label: "Connection successful",
+    labelKey: "connectionTestSuccess",
     text: "text-dark-green",
     dot: "bg-dark-green",
   },
   error: {
-    label: "Connection test failed",
+    labelKey: "connectionTestFailed",
     text: "text-dark-red",
     dot: "bg-destructive",
   },
-} satisfies Record<TestStatus, { label: string; text: string; dot: string }>;
+} satisfies Record<
+  TestStatus,
+  {
+    labelKey:
+      | "connectionTestPending"
+      | "connectionTestSuccess"
+      | "connectionTestFailed";
+    text: string;
+    dot: string;
+  }
+>;
 
 /** Left of the dialog footer actions on wide screens, above them when they stack on narrow ones. */
 export function ConnectionTestStatus({
   status,
   failure,
 }: ConnectionTestStatusProps) {
+  const { t } = useGatewayTranslation();
   const display = STATUS_DISPLAY[status];
   return (
     <div className="order-last mb-2 flex items-center gap-3 self-center sm:order-none sm:mr-auto sm:mb-0">
@@ -47,14 +59,22 @@ export function ConnectionTestStatus({
           className={cn("size-2 shrink-0 rounded-full", display.dot)}
           aria-hidden
         />
-        {display.label}
+        {t(display.labelKey)}
       </span>
       {failure ? (
         <ConnectionTestDetails failure={failure}>
           {({ getTriggerProps, isOpen }) => (
             <span className="inline-flex" {...getTriggerProps()}>
               <InlineButton
-                text={isOpen ? "Hide details" : "Show details"}
+                text={
+                  isOpen
+                    ? t("connectionTestHideDetails", {
+                        defaultValue: "Hide details",
+                      })
+                    : t("connectionTestShowDetails", {
+                        defaultValue: "Show details",
+                      })
+                }
                 aria-expanded={isOpen}
                 aria-haspopup="dialog"
               />

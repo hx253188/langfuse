@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { ArrowRight, X } from "@langfuse/icons";
 import { useState } from "react";
 
@@ -15,10 +16,17 @@ import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePos
 import { cn } from "@/src/utils/tailwind";
 import { FeatureReleaseStatus } from "@/src/components/design-system/FeatureReleaseStatus/FeatureReleaseStatus";
 
-function ctaLabel(state: GatewayLaunchState) {
-  if (state === "get-key") return "Get gateway key";
-  if (state === "ask-admin") return "Learn more";
-  return "Set up";
+function ctaLabel(
+  state: GatewayLaunchState,
+  t: ReturnType<typeof useGatewayTranslation>["t"],
+) {
+  if (state === "get-key") {
+    return t("getGatewayKey", { defaultValue: "Get gateway key" });
+  }
+  if (state === "ask-admin") {
+    return t("learnMore", { defaultValue: "Learn more" });
+  }
+  return t("setUpGateway", { defaultValue: "Set up" });
 }
 
 /** Organizations-page banner; the page renders it only when there is a target. */
@@ -29,6 +37,7 @@ export function GatewayLaunchBanner({
   target: GatewayLaunchTarget;
   userId: string;
 }) {
+  const { t } = useGatewayTranslation();
   const [open, setOpen] = useState(false);
   const capture = usePostHogClientCapture();
   const { state, setupOptions } = target;
@@ -75,7 +84,7 @@ export function GatewayLaunchBanner({
                   setOpen(true);
                 }}
               >
-                {ctaLabel(state)}
+                {ctaLabel(state, t)}
                 {arrow}
               </Button>
             </div>

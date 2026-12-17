@@ -8,10 +8,29 @@ import diagramStyles from "@/src/features/ai-gateway/components/GatewayFanOutDia
 import { GATEWAY_OVERVIEW_DOCS_URL } from "@/src/features/ai-gateway/constants/gatewayDocsUrls";
 import { buildGatewayPagePath } from "@/src/features/ai-gateway/fns/gatewayUrls/buildGatewayPagePath";
 import { type GatewayLaunchState } from "@/src/features/ai-gateway/hooks/useGatewayLaunchEligibility";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { cn } from "@/src/utils/tailwind";
 
-const copy = {
+const COPY_KEYS = {
+  admin: {
+    titleKey: "launchAdminTitle",
+    leadKey: "launchAdminLead",
+    pointKeys: [
+      "launchAdminPoint1",
+      "launchAdminPoint2",
+      "launchAdminPoint3",
+      "launchAdminPoint4",
+    ],
+  },
+  member: {
+    titleKey: "launchMemberTitle",
+    leadKey: "launchMemberLead",
+    pointKeys: ["launchMemberPoint1", "launchMemberPoint2"],
+  },
+} as const;
+
+const COPY_DEFAULTS = {
   admin: {
     title: "Introducing Langfuse AI Gateway",
     lead: "Route Claude Code, Codex, OpenCode, and your own apps through Langfuse. Each call becomes a full trace, along with who made it and what it cost.",
@@ -41,8 +60,14 @@ export function GatewayLaunchDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const capture = usePostHogClientCapture();
-  const { title, lead, points } =
-    copy[state === "get-key" ? "member" : "admin"];
+  const { t } = useGatewayTranslation();
+  const copyKey = COPY_KEYS[state === "get-key" ? "member" : "admin"];
+  const copyDefaults = COPY_DEFAULTS[state === "get-key" ? "member" : "admin"];
+  const title = t(copyKey.titleKey, { defaultValue: copyDefaults.title });
+  const lead = t(copyKey.leadKey, { defaultValue: copyDefaults.lead });
+  const points = copyKey.pointKeys.map((key, index) =>
+    t(key, { defaultValue: copyDefaults.points[index] }),
+  );
 
   return (
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- design-system Dialog has no hero slot
@@ -97,7 +122,7 @@ export function GatewayLaunchDialog({
               }
               className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm"
             >
-              Learn more
+              {t("learnMore", { defaultValue: "Learn more" })}
               <ArrowUpRight size="sm" aria-hidden="true" />
             </Link>
             {state === "setup" && (
@@ -108,7 +133,7 @@ export function GatewayLaunchDialog({
               >
                 <Button
                   variant="primary"
-                  text="Set up gateway"
+                  text={t("setUpGateway", { defaultValue: "Set up gateway" })}
                   href={buildGatewayPagePath(organizationId)}
                 />
               </span>
@@ -121,14 +146,16 @@ export function GatewayLaunchDialog({
               >
                 <Button
                   variant="primary"
-                  text="Get gateway key"
+                  text={t("getGatewayKey", { defaultValue: "Get gateway key" })}
                   href={buildGatewayPagePath(organizationId, "api-keys")}
                 />
               </span>
             )}
             {state === "ask-admin" && (
               <p role="status" className="text-muted-foreground text-sm">
-                Ask your admin to set it up.
+                {t("askAdminToSetUp", {
+                  defaultValue: "Ask your admin to set it up.",
+                })}
               </p>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { type ReactNode } from "react";
 
 import type { AsyncAutocompleteOption } from "@/src/components/AsyncAutocompleteInput/AsyncAutocompleteInput";
@@ -108,6 +109,7 @@ export function GatewayModelAccessPolicyDialogController({
 }
 
 function buildEveryoneOption(
+  t: ReturnType<typeof useGatewayTranslation>["t"],
   state: ModelAccessPolicyDialogState,
   defaultPolicyId: string | null,
 ): GatewayEveryoneOptionOverride {
@@ -119,7 +121,9 @@ function buildEveryoneOption(
       return {
         ...base,
         disabled: true,
-        secondaryLabel: "Only one policy can be default",
+        secondaryLabel: t("policyOnlyOneDefault", {
+          defaultValue: "Only one policy can be default",
+        }),
       };
     }
     if (
@@ -129,7 +133,9 @@ function buildEveryoneOption(
       return {
         ...base,
         disabled: true,
-        secondaryLabel: "Already set on another policy",
+        secondaryLabel: t("policyDefaultOnAnother", {
+          defaultValue: "Already set on another policy",
+        }),
       };
     }
     return base;
@@ -139,7 +145,9 @@ function buildEveryoneOption(
     return {
       ...base,
       disabled: true,
-      secondaryLabel: "Already set on another policy",
+      secondaryLabel: t("policyDefaultOnAnother", {
+        defaultValue: "Already set on another policy",
+      }),
     };
   }
   return base;
@@ -172,6 +180,7 @@ function PolicyDialogContent({
   >;
   invalidatePolicies: () => Promise<void>;
 }) {
+  const { t } = useGatewayTranslation();
   const needsModels = state.mode !== "bulkTargets";
   const enabledModels = useGatewayEnabledModels(organizationId, {
     enabled: isOpen && needsModels,
@@ -188,7 +197,7 @@ function PolicyDialogContent({
     silentErrorToast: true,
   });
   const targetPicker = useGatewayTargetPicker(organizationId, isOpen);
-  const everyoneOption = buildEveryoneOption(state, defaultPolicyId);
+  const everyoneOption = buildEveryoneOption(t, state, defaultPolicyId);
 
   if (state.mode === "bulkTargets") {
     const handleBulkSubmit = async (targets: AsyncAutocompleteOption[]) => {

@@ -6,6 +6,7 @@ import { CustomTooltip } from "@/src/components/design-system/CustomTooltip/Cust
 import { FormField } from "@/src/components/design-system/FormField/FormField";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type { EditableGatewayApiKeyFields } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/types/editableGatewayApiKeyFieldsSchema";
 
 const EMPTY_METADATA_FIELD = { key: "", value: "" };
@@ -21,6 +22,7 @@ type GatewayApiKeyMetadataFieldProps<
 export function GatewayApiKeyMetadataField<
   TFieldValues extends EditableGatewayApiKeyFields,
 >({ control, onRemoveLast }: GatewayApiKeyMetadataFieldProps<TFieldValues>) {
+  const { t } = useGatewayTranslation();
   // Control is invariant in its form values, so a form that holds more fields
   // than these is narrowed to the slice this field edits.
   const editableControl =
@@ -62,7 +64,7 @@ export function GatewayApiKeyMetadataField<
                 />
               ))}
               <InlineButton
-                text="Add metadata"
+                text={t("metadataAdd", { defaultValue: "Add metadata" })}
                 icon={Plus}
                 onClick={handleAdd}
               />
@@ -83,6 +85,7 @@ function MetadataRow({
   index: number;
   onRemove: (index: number) => void;
 }) {
+  const { t } = useGatewayTranslation();
   const { field: keyField } = useController({
     control,
     name: `metadata.${index}.key`,
@@ -115,7 +118,9 @@ function MetadataRow({
       />
       <IconButton
         icon={Trash2}
-        label="Remove metadata field"
+        label={t("metadataRemoveField", {
+          defaultValue: "Remove metadata field",
+        })}
         size="sm"
         onClick={handleRemove}
       />

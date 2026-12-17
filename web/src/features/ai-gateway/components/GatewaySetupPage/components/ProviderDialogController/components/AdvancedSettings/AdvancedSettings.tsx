@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { PlusIcon, TrashIcon } from "@langfuse/icons";
 
 import { BaseUrlPicker } from "@/src/components/BaseUrlPicker/BaseUrlPicker";
@@ -15,12 +16,17 @@ import type { GatewayCustomEndpointProvider } from "@/src/features/ai-gateway/ty
 
 export type ExtraHeaderRow = { id: string; key: string; value: string };
 
-const baseUrlHints: Record<GatewayCustomEndpointProvider, string> = {
-  OPENAI: OPENAI_DATA_RESIDENCY_HINT,
-  ANTHROPIC:
-    "Anthropic default: https://api.anthropic.com (excluding /v1/messages)",
-  OPENROUTER: "OpenRouter default: https://openrouter.ai/api/v1",
-};
+const createBaseUrlHints = (t: ReturnType<typeof useGatewayTranslation>["t"]) =>
+  ({
+    OPENAI: OPENAI_DATA_RESIDENCY_HINT,
+    ANTHROPIC: t("advancedBaseUrlHintAnthropic", {
+      defaultValue:
+        "Anthropic default: https://api.anthropic.com (excluding /v1/messages)",
+    }),
+    OPENROUTER: t("advancedBaseUrlHintOpenrouter", {
+      defaultValue: "OpenRouter default: https://openrouter.ai/api/v1",
+    }),
+  }) as Record<GatewayCustomEndpointProvider, string>;
 
 export function AdvancedSettings({
   provider,
@@ -42,6 +48,8 @@ export function AdvancedSettings({
   onBaseURLChange: (baseURL: string) => void;
   onHeadersChange: (headers: ExtraHeaderRow[]) => void;
 }) {
+  const { t } = useGatewayTranslation();
+  const baseUrlHints = createBaseUrlHints(t);
   const [isExpanded, setIsExpanded] = useState(false);
   const isOpenAI = provider === "OPENAI";
   const [shownBaseURLError, setShownBaseURLError] = useState<string | null>(
@@ -63,8 +71,10 @@ export function AdvancedSettings({
       <ExpandToggle
         expanded={isExpanded}
         onExpandedChange={setIsExpanded}
-        label="Show advanced settings"
-        expandedLabel="Hide advanced settings"
+        label={t("advancedShow", { defaultValue: "Show advanced settings" })}
+        expandedLabel={t("advancedHide", {
+          defaultValue: "Hide advanced settings",
+        })}
         variant="icon"
         iconPosition="right"
         size="sm"
@@ -102,7 +112,9 @@ export function AdvancedSettings({
               ) : (
                 <Input
                   id="gateway-base-url"
-                  placeholder="default"
+                  placeholder={t("advancedBaseUrlDefault", {
+                    defaultValue: "default",
+                  })}
                   value={baseURL}
                   aria-invalid={Boolean(baseURLError)}
                   aria-describedby={
@@ -143,6 +155,7 @@ function ExtraHeadersSettings({
   storedHeaderKeys: string[];
   onHeadersChange: (headers: ExtraHeaderRow[]) => void;
 }) {
+  const { t } = useGatewayTranslation();
   const handleAddHeader = () => {
     onHeadersChange([
       ...headers,
@@ -173,9 +186,14 @@ function ExtraHeadersSettings({
       className="ph-no-capture space-y-2"
     >
       <FieldHeader
-        label="Extra Headers"
+        label={t("advancedExtraHeadersLabel", {
+          defaultValue: "Extra Headers",
+        })}
         id="gateway-extra-headers"
-        description="Optional HTTP headers sent with every request to the provider. Header values are stored encrypted."
+        description={t("advancedExtraHeadersDescription", {
+          defaultValue:
+            "Optional HTTP headers sent with every request to the provider. Header values are stored encrypted.",
+        })}
       />
       {headers.map((header) => (
         <ExtraHeaderField
@@ -191,7 +209,7 @@ function ExtraHeadersSettings({
         <Button
           variant="ghost"
           icon={PlusIcon}
-          text="Add Header"
+          text={t("advancedAddHeader", { defaultValue: "Add Header" })}
           onClick={handleAddHeader}
         />
       </div>
@@ -210,6 +228,7 @@ function ExtraHeaderField({
   onChange: (id: string, field: "key" | "value", value: string) => void;
   onRemove: (id: string) => void;
 }) {
+  const { t } = useGatewayTranslation();
   const handleKeyChange = (event: ChangeEvent<HTMLInputElement>) => {
     onChange(header.id, "key", event.target.value);
   };
@@ -225,22 +244,34 @@ function ExtraHeaderField({
   return (
     <div className="flex flex-row gap-2">
       <Input
-        aria-label="Header name"
-        placeholder="Header name"
+        aria-label={t("advancedHeaderNameAria", {
+          defaultValue: "Header name",
+        })}
+        placeholder={t("advancedHeaderNameAria", {
+          defaultValue: "Header name",
+        })}
         value={header.key}
         onChange={handleKeyChange}
       />
       <Input
-        aria-label="Header value"
+        aria-label={t("advancedHeaderValueAria", {
+          defaultValue: "Header value",
+        })}
         type="password"
         autoComplete="new-password"
-        placeholder={isStored ? "***" : "Header value"}
+        placeholder={
+          isStored
+            ? "***"
+            : t("advancedHeaderValueAria", {
+                defaultValue: "Header value",
+              })
+        }
         value={header.value}
         onChange={handleValueChange}
       />
       <IconButton
         icon={TrashIcon}
-        label="Remove header"
+        label={t("advancedRemoveHeader", { defaultValue: "Remove header" })}
         onClick={handleRemove}
       />
     </div>

@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 
 type GatewayApiKeyModelsCellProps = {
@@ -8,13 +9,16 @@ type GatewayApiKeyModelsCellProps = {
 export function GatewayApiKeyModelsCell({
   patterns,
 }: GatewayApiKeyModelsCellProps) {
+  const { t } = useGatewayTranslation();
   const [first, ...rest] = patterns ?? [];
   if (first === undefined) {
     return <span className="text-muted-foreground">All models</span>;
   }
 
   const formatPatternBadge = (pattern: string) =>
-    pattern === "*" ? "All models" : pattern;
+    pattern === "*"
+      ? t("modelPatternsAllModels", { defaultValue: "All models" })
+      : pattern;
 
   return (
     <span className="ph-no-capture flex min-w-0 items-center gap-1">

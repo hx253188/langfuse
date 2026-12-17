@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type { ReactNode } from "react";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -25,6 +26,7 @@ export function IngestionDialogController({
   projects,
   children,
 }: IngestionDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   const { saveIngestion, isSaving } = useSaveGatewayIngestion(
     organizationId,
     "overview",
@@ -35,8 +37,12 @@ export function IngestionDialogController({
     if (isSaved) {
       showSuccessToast({
         operation: "aiGateway.updateConfig",
-        title: "Ingestion settings saved",
-        description: "New gateway requests use these settings.",
+        title: t("ingestionSettingsSaved", {
+          defaultValue: "Ingestion settings saved",
+        }),
+        description: t("ingestionSettingsSavedDescription", {
+          defaultValue: "New gateway requests use these settings.",
+        }),
       });
     }
     return isSaved;

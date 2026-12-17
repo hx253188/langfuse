@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useMemo, useState, type Ref } from "react";
 import { Box, Hash, LayoutGrid, type IconComponent } from "@langfuse/icons";
 
@@ -17,7 +18,6 @@ import type { GatewayEnabledModels } from "@/src/features/ai-gateway/types/gatew
 
 const NO_ENABLED_MODELS: GatewayEnabledModels = { models: [], connections: [] };
 const ALL_MODELS_VALUE = "__all_enabled_models__";
-const ALL_MODELS_LABEL = "All models";
 
 type ModelPatternsInputProps = {
   /** cmdk owns the input id, so the accessible name comes from its own label. */
@@ -50,6 +50,7 @@ export function ModelPatternsInput({
   onBlur,
   inputRef,
 }: ModelPatternsInputProps) {
+  const { t } = useGatewayTranslation();
   const [query, setQuery] = useState("");
 
   const selectedItems = useMemo<AsyncAutocompleteOption[]>(
@@ -58,7 +59,7 @@ export function ModelPatternsInput({
         if (pattern === "*") {
           return {
             value: pattern,
-            label: ALL_MODELS_LABEL,
+            label: t("modelPatternsAllModels", { defaultValue: "All models" }),
             title: describeGatewayModelPattern(pattern),
           };
         }
@@ -70,7 +71,7 @@ export function ModelPatternsInput({
           strikethrough: isExclude,
         };
       }),
-    [patterns],
+    [patterns, t],
   );
 
   const options = useMemo<AsyncAutocompleteOption[]>(() => {
@@ -82,7 +83,9 @@ export function ModelPatternsInput({
     );
     return suggestions.map((suggestion) => ({
       value: suggestion.pattern ?? ALL_MODELS_VALUE,
-      label: suggestion.pattern ?? ALL_MODELS_LABEL,
+      label:
+        suggestion.pattern ??
+        t("modelPatternsAllModels", { defaultValue: "All models" }),
       icon: toSuggestionIcon(suggestion),
       mono: suggestion.pattern !== null,
       checked: isSuggestionChecked(
@@ -91,7 +94,7 @@ export function ModelPatternsInput({
         emptyRepresentsAll,
       ),
     }));
-  }, [query, enabledModels, patterns, emptyRepresentsAll]);
+  }, [query, enabledModels, patterns, emptyRepresentsAll, t]);
 
   const handleOptionSelect = (option: AsyncAutocompleteOption) => {
     setQuery("");
@@ -160,10 +163,17 @@ export function ModelPatternsInput({
       onOptionSelect={handleOptionSelect}
       search={{ value: query, onValueChange: handleQueryChange }}
       placeholder="Add models, connections or patterns"
-      emptyMessage="No matching models."
+      emptyMessage={t("modelPatternsNoMatch", {
+        defaultValue: "No matching models.",
+      })}
       emptyTag={
         emptyRepresentsAll
-          ? { label: ALL_MODELS_LABEL, onRemove: handleClear }
+          ? {
+              label: t("modelPatternsAllModels", {
+                defaultValue: "All models",
+              }),
+              onRemove: handleClear,
+            }
           : undefined
       }
       onEditItem={handleEditItem}

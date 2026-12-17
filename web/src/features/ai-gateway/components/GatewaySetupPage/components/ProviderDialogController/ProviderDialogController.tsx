@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { useState, type ReactNode } from "react";
+import { type TFunction } from "i18next";
 import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { type MutationStatus } from "@tanstack/react-query";
 import {
@@ -204,7 +205,7 @@ export function ProviderDialogController({
   const serverBaseURLError = saveError
     ? getInvalidLlmBaseUrlReason(saveError.message)
     : null;
-  const testOutcome = getTestOutcome(test);
+  const testOutcome = getTestOutcome(test, t);
 
   /** Skips the live check after saving, as the refetched list already holds the saved name. */
   const getNameError = (selectedConnection: GatewayConnection | null) =>
@@ -619,7 +620,9 @@ export function ProviderDialogController({
                   <FieldHeader
                     htmlFor="gateway-provider"
                     label="Provider"
-                    description="Fixed once the connection is saved."
+                    description={t("providerFieldFixedOnceSaved", {
+                      defaultValue: "Fixed once the connection is saved.",
+                    })}
                   />
                   <Input
                     id="gateway-provider"
@@ -644,7 +647,9 @@ export function ProviderDialogController({
                   <FieldHeader
                     htmlFor={field.id}
                     label={field.label}
-                    description="Fixed once the connection is saved."
+                    description={t("providerFieldFixedOnceSaved", {
+                      defaultValue: "Fixed once the connection is saved.",
+                    })}
                   />
                   <Input id={field.id} value={field.value} disabled />
                 </div>
@@ -1222,22 +1227,27 @@ function isValidAzureResource({ name, project }: AzureResourceFieldValue) {
 }
 
 /** A provider refusing the credential resolves the test; other failures reject it. */
-function getTestOutcome({
-  status,
-  data,
-  error,
-}: {
-  status: MutationStatus;
-  data?: TestConnectionResult;
-  error: { message: string } | null;
-}): TestOutcome | null {
+function getTestOutcome(
+  {
+    status,
+    data,
+    error,
+  }: {
+    status: MutationStatus;
+    data?: TestConnectionResult;
+    error: { message: string } | null;
+  },
+  t: TFunction<"ai-gateway">,
+): TestOutcome | null {
   if (status === "idle") return null;
   if (status === "pending") return { status };
   if (error) {
     return {
       status: "error",
       failure: {
-        title: "Error",
+        title: t("providerRequestFailedTitle", {
+          defaultValue: "Error",
+        }),
         status: null,
         statusText: null,
         body: error.message,
@@ -1247,7 +1257,12 @@ function getTestOutcome({
   if (data && !data.success) {
     return {
       status: "error",
-      failure: { title: "Provider response", ...data.providerResponse },
+      failure: {
+        title: t("providerResponseTitle", {
+          defaultValue: "Provider response",
+        }),
+        ...data.providerResponse,
+      },
     };
   }
   return { status: "success" };

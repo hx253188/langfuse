@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useState } from "react";
 import { Check, Copy, Eye, EyeOff } from "@langfuse/icons";
 
@@ -17,10 +18,15 @@ export function MaskedGatewayKey({
   onAfterCopy,
   onAfterReveal,
 }: MaskedGatewayKeyProps) {
+  const { t } = useGatewayTranslation();
   const [isRevealed, setIsRevealed] = useState(false);
   const { copy, isCopied } = useCopyToClipboard();
-  const revealLabel = isRevealed ? "Hide key" : "Show key";
-  const copyLabel = isCopied ? "Copied" : "Copy key";
+  const revealLabel = isRevealed
+    ? t("hideKey", { defaultValue: "Hide key" })
+    : t("showKey", { defaultValue: "Show key" });
+  const copyLabel = isCopied
+    ? t("copied", { defaultValue: "Copied" })
+    : t("copyKey", { defaultValue: "Copy key" });
 
   const toggleReveal = () => {
     if (!isRevealed) onAfterReveal?.();
