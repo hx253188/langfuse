@@ -36,6 +36,8 @@
 
 ## 批次十三+（低频/收尾）
 
+- [x] 第五轮（batch 14：evals 全量 +96→467 键 22 文件、ai-gateway 二级 +127→942 键 26 文件、ee 全块 +173（billing 取消流/审计日志/外置存储/sso）、in-app-agent 深层（问卷卡/quickAction 66/toolProgress 49）。**managedTemplatesCatalog 95 命中决策不译**——模板经 legacyCompatibilityService 持久化进 DB。本轮 6 处 typecheck 错误由父会话修复（脚本参数错位 t,budget,t ×2 / z.infer 失联 / labelKey 类型过宽 / 2 处缺绑定）
+
 - [x] 各页 help 长说明 + 对话框/配置字段 description 长尾（batch 13a/13b：dashboards 区 7→230 键全收；auth/automations/monitors/organizations/billing PlanPicker+SpendAlerts 全收；共享件 table+63/common+30。**dashboards 区提交后曾报 4 处 hook 依赖告警，已在 86de3f114 修复——fork 报告的 lint 清零不等于全仓清零，提交前必须自己跑 lint**）
 - [x] 追踪核心区第二轮（batch 13c：sessions ~47 处 16 文件 / datasets ~37 处 13 文件 / prompts ~41 处 12 文件 / traces ~15 处 4 文件；sessions +53、datasets +56、prompts +47、traces +15 键。**homeWidgetRecipes 决策：不译**——widget 定义持久化进 DB，保存时翻译会固化文本）
 - [x] 共享件第二轮（batch 13d：~30 文件，common 37→134、table 73→131、monitors +4；含筛选编辑器/view-preset toast/媒体与 JSON 查看器/CodeMirror 诊断/onboarding 全套/对话框与下拉菜单）
