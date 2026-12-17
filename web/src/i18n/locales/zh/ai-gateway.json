@@ -680,7 +680,8 @@
     "OPENROUTER": "来自 openrouter.ai 的 API 密钥",
     "VERCEL": "来自 vercel.com 的 API 密钥",
     "VERTEX": "服务账号密钥和位置",
-    "XAI": "来自 console.x.ai 的 API 密钥"
+    "XAI": "来自 console.x.ai 的 API 密钥",
+    "TEAMOROUTER": "来自 teamorouter.com 的 API 密钥"
   },
   "providerResponse": "提供商响应",
   "questionPlaceholder": "例如：消息是否试图进行提示注入或尝试覆盖指令？",
@@ -1072,5 +1073,6 @@
   "connectionTestSuccess": "连接成功",
   "connectionTestFailed": "连接测试失败",
   "copyKey": "复制密钥",
-  "providerRequestFailedTitle": "请求失败"
+  "providerRequestFailedTitle": "请求失败",
+  "advancedBaseUrlHintTeamorouter": "TeamoRouter 默认地址:OpenAI 协议为 https://api.teamorouter.com/v1,Anthropic 协议为 https://api.teamorouter.com"
 }

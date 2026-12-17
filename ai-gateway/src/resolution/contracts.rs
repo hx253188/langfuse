@@ -59,6 +59,8 @@ pub enum Provider {
     Vertex,
     #[serde(rename = "alibaba_cloud")]
     AlibabaCloud,
+    #[serde(rename = "teamorouter")]
+    TeamoRouter,
 }
 
 impl Provider {
@@ -75,6 +77,7 @@ impl Provider {
             Self::GoogleAiStudio => "google_ai_studio",
             Self::Vertex => "vertex",
             Self::AlibabaCloud => "alibaba_cloud",
+            Self::TeamoRouter => "teamorouter",
         }
     }
 
@@ -86,7 +89,7 @@ impl Provider {
     pub(crate) fn supports(self, api_format: ApiFormat) -> bool {
         match self {
             Self::OpenAi | Self::Anthropic => api_format.provider() == self,
-            Self::OpenRouter | Self::Azure | Self::AlibabaCloud => {
+            Self::OpenRouter | Self::Azure | Self::AlibabaCloud | Self::TeamoRouter => {
                 api_format != ApiFormat::OpenAiDecisions
             }
             Self::Xai => matches!(
@@ -116,7 +119,10 @@ impl Provider {
         if matches!(credential, ProviderCredential::AwsSigV4(_)) {
             return self == Self::Bedrock;
         }
-        if matches!(self, Self::OpenRouter | Self::Vercel | Self::Vertex) {
+        if matches!(
+            self,
+            Self::OpenRouter | Self::Vercel | Self::Vertex | Self::TeamoRouter
+        ) {
             return matches!(credential, ProviderCredential::Bearer(_));
         }
         if self == Self::Azure && matches!(credential, ProviderCredential::Bearer(_)) {
@@ -138,7 +144,9 @@ impl Provider {
     // their single hosted API.
     pub(crate) fn allows_base_url(self, api_format: ApiFormat, base_url: &str) -> bool {
         match self {
-            Self::OpenAi | Self::Anthropic | Self::OpenRouter => valid_custom_base_url(base_url),
+            Self::OpenAi | Self::Anthropic | Self::OpenRouter | Self::TeamoRouter => {
+                valid_custom_base_url(base_url)
+            }
             Self::Azure => {
                 let path = match api_format {
                     ApiFormat::AnthropicMessages => AZURE_ANTHROPIC_PATH,
@@ -160,7 +168,9 @@ impl Provider {
 
     /// Bedrock's, Vertex AI's and Alibaba Cloud's regional hosts and the official origins
     /// are fixed, so only a user-entered base URL goes through the outbound policy.
-    pub(crate) fn has_custom_base_url(self, base_url: &str) -> bool {
+    /// TeamoRouter serves each API format from its own official origin: the OpenAI
+    /// formats under `/v1`, Anthropic Messages at the bare host.
+    pub(crate) fn has_custom_base_url(self, api_format: ApiFormat, base_url: &str) -> bool {
         let official = match self {
             Self::OpenAi => OPENAI_BASE_URL,
             Self::Anthropic => ANTHROPIC_BASE_URL,
@@ -168,6 +178,13 @@ impl Provider {
             Self::Xai => XAI_BASE_URL,
             Self::Vercel => VERCEL_BASE_URL,
             Self::GoogleAiStudio => GOOGLE_AI_STUDIO_BASE_URL,
+            Self::TeamoRouter => match api_format {
+                ApiFormat::AnthropicMessages => TEAMO_ROUTER_ANTHROPIC_BASE_URL,
+                ApiFormat::OpenAiResponses
+                | ApiFormat::OpenAiChatCompletions
+                | ApiFormat::OpenAiDecisions
+                | ApiFormat::OpenAiEmbeddings => TEAMO_ROUTER_OPENAI_BASE_URL,
+            },
             Self::Azure => return true,
             Self::Bedrock | Self::Vertex | Self::AlibabaCloud => return false,
         };
@@ -300,9 +317,11 @@ impl ProviderConnection {
         &self.base_url
     }
     /// Bedrock's and Vertex AI's regional hosts and the official origins are fixed, so only a
-    /// user-entered base URL goes through the outbound policy.
+    /// user-entered base URL goes through the outbound policy. TeamoRouter's official origin
+    /// depends on the API format being served.
     pub fn has_custom_base_url(&self) -> bool {
-        self.provider.has_custom_base_url(&self.base_url)
+        self.provider
+            .has_custom_base_url(self.api_format, &self.base_url)
     }
     pub fn credential(&self) -> ProviderCredential<'_> {
         self.auth.credential()
@@ -344,6 +363,8 @@ const OPENROUTER_BASE_URL: &str = "https://openrouter.ai/api/v1";
 const XAI_BASE_URL: &str = "https://api.x.ai/v1";
 const VERCEL_BASE_URL: &str = "https://ai-gateway.vercel.sh/v1";
 const GOOGLE_AI_STUDIO_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta/openai";
+const TEAMO_ROUTER_OPENAI_BASE_URL: &str = "https://api.teamorouter.com/v1";
+const TEAMO_ROUTER_ANTHROPIC_BASE_URL: &str = "https://api.teamorouter.com";
 const AZURE_OPENAI_PATH: &str = "/openai/v1";
 const AZURE_ANTHROPIC_PATH: &str = "/anthropic/v1";
 

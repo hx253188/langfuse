@@ -32,6 +32,7 @@ const MORE_PROVIDERS: GatewayProvider[] = [
   "VERCEL",
   "VERTEX",
   "ALIBABA_CLOUD",
+  "TEAMOROUTER",
 ];
 const COMPACT_PILL_PROVIDERS: GatewayProvider[] = PILL_PROVIDERS.slice(0, 2);
 const COMPACT_MORE_PROVIDERS: GatewayProvider[] = [

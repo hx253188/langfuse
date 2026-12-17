@@ -187,8 +187,13 @@ function getTestApiFormats(
     return ["openai.responses", "openai.chat-completions"];
   }
   // Listed OpenRouter and Vercel models serve every format through one API,
-  // except decision and embedding models, which serve only their own.
-  if (provider === "OPENROUTER" || provider === "VERCEL") {
+  // except decision and embedding models, which serve only their own. The
+  // same applies to TeamoRouter.
+  if (
+    provider === "OPENROUTER" ||
+    provider === "VERCEL" ||
+    provider === "TEAMOROUTER"
+  ) {
     if (reportedFormats?.includes("openai.decisions")) {
       return ["openai.decisions"];
     }

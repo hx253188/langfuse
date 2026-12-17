@@ -12,6 +12,7 @@ const PROVIDER_CREDENTIAL_HINTS = {
   OPENROUTER: "API key from openrouter.ai",
   VERCEL: "API key from vercel.com",
   ALIBABA_CLOUD: "API key and region",
+  TEAMOROUTER: "API key from teamorouter.com",
 } satisfies Record<GatewayProvider, string>;
 
 export const GATEWAY_PROVIDER_OPTIONS = (

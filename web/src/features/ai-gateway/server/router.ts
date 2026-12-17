@@ -338,7 +338,8 @@ export const aiGatewayRouter = createTRPCRouter({
           connection.provider === "OPENROUTER" ||
           connection.provider === "VERCEL" ||
           connection.provider === "AZURE" ||
-          connection.provider === "ALIBABA_CLOUD"
+          connection.provider === "ALIBABA_CLOUD" ||
+          connection.provider === "TEAMOROUTER"
         ) {
           return ["OPENAI", "ANTHROPIC"] satisfies GatewayApiFamily[];
         }

@@ -6,6 +6,7 @@ import { bedrockModelDiscoveryAdapter } from "./adapters/bedrock";
 import { googleAiStudioModelDiscoveryAdapter } from "./adapters/googleAiStudio";
 import { openAiModelDiscoveryAdapter } from "./adapters/openAi";
 import { openRouterModelDiscoveryAdapter } from "./adapters/openRouter";
+import { teamoRouterModelDiscoveryAdapter } from "./adapters/teamoRouter";
 import { vercelModelDiscoveryAdapter } from "./adapters/vercel";
 import { vertexModelDiscoveryAdapter } from "./adapters/vertex";
 import { xaiModelDiscoveryAdapter } from "./adapters/xai";
@@ -27,6 +28,7 @@ const MODEL_DISCOVERY_ADAPTERS: Record<
   GOOGLE_AI_STUDIO: googleAiStudioModelDiscoveryAdapter,
   VERTEX: vertexModelDiscoveryAdapter,
   ALIBABA_CLOUD: alibabaCloudModelDiscoveryAdapter,
+  TEAMOROUTER: teamoRouterModelDiscoveryAdapter,
 };
 
 export function getModelDiscoveryAdapter(provider: GatewayProviderName) {

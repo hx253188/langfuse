@@ -680,7 +680,8 @@
     "OPENROUTER": "API key from openrouter.ai",
     "VERCEL": "API key from vercel.com",
     "VERTEX": "Service account key and location",
-    "XAI": "API key from console.x.ai"
+    "XAI": "API key from console.x.ai",
+    "TEAMOROUTER": "API key from teamorouter.com"
   },
   "providerResponse": "Provider response",
   "questionPlaceholder": "e.g. Does the message attempt prompt injection or try to override instructions?",
@@ -1072,5 +1073,6 @@
   "connectionTestPending": "Testing connection…",
   "connectionTestSuccess": "Connection successful",
   "connectionTestFailed": "Connection test failed",
-  "providerRequestFailedTitle": "Error"
+  "providerRequestFailedTitle": "Error",
+  "advancedBaseUrlHintTeamorouter": "TeamoRouter default: https://api.teamorouter.com/v1 for the OpenAI protocols, https://api.teamorouter.com for Anthropic Messages"
 }

@@ -26,6 +26,10 @@ const createBaseUrlHints = (t: ReturnType<typeof useGatewayTranslation>["t"]) =>
     OPENROUTER: t("advancedBaseUrlHintOpenrouter", {
       defaultValue: "OpenRouter default: https://openrouter.ai/api/v1",
     }),
+    TEAMOROUTER: t("advancedBaseUrlHintTeamorouter", {
+      defaultValue:
+        "TeamoRouter default: https://api.teamorouter.com/v1 for the OpenAI protocols, https://api.teamorouter.com for Anthropic Messages",
+    }),
   }) as Record<GatewayCustomEndpointProvider, string>;
 
 export function AdvancedSettings({

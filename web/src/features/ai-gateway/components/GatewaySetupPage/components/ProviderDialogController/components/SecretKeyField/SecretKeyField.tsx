@@ -133,6 +133,17 @@ const keyCopy = {
     ),
     placeholder: "Enter Alibaba Cloud API key",
   },
+  TEAMOROUTER: {
+    label: "TeamoRouter API key",
+    description: (
+      <>
+        Create one under{" "}
+        <DocsLink href="https://api.teamorouter.com">TeamoRouter</DocsLink>. The
+        same key serves the OpenAI and Anthropic protocols.
+      </>
+    ),
+    placeholder: "Enter TeamoRouter API key",
+  },
 } satisfies Record<
   GatewayProvider,
   { label: string; description: ReactNode; placeholder: string }
