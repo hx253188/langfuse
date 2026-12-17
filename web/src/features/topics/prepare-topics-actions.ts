@@ -1,3 +1,4 @@
+import { type TFunction } from "i18next";
 import { type TopicRuleMap } from "./topic-maps";
 import {
   CalendarRange,
@@ -25,16 +26,26 @@ type TopicAction = {
   badge?: string;
 };
 
-export const NO_WRITE_ACCESS = "You need permission to edit Topics.";
+export function getNoWriteAccess(t: TFunction<"nav">) {
+  return t("topicsNoWriteAccess", {
+    defaultValue: "You need permission to edit Topics.",
+  });
+}
 
 function createDisabledReason(
   state: AutomaticProcessingState,
   kind: "live maps" | "snapshots",
+  t: TFunction<"nav">,
 ) {
-  if (state.status === "unconfigured") return "Set up Topics first.";
-  if (state.status === "paused") return "Topics is paused.";
+  if (state.status === "unconfigured")
+    return t("topicsSetupFirst", { defaultValue: "Set up Topics first." });
+  if (state.status === "paused")
+    return t("topicsPaused", { defaultValue: "Topics is paused." });
   if (state.status === "off")
-    return `Turn on Topics in Settings to create ${kind}.`;
+    return t("topicsTurnOnToCreate", {
+      defaultValue: "Turn on Topics in Settings to create {{kind}}.",
+      kind,
+    });
   return undefined;
 }
 
@@ -47,26 +58,42 @@ export function refreshMapDisabledReason({
   rule,
   setupActive,
   now,
+  t,
 }: {
   canWrite: boolean;
   state: AutomaticProcessingState;
   rule: Pick<TopicRuleMap, "enabled" | "refresh">;
   setupActive: boolean;
   now: number;
+  t: TFunction<"nav">;
 }) {
-  if (!canWrite) return NO_WRITE_ACCESS;
-  if (state.status === "paused") return "Topics is paused.";
+  if (!canWrite) return getNoWriteAccess(t);
+  if (state.status === "paused")
+    return t("topicsPaused", { defaultValue: "Topics is paused." });
   if (state.status !== "on")
-    return "Turn on Topics in Settings to refresh this map.";
+    return t("topicsTurnOnToRefresh", {
+      defaultValue: "Turn on Topics in Settings to refresh this map.",
+    });
   if (rule.enabled === false)
-    return "Turn on live updates to refresh this map.";
-  if (setupActive) return "This map's first topics are still being built.";
-  if (rule.refresh.running) return "This map is being refreshed.";
+    return t("topicsTurnOnLiveUpdates", {
+      defaultValue: "Turn on live updates to refresh this map.",
+    });
+  if (setupActive)
+    return t("topicsFirstBuildRunning", {
+      defaultValue: "This map's first topics are still being built.",
+    });
+  if (rule.refresh.running)
+    return t("topicsRefreshRunning", {
+      defaultValue: "This map is being refreshed.",
+    });
   const availableAt = rule.refresh.availableAt
     ? Date.parse(rule.refresh.availableAt)
     : 0;
   if (availableAt > now)
-    return `Refreshed recently. Available again in ${minutesUntil(availableAt - now)} min.`;
+    return t("topicsRefreshedRecently", {
+      defaultValue: "Refreshed recently. Available again in {{minutes}} min.",
+      minutes: minutesUntil(availableAt - now),
+    });
   return undefined;
 }
 
@@ -93,6 +120,7 @@ export function prepareTopicsActions({
   showUnassigned,
   onShowUnassignedChange,
   onGiveFeedback,
+  t,
 }: {
   automaticProcessing: { state: AutomaticProcessingState; saving: boolean };
   canWrite: boolean;
@@ -121,30 +149,33 @@ export function prepareTopicsActions({
   onShowUnassignedChange: (show: boolean) => void;
   /** Opens the support form as Topics feedback. */
   onGiveFeedback?: () => void;
+  t: TFunction<"nav">;
 }) {
   const { state } = automaticProcessing;
-  const editDisabledReason = canWrite ? undefined : NO_WRITE_ACCESS;
+  const editDisabledReason = canWrite ? undefined : getNoWriteAccess(t);
   const menu: TopicAction[] = [
     {
       id: "history",
-      label: "History",
+      label: t("topicsMenuHistory", { defaultValue: "History" }),
       icon: History,
       onSelect: onHistory,
     },
     {
       id: "configure",
-      label: "Settings",
+      label: t("topicsMenuSettings", { defaultValue: "Settings" }),
       icon: Settings,
       disabledReason: configureAvailable
         ? undefined
-        : "Topics settings are still loading.",
+        : t("topicsSettingsLoading", {
+            defaultValue: "Topics settings are still loading.",
+          }),
       onSelect: onConfigure,
     },
     ...(onRefreshSelected
       ? [
           {
             id: "refresh-map" as const,
-            label: "Refresh map",
+            label: t("topicsMenuRefreshMap", { defaultValue: "Refresh map" }),
             icon: RefreshCw,
             disabledReason: onRefreshSelected.disabledReason,
             onSelect: onRefreshSelected.onSelect,
@@ -154,7 +185,7 @@ export function prepareTopicsActions({
   ];
   const display = {
     id: "show-unassigned",
-    label: "Show unassigned",
+    label: t("topicsShowUnassigned", { defaultValue: "Show unassigned" }),
     icon: Eye,
     checked: showUnassigned,
     onCheckedChange: onShowUnassignedChange,
@@ -163,16 +194,16 @@ export function prepareTopicsActions({
     ? {
         onSelect: onNewMap,
         disabledReason: !canWrite
-          ? NO_WRITE_ACCESS
-          : (createDisabledReason(state, "live maps") ?? mapDisabledReason),
+          ? getNoWriteAccess(t)
+          : (createDisabledReason(state, "live maps", t) ?? mapDisabledReason),
       }
     : null;
   const newSnapshot = onNewSnapshot
     ? {
         onSelect: onNewSnapshot,
         disabledReason: !canWrite
-          ? NO_WRITE_ACCESS
-          : createDisabledReason(state, "snapshots"),
+          ? getNoWriteAccess(t)
+          : createDisabledReason(state, "snapshots", t),
       }
     : null;
   if (!mapPickerShown) {
@@ -180,14 +211,14 @@ export function prepareTopicsActions({
     if (newMap)
       create.push({
         id: "new-map",
-        label: "New live map",
+        label: t("topicsNewLiveMap", { defaultValue: "New live map" }),
         icon: Plus,
         ...newMap,
       });
     if (newSnapshot)
       create.push({
         id: "new-snapshot",
-        label: "New snapshot",
+        label: t("topicsNewSnapshot", { defaultValue: "New snapshot" }),
         icon: CalendarRange,
         ...newSnapshot,
       });

@@ -5,21 +5,35 @@ import {
   type IconComponent,
 } from "@langfuse/icons";
 import { Button } from "@/src/components/design-system/Button/Button";
+import { useTranslation } from "react-i18next";
 import { type TopicsActions } from "./prepare-topics-actions";
 
 type EntryPoint = { onSelect: () => void; disabledReason?: string };
 
 /** The page's map entry points, offered on phones where a question has no topics yet. */
 export function TopicsEmptyActions({ actions }: { actions: TopicsActions }) {
+  const { t } = useTranslation("nav");
   const editMap = actions.editRun;
   const candidates: Array<{
     label: string;
     icon: IconComponent;
     entry: EntryPoint | null;
   }> = [
-    { label: "Edit map", icon: Pencil, entry: editMap },
-    { label: "New map", icon: Plus, entry: actions.newMap },
-    { label: "New snapshot", icon: CalendarRange, entry: actions.newSnapshot },
+    {
+      label: t("topicsEditMap", { defaultValue: "Edit map" }),
+      icon: Pencil,
+      entry: editMap,
+    },
+    {
+      label: t("topicsNewMap", { defaultValue: "New map" }),
+      icon: Plus,
+      entry: actions.newMap,
+    },
+    {
+      label: t("topicsNewSnapshot", { defaultValue: "New snapshot" }),
+      icon: CalendarRange,
+      entry: actions.newSnapshot,
+    },
   ];
   const entries = candidates.flatMap(({ entry, ...item }) =>
     entry ? [{ ...item, entry }] : [],

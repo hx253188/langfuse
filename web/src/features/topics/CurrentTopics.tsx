@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ComponentProps, useMemo, useRef } from "react";
 import { CircleAlert } from "@langfuse/icons";
 import { TopicsCenteredState } from "./TopicsCenteredState";
@@ -46,6 +47,7 @@ export function CurrentTopics({
   showUnassigned,
   mapActions,
 }: CurrentTopicsProps) {
+  const { t } = useTranslation("nav");
   const selectedFacet = result.data?.facets.find(
     (facet) => facet.facetId === selectedFacetId,
   );
@@ -87,7 +89,11 @@ export function CurrentTopics({
           body={result.error.message}
         />
       )}
-      {result.isLoading && <Spinner message="Loading topics" />}
+      {result.isLoading && (
+        <Spinner
+          message={t("Loading topics", { defaultValue: "Loading topics" })}
+        />
+      )}
       {selectedFacet && (
         <CurrentFacet
           key={projectId}

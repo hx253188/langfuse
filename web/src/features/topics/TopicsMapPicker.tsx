@@ -194,7 +194,7 @@ export function TopicsMapPicker({
       items.push(
         menuItem({
           id: `edit-${rule.id}`,
-          title: "Edit map",
+          title: t("Edit map", { defaultValue: "Edit map" }),
           icon: Pencil,
           entry: editEntry,
         }),
@@ -236,7 +236,7 @@ export function TopicsMapPicker({
       items.push(
         menuItem({
           id: `view-${analysis.id}`,
-          title: "View run",
+          title: t("View run", { defaultValue: "View run" }),
           icon: History,
           entry: { onSelect: () => viewAnalysis(analysis) },
         }),
@@ -251,7 +251,7 @@ export function TopicsMapPicker({
       items.push(
         menuItem({
           id: `delete-${analysis.id}`,
-          title: "Delete snapshot",
+          title: t("Delete snapshot", { defaultValue: "Delete snapshot" }),
           icon: Trash2,
           variant: "destructive",
           entry: delEntry,

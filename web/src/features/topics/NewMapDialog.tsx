@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import type { FilterState } from "@langfuse/shared";
 import { topicRuleFilterError, type TopicFacet } from "@langfuse/shared/topics";
@@ -34,6 +35,7 @@ export function NewMapDialog({
   onCreated: (ruleId: string) => void;
   closeDialog: () => void;
 }) {
+  const { t } = useTranslation("nav");
   const form = useForm<NewMapForm>({
     defaultValues: {
       name: "",
@@ -119,7 +121,9 @@ export function NewMapDialog({
               ? traceCounts.data.finished7d / TOPIC_SETUP_BACKFILL_DAYS
               : null
           }
-          tooltip="Share of new matching traces this map analyzes."
+          tooltip={t("Share of new matching traces this map analyzes.", {
+            defaultValue: "Share of new matching traces this map analyzes.",
+          })}
         />
       }
       costEstimateField={

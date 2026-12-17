@@ -57,7 +57,7 @@ import { TopicSetupProgressView } from "./TopicSetupProgressView";
 import { CurrentTopics, useCurrentTopics } from "./CurrentTopics";
 import { TopicsActionsMenu } from "./TopicsActionsMenu";
 import {
-  NO_WRITE_ACCESS,
+  getNoWriteAccess,
   prepareTopicsActions,
   refreshMapDisabledReason,
 } from "./prepare-topics-actions";
@@ -767,6 +767,7 @@ function TopicsWorkspaceContent({
         const refreshMapEntry = (rule: NonNullable<typeof selectedRule>) => ({
           onSelect: () => openSliceDialog({ kind: "refresh", rule }),
           disabledReason: refreshMapDisabledReason({
+            t,
             canWrite,
             state: automaticProcessing.state,
             rule,
@@ -779,6 +780,7 @@ function TopicsWorkspaceContent({
           }),
         });
         const actions = prepareTopicsActions({
+          t,
           automaticProcessing,
           canWrite,
           configureAvailable: modelSettings.configure.settings !== null,
@@ -833,12 +835,12 @@ function TopicsWorkspaceContent({
               refresh={actions.refreshMap}
               editRule={(rule) => ({
                 onSelect: () => openSliceDialog({ kind: "rule", rule }),
-                disabledReason: canWrite ? undefined : NO_WRITE_ACCESS,
+                disabledReason: canWrite ? undefined : getNoWriteAccess(t),
               })}
               viewAnalysis={(analysis) => openExecution(analysis.id)}
               deleteMap={(target) => ({
                 onSelect: () => openDeleteDialog(target),
-                disabledReason: canWrite ? undefined : NO_WRITE_ACCESS,
+                disabledReason: canWrite ? undefined : getNoWriteAccess(t),
               })}
             />
           ) : null;

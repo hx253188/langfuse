@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { MessageSquare, Pencil } from "@langfuse/icons";
 import { HeaderActionMenuRow } from "@/src/components/HeaderActionMenuRow";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
@@ -10,13 +11,14 @@ export function TopicsActionsMenu({
   actions: TopicsActions;
   closeMenu: (options?: { handoffFocus?: boolean }) => void;
 }) {
+  const { t } = useTranslation("nav");
   const { display } = actions;
   const DisplayIcon = display.icon;
   return (
     <>
       {actions.editRun && (
         <HeaderActionMenuRow
-          label="Edit map"
+          label={t("topicsEditMap", { defaultValue: "Edit map" })}
           icon={<Pencil size="base" color="default" />}
           disabled={Boolean(actions.editRun.disabledReason)}
           disabledReason={actions.editRun.disabledReason}
@@ -49,13 +51,22 @@ export function TopicsActionsMenu({
       <HeaderActionMenuRow
         label={display.label}
         icon={<DisplayIcon size="base" color="default" />}
-        badge={<Badge text={display.checked ? "On" : "Off"} size="sm" />}
+        badge={
+          <Badge
+            text={
+              display.checked
+                ? t("topicsToggleOn", { defaultValue: "On" })
+                : t("topicsToggleOff", { defaultValue: "Off" })
+            }
+            size="sm"
+          />
+        }
         aria-pressed={display.checked}
         onClick={() => display.onCheckedChange(!display.checked)}
       />
       {actions.giveFeedback && (
         <HeaderActionMenuRow
-          label="Give feedback"
+          label={t("topicsGiveFeedback", { defaultValue: "Give feedback" })}
           icon={<MessageSquare size="base" color="default" />}
           onClick={() => {
             closeMenu();

@@ -244,6 +244,17 @@ export function ImportSkillsDialog({
     };
   };
 
+  const selectAllText = (() => {
+    if (allVisibleSelected) {
+      return searchTerm
+        ? t("Deselect all shown", { defaultValue: "Deselect all shown" })
+        : t("Deselect all", { defaultValue: "Deselect all" });
+    }
+    return searchTerm
+      ? t("Select all shown", { defaultValue: "Select all shown" })
+      : t("Select all", { defaultValue: "Select all" });
+  })();
+
   return (
     <DialogController
       onBeforeClose={canCloseDialog}
@@ -341,7 +352,7 @@ export function ImportSkillsDialog({
                             {selectedSkills.length} selected
                           </p>
                           <Button
-                            text={`${allVisibleSelected ? "Deselect all" : "Select all"}${searchTerm ? " shown" : ""}`}
+                            text={selectAllText}
                             variant="ghost"
                             size="sm"
                             disabled={busy || visibleSelectable.length === 0}
@@ -363,8 +374,12 @@ export function ImportSkillsDialog({
                                 : null);
                             const imported = result?.status === "success";
                             const existingStatus = skill.hasChanges
-                              ? "New version"
-                              : "Already up to date";
+                              ? t("New version", {
+                                  defaultValue: "New version",
+                                })
+                              : t("Already up to date", {
+                                  defaultValue: "Already up to date",
+                                });
                             return (
                               <li
                                 key={skill.path}
@@ -420,7 +435,13 @@ export function ImportSkillsDialog({
                                     <span className="text-muted-foreground text-xs">
                                       {skill.hasChanges
                                         ? "Files differ from the latest saved version. Import to create a new version."
-                                        : "Files match the latest saved version."}
+                                        : t(
+                                            "Files match the latest saved version.",
+                                            {
+                                              defaultValue:
+                                                "Files match the latest saved version.",
+                                            },
+                                          )}
                                     </span>
                                   ) : null}
                                   <span className="text-muted-foreground text-xs break-all">

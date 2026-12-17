@@ -4,6 +4,7 @@ import {
   type TopicCostEstimate,
   type TopicCostEstimatePrices,
 } from "@langfuse/shared/topics";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { Info } from "@langfuse/icons";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
@@ -116,6 +117,7 @@ export function TopicCostEstimateView({
     /** Billable units exist only on Langfuse Cloud. */
     showUsage: boolean;
   }) {
+  const { t } = useTranslation("nav");
   const oversized = facetCount > TOPICS_COST_ESTIMATE_MAX_FACETS;
   const running = estimate?.status === "running";
   const done = estimate?.status === "done";
@@ -196,7 +198,7 @@ export function TopicCostEstimateView({
           )}
           {!running && !oversized && (
             <Button
-              text="Estimate cost"
+              text={t("Estimate cost", { defaultValue: "Estimate cost" })}
               variant="outline"
               size="sm"
               loading={starting}
@@ -275,7 +277,7 @@ export function TopicCostEstimateView({
             </span>
             <span>
               <Button
-                text="Add model price"
+                text={t("Add model price", { defaultValue: "Add model price" })}
                 variant="outline"
                 size="sm"
                 disabled={!onAddModelPrice}

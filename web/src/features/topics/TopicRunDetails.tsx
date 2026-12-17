@@ -260,7 +260,7 @@ export function TopicRunDetails({
               resumable
                 ? [
                     {
-                      text: "Resume run",
+                      text: t("Resume run", { defaultValue: "Resume run" }),
                       disabled: retry.isPending,
                       onClick: () => retry.onRetry(),
                     },
