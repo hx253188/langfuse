@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { type FilterState } from "@langfuse/shared";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
@@ -13,6 +14,7 @@ export function ExperimentFilterMetadataForm({
   onAdd,
   onCancel,
 }: ExperimentFilterMetadataFormProps) {
+  const { t } = useTranslation("experiments");
   const form = useForm<{ key: string }>({ defaultValues: { key: "" } });
   const key = form.watch("key");
   const filter = completeMetadataFilter(column, key);
@@ -34,18 +36,25 @@ export function ExperimentFilterMetadataForm({
   return (
     <form
       className="ph-no-capture flex flex-col gap-3"
-      aria-label="Add metadata filter"
+      aria-label={t("addMetadataFilter", {
+        defaultValue: "Add metadata filter",
+      })}
       onSubmit={handleSubmit}
     >
       <span className="text-sm font-bold">
-        {column === "itemMetadata" ? "Item metadata" : "Metadata"}
+        {t("itemMetadataOrMetadata", {
+          defaultValue:
+            column === "itemMetadata" ? "Item metadata" : "Metadata",
+        })}
       </span>
       <p className="text-muted-foreground text-xs">
         Key is set · All experiments
       </p>
       <Input
         aria-label="Metadata key"
-        placeholder="Metadata key"
+        placeholder={t("metadataKeyPlaceholder", {
+          defaultValue: "Metadata key",
+        })}
         {...form.register("key")}
         autoFocus
       />
@@ -56,7 +65,12 @@ export function ExperimentFilterMetadataForm({
           size="sm"
           onClick={handleCancel}
         />
-        <Button text="Add filter" type="submit" size="sm" disabled={!filter} />
+        <Button
+          text={t("addFilter", { defaultValue: "Add filter" })}
+          type="submit"
+          size="sm"
+          disabled={!filter}
+        />
       </div>
     </form>
   );

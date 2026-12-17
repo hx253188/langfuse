@@ -121,7 +121,9 @@ export function ConnectedExperimentComparisonSelect({
       const datasetKey = datasetKeyOf(option);
       const group = byDataset.get(datasetKey) ?? {
         datasetKey,
-        label: datasetLabelOf(option),
+        label: t("datasetOptionLabel", {
+          defaultValue: datasetLabelOf(option),
+        }),
         options: [],
       };
       group.options.push(option);
@@ -138,7 +140,7 @@ export function ConnectedExperimentComparisonSelect({
         (a.options[0]?.startTime.getTime() ?? 0)
       );
     });
-  }, [searchResults, baselineDatasetKey]);
+  }, [searchResults, baselineDatasetKey, t]);
 
   const markerColorsById = new Map(
     colorExperimentIds.map((id) => [

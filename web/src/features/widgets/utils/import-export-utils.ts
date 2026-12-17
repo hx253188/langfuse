@@ -1,3 +1,4 @@
+import { type TFunction } from "i18next";
 import { widgetDefinitionSchema } from "@langfuse/shared/dashboards";
 import { z } from "zod";
 import {
@@ -448,6 +449,7 @@ export type PastedWidgetParseResult =
 export function parsePastedWidget(
   text: string,
   params: { isV4: boolean },
+  t?: TFunction<"dashboards">,
 ): PastedWidgetParseResult {
   let parsedJson: unknown;
   try {
@@ -467,7 +469,14 @@ export function parsePastedWidget(
   ) {
     return {
       status: "invalid",
-      reason: `This widget uses format version ${declaredVersion}; this Langfuse version supports up to ${WIDGET_FILE_FORMAT_VERSION}.`,
+      reason:
+        t?.("widgetFormatVersionTooNew", {
+          defaultValue:
+            "This widget uses format version {{declared}}; this Langfuse version supports up to {{supported}}.",
+          declared: declaredVersion,
+          supported: WIDGET_FILE_FORMAT_VERSION,
+        }) ??
+        `This widget uses format version ${declaredVersion}; this Langfuse version supports up to ${WIDGET_FILE_FORMAT_VERSION}.`,
     };
   }
 
@@ -480,7 +489,11 @@ export function parsePastedWidget(
   } catch {
     return {
       status: "invalid",
-      reason: "The widget configuration is malformed or not supported.",
+      reason:
+        t?.("widgetConfigMalformed", {
+          defaultValue:
+            "The widget configuration is malformed or not supported.",
+        }) ?? "The widget configuration is malformed or not supported.",
     };
   }
 }

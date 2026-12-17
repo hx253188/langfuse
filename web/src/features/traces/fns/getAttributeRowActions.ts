@@ -1,6 +1,7 @@
 /** Row menu for the Attributes table: copy, then include / exclude via the
  * attribute's own table column. */
 
+import { type TFunction } from "i18next";
 import Router, { type NextRouter } from "next/router";
 import { type ComponentProps } from "react";
 import { Copy, Filter, FilterX } from "@langfuse/icons";
@@ -24,6 +25,7 @@ export function getAttributeRowActions({
   analyticsTable,
   router,
   capture,
+  t,
 }: {
   row: Row<JsonTableRow>;
   projectId: string;
@@ -33,6 +35,7 @@ export function getAttributeRowActions({
   analyticsTable: "attributes" | "metadata";
   router: Pick<NextRouter, "asPath" | "push">;
   capture: ReturnType<typeof usePostHogClientCapture>;
+  t?: TFunction<"traces">;
 }) {
   const { key, value, hasChildren } = row.original;
   const isScalar =
@@ -71,7 +74,10 @@ export function getAttributeRowActions({
     {
       type: "item",
       id: "copy-value",
-      title: hasChildren ? "Copy structure" : "Copy value",
+      title: hasChildren
+        ? (t?.("copyStructure", { defaultValue: "Copy structure" }) ??
+          "Copy structure")
+        : (t?.("copyValue", { defaultValue: "Copy value" }) ?? "Copy value"),
       icon: Copy,
       onClick: () => {
         track("copy");
@@ -86,7 +92,9 @@ export function getAttributeRowActions({
       {
         type: "item",
         id: "include-filter",
-        title: "Include in filter",
+        title:
+          t?.("includeInFilter", { defaultValue: "Include in filter" }) ??
+          "Include in filter",
         tooltip: includeText,
         icon: Filter,
         onClick: () => {
@@ -100,7 +108,9 @@ export function getAttributeRowActions({
       items.push({
         type: "item",
         id: "exclude-filter",
-        title: "Exclude from filter",
+        title:
+          t?.("excludeFromFilter", { defaultValue: "Exclude from filter" }) ??
+          "Exclude from filter",
         tooltip: `-${includeText}`,
         icon: FilterX,
         onClick: () => {

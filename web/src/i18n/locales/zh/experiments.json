@@ -247,5 +247,15 @@
   "experimentsRemoteTriggeredTitle": "远程实验已触发",
   "experimentsRemoteTriggeredDescription": "远程实验可能需要几分钟才能完成。",
   "experimentsRemoteTriggerFailed": "触发远程实验失败",
-  "experimentsRemoteTriggerFailedHint": "请重试或检查你的远程实验配置。"
+  "experimentsRemoteTriggerFailedHint": "请重试或检查你的远程实验配置。",
+  "improvedItems": "改善的条目",
+  "improvedItemsAria": "{{count}} 条改善的条目",
+  "regressedItems": "回退的条目",
+  "regressedItemsAria": "{{count}} 条回退的条目",
+  "noScoresSelected": "未选择评分",
+  "itemMetadataOrMetadata": "条目元数据",
+  "metadataKeyPlaceholder": "元数据键",
+  "addFilter": "添加筛选",
+  "addMetadataFilter": "添加元数据筛选",
+  "datasetOptionLabel": "全部实验"
 }

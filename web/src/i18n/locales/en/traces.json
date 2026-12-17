@@ -411,5 +411,18 @@
   "unnamedPlaceholder": "Unnamed placeholder",
   "showFormattedView": "Show formatted view",
   "showPassthroughJson": "Show passthrough JSON data",
-  "compareOriginalCorrected": "Compare the original output with the corrected version"
+  "compareOriginalCorrected": "Compare the original output with the corrected version",
+  "copyStructure": "Copy structure",
+  "copyValue": "Copy value",
+  "copyPath": "Copy path",
+  "includeInFilter": "Include in filter",
+  "excludeFromFilter": "Exclude from filter",
+  "sessionNotFound": "Session not found",
+  "failedToLoadSession": "Failed to load session",
+  "sessionCouldNotBeLoaded": "The session could not be loaded.",
+  "traceNotFound": "Trace not found",
+  "upgradeSdkUrlSchema": "Please upgrade the SDK as the URL schema has changed.",
+  "redirecting": "Redirecting...",
+  "hiddenObservationsNotice": "{{count}} hidden observations below {{level}} level.",
+  "showAll": "Show all"
 }

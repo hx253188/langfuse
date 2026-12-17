@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { useDeleteBlobStorageIntegration } from "@/src/features/blobstorage-integration/useBlobStorageIntegration";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
@@ -51,6 +52,7 @@ export const BlobStorageIntegrationContainer = ({
   crossAccountRoleArn: string | null;
   roleAuthRequiresUpgrade: boolean;
 }) => {
+  const { t } = useTranslation("settings");
   const capture = usePostHogClientCapture();
   const { isLangfuseCloud } = useLangfuseCloudRegion();
   const { project } = useQueryProject();
@@ -90,7 +92,9 @@ export const BlobStorageIntegrationContainer = ({
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to save integration",
+        t("failedToSaveIntegration", {
+          defaultValue: "Failed to save integration",
+        }),
         error.message,
         classifyTrpcToastError(error, "blob_storage.save"),
       );
@@ -112,7 +116,9 @@ export const BlobStorageIntegrationContainer = ({
     },
     onError: (error) => {
       showErrorToast(
-        "Validation failed",
+        t("validationFailed", {
+          defaultValue: "Validation failed",
+        }),
         error.message,
         classifyTrpcToastError(error, "blob_storage.validate"),
       );
@@ -178,14 +184,19 @@ export const BlobStorageIntegrationContainer = ({
             disabled={!config || isDirty}
             title={
               isDirty
-                ? "Please save latest changes before validate"
-                : "Test your saved configuration by uploading a small test file to your storage"
+                ? t("saveBeforeValidate", {
+                    defaultValue: "Please save latest changes before validate",
+                  })
+                : t("validateHint", {
+                    defaultValue:
+                      "Test your saved configuration by uploading a small test file to your storage",
+                  })
             }
             onClick={() => {
               mutValidate.mutate({ projectId });
             }}
           >
-            Validate
+            {t("validate", { defaultValue: "Validate" })}
           </Button>
           <Button
             variant="secondary"
@@ -193,19 +204,28 @@ export const BlobStorageIntegrationContainer = ({
             disabled={!config?.enabled || isDirty}
             title={
               isDirty
-                ? "Please save latest changes before running an export"
-                : "Trigger an immediate export of all data since the last sync"
+                ? t("saveBeforeRunExport", {
+                    defaultValue:
+                      "Please save latest changes before running an export",
+                  })
+                : t("runExportHint", {
+                    defaultValue:
+                      "Trigger an immediate export of all data since the last sync",
+                  })
             }
             onClick={() => {
               if (
                 confirm(
-                  "Are you sure you want to run the blob storage export now? This will export all data since the last sync.",
+                  t("confirmRunExport", {
+                    defaultValue:
+                      "Are you sure you want to run the blob storage export now? This will export all data since the last sync.",
+                  }),
                 )
               )
                 mutRunNow.mutate({ projectId });
             }}
           >
-            Run Now
+            {t("runNow", { defaultValue: "Run Now" })}
           </Button>
           <Button
             variant="ghost"

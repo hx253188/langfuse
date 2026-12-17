@@ -165,6 +165,7 @@ function ConnectedSessionTrace({
       ]),
     [observationCommentCounts, sessionTraceCommentCounts],
   );
+  const { t } = useTranslation("traces");
   const isMobile = useIsMobile();
   const desktopLayout = DESKTOP_LAYOUTS[context];
   if (result.isError) {
@@ -172,10 +173,14 @@ function ConnectedSessionTrace({
       <ErrorPage
         title={
           result.error.data?.code === "NOT_FOUND"
-            ? "Session not found"
-            : "Failed to load session"
+            ? t("sessionNotFound", { defaultValue: "Session not found" })
+            : t("failedToLoadSession", {
+                defaultValue: "Failed to load session",
+              })
         }
-        message="The session could not be loaded."
+        message={t("sessionCouldNotBeLoaded", {
+          defaultValue: "The session could not be loaded.",
+        })}
         additionalButton={{
           label: "Retry",
           onClick: () => {

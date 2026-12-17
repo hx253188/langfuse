@@ -1,3 +1,4 @@
+import { type TFunction } from "i18next";
 import Router, { type NextRouter } from "next/router";
 import { type Row } from "@tanstack/react-table";
 import { Copy, Filter, FilterX } from "@langfuse/icons";
@@ -36,11 +37,13 @@ export function getMetadataRowActions({
   projectId,
   filterTarget,
   router,
+  t,
 }: {
   row: Row<JsonTableRow>;
   projectId: string;
   filterTarget: "observations" | "traces";
   router: Pick<NextRouter, "asPath" | "push">;
+  t?: TFunction<"traces">;
 }) {
   const { value, type, hasChildren, level } = row.original;
 
@@ -95,14 +98,17 @@ export function getMetadataRowActions({
     {
       type: "item",
       id: "copy-value",
-      title: hasChildren ? "Copy structure" : "Copy value",
+      title: hasChildren
+        ? (t?.("copyStructure", { defaultValue: "Copy structure" }) ??
+          "Copy structure")
+        : (t?.("copyValue", { defaultValue: "Copy value" }) ?? "Copy value"),
       icon: Copy,
       onClick: handleCopyData,
     },
     {
       type: "item",
       id: "copy-path",
-      title: "Copy path",
+      title: t?.("copyPath", { defaultValue: "Copy path" }) ?? "Copy path",
       icon: Copy,
       onClick: handleCopyPath,
     },
@@ -114,7 +120,9 @@ export function getMetadataRowActions({
       {
         type: "item",
         id: "include-filter",
-        title: "Include in filter",
+        title:
+          t?.("includeInFilter", { defaultValue: "Include in filter" }) ??
+          "Include in filter",
         tooltip: includeFilterText,
         icon: Filter,
         onClick: () => navigateWithFilter(includeOperator),
@@ -122,7 +130,9 @@ export function getMetadataRowActions({
       {
         type: "item",
         id: "exclude-filter",
-        title: "Exclude from filter",
+        title:
+          t?.("excludeFromFilter", { defaultValue: "Exclude from filter" }) ??
+          "Exclude from filter",
         tooltip: excludeFilterText,
         icon: FilterX,
         onClick: () => navigateWithFilter(excludeOperator),

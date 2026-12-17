@@ -247,5 +247,15 @@
   "experimentsRemoteTriggeredTitle": "Remote experiment triggered",
   "experimentsRemoteTriggeredDescription": "Your remote experiment may take a few minutes to complete.",
   "experimentsRemoteTriggerFailed": "Failed to trigger remote experiment",
-  "experimentsRemoteTriggerFailedHint": "Please try again or check your remote experiment configuration."
+  "experimentsRemoteTriggerFailedHint": "Please try again or check your remote experiment configuration.",
+  "improvedItems": "Improved items",
+  "improvedItemsAria": "{{count}} improved items",
+  "regressedItems": "Regressed items",
+  "regressedItemsAria": "{{count}} regressed items",
+  "noScoresSelected": "No scores selected",
+  "itemMetadataOrMetadata": "Item metadata",
+  "metadataKeyPlaceholder": "Metadata key",
+  "addFilter": "Add filter",
+  "addMetadataFilter": "Add metadata filter",
+  "datasetOptionLabel": "All experiments"
 }

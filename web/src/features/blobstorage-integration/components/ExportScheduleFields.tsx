@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useWatch } from "react-hook-form";
 import {
   FormControl,
@@ -22,6 +23,7 @@ export const ExportScheduleFields = ({
 }: {
   control: BlobStorageFormControl;
 }) => {
+  const { t } = useTranslation("settings");
   const watchedExportMode = useWatch({ control, name: "exportMode" });
 
   return (
@@ -36,7 +38,9 @@ export const ExportScheduleFields = ({
               <SelectInput
                 value={field.value}
                 onValueChange={field.onChange}
-                placeholder="Select frequency"
+                placeholder={t("selectFrequency", {
+                  defaultValue: "Select frequency",
+                })}
                 options={[
                   { value: "every_20_minutes", label: "Every 20 Minutes" },
                   { value: "hourly", label: "Hourly" },
@@ -64,7 +68,9 @@ export const ExportScheduleFields = ({
               <SelectInput
                 value={field.value}
                 onValueChange={field.onChange}
-                placeholder="Select file type"
+                placeholder={t("selectFileType", {
+                  defaultValue: "Select file type",
+                })}
                 options={[
                   {
                     value: BlobStorageIntegrationFileType.PARQUET,
@@ -105,11 +111,13 @@ export const ExportScheduleFields = ({
               <SelectInput
                 value={field.value}
                 onValueChange={field.onChange}
-                placeholder="Select export mode"
+                placeholder={t("selectExportMode", {
+                  defaultValue: "Select export mode",
+                })}
                 options={[
                   {
                     value: BlobStorageExportMode.FULL_HISTORY,
-                    label: "Full history",
+                    label: t("fullHistory", { defaultValue: "Full history" }),
                   },
                   {
                     value: BlobStorageExportMode.FROM_TODAY,
@@ -117,7 +125,7 @@ export const ExportScheduleFields = ({
                   },
                   {
                     value: BlobStorageExportMode.FROM_CUSTOM_DATE,
-                    label: "Custom date",
+                    label: t("customDate", { defaultValue: "Custom date" }),
                   },
                 ]}
               />
@@ -157,7 +165,9 @@ export const ExportScheduleFields = ({
                       : null;
                     field.onChange(date);
                   }}
-                  placeholder="Select start date"
+                  placeholder={t("selectStartDate", {
+                    defaultValue: "Select start date",
+                  })}
                 />
               </FormControl>
               <FormDescription>

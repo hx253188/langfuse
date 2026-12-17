@@ -1,4 +1,5 @@
 import { type WidgetDefinition } from "@langfuse/shared/dashboards";
+import { useTranslation } from "react-i18next";
 import { useCallback, useMemo } from "react";
 import { Copy, CopyPlus, FileJson, Trash } from "@langfuse/icons";
 import startCase from "lodash/startCase";
@@ -100,6 +101,7 @@ export function DashboardWidgetTable({
   onDownload: (widget: WidgetTableRow) => void;
   onDuplicate: (widget: WidgetTableRow) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const columns = useMemo<LangfuseColumnDef<WidgetTableRow>[]>(
     () => [
       createLinkTableColumn<WidgetTableRow>({
@@ -161,7 +163,10 @@ export function DashboardWidgetTable({
       createBadgeTableColumn<WidgetTableRow>({
         range: "decorative",
         accessorFn: (row) => {
-          if (row.invalid) return "Invalid configuration";
+          if (row.invalid)
+            return t("invalidConfiguration", {
+              defaultValue: "Invalid configuration",
+            });
           if (row.definition?.kind === "markdown") return "Text";
           if (row.definition?.kind === "multiQuery")
             return `${row.definition.config.queries.length} series`;
@@ -195,7 +200,7 @@ export function DashboardWidgetTable({
         size: 100,
       }),
     ],
-    [projectId],
+    [projectId, t],
   );
   const actions = useCallback<
     NonNullable<TableProps<WidgetTableRow>["actions"]>
@@ -204,25 +209,37 @@ export function DashboardWidgetTable({
       {
         id: "copy",
         type: "item",
-        title: "Copy widget",
+        title: t("copyWidget", { defaultValue: "Copy widget" }),
         icon: Copy,
         disabled: row.invalid
-          ? { reason: "Repair this widget's configuration before copying it" }
+          ? {
+              reason: t("repairBeforeCopy", {
+                defaultValue:
+                  "Repair this widget's configuration before copying it",
+              }),
+            }
           : undefined,
         onClick: () => onCopy(row),
       },
       {
         id: "clone",
         type: "item",
-        title: "Clone",
+        title: t("cloneWidget", { defaultValue: "Clone" }),
         icon: CopyPlus,
         disabled: (() => {
           if (row.invalid)
             return {
-              reason: "Repair this widget's configuration before cloning it",
+              reason: t("repairBeforeClone", {
+                defaultValue:
+                  "Repair this widget's configuration before cloning it",
+              }),
             };
           if (!hasCUDAccess)
-            return { reason: "You do not have permission to clone widgets" };
+            return {
+              reason: t("noPermissionToCloneWidgets", {
+                defaultValue: "You do not have permission to clone widgets",
+              }),
+            };
           return undefined;
         })(),
         onClick: () => onDuplicate(row),
@@ -230,10 +247,14 @@ export function DashboardWidgetTable({
       {
         id: "download",
         type: "item",
-        title: "Download as JSON",
+        title: t("downloadAsJson", { defaultValue: "Download as JSON" }),
         icon: FileJson,
         disabled: row.invalid
-          ? { reason: "This widget's configuration cannot be exported" }
+          ? {
+              reason: t("widgetNotExportable", {
+                defaultValue: "This widget's configuration cannot be exported",
+              }),
+            }
           : undefined,
         onClick: () => onDownload(row),
       },
@@ -248,12 +269,15 @@ export function DashboardWidgetTable({
           hasCUDAccess && row.owner !== "LANGFUSE"
             ? undefined
             : {
-                reason: "You do not have permission to delete this widget",
+                reason: t("noPermissionToDeleteWidget", {
+                  defaultValue:
+                    "You do not have permission to delete this widget",
+                }),
               },
         onClick: () => onDelete(row),
       },
     ],
-    [hasCUDAccess, onCopy, onDelete, onDownload, onDuplicate],
+    [hasCUDAccess, onCopy, onDelete, onDownload, onDuplicate, t],
   );
 
   return (

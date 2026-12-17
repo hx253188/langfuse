@@ -411,5 +411,18 @@
   "unnamedPlaceholder": "未命名的占位符",
   "showFormattedView": "显示格式化视图",
   "showPassthroughJson": "显示透传 JSON 数据",
-  "compareOriginalCorrected": "对比原始输出与修正后的版本"
+  "compareOriginalCorrected": "对比原始输出与修正后的版本",
+  "copyStructure": "复制结构",
+  "copyValue": "复制值",
+  "copyPath": "复制路径",
+  "includeInFilter": "加入筛选",
+  "excludeFromFilter": "从筛选中排除",
+  "sessionNotFound": "未找到 Session",
+  "failedToLoadSession": "加载 Session 失败",
+  "sessionCouldNotBeLoaded": "无法加载此 Session。",
+  "traceNotFound": "未找到 Trace",
+  "upgradeSdkUrlSchema": "URL 结构已变更，请升级 SDK。",
+  "redirecting": "跳转中...",
+  "hiddenObservationsNotice": "{{level}} 级以下有 {{count}} 条隐藏 Observation。",
+  "showAll": "显示全部"
 }

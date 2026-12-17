@@ -1,5 +1,6 @@
 // Export source form field of the blob storage integration settings.
 
+import { useTranslation } from "react-i18next";
 import { useWatch } from "react-hook-form";
 import { Info } from "@langfuse/icons";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
@@ -37,6 +38,7 @@ export const ExportSourceField = ({
   persistedExportSource: AnalyticsIntegrationExportSource | null | undefined;
   exportSourceCtx: ExportSourceContext;
 }) => {
+  const { t } = useTranslation("settings");
   const watchedExportSource = useWatch({ control, name: "exportSource" });
   const exportSourceOptions = getExportSourceOptions(
     persistedExportSource,
@@ -70,7 +72,9 @@ export const ExportSourceField = ({
                     <IconButton
                       {...getTriggerProps()}
                       icon={Info}
-                      label="About export sources"
+                      label={t("aboutExportSources", {
+                        defaultValue: "About export sources",
+                      })}
                       size="xsTouch"
                       variant="plain"
                     />
@@ -82,14 +86,18 @@ export const ExportSourceField = ({
                   onValueChange={field.onChange}
                   value={field.value}
                   disabled={exportSourceLocked}
-                  placeholder="Select data to export"
+                  placeholder={t("selectDataToExport", {
+                    defaultValue: "Select data to export",
+                  })}
                   options={exportSourceOptions.map((option) => {
                     if (option.unavailable) {
                       return {
                         value: option.value,
                         label: `${option.label} (not available on this deployment)`,
                         disabled: true as const,
-                        disabledReason: "Not available on this deployment.",
+                        disabledReason: t("notAvailableOnDeployment", {
+                          defaultValue: "Not available on this deployment.",
+                        }),
                       };
                     }
 
@@ -110,7 +118,9 @@ export const ExportSourceField = ({
       {!watchedValidation.ok && (
         <Banner
           variant="error"
-          title="Saved export source is no longer available"
+          title={t("savedSourceUnavailable", {
+            defaultValue: "Saved export source is no longer available",
+          })}
         >
           {/* Reason-specific body; texts live in the shared lookup. */}
           {getExportSourceUnavailableMessage(watchedValidation.reason)}

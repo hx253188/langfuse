@@ -2,6 +2,7 @@ import {
   widgetDefinitionSchema,
   toEditableWidgetDefinition,
 } from "@langfuse/shared/dashboards";
+import { useTranslation } from "react-i18next";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -33,6 +34,7 @@ import {
 } from "./DashboardWidgetTable";
 
 export function ConnectedDashboardWidgetTable() {
+  const { t } = useTranslation("dashboards");
   const projectId = useProjectIdFromURL();
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
@@ -47,15 +49,18 @@ export function ConnectedDashboardWidgetTable() {
     onError: (error) => {
       if (error.data?.code === "CONFLICT") {
         showErrorToast(
-          "Widget in use",
-          "Widget is still in use. Please remove it from all dashboards before deleting it.",
+          t("widgetInUse", { defaultValue: "Widget in use" }),
+          t("widgetStillInUse", {
+            defaultValue:
+              "Widget is still in use. Please remove it from all dashboards before deleting it.",
+          }),
           classifyTrpcToastError(error, "widget.delete"),
         );
         return;
       }
 
       showErrorToast(
-        "Failed to delete widget",
+        t("failedToDeleteWidget", { defaultValue: "Failed to delete widget" }),
         error.message,
         classifyTrpcToastError(error, "widget.delete"),
       );
@@ -64,9 +69,12 @@ export function ConnectedDashboardWidgetTable() {
 
   return (
     <ConfirmationDialogController
-      title="Delete widget"
-      text="This action permanently deletes this widget. If the widget is currently used in any dashboard, you will need to remove it from those dashboards first."
-      confirmLabel="Delete Widget"
+      title={t("deleteWidgetTitle", { defaultValue: "Delete widget" })}
+      text={t("deleteWidgetText", {
+        defaultValue:
+          "This action permanently deletes this widget. If the widget is currently used in any dashboard, you will need to remove it from those dashboards first.",
+      })}
+      confirmLabel={t("deleteWidgetConfirm", { defaultValue: "Delete Widget" })}
       variant="destructive"
       loading={deleteWidget.isPending}
       onConfirm={async () => {
@@ -94,6 +102,7 @@ function ConnectedDashboardWidgetTableContent({
 }: {
   openDeleteDialog: (widget: WidgetTableRow) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const projectId = useProjectIdFromURL();
   const { setDetailPageList } = useDetailPageLists();
   const router = useRouter();
@@ -150,13 +159,17 @@ function ConnectedDashboardWidgetTableContent({
         });
       } catch (error) {
         showErrorToast(
-          "Failed to download widget",
-          error instanceof Error ? error.message : "Unknown error",
+          t("failedToDownloadWidget", {
+            defaultValue: "Failed to download widget",
+          }),
+          error instanceof Error
+            ? error.message
+            : t("unknownError", { defaultValue: "Unknown error" }),
           classifyTrpcToastError(error, "widget.download"),
         );
       }
     },
-    [capture, fetchExportSource],
+    [capture, fetchExportSource, t],
   );
 
   const handleCopyToClipboard = useCallback(
@@ -175,13 +188,17 @@ function ConnectedDashboardWidgetTableContent({
         });
         showSuccessToast({
           operation: "widget.copy",
-          title: "Widget copied",
-          description: "Paste it on any dashboard with Cmd/Ctrl+V.",
+          title: t("widgetCopied", { defaultValue: "Widget copied" }),
+          description: t("widgetPasteHint", {
+            defaultValue: "Paste it on any dashboard with Cmd/Ctrl+V.",
+          }),
         });
       } catch (error) {
         showErrorToast(
-          "Failed to copy widget",
-          error instanceof Error ? error.message : "Unknown error",
+          t("failedToCopyWidget", { defaultValue: "Failed to copy widget" }),
+          error instanceof Error
+            ? error.message
+            : t("unknownError", { defaultValue: "Unknown error" }),
           failurePhase === "trpc"
             ? classifyTrpcToastError(error, "widget.copy")
             : {
@@ -192,7 +209,7 @@ function ConnectedDashboardWidgetTableContent({
         );
       }
     },
-    [capture, fetchExportSource],
+    [capture, fetchExportSource, t],
   );
 
   const handleDuplicate = useCallback(
@@ -234,13 +251,20 @@ function ConnectedDashboardWidgetTableContent({
         utils.dashboardWidgets.invalidate();
         showSuccessToast({
           operation: "widget.clone",
-          title: "Widget cloned",
-          description: `Created a copy of "${exportSource.name}".`,
+          title: t("widgetCloned", { defaultValue: "Widget cloned" }),
+          description: t("widgetClonedDescription", {
+            defaultValue: 'Created a copy of "{{name}}".',
+            name: exportSource.name,
+          }),
         });
       } catch (error) {
         showErrorToast(
-          "Failed to duplicate widget",
-          error instanceof Error ? error.message : "Unknown error",
+          t("failedToDuplicateWidget", {
+            defaultValue: "Failed to duplicate widget",
+          }),
+          error instanceof Error
+            ? error.message
+            : t("unknownError", { defaultValue: "Unknown error" }),
           classifyTrpcToastError(error, "widget.clone"),
         );
       }
@@ -252,6 +276,7 @@ function ConnectedDashboardWidgetTableContent({
       fetchExportSource,
       projectId,
       utils,
+      t,
     ],
   );
 

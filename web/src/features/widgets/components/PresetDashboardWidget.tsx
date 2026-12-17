@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
@@ -98,6 +99,7 @@ export function PresetDashboardWidget({
         onHeightChange: (placementId: string, height: number) => void;
       };
 }) {
+  const { t } = useTranslation("dashboards");
   const metricsVersion: ViewVersion = readPath === "v4" ? "v2" : "v1";
   const touchActions = useMediaQuery({
     query: "(pointer: coarse), (hover: none)",
@@ -205,7 +207,11 @@ export function PresetDashboardWidget({
       onDeleteWidget(placement.id);
       return;
     }
-    if (confirm("Please confirm deletion")) {
+    if (
+      confirm(
+        t("pleaseConfirmDeletion", { defaultValue: "Please confirm deletion" }),
+      )
+    ) {
       onDeleteWidget(placement.id);
     }
   };
@@ -228,22 +234,30 @@ export function PresetDashboardWidget({
       });
       showSuccessToast({
         operation: "dashboard_card.copy",
-        title: "Card copied",
-        description: "Paste it on any dashboard with Cmd/Ctrl+V.",
+        title: t("cardCopied", { defaultValue: "Card copied" }),
+        description: t("widgetPasteHint", {
+          defaultValue: "Paste it on any dashboard with Cmd/Ctrl+V.",
+        }),
       });
     } catch {
-      showErrorToast("Copy failed", "Could not write to the clipboard.", {
-        operation: "dashboard_card.copy",
-        errorOrigin: "frontend",
-        errorCategory: "permission",
-      });
+      showErrorToast(
+        t("copyFailed", { defaultValue: "Copy failed" }),
+        t("couldNotWriteClipboard", {
+          defaultValue: "Could not write to the clipboard.",
+        }),
+        {
+          operation: "dashboard_card.copy",
+          errorOrigin: "frontend",
+          errorCategory: "permission",
+        },
+      );
     }
   };
 
   if (!renderPreset) {
     return (
       <DataCard
-        title="Unknown preset"
+        title={t("unknownPreset", { defaultValue: "Unknown preset" })}
         content={{
           type: "error",
           title: UNAVAILABLE_WIDGET_TITLE,
@@ -264,7 +278,9 @@ export function PresetDashboardWidget({
           ? [
               {
                 id: "duplicate",
-                label: "Duplicate widget",
+                label: t("duplicateWidget", {
+                  defaultValue: "Duplicate widget",
+                }),
                 icon: CopyPlusIcon,
                 onClick: duplicate,
               },
@@ -275,7 +291,7 @@ export function PresetDashboardWidget({
         {
           type: "item",
           id: "copy",
-          title: "Copy card",
+          title: t("copyCard", { defaultValue: "Copy card" }),
           icon: CopyIcon,
           onClick: () => handleCopyToClipboard(selection),
         },
@@ -314,7 +330,7 @@ export function PresetDashboardWidget({
           ? [
               {
                 id: "edit",
-                label: "Edit widget",
+                label: t("editWidget", { defaultValue: "Edit widget" }),
                 icon: PencilIcon,
                 onClick: () => onEditPreset(placement, selection),
               },

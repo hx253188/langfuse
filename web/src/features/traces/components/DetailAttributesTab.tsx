@@ -110,6 +110,7 @@ export function DetailAttributesTab({
                     getAttributeRowActions({
                       row,
                       projectId,
+                      t,
                       filterTarget: "observations",
                       anchorTime: observation.attributesAnchorTime,
                       analyticsTable: "attributes",
@@ -242,6 +243,7 @@ export function DetailAttributesTab({
                         getMetadataRowActions({
                           row,
                           projectId,
+                          t,
                           filterTarget: observation ? "observations" : "traces",
                           router,
                         })
