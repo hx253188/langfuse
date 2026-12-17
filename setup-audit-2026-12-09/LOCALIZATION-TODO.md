@@ -36,6 +36,8 @@
 
 ## 批次十三+（低频/收尾）
 
+- [x] 第六/七轮（batch 15：dashboard-blocks 全收 +95→325（multi-query 数据层可选 t）、topics 数据层收 t + 8 组件 +25、skills 编辑器页 +10、widgets ~54、traces ~19、experiments ~15、blobstorage ~25；dashboards 325→357、traces 380、experiments 241、settings 843、nav 667。本轮 10 处 typecheck 错误父会话修复：TFunction 误从 react-i18next 导入 ×2、缺绑定 ×4、stories 缺 t 穿参 ×2、hook 未插入 ×2。**search-bar 整目录维持挂起**——SECTION_* 常量被 clienttest 断言+README 契约，需专门一轮）
+
 - [x] 第五轮（batch 14：evals 全量 +96→467 键 22 文件、ai-gateway 二级 +127→942 键 26 文件、ee 全块 +173（billing 取消流/审计日志/外置存储/sso）、in-app-agent 深层（问卷卡/quickAction 66/toolProgress 49）。**managedTemplatesCatalog 95 命中决策不译**——模板经 legacyCompatibilityService 持久化进 DB。本轮 6 处 typecheck 错误由父会话修复（脚本参数错位 t,budget,t ×2 / z.infer 失联 / labelKey 类型过宽 / 2 处缺绑定）
 
 - [x] 各页 help 长说明 + 对话框/配置字段 description 长尾（batch 13a/13b：dashboards 区 7→230 键全收；auth/automations/monitors/organizations/billing PlanPicker+SpendAlerts 全收；共享件 table+63/common+30。**dashboards 区提交后曾报 4 处 hook 依赖告警，已在 86de3f114 修复——fork 报告的 lint 清零不等于全仓清零，提交前必须自己跑 lint**）
@@ -47,7 +49,7 @@
 - [x] 第四轮（batch 13g：annotation-queues 22 文件 ~150 全收、rbac 17 文件全收、groups 零星、错误消息 components+features 客户端文案（evals 21/experiments 4/auth 8/ai-gateway 3）、skills 第三梯队 ~24、topics 第三梯队 ~8；nav +138→631、settings +148→641、in-app-agent +190、evals +13、experiments +4、auth +5、ai-gateway +1。**新事故类型：en defaultValue 弯引号偏离原文导致断言失配——回正为直引号原文**）
 - [x] in-app-agent 全套（batch 13g：**决策=新建第 15 个专用 ns**（9df374226），实际 190 键远超预估 56；机器层 utils 4 fn 收 t（getFixedT 模式），quickAction 的 LLM 指令 payload 保持英文（改变 Agent 行为）
 - [x] 错误消息正文（batch 13g 完成客户端层：components 区 13f + features 区 13g；服务端抛出的错误保留英文——无服务端 i18n 基建，toast 直达用户但无法本地化，如需多语言应另立方案。**遗留低优先**：ImportPromptsButtonDialogController thrown Error ×5 与 experiments/auth 模块级 zod 常量工厂化（需消费点重构）；auth/lib/expectedAuthErrors.ts 为错误身份比较不可译；Ruff lint 深链技术文案保留）
-- [ ] 第五轮残余（低优先，按量）：SkillEditor 深处 ~48（稿件区/表单交互串）、search-bar ~12（SECTION_* 常量被 clienttest 断言 + README 契约，需专门一轮）、in-app-agent lib 层 7 条（backgroundExecutionSession 4 + backgroundAgentClient 3，需 t 穿参）
+- [ ] 最终残余（低优先，按量）：SkillEditor 深处剩余 ~30、search-bar ~73（整目录，见上）、in-app-agent lib 层 7 条 t 穿参、evals v2 fns ~14 串穿参 + DecisionModel 编辑器群 ~31 + Rules 小文件 ~25、billing pricingPlans 营销文案 ~22（结构改动大单独评估）、marketoCreditForm/zod 模块常量若干
 - [x] zod 校验文案（automations/createLLMConnection/coupon/addDomain/spendAlert/promptName schema 均已工厂化+translate ✓）
 - 时间线画布深层 idle 标注（13f 已核查 traces 时间线 idle 变体，无遗漏）
 - 搜索语法示例保留英文（查询语法教学，不做）
