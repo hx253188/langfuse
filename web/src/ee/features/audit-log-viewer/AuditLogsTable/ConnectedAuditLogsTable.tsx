@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
 import { Download } from "@langfuse/icons";
 import { NumberParam, useQueryParams, withDefault } from "use-query-params";
@@ -66,6 +67,7 @@ function ConnectedTable(props: {
   paginationState: ReturnType<typeof usePaginationState>;
   toolbarActions: TableCardToolbarAction[] | undefined;
 }) {
+  const { t } = useTranslation("settings");
   const { auditLogs } = props;
   const [paginationState, setPaginationState] = props.paginationState;
   const [rowHeight, setRowHeight] = useRowHeightLocalStorage(
@@ -78,14 +80,24 @@ function ConnectedTable(props: {
     if (auditLogs.isError) {
       return {
         status: "error",
-        error: auditLogs.error?.message ?? "Failed to load audit logs",
+        error:
+          auditLogs.error?.message ??
+          t("auditLogs.loadFailed", {
+            defaultValue: "Failed to load audit logs",
+          }),
       };
     }
     return {
       status: "success",
       data: safeExtract(auditLogs.data, "data", []),
     };
-  }, [auditLogs.data, auditLogs.error, auditLogs.isError, auditLogs.isPending]);
+  }, [
+    auditLogs.data,
+    auditLogs.error,
+    auditLogs.isError,
+    auditLogs.isPending,
+    t,
+  ]);
 
   return (
     <AuditLogsTable
@@ -106,6 +118,7 @@ function ConnectedTable(props: {
 
 /** A project's audit log, exported through a batch export. */
 function ProjectAuditLogsTable({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("settings");
   const hasBatchExportAccess = useHasProjectAccess({
     projectId,
     scope: "batchExports:create",
@@ -121,12 +134,12 @@ function ProjectAuditLogsTable({ projectId }: { projectId: string }) {
     onSuccess: (_data, variables) => {
       showSuccessToast({
         operation: "audit_log.export",
-        title: "Export queued",
+        title: t("auditLogs.exportQueued", { defaultValue: "Export queued" }),
         description: "You will receive an email when the export is ready.",
         duration: 10000,
         link: {
           href: `/project/${variables.projectId}/settings/exports`,
-          text: "View exports",
+          text: t("auditLogs.viewExports", { defaultValue: "View exports" }),
         },
       });
     },
@@ -168,6 +181,7 @@ function ProjectAuditLogsTable({ projectId }: { projectId: string }) {
  * requires `orgAuditLogs:read`, which also covers the download.
  */
 function OrgAuditLogsTable({ orgId }: { orgId: string }) {
+  const { t } = useTranslation("settings");
   const paginationState = usePaginationState();
   const [{ pageIndex, pageSize }] = paginationState;
   const auditLogs = api.auditLogs.allByOrg.useQuery({
@@ -178,14 +192,16 @@ function OrgAuditLogsTable({ orgId }: { orgId: string }) {
   const [download, isDownloading] = useWatchedPromiseCallback(
     async (format: BatchExportFileFormat) => {
       try {
-        await downloadOrgAuditLogs({ orgId, format });
+        await downloadOrgAuditLogs({ orgId, format }, t);
       } catch (error) {
         showToast({
           type: "ERROR",
           title:
             error instanceof Error
               ? error.message
-              : "Failed to download audit logs",
+              : t("auditLogs.downloadFailed", {
+                  defaultValue: "Failed to download audit logs",
+                }),
           analytics: {
             operation: "audit_log.export",
             ...classifyOrgAuditLogDownloadError(error),

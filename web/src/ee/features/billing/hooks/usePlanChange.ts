@@ -1,4 +1,5 @@
 import { nanoid } from "nanoid";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { useRef, useState } from "react";
 
@@ -39,6 +40,7 @@ export function usePlanChange(
   },
 ) {
   const router = useRouter();
+  const { t } = useTranslation("settings");
   const refreshBillingState = useRefreshChbBillingState(orgId);
   // One idempotency key per attempt at the billing provider: kept across retries, reset when it settles.
   const opId = useRef<string | null>(null);
@@ -100,7 +102,9 @@ export function usePlanChange(
       }
       showToast({
         type: "ERROR",
-        title: "Failed to start checkout session",
+        title: t("planChange.checkoutFailed", {
+          defaultValue: "Failed to start checkout session",
+        }),
         analytics: classifyTrpcToastError(error, "billing_checkout.start"),
       });
     },
@@ -119,7 +123,9 @@ export function usePlanChange(
       }
       showSuccessToast({
         operation: "billing_plan.change",
-        title: "Plan changed successfully",
+        title: t("planChange.changed", {
+          defaultValue: "Plan changed successfully",
+        }),
         description: "",
       });
       reloadSoon();
@@ -129,7 +135,9 @@ export function usePlanChange(
       upgradeTarget.current = null;
       showToast({
         type: "ERROR",
-        title: "Failed to change plan",
+        title: t("planChange.changeFailed", {
+          defaultValue: "Failed to change plan",
+        }),
         analytics: classifyTrpcToastError(error, "billing_plan.change"),
       });
     },
@@ -140,7 +148,7 @@ export function usePlanChange(
       settle();
       showSuccessToast({
         operation: "billing_plan.keep",
-        title: "Kept current plan",
+        title: t("planChange.kept", { defaultValue: "Kept current plan" }),
         description: "",
       });
       reloadSoon();
@@ -149,7 +157,9 @@ export function usePlanChange(
       settle();
       showToast({
         type: "ERROR",
-        title: "Failed to keep current plan",
+        title: t("planChange.keepFailed", {
+          defaultValue: "Failed to keep current plan",
+        }),
         analytics: classifyTrpcToastError(error, "billing_plan.keep"),
       });
     },
@@ -160,7 +170,9 @@ export function usePlanChange(
       settle();
       showSuccessToast({
         operation: "subscription.reactivate",
-        title: "Subscription reactivated",
+        title: t("stripe.reactivated", {
+          defaultValue: "Subscription reactivated",
+        }),
         description: "",
       });
       reloadSoon();
@@ -171,7 +183,9 @@ export function usePlanChange(
       settle();
       showToast({
         type: "ERROR",
-        title: "Failed to reactivate subscription",
+        title: t("stripe.reactivateFailed", {
+          defaultValue: "Failed to reactivate subscription",
+        }),
         analytics: classifyTrpcToastError(error, "subscription.reactivate"),
       });
     },

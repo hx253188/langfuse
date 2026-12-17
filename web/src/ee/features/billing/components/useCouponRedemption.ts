@@ -21,6 +21,8 @@ export type CouponRedemptionInput = {
  * code and fills in the rest, then the browser submits it to the
  * credit-request form.
  */
+import { useTranslation } from "react-i18next";
+
 export function useCouponRedemption({
   orgId,
   onInvalidCode,
@@ -28,6 +30,7 @@ export function useCouponRedemption({
   orgId: string;
   onInvalidCode: () => void;
 }) {
+  const { t } = useTranslation("settings");
   const capture = usePostHogClientCapture();
   // Ineligible orgs surface through the default tRPC error toast.
   const prepare = api.cloudBilling.prepareCouponRedemption.useMutation();
@@ -45,7 +48,9 @@ export function useCouponRedemption({
         "Coupon could not be sent",
         isMarketoFailure
           ? error.message
-          : "Something went wrong. Please try again.",
+          : t("couponRedemption.somethingWentWrong", {
+              defaultValue: "Something went wrong. Please try again.",
+            }),
         {
           operation: "billing_coupon.submit",
           errorOrigin: isMarketoFailure ? "network" : "frontend",

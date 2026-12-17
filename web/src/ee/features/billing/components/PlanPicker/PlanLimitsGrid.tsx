@@ -43,7 +43,7 @@ export function PlanLimitsGrid({
             >
               <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
                 <Icon size="sm" aria-hidden />
-                {limit.label}
+                {t(`planLimit.${limit.kind}`, { defaultValue: limit.label })}
               </span>
               <span className="flex flex-wrap items-center gap-x-1.5 font-bold tabular-nums">
                 {limit.direction !== "same" ? (

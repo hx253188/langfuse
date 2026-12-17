@@ -110,6 +110,7 @@ export function PlanPicker({
     action,
     subscription.trialPlanName ?? pricingPlans[currentPlan].name,
     pricingPlans[pickedPlan].name,
+    t,
   );
   const status = statusOf(currentPlan, subscription);
   const isPaymentMethodMissing =
@@ -169,7 +170,13 @@ export function PlanPicker({
 
       <footer className="bg-muted flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t px-5 py-3">
         <PlanPickerBar
-          cells={planChangeDue(action, currentPlan, pickedPlan, subscription)}
+          cells={planChangeDue(
+            action,
+            currentPlan,
+            pickedPlan,
+            subscription,
+            t,
+          )}
         />
         <div className="flex items-center gap-2">
           <Button variant="ghost" text={closeLabel} onClick={onClose} />

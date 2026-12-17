@@ -3,6 +3,7 @@
 
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
+import { useTranslation } from "react-i18next";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { Spinner } from "@/src/components/design-system/Spinner/Spinner";
@@ -16,6 +17,7 @@ import { CouponRedemptionForm } from "./CouponRedemptionForm";
 import { useBillingProvider } from "./useBillingProvider";
 
 export function CouponRedemptionPage() {
+  const { t } = useTranslation("settings");
   const organization = useQueryOrganization();
   const billingPath = organization
     ? `/organization/${organization.id}/settings/billing`
@@ -24,9 +26,16 @@ export function CouponRedemptionPage() {
   return (
     <ContainerPage
       headerProps={{
-        title: "Redeem coupon",
+        title: t("couponPage.title", { defaultValue: "Redeem coupon" }),
         ...(billingPath && {
-          breadcrumb: [{ name: "Billing", href: billingPath }],
+          breadcrumb: [
+            {
+              name: t("couponPage.breadcrumbBilling", {
+                defaultValue: "Billing",
+              }),
+              href: billingPath,
+            },
+          ],
         }),
       }}
     >
@@ -36,6 +45,7 @@ export function CouponRedemptionPage() {
 }
 
 function CouponRedemptionContent() {
+  const { t } = useTranslation("settings");
   const router = useRouter();
   const session = useSession();
   const organization = useQueryOrganization();
@@ -57,25 +67,39 @@ function CouponRedemptionContent() {
 
   if (!organization) {
     return (
-      <Banner title="Organization not found">
-        You are not a member of this organization.
+      <Banner
+        title={t("couponPage.orgNotFoundTitle", {
+          defaultValue: "Organization not found",
+        })}
+      >
+        {t("couponPage.orgNotFoundBody", {
+          defaultValue: "You are not a member of this organization.",
+        })}
       </Banner>
     );
   }
 
   if (!isCloudBillingAvailable) {
     return (
-      <Banner title="Not available">
-        Coupons can only be redeemed on Langfuse Cloud.
+      <Banner
+        title={t("couponPage.notAvailableTitle", {
+          defaultValue: "Not available",
+        })}
+      >
+        {t("couponPage.notAvailableBody", {
+          defaultValue: "Coupons can only be redeemed on Langfuse Cloud.",
+        })}
       </Banner>
     );
   }
 
   if (!hasAccess) {
     return (
-      <Banner title="Access denied">
-        Only organization owners can redeem coupons. Ask an owner of this
-        organization to open this page.
+      <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+        {t("couponPage.accessDeniedBody", {
+          defaultValue:
+            "Only organization owners can redeem coupons. Ask an owner of this organization to open this page.",
+        })}
       </Banner>
     );
   }
@@ -95,12 +119,22 @@ function CouponRedemptionContent() {
     return (
       <Banner
         variant="info"
-        title="Apply your coupon at checkout"
-        actions={[{ text: "Open billing settings", href: billingPath }]}
+        title={t("couponPage.applyAtCheckoutTitle", {
+          defaultValue: "Apply your coupon at checkout",
+        })}
+        actions={[
+          {
+            text: t("couponPage.openBillingSettings", {
+              defaultValue: "Open billing settings",
+            }),
+            href: billingPath,
+          },
+        ]}
       >
-        This organization is billed through Stripe. Enter the code when you
-        check out, or add it in the billing portal if you already have a
-        subscription. Both are in the billing settings.
+        {t("couponPage.stripeBody", {
+          defaultValue:
+            "This organization is billed through Stripe. Enter the code when you check out, or add it in the billing portal if you already have a subscription. Both are in the billing settings.",
+        })}
       </Banner>
     );
   }
@@ -109,24 +143,37 @@ function CouponRedemptionContent() {
     return (
       <Banner
         variant="info"
-        title="Upgrade to a paid plan first"
+        title={t("couponPage.upgradeFirstTitle", {
+          defaultValue: "Upgrade to a paid plan first",
+        })}
         actions={[
           {
-            text: "Open billing settings",
+            text: t("couponPage.openBillingSettings", {
+              defaultValue: "Open billing settings",
+            }),
             href: planDialogHref(organization.id, "coupon"),
           },
         ]}
       >
-        Credits are applied to a paid subscription. Choose a plan in the billing
-        settings, then come back to this page to redeem your coupon.
+        {t("couponPage.upgradeFirstBody", {
+          defaultValue:
+            "Credits are applied to a paid subscription. Choose a plan in the billing settings, then come back to this page to redeem your coupon.",
+        })}
       </Banner>
     );
   }
 
   if (!submitterEmail) {
     return (
-      <Banner title="Email address required">
-        Your account needs an email address to redeem a coupon.
+      <Banner
+        title={t("couponPage.emailRequiredTitle", {
+          defaultValue: "Email address required",
+        })}
+      >
+        {t("couponPage.emailRequiredBody", {
+          defaultValue:
+            "Your account needs an email address to redeem a coupon.",
+        })}
       </Banner>
     );
   }

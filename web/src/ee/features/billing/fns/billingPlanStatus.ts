@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import { formatBillingDay } from "@/src/ee/features/billing/utils/formatBillingDate";
 
 export type BillingPlanStatus = {
@@ -19,6 +21,7 @@ export function billingPlanStatus({
   hasValidPaymentMethod,
   cancellationDate,
   planSwitchDate,
+  t,
 }: {
   plan: string | undefined;
   isActivating: boolean;
@@ -27,25 +30,47 @@ export function billingPlanStatus({
   hasValidPaymentMethod: boolean;
   cancellationDate: Date | null | undefined;
   planSwitchDate: Date | null | undefined;
+  t: TFunction<"settings">;
 }): BillingPlanStatus | null {
   if (isActivating) return null;
   if (plan === "cloud:enterprise-trial")
-    return { label: "Trial", color: "info" };
-  if (!hasActiveSubscription) return { label: "Free", color: "filled" };
+    return {
+      label: t("billingPlanStatus.trial", { defaultValue: "Trial" }),
+      color: "info",
+    };
+  if (!hasActiveSubscription)
+    return {
+      label: t("billingPlanStatus.free", { defaultValue: "Free" }),
+      color: "filled",
+    };
   if (!hasSubscriptionInfo) return null;
   if (!hasValidPaymentMethod)
-    return { label: "Payment needed", color: "error" };
+    return {
+      label: t("billingPlanStatus.paymentNeeded", {
+        defaultValue: "Payment needed",
+      }),
+      color: "error",
+    };
   if (cancellationDate) {
     return {
-      label: `Ends ${formatBillingDay(cancellationDate)}`,
+      label: t("billingPlanStatus.ends", {
+        defaultValue: "Ends {{date}}",
+        date: formatBillingDay(cancellationDate),
+      }),
       color: "warning",
     };
   }
   if (planSwitchDate) {
     return {
-      label: `Switches ${formatBillingDay(planSwitchDate)}`,
+      label: t("billingPlanStatus.switches", {
+        defaultValue: "Switches {{date}}",
+        date: formatBillingDay(planSwitchDate),
+      }),
       color: "warning",
     };
   }
-  return { label: "Active", color: "success" };
+  return {
+    label: t("billingPlanStatus.active", { defaultValue: "Active" }),
+    color: "success",
+  };
 }

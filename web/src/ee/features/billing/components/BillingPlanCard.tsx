@@ -101,6 +101,7 @@ export function BillingPlanCard({
         hasValidPaymentMethod,
         cancellationDate: cancellation?.date,
         planSwitchDate: billing.scheduledPlanSwitch?.date,
+        t,
       });
   const statusLine = (): ReactNode => {
     if (billing.cancellation?.date) {

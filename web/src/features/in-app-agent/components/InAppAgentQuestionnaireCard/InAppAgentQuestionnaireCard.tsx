@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import {
   useId,
   useState,
@@ -35,6 +36,7 @@ export function InAppAgentQuestionnaireCard({
   isDisabled = false,
   onSubmit,
 }: InAppAgentQuestionnaireCardProps) {
+  const { t } = useTranslation("in-app-agent");
   const titleId = useId();
   const [stepIndex, setStepIndex] = useState(0);
   const [isDismissing, setIsDismissing] = useState(false);
@@ -130,7 +132,9 @@ export function InAppAgentQuestionnaireCard({
           <div className="flex shrink-0 items-center">
             <IconButton
               icon={ChevronLeft}
-              label="Previous question"
+              label={t("questionnaire.previous", {
+                defaultValue: "Previous question",
+              })}
               size="sm"
               disabled={isBusy || stepIndex === 0}
               onClick={handlePreviousStep}
@@ -140,7 +144,7 @@ export function InAppAgentQuestionnaireCard({
             </span>
             <IconButton
               icon={ChevronRight}
-              label="Next question"
+              label={t("questionnaire.next", { defaultValue: "Next question" })}
               size="sm"
               disabled={isBusy || isLastStep}
               onClick={handleNextStep}
@@ -149,7 +153,9 @@ export function InAppAgentQuestionnaireCard({
         ) : null}
         <IconButton
           icon={X}
-          label="Dismiss questions"
+          label={t("questionnaire.dismiss", {
+            defaultValue: "Dismiss questions",
+          })}
           size="sm"
           disabled={isBusy}
           onClick={handleDismiss}

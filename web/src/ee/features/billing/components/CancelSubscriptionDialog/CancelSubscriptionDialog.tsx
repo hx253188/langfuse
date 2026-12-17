@@ -3,6 +3,7 @@
 import { useSession } from "next-auth/react";
 import { type ComponentProps, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { useBillingInformation } from "@/src/ee/features/billing/components/useBillingInformation";
@@ -68,6 +69,7 @@ export function CancelSubscriptionDialog({
   closeDialog: () => void;
 }) {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("settings");
   const { planLabel, billingProvider, billingPeriod, organization } =
     useBillingInformation();
   const form = useForm<CancelSubscriptionFormValues>({
@@ -139,25 +141,44 @@ export function CancelSubscriptionDialog({
 
   const reasonActions: DialogActions = [
     {
-      label: "Continue",
+      label: t("cancelDialog.continue", { defaultValue: "Continue" }),
       disabled: !reason,
-      disabledReason: "Pick a reason to continue",
+      disabledReason: t("cancelDialog.pickReason", {
+        defaultValue: "Pick a reason to continue",
+      }),
       onClick: submitReason,
     },
   ];
   const nextStepActions: DialogActions = [
-    { label: "Back", variant: "secondary", onClick: () => setStep("reason") },
-    { label: "No thanks", variant: "secondary", onClick: declineNextStep },
     {
-      label: nextStep ? cancellationNextStepContent[nextStep].actionLabel : "",
+      label: t("cancelDialog.back", { defaultValue: "Back" }),
+      variant: "secondary",
+      onClick: () => setStep("reason"),
+    },
+    {
+      label: t("cancelDialog.noThanks", { defaultValue: "No thanks" }),
+      variant: "secondary",
+      onClick: declineNextStep,
+    },
+    {
+      label: nextStep
+        ? t(`cancelNextStep.${nextStep}.actionLabel`, {
+            defaultValue: cancellationNextStepContent[nextStep].actionLabel,
+          })
+        : "",
       onClick: acceptNextStep,
     },
   ];
   const confirmActions: DialogActions = [
     {
       label: billingPeriod
-        ? `Cancel on ${formatBillingDate(billingPeriod.end)}`
-        : "Cancel subscription",
+        ? t("cancelDialog.cancelOn", {
+            defaultValue: "Cancel on {{date}}",
+            date: formatBillingDate(billingPeriod.end),
+          })
+        : t("cancelDialog.cancelSubscription", {
+            defaultValue: "Cancel subscription",
+          }),
       variant: "destructive",
       loading: isCancelling,
       onClick: confirm,
@@ -168,8 +189,13 @@ export function CancelSubscriptionDialog({
     case "reason":
       return (
         <Dialog
-          title="Before you go, what's the main reason?"
-          closeLabel={`Keep ${planLabel}`}
+          title={t("cancelDialog.reasonTitle", {
+            defaultValue: "Before you go, what's the main reason?",
+          })}
+          closeLabel={t("cancelDialog.keepPlan", {
+            defaultValue: "Keep {{plan}}",
+            plan: planLabel,
+          })}
           actions={reasonActions}
         >
           <Dialog.Body>
@@ -187,7 +213,13 @@ export function CancelSubscriptionDialog({
       );
     case "next_step":
       return (
-        <Dialog title="Before you go" hideCloseButton actions={nextStepActions}>
+        <Dialog
+          title={t("cancelDialog.nextStepTitle", {
+            defaultValue: "Before you go",
+          })}
+          hideCloseButton
+          actions={nextStepActions}
+        >
           <Dialog.Body>
             {reason && nextStep ? (
               <CancelSubscriptionNextStep reason={reason} nextStep={nextStep} />
@@ -198,8 +230,14 @@ export function CancelSubscriptionDialog({
     case "confirm":
       return (
         <Dialog
-          title={`Cancel ${planLabel}?`}
-          closeLabel={`Keep ${planLabel}`}
+          title={t("cancelDialog.confirmTitle", {
+            defaultValue: "Cancel {{plan}}?",
+            plan: planLabel,
+          })}
+          closeLabel={t("cancelDialog.keepPlan", {
+            defaultValue: "Keep {{plan}}",
+            plan: planLabel,
+          })}
           actions={confirmActions}
         >
           <Dialog.Body>

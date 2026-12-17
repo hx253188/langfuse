@@ -984,7 +984,7 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
 
   return (
     <section
-      aria-label="Halo"
+      aria-label={t("window.agentNameAria", { defaultValue: "Halo" })}
       className={cn(
         "bg-background flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border shadow/5",
         // Full-bleed on mobile: the drawer owns the edge, so drop the window chrome.
@@ -1044,7 +1044,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
           data-movable-resizable-panel-ignore-drag="true"
         >
           <Tooltip
-            label="Start new conversation"
+            label={t("window.startNewConversation", {
+              defaultValue: "Start new conversation",
+            })}
             delay={100}
             hoverableContent={false}
           >
@@ -1503,7 +1505,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
                 }
               }}
               disabled={isComposerDisabled}
-              aria-label="Message Halo"
+              aria-label={t("window.messageAgentAria", {
+                defaultValue: "Message Halo",
+              })}
               placeholder={
                 hasSettledAssistantReply
                   ? "Reply..."

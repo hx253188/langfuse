@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import { type PlanPickerAction } from "@/src/ee/features/billing/fns/planPickerAction";
 
 export type PlanPickerButtons = {
@@ -10,16 +12,20 @@ export type PlanPickerButtons = {
   closeLabel: string;
 };
 
-const PAYMENT_METHOD_REQUIRED =
-  "Payment method required. Update your billing details first.";
+const PAYMENT_METHOD_REQUIRED_DEFAULT =
+  "Payment method required. Update your billing details first."; // kept as fallback
 
 /** The picker's two buttons for an action. The close button says what closing means when the other one changes the plan. */
 export function planPickerButtons(
   action: PlanPickerAction,
   currentPlanName: string,
   pickedPlanName: string,
+  t: TFunction<"settings">,
 ): PlanPickerButtons {
-  const keep = `Keep ${currentPlanName}`;
+  const keep = t("planPicker.keepPlan", {
+    defaultValue: "Keep {{plan}}",
+    plan: currentPlanName,
+  });
   const starts = (label: string): PlanPickerButtons => ({
     primary: { label, disabledReason: null },
     closeLabel: keep,
@@ -28,26 +34,53 @@ export function planPickerButtons(
   switch (action) {
     case "none":
     case "scheduled":
-      return { primary: null, closeLabel: "Close" };
+      return {
+        primary: null,
+        closeLabel: t("planPicker.close", { defaultValue: "Close" }),
+      };
     case "checkout":
-      return starts("Continue to checkout");
+      return starts(
+        t("planPicker.continueCheckout", {
+          defaultValue: "Continue to checkout",
+        }),
+      );
     case "upgrade":
-      return starts(`Upgrade to ${pickedPlanName}`);
+      return starts(
+        t("planPicker.upgradeTo", {
+          defaultValue: "Upgrade to {{plan}}",
+          plan: pickedPlanName,
+        }),
+      );
     case "downgrade":
-      return starts(`Downgrade to ${pickedPlanName}`);
+      return starts(
+        t("planPicker.downgradeTo", {
+          defaultValue: "Downgrade to {{plan}}",
+          plan: pickedPlanName,
+        }),
+      );
     case "switch-now":
-      return starts(`Switch to ${pickedPlanName}`);
+      return starts(
+        t("planPicker.switchTo", {
+          defaultValue: "Switch to {{plan}}",
+          plan: pickedPlanName,
+        }),
+      );
     case "keep":
     case "reactivate":
       return {
         primary: { label: keep, disabledReason: null },
-        closeLabel: "Close",
+        closeLabel: t("planPicker.close", { defaultValue: "Close" }),
       };
     case "payment-method-required":
       return {
         primary: {
-          label: `Switch to ${pickedPlanName}`,
-          disabledReason: PAYMENT_METHOD_REQUIRED,
+          label: t("planPicker.switchTo", {
+            defaultValue: "Switch to {{plan}}",
+            plan: pickedPlanName,
+          }),
+          disabledReason: t("planPicker.paymentMethodRequired", {
+            defaultValue: PAYMENT_METHOD_REQUIRED_DEFAULT,
+          }),
         },
         closeLabel: "Close",
       };

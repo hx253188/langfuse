@@ -1,3 +1,6 @@
+import type { TFunction } from "i18next";
+
+import { useTranslation } from "react-i18next";
 import { Eye } from "@langfuse/icons";
 import { buildStorageRoleTrustPolicy } from "@langfuse/shared";
 
@@ -9,12 +12,21 @@ import { type RevealableExternalId } from "@/src/ee/features/storage-role-auth/c
 const MASKED_EXTERNAL_ID = "••••••••••••••••••••••••";
 const EXTERNAL_ID_PLACEHOLDER = "<external-id>";
 
-function getExternalIdHint(externalId: RevealableExternalId) {
+function getExternalIdHint(
+  externalId: RevealableExternalId,
+  t: TFunction<"settings">,
+) {
   if (!externalId.isSet) {
-    return "Langfuse generates the external ID when you save. Replace <external-id> in the trust policy with it.";
+    return t("roleAuth.externalIdGeneratedHint", {
+      defaultValue:
+        "Langfuse generates the external ID when you save. Replace <external-id> in the trust policy with it.",
+    });
   }
   if (!externalId.value) {
-    return "Show the external ID to copy it and include it in the trust policy.";
+    return t("roleAuth.externalIdShowHint", {
+      defaultValue:
+        "Show the external ID to copy it and include it in the trust policy.",
+    });
   }
   return null;
 }
@@ -47,16 +59,23 @@ export function RoleAuthSetupInstructions({
   permissionPolicy: object;
   description: string;
 }) {
+  const { t } = useTranslation("settings");
   const hasValue = externalId.value !== undefined;
-  const hint = getExternalIdHint(externalId);
+  const hint = getExternalIdHint(externalId, t);
 
   return (
     <div className="flex flex-col gap-3">
       <p className="text-muted-foreground text-sm">{description}</p>
-      <LabeledCode label="Langfuse cross-account role">
+      <LabeledCode
+        label={t("roleAuth.crossAccountRole", {
+          defaultValue: "Langfuse cross-account role",
+        })}
+      >
         <CodeSection content={crossAccountRoleArn} />
       </LabeledCode>
-      <LabeledCode label="External ID">
+      <LabeledCode
+        label={t("roleAuth.externalId", { defaultValue: "External ID" })}
+      >
         <CodeSection
           content={
             externalId.value ??
@@ -68,7 +87,9 @@ export function RoleAuthSetupInstructions({
               ? [
                   {
                     icon: Eye,
-                    label: "Show external ID",
+                    label: t("roleAuth.showExternalId", {
+                      defaultValue: "Show external ID",
+                    }),
                     onClick: externalId.reveal,
                   },
                 ]
@@ -77,7 +98,9 @@ export function RoleAuthSetupInstructions({
         />
         {hint ? <p className="text-muted-foreground text-sm">{hint}</p> : null}
       </LabeledCode>
-      <LabeledCode label="Trust policy">
+      <LabeledCode
+        label={t("roleAuth.trustPolicy", { defaultValue: "Trust policy" })}
+      >
         <CodeSection
           language="json"
           content={JSON.stringify(
@@ -90,7 +113,11 @@ export function RoleAuthSetupInstructions({
           )}
         />
       </LabeledCode>
-      <LabeledCode label="Permission policy">
+      <LabeledCode
+        label={t("roleAuth.permissionPolicy", {
+          defaultValue: "Permission policy",
+        })}
+      >
         <CodeSection
           language="json"
           content={JSON.stringify(permissionPolicy, null, 2)}
