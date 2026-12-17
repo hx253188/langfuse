@@ -1,4 +1,5 @@
 /* eslint-disable @repo/no-style-props */
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import { api } from "@/src/utils/api";
@@ -19,6 +20,7 @@ export function ManageDefaultEvalModel({
   showEditButton?: boolean;
   className?: string;
 }) {
+  const { t } = useTranslation("evals");
   const hasDefaultModelReadAccess = useHasProjectAccess({
     projectId,
     scope: "evalDefaultModel:read",
@@ -60,7 +62,8 @@ export function ManageDefaultEvalModel({
             className,
           )}
         >
-          {setUpMessage ?? "No default model set"}
+          {setUpMessage ??
+            t("noDefaultModelSet", { defaultValue: "No default model set" })}
         </span>
       )}
       {showEditButton && (

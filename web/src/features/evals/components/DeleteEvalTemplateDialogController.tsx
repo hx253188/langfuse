@@ -130,10 +130,14 @@ function ConnectedDeleteEvalTemplateDialogContent({
     <Dialog
       closeOnInteractionOutside
       size="md"
-      title={isBlocked ? "Cannot delete" : "Please confirm"}
+      title={
+        isBlocked
+          ? t("cannotDeleteTitle", { defaultValue: "Cannot delete" })
+          : t("pleaseConfirmTitle", { defaultValue: "Please confirm" })
+      }
       actions={[
         {
-          label: "Delete evaluator",
+          label: t("deleteEvaluator", { defaultValue: "Delete evaluator" }),
           variant: "destructive",
           loading,
           disabled: isBlocked || confirmationInput !== templateName,
@@ -152,7 +156,9 @@ function ConnectedDeleteEvalTemplateDialogContent({
             }
             showSuccessToast({
               operation: "evaluator.delete",
-              title: "Evaluator deleted",
+              title: t("evaluatorDeletedToastTitle", {
+                defaultValue: "Evaluator deleted",
+              }),
               description: `Evaluator "${templateName}" was deleted.`,
             });
             utils.evals.invalidate();

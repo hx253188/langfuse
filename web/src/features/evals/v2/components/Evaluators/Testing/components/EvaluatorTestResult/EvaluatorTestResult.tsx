@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { ExpandToggle } from "@/src/components/design-system/ExpandToggle/ExpandToggle";
@@ -97,6 +98,7 @@ export function EvaluatorTestResult({
   /** Shows the whole reasoning without Show more, for a parent that gave it extra height. */
   fullReasoning?: boolean;
 }) {
+  const { t } = useTranslation("evals");
   const [reasoningOpen, setReasoningOpen] = useState(false);
 
   if (rawOpen && testResult != null) {
@@ -123,7 +125,10 @@ export function EvaluatorTestResult({
   if (state.status === "run-error") {
     return (
       <div className={containerClassName}>
-        <Banner variant="error" title="Test run failed">
+        <Banner
+          variant="error"
+          title={t("testRunFailedTitle", { defaultValue: "Test run failed" })}
+        >
           {state.message}
         </Banner>
       </div>

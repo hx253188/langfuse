@@ -5,6 +5,8 @@ import { showSuccessToast } from "@/src/features/notifications/showSuccessToast"
 import { api } from "@/src/utils/api";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 import { formatDistanceToNow } from "date-fns";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import {
   type EvalTemplate,
   EvaluatorBlockReason,
@@ -30,21 +32,24 @@ const DEFAULT_BLOCK_MESSAGE =
 function getResolutionActionLabel(params: {
   blockReason: EvaluatorBlockReason;
   templateId?: string | null;
+  t: TFunction<"evals">;
 }) {
-  const { blockReason, templateId } = params;
+  const { blockReason, templateId, t } = params;
 
   if (
     blockReason === EvaluatorBlockReason.LLM_CONNECTION_AUTH_INVALID ||
     blockReason === EvaluatorBlockReason.LLM_CONNECTION_MISSING
   ) {
-    return "Open LLM connections";
+    return t("openLlmConnections", { defaultValue: "Open LLM connections" });
   }
 
   if (templateId) {
-    return "Open evaluator template";
+    return t("openEvaluatorTemplate", {
+      defaultValue: "Open evaluator template",
+    });
   }
 
-  return "Open evaluators";
+  return t("openEvaluators", { defaultValue: "Open evaluators" });
 }
 
 export function EvaluatorPausedCallout({
@@ -53,6 +58,7 @@ export function EvaluatorPausedCallout({
   blockedAt,
   evalConfig,
 }: EvaluatorPausedCalloutProps) {
+  const { t } = useTranslation("evals");
   const utils = api.useUtils();
   const calloutId = `eval-config-paused-${evalConfig.id}`;
 
@@ -61,13 +67,17 @@ export function EvaluatorPausedCallout({
       await utils.evals.invalidate();
       showSuccessToast({
         operation: "evaluator.reactivate",
-        title: "Evaluator reactivated",
-        description: "The evaluator is active again.",
+        title: t("evaluatorReactivatedTitle", {
+          defaultValue: "Evaluator reactivated",
+        }),
+        description: t("evaluatorReactivatedDescription", {
+          defaultValue: "The evaluator is active again.",
+        }),
       });
     },
     onError: (error) => {
       showErrorToast(
-        "Reactivation failed",
+        t("reactivationFailed", { defaultValue: "Reactivation failed" }),
         error.message,
         classifyTrpcToastError(error, "evaluator.reactivate"),
       );
@@ -85,8 +95,13 @@ export function EvaluatorPausedCallout({
   const resolutionActionLabel = getResolutionActionLabel({
     blockReason,
     templateId: evalConfig.evalTemplate?.id,
+    t,
   });
-  const blockMessage = evalConfig.blockMessage ?? DEFAULT_BLOCK_MESSAGE;
+  const blockMessage =
+    evalConfig.blockMessage ??
+    t("evaluatorPausedDefaultMessage", {
+      defaultValue: DEFAULT_BLOCK_MESSAGE,
+    });
   const blockedAtDate = new Date(blockedAt);
   const blockedAtLabel = Number.isNaN(blockedAtDate.getTime())
     ? null
@@ -96,7 +111,9 @@ export function EvaluatorPausedCallout({
     <div id={calloutId}>
       <Banner
         variant="warning"
-        title="Evaluator paused"
+        title={t("evaluatorPausedTitle", {
+          defaultValue: "Evaluator paused",
+        })}
         actions={[
           {
             text: resolutionActionLabel,

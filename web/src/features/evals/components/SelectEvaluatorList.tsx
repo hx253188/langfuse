@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { api } from "@/src/utils/api";
@@ -295,9 +296,18 @@ function CreateLlmEvaluatorWizard({
   onProviderConfigured: () => void;
   renderEvalTemplateForm: (shouldUseDefaultModel: boolean) => ReactNode;
 }) {
+  const { t } = useTranslation("evals");
   const steps: Array<{ id: CreateEvaluatorStep; label: string }> = [
-    { id: "connection", label: "Set up LLM connection" },
-    { id: "define", label: "Define evaluator" },
+    {
+      id: "connection",
+      label: t("setUpLlmConnectionStep", {
+        defaultValue: "Set up LLM connection",
+      }),
+    },
+    {
+      id: "define",
+      label: t("defineEvaluator", { defaultValue: "Define evaluator" }),
+    },
   ];
   const shouldUseDefaultModel = hasDefaultEvalModel;
 
@@ -360,7 +370,9 @@ function CreateLlmEvaluatorWizard({
         <InlineDefaultEvalModelSetup
           projectId={projectId}
           onSuccess={onProviderConfigured}
-          submitLabel="Save and continue"
+          submitLabel={t("saveAndContinue", {
+            defaultValue: "Save and continue",
+          })}
         />
       </DialogBody>
       <div className={cn(activeStep !== "define" && "hidden")}>
@@ -383,6 +395,7 @@ function CreateEvaluatorTemplateForm({
   shouldUseDefaultModel?: boolean;
   onSuccess: (newTemplate?: EvalTemplate) => void;
 }) {
+  const { t } = useTranslation("evals");
   return (
     <EvalTemplateForm
       projectId={projectId}
@@ -414,8 +427,12 @@ function CreateEvaluatorTemplateForm({
         onSuccess(newTemplate);
         showSuccessToast({
           operation: "evaluator.create",
-          title: "Evaluator created successfully",
-          description: "You can now use this evaluator.",
+          title: t("evaluatorCreatedToastTitle", {
+            defaultValue: "Evaluator created successfully",
+          }),
+          description: t("evaluatorCreatedToastDescription", {
+            defaultValue: "You can now use this evaluator.",
+          }),
         });
       }}
     />

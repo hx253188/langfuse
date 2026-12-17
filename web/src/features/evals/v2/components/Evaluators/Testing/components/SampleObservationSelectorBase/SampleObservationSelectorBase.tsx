@@ -1,6 +1,8 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @repo/no-style-props */
 import { useCallback, useMemo, useState, type UIEvent } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import {
   CircleAlert,
   Database,
@@ -67,60 +69,61 @@ const PAGE_SIZE = 25;
 // detail view never extends; 100 is listCursor's maximum.
 const TRACE_DETAIL_PAGE_SIZE = 100;
 
-const EXAMPLES = [
-  {
-    label: "Root spans",
-    icon: ListTree,
-    filters: [
-      {
-        column: "isRootObservation",
-        type: "boolean",
-        operator: "=",
-        value: true,
-      },
-    ] satisfies FilterState,
-  },
-  {
-    label: "Generations",
-    icon: Sparkles,
-    filters: [
-      {
-        column: "type",
-        type: "stringOptions",
-        operator: "any of",
-        value: ["GENERATION"],
-      },
-    ] satisfies FilterState,
-  },
-  {
-    label: "Experiments",
-    icon: FlaskConical,
-    filters: [
-      {
-        column: "isExperimentItemRootSpan",
-        type: "boolean",
-        operator: "=",
-        value: true,
-      },
-    ] satisfies FilterState,
-  },
-  {
-    label: "Tools",
-    icon: Wrench,
-    filters: [
-      {
-        column: "type",
-        type: "stringOptions",
-        operator: "any of",
-        value: ["TOOL"],
-      },
-    ] satisfies FilterState,
-  },
-] as const;
+const getExamples = (t: TFunction<"evals">) =>
+  [
+    {
+      label: t("rootSpansLabel", { defaultValue: "Root spans" }),
+      icon: ListTree,
+      filters: [
+        {
+          column: "isRootObservation",
+          type: "boolean",
+          operator: "=",
+          value: true,
+        },
+      ] satisfies FilterState,
+    },
+    {
+      label: t("generationsLabel", { defaultValue: "Generations" }),
+      icon: Sparkles,
+      filters: [
+        {
+          column: "type",
+          type: "stringOptions",
+          operator: "any of",
+          value: ["GENERATION"],
+        },
+      ] satisfies FilterState,
+    },
+    {
+      label: t("experimentsLabel", { defaultValue: "Experiments" }),
+      icon: FlaskConical,
+      filters: [
+        {
+          column: "isExperimentItemRootSpan",
+          type: "boolean",
+          operator: "=",
+          value: true,
+        },
+      ] satisfies FilterState,
+    },
+    {
+      label: t("toolsLabel", { defaultValue: "Tools" }),
+      icon: Wrench,
+      filters: [
+        {
+          column: "type",
+          type: "stringOptions",
+          operator: "any of",
+          value: ["TOOL"],
+        },
+      ] satisfies FilterState,
+    },
+  ] as const;
 
-const TRACE_EXAMPLES = [
+const getTraceExamples = (t: TFunction<"evals">) => [
   {
-    label: "Errors",
+    label: t("errorsLabel", { defaultValue: "Errors" }),
     icon: CircleAlert,
     filters: [
       {
@@ -221,7 +224,7 @@ export function SampleObservationSelectorBase(
     leadingColumns,
     resolveSelection,
     getRowClassName,
-    filterTitle = "Filter observations",
+    filterTitle,
     filterDescription,
     filterTooltip,
     matchingDescription,
@@ -231,6 +234,7 @@ export function SampleObservationSelectorBase(
     samplePresentation = "table",
     targetObject,
   } = props;
+  const { t } = useTranslation("evals");
   const showTraceDetail = samplePresentation === "detail";
   const isTraceTarget = targetObject === TopicsTargetObject;
   const activeRegistry = registry ?? EVENTS_FIELD_REGISTRY;
@@ -250,13 +254,13 @@ export function SampleObservationSelectorBase(
   );
   const datasetOptions = useMemo(() => datasets.data ?? [], [datasets.data]);
   const examples = useMemo(() => {
-    if (isTraceTarget) return TRACE_EXAMPLES;
+    if (isTraceTarget) return getTraceExamples(t);
     const firstDataset = datasetOptions[0];
     return firstDataset
       ? [
-          ...EXAMPLES,
+          ...getExamples(t),
           {
-            label: "Datasets",
+            label: t("datasetsLabel", { defaultValue: "Datasets" }),
             icon: Database,
             filters: [
               {
@@ -268,8 +272,8 @@ export function SampleObservationSelectorBase(
             ] satisfies FilterState,
           },
         ]
-      : EXAMPLES;
-  }, [datasetOptions, isTraceTarget]);
+      : getExamples(t);
+  }, [datasetOptions, isTraceTarget, t]);
   const setFilters = (
     next: FilterState | ((current: FilterState) => FilterState),
   ) => {
@@ -481,7 +485,7 @@ export function SampleObservationSelectorBase(
       ...leadingColumns,
       createDateTableColumn<SampleObservation>({
         accessorKey: "startTime",
-        header: "Start time",
+        header: t("startTimeColumn", { defaultValue: "Start time" }),
         size: 170,
         enableHiding: true,
       }),
@@ -500,7 +504,7 @@ export function SampleObservationSelectorBase(
       }),
       createTextTableColumn<SampleObservation>({
         accessorKey: "traceName",
-        header: "Trace name",
+        header: t("traceNameColumn", { defaultValue: "Trace name" }),
         size: 180,
         enableHiding: true,
         defaultHidden: true,
@@ -555,7 +559,7 @@ export function SampleObservationSelectorBase(
         defaultHidden: true,
       }),
     ],
-    [observationIOById, observationIOPending, leadingColumns, rowHeight],
+    [observationIOById, observationIOPending, leadingColumns, rowHeight, t],
   );
   const [columnVisibility, setColumnVisibility] =
     useColumnVisibility<SampleObservation>(
@@ -598,8 +602,10 @@ export function SampleObservationSelectorBase(
   const sampleCountLabel =
     sampleCount !== null ? formatCount(sampleCount) : null;
   const sampleTitle = isTraceTarget
-    ? "Matching traces"
-    : "Matching observations";
+    ? t("matchingTracesTitle", { defaultValue: "Matching traces" })
+    : t("matchingObservationsTitle", {
+        defaultValue: "Matching observations",
+      });
   const presetButtons =
     filterMode === "query"
       ? examples.map((example) => {
@@ -632,7 +638,14 @@ export function SampleObservationSelectorBase(
   return (
     <div className={selectorLayoutClassName(showTraceDetail)}>
       <section
-        aria-label={showTraceDetail ? filterTitle : undefined}
+        aria-label={
+          showTraceDetail
+            ? (filterTitle ??
+              t("filterObservationsTitle", {
+                defaultValue: "Filter observations",
+              }))
+            : undefined
+        }
         className={
           showTraceDetail
             ? "bg-card flex shrink-0 flex-col gap-2 rounded-lg border px-2.5 py-2"
@@ -641,7 +654,12 @@ export function SampleObservationSelectorBase(
       >
         {showTraceDetail ? null : (
           <SectionHeader
-            title={filterTitle}
+            title={
+              filterTitle ??
+              t("filterObservationsTitle", {
+                defaultValue: "Filter observations",
+              })
+            }
             meta={null}
             description={filterDescription}
             tooltip={filterTooltip}
@@ -726,7 +744,9 @@ export function SampleObservationSelectorBase(
       {!showTraceDetail && !isTraceTarget && (
         <section className="flex min-h-0 flex-col gap-2">
           <SectionHeader
-            title="Matching observations"
+            title={t("matchingObservationsTitle", {
+              defaultValue: "Matching observations",
+            })}
             meta={
               options.approxTotalCount !== null ? (
                 <span className="text-muted-foreground shrink-0 text-sm">

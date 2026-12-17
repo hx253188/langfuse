@@ -165,8 +165,10 @@ const EvalTemplateRowActionsMenu = ({
                     ? undefined
                     : {
                         reason: t("noPermissionCloneTemplates", {
-                          defaultValue:
-                            "You do not have permission to clone templates.",
+                          defaultValue: t("noPermissionCloneTemplates", {
+                            defaultValue:
+                              "You do not have permission to clone templates.",
+                          }),
                         }),
                       },
                   onClick: onClone,
@@ -184,8 +186,10 @@ const EvalTemplateRowActionsMenu = ({
                     ? undefined
                     : {
                         reason: t("noPermissionEditTemplates", {
-                          defaultValue:
-                            "You do not have permission to edit templates.",
+                          defaultValue: t("noPermissionEditTemplates", {
+                            defaultValue:
+                              "You do not have permission to edit templates.",
+                          }),
                         }),
                       },
                   onClick: onEdit,
@@ -200,8 +204,10 @@ const EvalTemplateRowActionsMenu = ({
                     ? undefined
                     : {
                         reason: t("noPermissionDeleteTemplates", {
-                          defaultValue:
-                            "You do not have permission to delete templates.",
+                          defaultValue: t("noPermissionDeleteTemplates", {
+                            defaultValue:
+                              "You do not have permission to delete templates.",
+                          }),
                         }),
                       },
                   onClick: () => {

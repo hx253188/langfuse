@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary, react/no-unstable-nested-components -- Legacy UI usage retained during migration to design-system components. */
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatDistanceToNowStrict } from "date-fns";
 import { Copy, MoreVertical, Pencil, Trash2 } from "@langfuse/icons";
 import { useRouter } from "next/router";
@@ -115,11 +116,17 @@ export function RulesTable({
   projectId: string;
   hasWriteAccess: boolean;
 }) {
+  const { t } = useTranslation("evals");
   return (
     <ConfirmationDialogController<() => Promise<void>>
-      title="Delete evaluation rules?"
-      text="This permanently deletes 1 rule and its evaluator assignments."
-      confirmLabel="Delete"
+      title={t("deleteEvaluationRulesTitle", {
+        defaultValue: "Delete evaluation rules?",
+      })}
+      text={t("deleteEvaluationRulesText", {
+        defaultValue:
+          "This permanently deletes 1 rule and its evaluator assignments.",
+      })}
+      confirmLabel={t("delete", { defaultValue: "Delete" })}
       variant="destructive"
       onConfirm={(confirm) => confirm()}
     >
@@ -143,6 +150,7 @@ function RulesTableContent({
   hasWriteAccess: boolean;
   openDeleteDialog: (confirm: () => Promise<void>) => void;
 }) {
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const capture = useEvalCapture();
   const utils = api.useUtils();
@@ -368,7 +376,7 @@ function RulesTableContent({
       }),
       createUserTableColumn<RuleTableRow>({
         accessorKey: "createdByUser",
-        header: "Created by",
+        header: t("createdBy", { defaultValue: "Created by" }),
         size: 180,
         enableHiding: true,
         variant: "text",
@@ -377,7 +385,7 @@ function RulesTableContent({
       {
         accessorKey: "createdAt",
         id: "createdAt",
-        header: "Created at",
+        header: t("createdAt", { defaultValue: "Created at" }),
         size: 180,
         enableHiding: true,
         defaultHidden: true,
@@ -387,7 +395,7 @@ function RulesTableContent({
       {
         accessorKey: "updatedAt",
         id: "updatedAt",
-        header: "Updated at",
+        header: t("updatedAt", { defaultValue: "Updated at" }),
         size: 180,
         enableHiding: true,
         enableSorting: true,
@@ -437,22 +445,30 @@ function RulesTableContent({
                   {
                     type: "item",
                     id: "clone",
-                    title: "Clone",
+                    title: t("clone", { defaultValue: "Clone" }),
                     icon: Copy,
                     disabled:
                       hasWriteAccess && navigationAction === "edit"
                         ? undefined
-                        : { reason: "This rule cannot be cloned" },
+                        : {
+                            reason: t("ruleCannotBeCloned", {
+                              defaultValue: "This rule cannot be cloned",
+                            }),
+                          },
                     onClick: () => setCloneRule(row.original),
                   },
                   {
                     type: "item",
                     id: "delete",
-                    title: "Delete",
+                    title: t("delete", { defaultValue: "Delete" }),
                     icon: Trash2,
                     disabled: hasWriteAccess
                       ? undefined
-                      : { reason: "Missing permission to delete rules" },
+                      : {
+                          reason: t("missingPermissionDeleteRules", {
+                            defaultValue: "Missing permission to delete rules",
+                          }),
+                        },
                     onClick: () =>
                       openDeleteDialog(async () => {
                         await deleteMany.mutateAsync({
@@ -491,6 +507,7 @@ function RulesTableContent({
       setEditRuleId,
       deleteMany,
       openDeleteDialog,
+      t,
     ],
   );
   const [columnVisibility, setColumnVisibility] =
@@ -666,7 +683,9 @@ function RulesTableContent({
                   });
                 },
               }}
-              noResultsMessage="No evaluation rules found."
+              noResultsMessage={t("noEvaluationRulesFound", {
+                defaultValue: "No evaluation rules found.",
+              })}
               onRowClick={(rule) => {
                 const navigationAction = getRuleNavigationAction(rule);
                 if (navigationAction === "remap") {

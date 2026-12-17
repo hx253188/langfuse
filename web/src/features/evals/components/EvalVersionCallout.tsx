@@ -80,7 +80,7 @@ export const getEvalVersionCalloutContent = (
       description:
         "This evaluator targets traces from legacy low-level SDK methods for dataset runs that manually linked dataset items to traces. Consider upgrading to the Experiment Runner SDK for improved performance and features.",
       action: {
-        text: "Learn more",
+        text: t("learnMore", { defaultValue: "Learn more" }),
         href: "https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk#experiment-runner-sdk",
       },
     };
@@ -95,11 +95,15 @@ export const getEvalVersionCalloutContent = (
     }
 
     return {
-      title: "Consider upgrading to observation evaluators",
-      description:
-        "Observation evaluators provide more granular control and an easier workflow. We strongly recommend upgrading to observation evaluators.",
+      title: t("considerUpgradingToObservationEvaluators", {
+        defaultValue: "Consider upgrading to observation evaluators",
+      }),
+      description: t("observationEvaluatorsUpgradeDescription", {
+        defaultValue:
+          "Observation evaluators provide more granular control and an easier workflow. We strongly recommend upgrading to observation evaluators.",
+      }),
       action: {
-        text: "Learn more",
+        text: t("learnMore", { defaultValue: "Learn more" }),
         href: "https://langfuse.com/faq/all/llm-as-a-judge-migration",
       },
     };

@@ -1,4 +1,5 @@
 import { Play } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/src/components/ui/button";
 
@@ -11,6 +12,7 @@ export function TestRerunButton({
   disabledReason: string | null;
   onRerun: () => void;
 }) {
+  const { t } = useTranslation("evals");
   return (
     <Button
       type="button"
@@ -18,7 +20,10 @@ export function TestRerunButton({
       size="sm"
       loading={isPending}
       disabled={disabledReason !== null}
-      title={disabledReason ?? "Run the test again"}
+      title={
+        disabledReason ??
+        t("runTestAgain", { defaultValue: "Run the test again" })
+      }
       onClick={onRerun}
     >
       <Play size="base" color="default" __rawClassName="mr-1.5" />

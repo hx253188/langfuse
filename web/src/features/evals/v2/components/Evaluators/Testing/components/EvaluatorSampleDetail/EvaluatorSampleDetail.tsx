@@ -1,4 +1,6 @@
+import type { TFunction } from "i18next";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   TopicsTargetObject,
   type FilterState,
@@ -65,30 +67,46 @@ function SampleHeader({
 const SAMPLE_CARD_CLASS_NAME =
   "bg-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border";
 
-const TRACE_UNAVAILABLE_COPY: Record<
+const getTraceUnavailableCopy = (
+  t: TFunction<"evals">,
+): Record<
   TraceTranscriptUnavailableReason,
   { title: string; description: string; docsHref: string }
-> = {
-  no_messages: {
-    title: "This trace cannot be evaluated",
-    description:
-      "Evaluations only run on traces that produce messages. Check the docs to see why this trace produced none.",
-    docsHref: "https://langfuse.com/faq/all/trace-has-no-messages",
-  },
-  too_large: {
-    title: "This trace is too large to evaluate",
-    description:
-      "Evaluations only run on traces up to 1,000,000 characters. Check the docs to learn more about trace limits.",
-    docsHref:
-      "https://langfuse.com/faq/all/trace-has-no-messages#stay-within-the-size-limits",
-  },
-  too_many_observations: {
-    title: "This trace is too large to evaluate",
-    description:
-      "Evaluator tests only read traces up to the observation limit. Check the docs to learn more about trace limits.",
-    docsHref:
-      "https://langfuse.com/faq/all/trace-has-no-messages#stay-within-the-size-limits",
-  },
+> => {
+  return {
+    no_messages: {
+      title: t("traceCannotBeEvaluatedTitle", {
+        defaultValue: "This trace cannot be evaluated",
+      }),
+      description: t("traceCannotBeEvaluatedDescription", {
+        defaultValue:
+          "Evaluations only run on traces that produce messages. Check the docs to see why this trace produced none.",
+      }),
+      docsHref: "https://langfuse.com/faq/all/trace-has-no-messages",
+    },
+    too_large: {
+      title: t("traceTooLargeTitle", {
+        defaultValue: "This trace is too large to evaluate",
+      }),
+      description: t("traceTooLargeDescription", {
+        defaultValue:
+          "Evaluations only run on traces up to 1,000,000 characters. Check the docs to learn more about trace limits.",
+      }),
+      docsHref:
+        "https://langfuse.com/faq/all/trace-has-no-messages#stay-within-the-size-limits",
+    },
+    too_many_observations: {
+      title: t("traceTooLargeTitle", {
+        defaultValue: "This trace is too large to evaluate",
+      }),
+      description: t("traceTooManyObservationsDescription", {
+        defaultValue:
+          "Evaluator tests only read traces up to the observation limit. Check the docs to learn more about trace limits.",
+      }),
+      docsHref:
+        "https://langfuse.com/faq/all/trace-has-no-messages#stay-within-the-size-limits",
+    },
+  };
 };
 
 /** Shown in place of the messages preview when a trace cannot be evaluated. */
@@ -97,8 +115,9 @@ function TraceSampleUnavailableState({
 }: {
   reason: TraceTranscriptUnavailableReason;
 }) {
+  const { t } = useTranslation("evals");
   const capture = useEvalCapture();
-  const copy = TRACE_UNAVAILABLE_COPY[reason];
+  const copy = getTraceUnavailableCopy(t)[reason];
   return (
     <div className="flex min-h-0 flex-1 items-center-safe justify-center-safe overflow-y-auto">
       <EmptyState size="sm">
@@ -112,7 +131,7 @@ function TraceSampleUnavailableState({
         <EmptyState.Description>{copy.description}</EmptyState.Description>
         <EmptyState.Actions>
           <Button
-            text="Open docs"
+            text={t("openDocs", { defaultValue: "Open docs" })}
             variant="secondary"
             href={copy.docsHref}
             onAnalyticsEvent={() =>

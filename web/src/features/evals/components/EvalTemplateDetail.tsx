@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import * as React from "react";
 import { EvalTemplateForm } from "@/src/features/evals/components/EvalTemplateForm";
@@ -23,6 +24,7 @@ import { IconOnlyButton } from "@/src/components/IconOnlyButton";
 import { TrashIcon } from "@langfuse/icons";
 
 export const EvalTemplateDetail = () => {
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const templateId = router.query.id as string;
@@ -170,7 +172,12 @@ export const EvalTemplateDetail = () => {
               setIsEditing={setIsEditing}
             />
           </div>
-          <SidePanel mobileTitle="Change history" id="change-history">
+          <SidePanel
+            mobileTitle={t("changeHistoryTitle", {
+              defaultValue: "Change history",
+            })}
+            id="change-history"
+          >
             <SidePanelHeader>
               <SidePanelTitle className="text-base font-bold">
                 Change history

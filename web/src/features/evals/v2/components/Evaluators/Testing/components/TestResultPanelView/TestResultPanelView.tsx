@@ -1,4 +1,5 @@
 import { PrettyJsonView } from "@/src/components/ui/PrettyJsonView";
+import { useTranslation } from "react-i18next";
 import { type ReactNode } from "react";
 import { Clock, Coins } from "@langfuse/icons";
 
@@ -69,19 +70,28 @@ function TestResultHeader({
   onRawOpenChange: (open: boolean) => void;
   traceActions: ReactNode;
 }) {
+  const { t } = useTranslation("evals");
   return (
     <div className="bg-secondary text-secondary-foreground flex flex-wrap items-center gap-2 border-b px-3 py-2">
       <div className="flex flex-wrap items-baseline gap-2">
         <p className="text-sm leading-none font-bold">{title}</p>
         {durationMs !== null ? (
-          <ResultStat icon={Clock} title="Duration of the test call">
+          <ResultStat
+            icon={Clock}
+            title={t("durationOfTestCall", {
+              defaultValue: "Duration of the test call",
+            })}
+          >
             {(durationMs / 1000).toFixed(2)}s
           </ResultStat>
         ) : null}
         {estimatedCostUsd !== null ? (
           <ResultStat
             icon={Coins}
-            title="Estimated cost of the test call — also feeds the daily projection when saving"
+            title={t("estimatedCostTitle", {
+              defaultValue:
+                "Estimated cost of the test call — also feeds the daily projection when saving",
+            })}
           >
             {usdFormatter(estimatedCostUsd)}
           </ResultStat>
@@ -159,11 +169,19 @@ function LlmResultView({
   score,
   reasoning,
 }: Omit<Extract<TestResultPanelState, { status: "llm-success" }>, "status">) {
+  const { t } = useTranslation("evals");
   return (
     <ResultCard>
-      <ScoreValue label="Score" value={score} />
+      <ScoreValue
+        label={t("scoreLabel", { defaultValue: "Score" })}
+        value={score}
+      />
       {reasoning ? (
-        <ScoreNote label="Model reasoning">{reasoning}</ScoreNote>
+        <ScoreNote
+          label={t("modelReasoning", { defaultValue: "Model reasoning" })}
+        >
+          {reasoning}
+        </ScoreNote>
       ) : null}
     </ResultCard>
   );
@@ -172,6 +190,7 @@ function LlmResultView({
 function CodeResultView({
   scores,
 }: Omit<Extract<TestResultPanelState, { status: "code-success" }>, "status">) {
+  const { t } = useTranslation("evals");
   return (
     <ResultCard>
       {scores.map((score, index) => (
@@ -181,7 +200,9 @@ function CodeResultView({
         >
           <ScoreValue label={score.name} value={score.value} />
           {score.comment ? (
-            <ScoreNote label="Comment">{score.comment}</ScoreNote>
+            <ScoreNote label={t("commentLabel", { defaultValue: "Comment" })}>
+              {score.comment}
+            </ScoreNote>
           ) : null}
         </div>
       ))}
@@ -190,8 +211,12 @@ function CodeResultView({
 }
 
 function RunErrorView({ message }: { message: string }) {
+  const { t } = useTranslation("evals");
   return (
-    <Banner variant="error" title="Test run failed">
+    <Banner
+      variant="error"
+      title={t("testRunFailedTitle", { defaultValue: "Test run failed" })}
+    >
       {message}
     </Banner>
   );

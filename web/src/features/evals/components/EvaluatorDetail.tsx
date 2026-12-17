@@ -1,4 +1,5 @@
 /* eslint-disable @repo/no-length-as-boolean */
+import { useTranslation } from "react-i18next";
 import * as React from "react";
 import { api } from "@/src/utils/api";
 import { useRouter } from "next/router";
@@ -17,6 +18,7 @@ import { useLazyEvaluatorExecutionCounts } from "@/src/features/evals/hooks/useL
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 
 export const EvaluatorDetail = () => {
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const evaluatorId = router.query.evaluatorId as string;
@@ -126,7 +128,12 @@ export const EvaluatorDetail = () => {
         <div className="flex h-full flex-col overflow-hidden">
           {filterValidation && !filterValidation.isValid && (
             <div className="mx-3 mt-3">
-              <Banner variant="error" title="Unsupported filters">
+              <Banner
+                variant="error"
+                title={t("unsupportedFiltersTitle", {
+                  defaultValue: "Unsupported filters",
+                })}
+              >
                 This evaluator contains deprecated or unsupported filters. The
                 filters must be removed. Until the filters are removed, the
                 evaluator is paused and will not be run.

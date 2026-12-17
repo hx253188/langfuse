@@ -564,8 +564,10 @@ export default function EvaluatorTable({ projectId }: { projectId: string }) {
                     defaultValue: "Evaluator updated successfully",
                   }),
                   description: t("changesReflectedInFutureRuns", {
-                    defaultValue:
-                      "Changes will automatically be reflected future evaluator runs",
+                    defaultValue: t("changesReflectedInFutureRuns", {
+                      defaultValue:
+                        "Changes will automatically be reflected future evaluator runs",
+                    }),
                   }),
                 });
               }}
