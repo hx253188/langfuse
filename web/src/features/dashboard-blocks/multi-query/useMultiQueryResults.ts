@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { homeCategoryInput } from "./homeCategoryQuery";
 import { homeScoreInput, homeScoreRows } from "./homeScoreAggregate";
@@ -105,6 +106,7 @@ export function useMultiQueryResults(
   },
 ) {
   const instance = useId();
+  const { t } = useTranslation("dashboards");
   const results = [
     useQuerySlot(plan?.queries[0], { ...context, slotId: `${instance}:0` }),
     useQuerySlot(plan?.queries[1], { ...context, slotId: `${instance}:1` }),
@@ -115,5 +117,6 @@ export function useMultiQueryResults(
   return normalizeMultiQueryResults(
     plan ?? { queries: [], warnings: [] },
     results,
+    t,
   );
 }

@@ -1,3 +1,4 @@
+import { type TFunction } from "i18next";
 import { InvalidRequestError, type FilterState } from "@langfuse/shared";
 import { homeCategoryQuery } from "./homeCategoryQuery";
 import { homeScoreAggregate } from "./homeScoreAggregate";
@@ -125,23 +126,38 @@ export function buildMultiQueryPlan(
   config: MultiQueryTab,
   context: MultiQueryContext,
   selectedQueryIds?: readonly string[],
+  t?: TFunction<"dashboards">,
 ): MultiQueryPlan {
   const parsed = multiQueryTabSaveSchema.safeParse({
     ...config,
     // Formulas run on returned data and must not interrupt their input queries.
     formulas: undefined,
-    label: config.label || "Preview",
+    label:
+      config.label ||
+      t?.("previewLabel", { defaultValue: "Preview" }) ||
+      "Preview",
     queries: config.queries.map((source) => ({
       ...source,
-      label: source.label || "Query",
+      label:
+        source.label ||
+        t?.("queryDefaultLabel", { defaultValue: "Query" }) ||
+        "Query",
     })),
   });
   if (!parsed.success)
     throw new InvalidRequestError(
-      parsed.error.issues[0]?.message ?? "Invalid chart configuration",
+      parsed.error.issues[0]?.message ??
+        t?.("invalidChartConfiguration", {
+          defaultValue: "Invalid chart configuration",
+        }) ??
+        "Invalid chart configuration",
     );
   if (!(context.dateRange.from < context.dateRange.to))
-    throw new InvalidRequestError("Choose a valid time range");
+    throw new InvalidRequestError(
+      t?.("chooseValidTimeRange", {
+        defaultValue: "Choose a valid time range",
+      }) ?? "Choose a valid time range",
+    );
   const warnings: string[] = [];
   const queries = config.queries
     .filter(
@@ -312,6 +328,7 @@ const dimensionText = (value: unknown): string | null => {
 export function normalizeMultiQueryResults(
   plan: MultiQueryPlan,
   results: MultiQueryResult[],
+  t?: TFunction<"dashboards">,
 ) {
   const values: MultiQueryValue[] = [];
   const bucketTimes = new Set<string>();
@@ -331,7 +348,12 @@ export function normalizeMultiQueryResults(
       failures.push({
         id: item.source.id,
         label: item.source.label,
-        message: result.error ?? "This query could not be loaded",
+        message:
+          result.error ??
+          t?.("queryCouldNotBeLoaded", {
+            defaultValue: "This query could not be loaded",
+          }) ??
+          "This query could not be loaded",
       });
       continue;
     }

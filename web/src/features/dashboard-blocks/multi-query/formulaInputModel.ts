@@ -1,6 +1,8 @@
 import { type ComponentProps } from "react";
 import { type QueryTokens } from "@/src/components/design-system/QueryTokens/QueryTokens";
 import { type QueryCompletionPlan } from "@/src/components/design-system/fields/QueryInput/QueryInput";
+import { type TFunction } from "i18next";
+
 import { tokenizeFormulaInput } from "./formulaOperands";
 
 type InputToken = ComponentProps<typeof QueryTokens>["tokens"][number];
@@ -20,7 +22,11 @@ const operators = [
   { symbol: "/", name: "Divide" },
 ];
 
-export function formulaInputTokens(value: string, operands: FormulaOperand[]) {
+export function formulaInputTokens(
+  value: string,
+  operands: FormulaOperand[],
+  t?: TFunction<"dashboards">,
+) {
   return tokenizeFormulaInput(value, operands).map(
     ({ raw, from, operand }): InputToken => {
       const token = {
@@ -44,21 +50,33 @@ export function formulaInputTokens(value: string, operands: FormulaOperand[]) {
           },
           error: operand.scalar
             ? null
-            : "Choose a scalar metric. A histogram contains multiple values.",
+            : (t?.("formulaErrorScalarHistogram", {
+                defaultValue:
+                  "Choose a scalar metric. A histogram contains multiple values.",
+              }) ??
+              "Choose a scalar metric. A histogram contains multiple values."),
         };
       if (/^[\d.]/.test(raw))
         return {
           ...token,
           kind: "paren",
           groups: [{ noWrap: true, parts: [{ text: raw, tone: "number" }] }],
-          error: Number.isFinite(Number(raw)) ? null : "Finish the number.",
+          error: Number.isFinite(Number(raw))
+            ? null
+            : (t?.("formulaErrorFinishNumber", {
+                defaultValue: "Finish the number.",
+              }) ?? "Finish the number."),
         };
       if (raw === "(" || raw === ")") return { ...token, kind: "paren" };
       if (operators.some((op) => op.symbol === raw))
         return { ...token, kind: "operator" };
       const error = /^["\p{L}_]/u.test(raw)
-        ? "Choose a query or metric from this chart."
-        : "Use +, -, * or / as the operator.";
+        ? (t?.("formulaErrorChooseOperand", {
+            defaultValue: "Choose a query or metric from this chart.",
+          }) ?? "Choose a query or metric from this chart.")
+        : (t?.("formulaErrorOperator", {
+            defaultValue: "Use +, -, * or / as the operator.",
+          }) ?? "Use +, -, * or / as the operator.");
       return { ...token, kind: "freeText", error };
     },
   );
@@ -68,7 +86,7 @@ type Suggestion = {
   id?: string;
   symbol: string;
   name?: string;
-  section: "Metrics" | "Operators" | "Grouping";
+  section: string;
 };
 
 /** Each completion owns its replacement span. Picking inside an expression
@@ -79,6 +97,7 @@ export function formulaSuggestions(
   operands: FormulaOperand[],
   tokens: InputToken[],
   onPick: (kind: "metric" | "syntax") => void,
+  t?: TFunction<"dashboards">,
 ): QueryCompletionPlan {
   const nextIndex = tokens.findIndex((t) => t.to > caret);
   const index = nextIndex < 0 ? tokens.length : nextIndex;
@@ -158,15 +177,46 @@ export function formulaSuggestions(
       else choices.push(option);
     }
     if (!prefix && text.trim()) {
-      choices.push({ symbol: "(", name: "Open group", section: "Grouping" });
-      choices.push({ symbol: "-", name: "Negate", section: "Operators" });
+      choices.push({
+        symbol: "(",
+        name:
+          t?.("formulaOpenGroup", { defaultValue: "Open group" }) ??
+          "Open group",
+        section:
+          t?.("formulaSectionGrouping", {
+            defaultValue: "Grouping",
+          }) ?? "Grouping",
+      });
+      choices.push({
+        symbol: "-",
+        name: t?.("formulaNegate", { defaultValue: "Negate" }) ?? "Negate",
+        section:
+          t?.("formulaSectionOperators", {
+            defaultValue: "Operators",
+          }) ?? "Operators",
+      });
     }
   } else {
     choices.push(
-      ...operators.map((op) => ({ ...op, section: "Operators" as const })),
+      ...operators.map((op) => ({
+        ...op,
+        section:
+          t?.("formulaSectionOperators", {
+            defaultValue: "Operators",
+          }) ?? "Operators",
+      })),
     );
     if (depth > 0)
-      choices.push({ symbol: ")", name: "Close group", section: "Grouping" });
+      choices.push({
+        symbol: ")",
+        name:
+          t?.("formulaCloseGroup", { defaultValue: "Close group" }) ??
+          "Close group",
+        section:
+          t?.("formulaSectionGrouping", {
+            defaultValue: "Grouping",
+          }) ?? "Grouping",
+      });
   }
 
   return {

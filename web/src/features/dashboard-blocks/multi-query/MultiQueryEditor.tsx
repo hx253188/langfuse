@@ -350,12 +350,21 @@ export function MultiQueryEditor({
           {plotUnits.length > 1 && (
             <div className="flex min-h-40 flex-1 flex-col items-center justify-center gap-2 text-center">
               <p className="text-muted-foreground text-base">
-                These queries use different units
+                {t("differentUnits", {
+                  defaultValue: "These queries use different units",
+                })}
               </p>
               <p className="text-muted-foreground text-xs">
-                {plotUnits.map(unitName).join(" · ")}. Choose{" "}
-                <InlineButton text="Table" onClick={chooseTable} /> to see the
-                values together, or give each unit its own widget.
+                {plotUnits.map((unit) => unitName(unit, t)).join(" · ")}{" "}
+                {t("differentUnitsChoose", { defaultValue: "Choose" })}{" "}
+                <InlineButton
+                  text={t("tableToggle", { defaultValue: "Table" })}
+                  onClick={chooseTable}
+                />{" "}
+                {t("differentUnitsChooseSuffix", {
+                  defaultValue:
+                    "to see the values together, or give each unit its own widget.",
+                })}
               </p>
             </div>
           )}

@@ -6,6 +6,7 @@ import {
   parseMetricUnit,
   toFullMetricString,
 } from "@/src/features/widgets/chart-library/utils";
+import { type TFunction } from "i18next";
 import { isFormulaSeriesId } from "./multiQueryFormulas";
 import { type MultiQuerySeries, type MultiQueryValue } from "./multiQueryModel";
 
@@ -49,12 +50,18 @@ export function prepareMultiQueryUnitVisualization(
   series: MultiQuerySeries[],
   rows: MultiQueryValue[],
   prepared: { visualization: Visualization; confirmation?: Visualization },
+  t?: TFunction<"dashboards">,
 ): Visualization {
   const unit = series[0]?.unit;
   if (config.display.chartType === "NUMBER") {
     const value = rows[0]?.value;
     return value === null || value === undefined
-      ? { type: "empty", message: "No measured value" }
+      ? {
+          type: "empty",
+          message:
+            t?.("noMeasuredValue", { defaultValue: "No measured value" }) ??
+            "No measured value",
+        }
       : {
           type: "number",
           value,
@@ -72,8 +79,13 @@ export function prepareMultiQueryUnitVisualization(
   ) {
     return {
       type: "empty",
-      message: "0 matching records",
-      description: "Try a wider time range or change the filters.",
+      message:
+        t?.("zeroRecords", { defaultValue: "0 matching records" }) ??
+        "0 matching records",
+      description:
+        t?.("zeroRecordsDescription", {
+          defaultValue: "Try a wider time range or change the filters.",
+        }) ?? "Try a wider time range or change the filters.",
     };
   }
   if (prepared.confirmation) return prepared.confirmation;
@@ -81,7 +93,10 @@ export function prepareMultiQueryUnitVisualization(
     return {
       type: "histogram",
       data: rows.map((row) => ({
-        label: row.bin ?? "Unknown bin",
+        label:
+          row.bin ??
+          t?.("unknownBin", { defaultValue: "Unknown bin" }) ??
+          "Unknown bin",
         value: row.value,
       })),
       valueFormatter: (value) => formatMultiQueryValue(value, "integer"),

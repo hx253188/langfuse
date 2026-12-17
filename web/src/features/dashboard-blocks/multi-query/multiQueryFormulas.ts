@@ -1,3 +1,4 @@
+import { type TFunction } from "i18next";
 import {
   compileMultiQueryFormula,
   getWidgetQueryView,
@@ -86,6 +87,7 @@ export function applyMultiQueryFormulas(
   tab: MultiQueryTab,
   result: Result,
   readPath: ResolvedReadPath = "v4",
+  t?: TFunction<"dashboards">,
 ): Result {
   if (
     (tab.formulas?.length ?? 0) === 0 &&
@@ -200,7 +202,11 @@ export function applyMultiQueryFormulas(
       failures.push({
         id: formula.id,
         label,
-        message: error instanceof Error ? error.message : "Invalid formula",
+        message:
+          error instanceof Error
+            ? error.message
+            : (t?.("invalidFormula", { defaultValue: "Invalid formula" }) ??
+              "Invalid formula"),
       });
     }
   }

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 import { useId, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { type z } from "zod";
@@ -27,42 +29,50 @@ import {
 } from "./markdownEditorValues";
 import { ChartEditorDialog } from "./multi-query/ChartEditorDialog";
 
-const markdownFormSchema = dashboardMarkdownConfigSchema.refine(
-  (config) => config.content.trim().length > 0,
-  { path: ["content"], message: "Add Markdown content." },
-);
+const getMarkdownFormSchema = (t: TFunction<"dashboards">) =>
+  dashboardMarkdownConfigSchema.refine(
+    (config) => config.content.trim().length > 0,
+    {
+      path: ["content"],
+      message: t("addMarkdownContent", {
+        defaultValue: "Add Markdown content.",
+      }),
+    },
+  );
 type MarkdownConfig = z.infer<typeof dashboardMarkdownConfigSchema>;
 
-const formats: {
+const getFormats = (
+  t: TFunction<"dashboards">,
+): {
   id: string;
   label: string;
   icon: IconComponent;
   key?: string;
   apply: (value: string, from: number, to: number) => Edit;
-}[] = [
+}[] => [
   {
     id: "heading",
-    label: "Heading",
+    label: t("toolbarHeading", { defaultValue: "Heading" }),
     icon: Heading,
     apply: (value, from, to) => prefixLines(value, from, to, () => "## "),
   },
   {
     id: "bold",
-    label: "Bold",
+    label: t("toolbarBold", { defaultValue: "Bold" }),
     icon: Bold,
     key: "b",
     apply: (value, from, to) => wrap(value, from, to, "**", "**", "text"),
   },
   {
     id: "italic",
-    label: "Italic",
+    label: t("toolbarItalic", { defaultValue: "Italic" }),
     icon: Italic,
     key: "i",
     apply: (value, from, to) => wrap(value, from, to, "_", "_", "text"),
   },
   {
     id: "link",
-    label: "Link",
+    label: t("toolbarLink", { defaultValue: "Link" }),
     icon: Link,
     key: "k",
     apply: (value, from, to) => {
@@ -77,19 +87,19 @@ const formats: {
   },
   {
     id: "code",
-    label: "Code",
+    label: t("toolbarCode", { defaultValue: "Code" }),
     icon: Code,
     apply: (value, from, to) => wrap(value, from, to, "`", "`", "code"),
   },
   {
     id: "bullets",
-    label: "Bulleted list",
+    label: t("toolbarBulletedList", { defaultValue: "Bulleted list" }),
     icon: List,
     apply: (value, from, to) => prefixLines(value, from, to, () => "- "),
   },
   {
     id: "numbers",
-    label: "Numbered list",
+    label: t("toolbarNumberedList", { defaultValue: "Numbered list" }),
     icon: ListOrdered,
     apply: (value, from, to) =>
       prefixLines(value, from, to, (index) => `${index + 1}. `),
@@ -109,6 +119,9 @@ export function DashboardMarkdownEditor({
   onSave: (config: MarkdownConfig) => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation("dashboards");
+  const markdownFormSchema = getMarkdownFormSchema(t);
+  const formats = getFormats(t);
   const form = useForm<
     z.input<typeof markdownFormSchema>,
     undefined,
