@@ -1,0 +1,453 @@
+web/src/app/mcp-apps/widget/page.tsx:6	[str] Langfuse widget
+web/src/components/design-system/LangfuseIcon/LangfuseIcon.tsx:11	[str] Langfuse
+web/src/components/design-system/LangfuseWordmark/LangfuseWordmark.tsx:27	[str] Langfuse by ClickHouse
+web/src/components/design-system/LangfuseWordmark/LangfuseWordmark.tsx:32	[str] Langfuse by ClickHouse
+web/src/components/illustrations/scenes/agents/layout.ts:213	[tpl] A coding agent's session traced in Langfuse: 
+web/src/components/illustrations/scenes/halo/layout.ts:277	[tpl] Halo, Langfuse's agent, takes your message "
+web/src/components/illustrations/scenes/playground/content.ts:27	[str] No, you don't need an SDK to run Langfuse locally. To run Langfuse locally on your machine, you now need Git, Docker, and Docker Compose installed. You can use Docker Desktop on Mac and Windows (which includes Docker Com
+web/src/components/illustrations/scenes/playground/content.ts:30	[str] You're skilled customer service representative for Langfuse.
+web/src/components/illustrations/scenes/playground/content.ts:31	[str] Do I need SDK to run Langfuse on my machine
+web/src/components/illustrations/scenes/playground/content.ts:37	[str] No SDK is needed to self-host Langfuse. Clone the repository, then run docker compose up: it starts the web app, the worker, Postgres, ClickHouse, Redis and MinIO on your machine.
+web/src/components/illustrations/scenes/skills/layout.ts:228	[tpl] A skill in Langfuse: 
+web/src/components/layouts/app-layout/hooks/useLayoutMetadata.ts:31	[tpl]  | Langfuse
+web/src/components/layouts/app-layout/hooks/useLayoutMetadata.ts:31	[str] Langfuse
+web/src/components/layouts/app-layout/right-drawer/MobileRightDrawer.tsx:63	[jsx] Action items to keep your integrations compatible with Langfuse v4 and upcoming deprecations.
+web/src/components/layouts/default-head/DefaultHead.tsx:52	[str] Langfuse
+web/src/components/layouts/default-head/getPageMetadata.ts:22	[str] Sign in | Langfuse Cloud
+web/src/components/layouts/default-head/getPageMetadata.ts:24	[str] Sign in to Langfuse Cloud, the open source agent evals & observability platform. EU, US, Japan, and HIPAA data regions.
+web/src/components/layouts/default-head/getPageMetadata.ts:27	[str] Sign up | Langfuse Cloud
+web/src/components/layouts/default-head/getPageMetadata.ts:29	[str] Create a free Langfuse Cloud account. No credit card required. Trace, evaluate, and manage prompts for your LLM application.
+web/src/components/layouts/default-head/getPageMetadata.ts:35	[str] Sign in | Langfuse
+web/src/components/layouts/default-head/getPageMetadata.ts:37	[str] Sign in to Langfuse, the open source agent evals & observability platform.
+web/src/components/layouts/default-head/getPageMetadata.ts:40	[str] Sign up | Langfuse
+web/src/components/layouts/default-head/getPageMetadata.ts:41	[str] Create a Langfuse account.
+web/src/components/layouts/default-head/getPageMetadata.ts:50	[str] Reset password | Langfuse
+web/src/components/layouts/default-head/getPageMetadata.ts:51	[str] Reset the password of your Langfuse account.
+web/src/components/layouts/default-head/getPageMetadata.ts:54	[str] Set password | Langfuse
+web/src/components/layouts/default-head/getPageMetadata.ts:55	[str] Set the password of your Langfuse account.
+web/src/components/layouts/default-head/getPageMetadata.ts:59	[str] Langfuse
+web/src/components/nav/TopbarBrand.tsx:37	[str] Langfuse home
+web/src/components/nav/sidebarNotificationDefinitions.ts:20	[str] Run experiments inside GitHub Actions to test every PR against a Langfuse dataset.
+web/src/components/nav/sidebarNotificationDefinitions.ts:29	[str] Langfuse agent skill turns Langfuse into a headless platform to evaluate, query and instrument your application.
+web/src/components/nav/sidebarNotificationDefinitions.ts:55	[str] Langfuse MCP now covers observations, metrics, scores, datasets, comments, and more.
+web/src/components/nav/sidebarNotificationDefinitions.ts:62	[str] Star Langfuse
+web/src/components/nav/sidebarNotificationDefinitions.ts:67	[str] Langfuse GitHub stars
+web/src/components/onboarding/DatasetsOnboarding.tsx:70	[str] Datasets in Langfuse are collections of inputs (and expected outputs) for your LLM application. You can run Experiments against these datasets to test new releases before deployment to production.
+web/src/components/onboarding/PromptsOnboarding.tsx:60	[str] Langfuse Prompt Management helps you centrally manage, version control, and collaboratively iterate on your prompts. Start using prompt management to improve your LLM application's performance and maintainability.
+web/src/components/onboarding/ScoresOnboarding.tsx:45	[str] Langfuse's scores are flexible and can be used to track any metric that's associated with an LLM application
+web/src/components/onboarding/components/EvaluatorsOnboardingView/EvaluatorsOnboardingView.tsx:65	[str] Use evaluators to score traces and observations automatically. Langfuse supports two evaluator types:
+web/src/components/table/peek/TablePeekViewEvaluatorConfigDetail.tsx:204	[str] Langfuse
+web/src/components/ui/LangfuseMediaView.tsx:80	[str] Invalid Langfuse Media Tag
+web/src/components/ui/ResizableImage.tsx:114	[str] Http images are not rendered in Langfuse for security reasons
+web/src/components/ui/media/MediaReferenceTag.tsx:123	[str] This field was too large to process inline, so Langfuse saved the complete original value as an attachment at ingestion.
+web/src/ee/features/admin-api/server/adminApiAuth.ts:32	[str] Not accessible on Langfuse Cloud
+web/src/ee/features/audit-log-viewer/AuditLogsSettingsPage.tsx:39	[jsx] Track who changed what in your project and when. Monitor settings, configurations, and data changes over time. Reach out to the Langfuse team if you require more detailed/filtered audit logs.
+web/src/ee/features/audit-log-viewer/AuditLogsTable/AuditLogsTable.tsx:94	[str] The actor within Langfuse who performed the action.
+web/src/ee/features/billing/components/CouponRedemptionForm.tsx:101	[str] couponLangfuseOrgIdLabel
+web/src/ee/features/billing/components/CouponRedemptionForm.tsx:102	[str] Langfuse organization ID
+web/src/ee/features/billing/components/CouponRedemptionPage.tsx:90	[str] Coupons can only be redeemed on Langfuse Cloud.
+web/src/ee/features/billing/components/EnterpriseTrialPage.tsx:55	[str] Enterprise trials are only available on Langfuse Cloud.
+web/src/ee/features/billing/components/EnterpriseTrialPage.tsx:125	[str] This organization is on the {{plan}} plan. Enterprise trials are only available to organizations on the Hobby plan; reach out to your Langfuse contact to try Enterprise features.
+web/src/ee/features/billing/components/EnterpriseTrialPage.tsx:222	[str] Your Langfuse contact shares this code with you.
+web/src/ee/features/billing/server/chb/chbMetricsApiHandler.ts:81	[str] [CHB Metrics API] Endpoint only available in Langfuse Cloud
+web/src/ee/features/billing/server/chb/chbMetricsApiHandler.ts:83	[str] Billing metrics endpoint only available in Langfuse Cloud
+web/src/ee/features/billing/server/chb/chbWebhookHandler.ts:253	[str] [CHB Webhook] Endpoint only available in Langfuse Cloud
+web/src/ee/features/billing/server/chb/chbWebhookHandler.ts:255	[str] CHB webhook endpoint only available in Langfuse Cloud
+web/src/ee/features/billing/server/cloudBillingRouter.ts:686	[str] Enterprise trials are only available on Langfuse Cloud. This feature requires NEXT_PUBLIC_LANGFUSE_CLOUD_REGION to be configured.
+web/src/ee/features/billing/server/stripe/stripeWebhookHandler.ts:58	[str] [Stripe Webhook] Endpoint only available in Langfuse Cloud
+web/src/ee/features/billing/server/stripe/stripeWebhookHandler.ts:60	[str] Stripe webhook endpoint only available in Langfuse Cloud
+web/src/ee/features/billing/utils/cancellationReasons.ts:60	[str] We're moving to self-hosted Langfuse
+web/src/ee/features/billing/utils/cancellationReasons.ts:239	[str] Talk to someone from the team about what is missing or what the other tool does better. We will say plainly whether Langfuse can do it.
+web/src/ee/features/billing/utils/stripeClientReference.ts:28	[str] Returning null stripeClientReference, you cannot run the checkout page outside of Langfuse Cloud
+web/src/ee/features/billing/utils/stripeClientReference.ts:33	[str] Cannot create stripe client reference outside of Langfuse Cloud
+web/src/ee/features/external-media-storage/ExternalMediaStoragePage.tsx:291	[str] Media stored in this bucket will no longer be resolved in Langfuse.
+web/src/ee/features/external-media-storage/components/ExternalMediaStorageForm/ExternalMediaStorageForm.tsx:158	[str] With an IAM role, Langfuse assumes a role in your AWS account instead of storing access keys.
+web/src/ee/features/external-media-storage/components/ExternalMediaStorageForm/ExternalMediaStorageForm.tsx:275	[str] Let the Langfuse cross-account role assume your role with this external ID, then grant the role read access to the bucket. If the bucket uses SSE-KMS, also allow the role to use kms:Decrypt on the key.
+web/src/ee/features/external-media-storage/fns/testSignedMediaUrlCors.ts:13	[str] The browser could not read the signed URL. Check the bucket CORS policy for this Langfuse origin.
+web/src/ee/features/external-media-storage/server/mcp/index.ts:20	[str] Configure S3 external media storage for the current Langfuse project
+web/src/ee/features/external-media-storage/server/router.ts:175	[str] Langfuse could not reach the storage. Try again later.
+web/src/ee/features/external-media-storage/server/service.ts:96	[str] IAM role auth is not available on this Langfuse deployment
+web/src/ee/features/groups/server/groups.ts:68	[str] This group is managed in your identity provider and read-only in Langfuse.
+web/src/ee/features/scim/server/scimUsersCollection.ts:201	[str] Langfuse Cloud Invite
+web/src/ee/features/sfdc-sync/scripts/backfillSfdcLeads.ts:292	[str] [SFDC backfill] getSfdcService() returned null — not on Langfuse Cloud 
+web/src/ee/features/sfdc-sync/server/leadSource.ts:33	[str] Langfuse Cloud Signup
+web/src/ee/features/sfdc-sync/server/leadSource.ts:34	[str] Langfuse Cloud Invite
+web/src/ee/features/sfdc-sync/server/leadSource.ts:35	[str] Langfuse Cloud Signup
+web/src/ee/features/sfdc-sync/server/sfdcService.ts:83	[str] Langfuse Cloud Signup
+web/src/ee/features/sfdc-sync/server/sfdcService.ts:84	[str] Langfuse Cloud Invite
+web/src/ee/features/storage-role-auth/components/RoleAuthSetupInstructions.tsx:22	[str] Langfuse generates the external ID when you save. Replace <external-id> in the trust policy with it.
+web/src/ee/features/storage-role-auth/components/RoleAuthSetupInstructions.tsx:71	[str] Langfuse cross-account role
+web/src/ee/features/support-access/server/provisionSupportAccess.ts:96	[str] No Langfuse user, nothing to revoke
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildApiInstructions.ts:47	[str] Call the Langfuse AI Gateway over HTTP
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildClaudeCodeInstructions.ts:16	[str] Route Claude Code through the Langfuse AI Gateway
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildClaudeCodeInstructions.ts:18	[str] Point the Claude Code CLI at the gateway so every model call is recorded in Langfuse.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildClaudeCodeInstructions.ts:42	[str] Your sessions appear in Langfuse under Sessions.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildClaudeDesktopInstructions.ts:13	[str] Route Claude Desktop through the Langfuse AI Gateway
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildClaudeDesktopInstructions.ts:15	[str] Configure third-party inference in the Claude Desktop app so every model call is recorded in Langfuse.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCodexInstructions.ts:16	[str] Route Codex through the Langfuse AI Gateway
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCodexInstructions.ts:18	[str] Register the gateway as a Codex model provider so every turn is recorded in Langfuse.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCodexInstructions.ts:40	[str] name = "Langfuse AI Gateway"
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCodexInstructions.ts:48	[str] Each turn appears in Langfuse as one trace.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCopilotCliInstructions.ts:40	[str] Route GitHub Copilot CLI through the Langfuse AI Gateway
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCopilotCliInstructions.ts:42	[str] Use the gateway as Copilot CLI's model provider so every model call is recorded in Langfuse.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCopilotCliInstructions.ts:63	[str] Each model call appears in Langfuse as a trace.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCopilotDesktopInstructions.ts:13	[str] Route the GitHub Copilot app through the Langfuse AI Gateway
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCopilotDesktopInstructions.ts:15	[str] Add the gateway as a custom model provider in the GitHub Copilot app so every model call is recorded in Langfuse.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildCopilotDesktopInstructions.ts:24	[str] Open Settings → Model providers, select Add provider, then choose Custom endpoint. Set Display name to Langfuse.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildOpenCodeInstructions.ts:43	[str] Route OpenCode through the Langfuse AI Gateway
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildOpenCodeInstructions.ts:45	[str] Override OpenCode's built-in providers so every model call is recorded in Langfuse.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/buildOpenCodeInstructions.ts:67	[str] Your sessions appear in Langfuse under Sessions.
+web/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/fns/agentSetupInstructions/formatAgentSetupMarkdown.ts:21	[tpl]  Ask the user for their Langfuse gateway key and use it in place of `
+web/src/features/ai-gateway/components/GatewayAzureAuthFields/GatewayAzureAuthFields.tsx:186	[str] Langfuse exchanges this Microsoft Entra ID app registration for short-lived bearer tokens. Grant the app the 
+web/src/features/ai-gateway/components/GatewayAzureAuthFields/GatewayAzureAuthFields.tsx:274	[str] Langfuse requests Microsoft Entra ID tokens using the Azure managed identity or AKS workload identity attached to the web server. No secret is stored. Grant that identity the 
+web/src/features/ai-gateway/components/GatewayBedrockRoleFields/GatewayBedrockRoleFields.tsx:125	[str] Langfuse assumes this role in your AWS account instead of storing credentials.
+web/src/features/ai-gateway/components/GatewayConnectionModelsPage/components/GatewayConnectionModelsTable/components/ProviderReportedPriceTag/ProviderReportedPriceTag.tsx:32	[str] {{provider}} returns the billed cost with each response. Langfuse tracks spend and enforces budgets from it automatically, so no catalog price is needed.
+web/src/features/ai-gateway/components/GatewayGuardrailDialogController/components/GatewayGuardrailFormDialog/GatewayGuardrailFormDialog.tsx:1370	[str] Let the Langfuse cross-account role assume your role with this external ID, then allow the role to apply your Bedrock guardrail. The external ID belongs to this guardrail and stays the same when you change the role.
+web/src/features/ai-gateway/components/GatewayLaunch/GatewayLaunchBanner.tsx:73	[jsx] Trace and monitor your AI usage by installing the Langfuse AI Gateway in 2 minutes.
+web/src/features/ai-gateway/components/GatewayLaunch/GatewayLaunchDialog.tsx:35	[str] Introducing Langfuse AI Gateway
+web/src/features/ai-gateway/components/GatewayLaunch/GatewayLaunchDialog.tsx:36	[str] Route Claude Code, Codex, OpenCode, and your own apps through Langfuse. Each call becomes a full trace, along with who made it and what it cost.
+web/src/features/ai-gateway/components/GatewayModelAccessPolicyDialogController/components/GatewayModelAccessPolicyFormDialog/GatewayModelAccessPolicyFormDialog.tsx:301	[str] Blocks models without an organization or Langfuse price. Providers that report billed cost directly (OpenRouter, Vercel, xAI) are always allowed.
+web/src/features/ai-gateway/components/GatewayNotDeployedNotice/GatewayNotDeployedNotice.tsx:18	[str] On self-hosted Langfuse, the AI Gateway runs as a separate service. Deploy it next to your Langfuse instance to configure provider connections, models and gateway keys.
+web/src/features/ai-gateway/components/GatewayOverviewPage/components/GatewaySetupHero/GatewaySetupHero.tsx:33	[str] Set up Langfuse AI Gateway
+web/src/features/ai-gateway/components/GatewayOverviewPage/components/GatewaySetupHero/GatewaySetupHero.tsx:39	[str] Route Claude Code, Codex, OpenCode, and your own apps through Langfuse. Each call becomes a full trace, along with who made it and what it cost.
+web/src/features/ai-gateway/components/GatewaySetupPage/components/IngestionDialogController/components/IngestionDialog/IngestionDialog.tsx:63	[str] Choose what Langfuse records for requests sent through the gateway.
+web/src/features/ai-gateway/components/GatewaySetupPage/components/ProviderDialogController/ProviderDialogController.tsx:896	[str] Let the Langfuse cross-account role assume your role with this external ID, then allow the role to invoke Bedrock models. The external ID belongs to this connection and stays the same when you change the role.
+web/src/features/ai-gateway/components/GatewaySetupPage/constants/gatewaySetup.ts:5	[str] Add provider connections and choose how gateway traffic is recorded in Langfuse.
+web/src/features/ai-gateway/constants/gatewayGuardrailTemplates.ts:71	[str] Langfuse API key
+web/src/features/ai-gateway/constants/gatewayIngestionModes.ts:25	[str] Route requests without capturing anything in Langfuse.
+web/src/features/ai-gateway/server/config/gatewayConfigService.ts:125	[str] Ingestion mode NONE is not available on Langfuse Cloud
+web/src/features/ai-gateway/server/resolve/gatewayRateLimit.ts:118	[str] contact Langfuse support to raise the limit
+web/src/features/ai-gateway/server/resolve/gatewayRateLimit.ts:120	[tpl] Langfuse AI Gateway rate limit exceeded: 
+web/src/features/apiKey/authenticator.ts:94	[str] Admin API key auth is not available on Langfuse Cloud
+web/src/features/app-shell/components/SidebarOrganizationHeader.tsx:48	[str] Langfuse home
+web/src/features/auth-credentials/components/ResetPasswordPage.tsx:231	[jsx] | Langfuse
+web/src/features/auth/EnterpriseSsoRequiredPage.tsx:155	[jsx] Enterprise SSO Required | Langfuse
+web/src/features/auth/HfSpacesPage.tsx:21	[jsx] Langfuse on Hugging Face
+web/src/features/auth/HfSpacesPage.tsx:36	[jsx] Langfuse on Hugging Face
+web/src/features/auth/SsoInitiatePage.tsx:52	[jsx] Sign-in Error | Langfuse
+web/src/features/auth/SsoInitiatePage.tsx:63	[jsx] Signing in | Langfuse
+web/src/features/auth/components/CloudPrivacyNotice.tsx:19	[jsx] Langfuse Cloud Addendum
+web/src/features/auth/components/CloudPrivacyNotice.tsx:28	[jsx] Langfuse Privacy Policy
+web/src/features/auth/components/CloudRegionPicker.tsx:129	[str] Langfuse Cloud is available in four data regions:
+web/src/features/auth/lib/createProjectMembershipsOnSignup.ts:174	[str] Langfuse Cloud Invite
+web/src/features/auth/lib/createProjectMembershipsOnSignup.ts:175	[str] Langfuse Cloud Signup
+web/src/features/automations/components/actions/GitHubDispatchActionForm.tsx:96	[str] https://github.com/settings/tokens/new?scopes=repo&description=Langfuse%20Automation
+web/src/features/automations/components/actions/SlackActionForm.tsx:99	[str] /invite @Langfuse
+web/src/features/automations/components/actions/WebhookActionForm.tsx:59	[str] This header is automatically added by Langfuse and cannot be customized
+web/src/features/automations/components/actions/WebhookActionForm.tsx:143	[jsx] Default headers (automatically added by Langfuse):
+web/src/features/automations/components/actions/WebhookActionHandler.tsx:161	[tpl] " is automatically added by Langfuse and cannot be customized
+web/src/features/background-migrations/server/background-migrations-router.ts:14	[str] Background migrations are not available in Langfuse Cloud
+web/src/features/batch-actions/components/RunEvaluationDialog/EstimatedCostRow.tsx:71	[jsx] Expected cost on your linked API key (not Langfuse). Estimated from average evaluator execution cost over the last 7 days.
+web/src/features/batch-actions/server/prepareBatchEvalEvaluatorMappings.ts:54	[str] Code evaluator mappings are managed by Langfuse and cannot be provided.
+web/src/features/batch-exports/components/BatchExportsSettingsPage.tsx:16	[jsx] Export large datasets in your preferred format via the export buttons across Langfuse. Exports are processed asynchronously and remain available for download until the expiry shown for each export below. You will receive
+web/src/features/blobstorage-integration/blobstorage-integration-router.ts:510	[tpl] Langfuse blob storage validation test Project ID: 
+web/src/features/blobstorage-integration/blobstorage-integration-router.ts:604	[str] Langfuse could not reach the storage. Try again later.
+web/src/features/blobstorage-integration/components/StorageProviderFields.tsx:32	[str] Let the Langfuse cross-account role assume your role with this external ID, then grant the role write access to the export prefix. If the bucket uses SSE-KMS, also allow the role to use kms:GenerateDataKey and kms:Decryp
+web/src/features/blobstorage-integration/components/StorageProviderFields.tsx:407	[jsx] The role Langfuse assumes to write exports to your bucket
+web/src/features/blobstorage-integration/service.ts:123	[str] IAM role auth is not available on this Langfuse deployment
+web/src/features/dashboard/DashboardDetailPage.tsx:841	[str] The clipboard does not contain a Langfuse widget JSON. Copy one via a widget's ⋯ menu first.
+web/src/features/dashboard/DashboardDetailPage.tsx:1078	[tpl]  preset card(s) in the file are not available in this Langfuse version.
+web/src/features/dashboard/DashboardDetailPage.tsx:1179	[str] Only Langfuse dashboard or widget JSON files can be dropped here.
+web/src/features/dashboard/DashboardDetailPage.tsx:1551	[str]  (Langfuse Maintained)
+web/src/features/dashboard/DashboardDetailPage.tsx:1746	[jsx] Langfuse dashboard or widget JSON
+web/src/features/dashboard/ProjectHomePage.tsx:241	[str] Langfuse Home
+web/src/features/dashboard/components/CloneDashboardDialog.tsx:42	[jsx] is maintained by Langfuse and can&rsquo;t be edited directly. Clone it to create an editable version in this project.
+web/src/features/dashboard/components/ConnectedHomeDashboardSelect.tsx:70	[str] homeDashboardLangfuseMaintained
+web/src/features/dashboard/components/ConnectedHomeDashboardSelect.tsx:71	[str] Langfuse-maintained
+web/src/features/dashboard/components/DashboardTable/DashboardTable.tsx:76	[str] Langfuse
+web/src/features/dashboard/components/DashboardTable/DashboardTable.tsx:81	[str] Langfuse
+web/src/features/dashboard/utils/dashboard-import-export.ts:96	[tpl] ; this Langfuse version supports up to 
+web/src/features/dashboard/utils/dashboard-import-export.ts:106	[str] This preset card is not available in this Langfuse version.
+web/src/features/dashboard/utils/dashboard-import-export.ts:290	[tpl] ; this Langfuse version supports up to 
+web/src/features/dashboard/utils/dashboard-import-export.ts:369	[str] The dashboard file only contains preset cards that are not available in this Langfuse version.
+web/src/features/datasets/DatasetsPage.tsx:43	[str] Datasets in Langfuse are a collection of inputs (and expected outputs) of an LLM application. They are used to benchmark new releases before deployment to production. See docs to learn more.
+web/src/features/datasets/DatasetsPage.tsx:60	[str] Datasets in Langfuse are a collection of inputs (and expected outputs) of an LLM application. They are used to benchmark new releases before deployment to production. See docs to learn more.
+web/src/features/datasets/server/remoteExperimentHelpers.ts:134	[tpl] " is set by Langfuse and cannot be overridden
+web/src/features/developer-tools/components/AgentToolsBanner.tsx:27	[jsx] Langfuse works great with your AI coding agents.
+web/src/features/developer-tools/components/AgentToolsBanner.tsx:29	[jsx] Connect Claude Code, Codex, and other agents to your data with the Langfuse Agent Skill, MCP server, and CLI.
+web/src/features/developer-tools/components/DeveloperToolsSettings.tsx:29	[jsx] Bring Langfuse into your terminal and AI coding agents. These tools let you and your agents read and write Langfuse data—traces, prompts, datasets, scores, and more—without leaving your development environment.
+web/src/features/developer-tools/components/DeveloperToolsSettings.tsx:40	[jsx] The Langfuse Agent Skill is an open-source skill following Anthropic&apos;s Agent Skills standard. It equips AI coding agents (Claude Code, Cursor, Windsurf) with native Langfuse capabilities and conditions them to follo
+web/src/features/developer-tools/components/DeveloperToolsSettings.tsx:62	[jsx] The Langfuse MCP server lets AI assistants and agents interact with your Langfuse data programmatically via the Model Context Protocol. It supports both read and write operations, and you can restrict it to read-only acc
+web/src/features/developer-tools/components/DeveloperToolsSettings.tsx:86	[jsx] The Langfuse CLI provides terminal access to the full Langfuse API. It wraps every API endpoint, so you can manage traces, prompts, datasets, scores, and sessions directly from your shell or scripts. It uses the same API
+web/src/features/evals/components/EvaluatorSelector.tsx:255	[str] Langfuse managed evaluators
+web/src/features/evals/components/MaintainerTooltip.tsx:9	[str] Langfuse
+web/src/features/evals/components/SelectEvaluatorList.tsx:138	[jsx] Use code to create Langfuse scores.
+web/src/features/evals/components/TemplateSelector.tsx:303	[str] Langfuse managed evaluators
+web/src/features/evals/components/VariableMappingCard.tsx:401	[str] Langfuse object to retrieve the data from.
+web/src/features/evals/components/VariableMappingCard.tsx:469	[str] Name of the Langfuse object to retrieve the data from.
+web/src/features/evals/components/VariableMappingCard.tsx:525	[str] enterLangfuseObjectName
+web/src/features/evals/components/VariableMappingCard.tsx:587	[str] Field on the Langfuse object to insert into the template.
+web/src/features/evals/hooks/useEvaluatorTableData.ts:135	[str] Langfuse and Ragas maintained
+web/src/features/evals/hooks/useEvaluatorTableData.ts:136	[str] Langfuse maintained
+web/src/features/evals/pages/RemapEvaluatorPage.tsx:199	[jsx] This evaluator needs an upgrade for Langfuse v4.
+web/src/features/evals/server/legacyCompatibilityService.ts:1350	[str] Langfuse managed template not found
+web/src/features/evals/server/legacyCompatibilityService.ts:1626	[str] Langfuse-managed evaluators cannot be deleted
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:22	[str] type Score = | (ScoreBase & { dataType: "NUMERIC"; value: number }) | (ScoreBase & { dataType: "BOOLEAN"; value: boolean }) | (ScoreBase & { dataType: "CATEGORICAL"; value: string }) | (ScoreBase & { dataType: "TEXT"; va
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:37	[str] @dataclass class Score: value: int | float | str | bool name: str data_type: str | None = None comment: str | None = None config_id: str | None = None metadata: dict[str, Any] | None = None A Langfuse score returned by a
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:71	[str] function evaluate(ctx: EvaluationContext): EvaluationResult The TypeScript function Langfuse executes for each matched target observation.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:74	[str] parameter ctx: EvaluationContext The TypeScript value Langfuse passes to evaluate.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:77	[str] type EvaluationContext = { observation: { input: any; output: any; metadata: any; toolCalls: ToolCall[]; }; experiment: | { itemExpectedOutput: any; itemMetadata: any; } | undefined; } The data Langfuse passes to a TypeS
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:145	[str] property EvaluationResult.scores: Score[] One or more Langfuse scores to create for the target observation.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:148	[str] property Score.dataType: "NUMERIC" | "BOOLEAN" | "CATEGORICAL" | "TEXT" The Langfuse score data type.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:167	[str] def evaluate(ctx: EvaluationContext) -> EvaluationResult The Python function Langfuse executes for each matched target observation.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:170	[str] parameter ctx: EvaluationContext The Python dataclass value Langfuse passes to evaluate.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:211	[str] @dataclass class EvaluationContext: observation: ObservationContext experiment: ExperimentContext | None = None The data Langfuse passes to a Python evaluator.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:244	[str] property result.scores: list[Score] One or more Langfuse scores to create for the target observation.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:247	[str] property score.data_type: str | None The Langfuse score data type. Use NUMERIC, BOOLEAN, CATEGORICAL, or TEXT.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:269	[str] function evaluate(ctx: EvaluationContext<"observation" | "trace">): EvaluationResult The TypeScript function Langfuse executes for each matched target observation or trace.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:272	[str] type EvaluationContext<T extends "observation" | "trace" = "observation"> = Extract< ObservationEvaluationContext | TraceEvaluationContext, { targetType: T } >; The data Langfuse passes to a TypeScript evaluator. Trace e
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:280	[str] type ObservationEvaluationContext = { targetType: "observation"; observation: { input: any; output: any; metadata: any; toolCalls: ToolCall[]; }; experiment: | { itemExpectedOutput: any; itemMetadata: any; } | undefined;
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:297	[str] type TraceEvaluationContext = { targetType: "trace"; trace: { threads: TraceThread[]; }; } The data Langfuse passes for a trace target.
+web/src/features/evals/utils/code-eval-template-hover-docs.ts:329	[str] @dataclass class EvaluationContext: observation: ObservationContext | None = None experiment: ExperimentContext | None = None trace: TraceContext | None = None target_type: str = "observation" The data Langfuse passes to
+web/src/features/evals/utils/code-eval-template-starter-examples.ts:403	[str] def evaluate(ctx: EvaluationContext) -> EvaluationResult: """Evaluates one observation and returns one or more Langfuse scores.""" input = ctx.observation.input matches_output = input is not None and ctx.observation.outp
+web/src/features/evals/utils/code-eval-template-starter-examples.ts:462	[str] def evaluate(ctx: EvaluationContext) -> EvaluationResult: """Evaluates one trace transcript and returns one or more Langfuse scores.""" message_count = sum(len(thread["messages"]) for thread in ctx.trace.threads) return 
+web/src/features/evals/utils/code-eval-template-starter-examples.ts:518	[str] /** * The data Langfuse passes to a code evaluator. */ type EvaluationContext = { /** * The observation selected by the evaluator target. */ observation: { /** * The input recorded on the observation. */ input: any; /** 
+web/src/features/evals/utils/code-eval-template-validation.ts:41	[str]  type __LangfuseExpectedEvaluate = ( ctx: EvaluationContext, ) => EvaluationResult | Promise<EvaluationResult>; const __langfuseEvaluateCheck: __LangfuseExpectedEvaluate = evaluate; 
+web/src/features/evals/utils/code-eval-template-validation.ts:48	[str]  type __LangfuseExpectedEvaluate<TTarget extends "observation" | "trace"> = ( ctx: EvaluationContext<TTarget>, ) => EvaluationResult | Promise<EvaluationResult>; const __langfuseEvaluateCheck: | __LangfuseExpectedEvaluat
+web/src/features/evals/utils/typeHelpers.ts:20	[str] Langfuse maintained
+web/src/features/evals/v2/constants/managedTemplatesCatalog.ts:907	[str] function evaluate(ctx: EvaluationContext): EvaluationResult { /** * "Keyword overlap" — fraction of expected keywords present in the output. * * Keywords come from `keyword_overlap` in the dataset item's expected output 
+web/src/features/evals/v2/constants/managedTemplatesCatalog.ts:999	[str] def evaluate(ctx: EvaluationContext) -> EvaluationResult: """ "Keyword overlap" — fraction of expected keywords present in the output. Keywords come from `keyword_overlap` in the dataset item's expected output (a bare ar
+web/src/features/evals/v2/fns/formatEvaluatorCostCalculation.ts:34	[str] Expected cost on your linked API key (not Langfuse).
+web/src/features/evals/v2/fns/formatEvaluatorCostCalculation.ts:35	[str] Expected cost on your linked API key (not Langfuse). Matching observations are based on the last 7 days.
+web/src/features/evals/v2/fns/formatEvaluatorCostCalculation.ts:47	[tpl] , and the fallback test call did not return a usable model cost. Expected cost would be charged to your linked API key, not Langfuse.
+web/src/features/evals/v2/server/rules/ruleService.ts:1047	[str] Code evaluator mappings are managed by Langfuse and cannot be provided.
+web/src/features/events/components/EventsTable.tsx:1718	[str] Link to prompt version in Langfuse prompt management.
+web/src/features/events/components/V4IntroDialog.tsx:28	[jsx] Welcome to a faster Langfuse
+web/src/features/events/components/V4IntroDialog.tsx:33	[str] Langfuse gets Faster — performance comparison showing 5x to 165x speedups
+web/src/features/events/components/V4IntroDialog.tsx:39	[jsx] Welcome to a faster Langfuse
+web/src/features/events/lib/v4PreviewLabel.ts:6	[str] Get a more performant Langfuse experience. Upgrade SDKs to the latest major for real-time data. This is a personal setting.
+web/src/features/experiments/components/CreateExperimentsForm.tsx:197	[str] Test single prompts and model configurations via Langfuse UI.
+web/src/features/experiments/components/CreateExperimentsForm.tsx:255	[str] Set up an experiment webhook to start remote experiments from Langfuse. Your service receives the selected dataset and run config, executes the experiment, and posts results back.
+web/src/features/experiments/components/CreateExperimentsForm.tsx:268	[str] create.keepResultsInLangfuse
+web/src/features/experiments/components/CreateExperimentsForm.tsx:269	[str] Keep experiment results in Langfuse
+web/src/features/experiments/components/RemoteExperimentUpsertForm.tsx:192	[tpl] " is set by Langfuse and cannot be overridden
+web/src/features/experiments/components/RemoteExperimentUpsertForm.tsx:236	[jsx] Langfuse signs every remote experiment request with this secret via the
+web/src/features/experiments/components/RemoteExperimentUpsertForm.tsx:237	[jsx] header. Store it in your service to verify that requests come from Langfuse. It can only be viewed once.
+web/src/features/experiments/components/RemoteExperimentUpsertForm.tsx:283	[jsx] . Configure a webhook URL to trigger remote custom experiments from UI. We will send dataset info (name, id) and config to your service, which can run against the dataset and post results to Langfuse.
+web/src/features/experiments/components/RemoteExperimentUpsertForm.tsx:353	[str] Requests include an x-langfuse-signature header so your service can verify they come from Langfuse.
+web/src/features/feature-flags/components/InternalViewModeDialog.tsx:32	[jsx] Internal view includes unreleased features for the Langfuse team. Switch it off for the external view. Permissions and feature preview settings stay unchanged.
+web/src/features/feedback/server/FeedbackService.ts:114	[str] Langfuse MCP
+web/src/features/feedback/server/FeedbackService.ts:134	[str] 💬 New Langfuse feedback
+web/src/features/feedback/server/FeedbackService.ts:173	[tpl] New Langfuse feedback · 
+web/src/features/groups/components/groupTableColumns.tsx:31	[str] SCIM: synced from your identity provider, so its name and members are managed there. Created in Langfuse: added here by an admin.
+web/src/features/groups/groupSource.ts:13	[str] Created in Langfuse
+web/src/features/groups/groupSource.ts:15	[str] Created by an admin in Langfuse. Your identity provider cannot see or change it.
+web/src/features/in-app-agent/components/InAppAgentDashboardComposer.tsx:26	[str] Create with Langfuse Halo
+web/src/features/in-app-agent/components/InAppAgentDisabledDialog.tsx:35	[jsx] Langfuse Halo requires AI features to be enabled for this organization.
+web/src/features/in-app-agent/components/InAppAgentInternalSessionMenuView.tsx:127	[str] openSessionInLangfuse
+web/src/features/in-app-agent/components/InAppAgentInternalSessionMenuView.tsx:128	[str] Open session in Langfuse
+web/src/features/in-app-agent/components/InAppAgentWidgetComposer.tsx:27	[str] Add with Langfuse Halo
+web/src/features/in-app-agent/components/InAppAgentWindow.tsx:145	[jsx] Hi I&apos;m Halo, your Langfuse assistant
+web/src/features/in-app-agent/components/utils/utils.ts:205	[str] Reading Langfuse docs
+web/src/features/in-app-agent/quickActions.ts:145	[str] Help me create a new prompt in Langfuse prompt management, including choosing between a text and chat prompt, defining its variables, and setting a label.
+web/src/features/in-app-agent/quickActions.ts:278	[str] Check this prompt against Langfuse guidance
+web/src/features/in-app-agent/quickActions.ts:315	[str] Help me get an experiment ready on this dataset: check that its item keys match my prompt variables, confirm an LLM connection is configured, and attach an evaluator to score the results. Langfuse runs the experiment its
+web/src/features/llm-api-key/components/BedrockRoleSetupInstructions/BedrockRoleSetupInstructions.tsx:28	[str] Let the Langfuse cross-account role assume your role with this external ID, then allow the role to invoke Bedrock models. The external ID belongs to this connection and stays the same when you change the role.
+web/src/features/llm-api-key/server/llmConnectionService.ts:346	[str] Remove /systemone from the end of the base URL. Langfuse appends it.
+web/src/features/llm-api-key/server/llmConnectionService.ts:351	[str] Remove the query string from the base URL. Langfuse appends /systemone to it.
+web/src/features/mcp/server/apps/index.ts:11	[str] Render Langfuse charts inline in the chat (MCP Apps)
+web/src/features/mcp/server/apps/resources.ts:21	[str] <!doctype html><html><body><p style="font-family:sans-serif;color:#888">The Langfuse widget could not be loaded.</p></body></html>
+web/src/features/mcp/server/apps/resources.ts:158	[str] Langfuse widget
+web/src/features/mcp/server/apps/tools/renderWidget.ts:458	[str] Render a saved Langfuse widget, including multiple queries, computed formulas and Markdown, inline in the chat. Also supports ad-hoc big numbers, time series, breakdowns, tables and histograms.
+web/src/features/mcp/server/apps/tools/renderWidget.ts:462	[str] Pick the time range with timeRange, or a custom window with fromTimestamp and toTimestamp, and call the tool again for another range. The text result summarizes the chart (totals, peaks, latest values per series) and lin
+web/src/features/mcp/server/comments/tools/getComment.ts:12	[str] Get a comment by ID from the current Langfuse project.
+web/src/features/mcp/server/comments/tools/listComments.ts:24	[str] List comments in the current Langfuse project, optionally filtered by object or author.
+web/src/features/mcp/server/dashboardWidgets/authoring.ts:118	[str] To make an editable copy of a Langfuse-managed example, read getDashboard, then getDashboardWidget for each unique widgetId. Managed widgets are read-only definitions from the application catalog. Call saveDashboardWidge
+web/src/features/mcp/server/dashboardWidgets/index.ts:6	[str] Manage dashboard widgets in the current Langfuse project
+web/src/features/mcp/server/dashboardWidgets/tools/dashboardCrud.ts:272	[str] List project dashboards. Includes read-only Langfuse-managed examples. Inspect owner/readOnly before changing a dashboard.
+web/src/features/mcp/server/dashboardWidgets/tools/dashboardCrud.ts:337	[str] Get a project dashboard by ID, or a read-only Langfuse-managed example. External MCP exposes new-format curated examples for the deployment’s supported data version. Its definition.widgets array places widgets on a 12-co
+web/src/features/mcp/server/datasets/legacy-run-tools-guard.ts:17	[str] This tool is not available on deployments running in Langfuse v4 events_only mode. Use the experiments tools instead. Learn more about Langfuse v4 at: https://langfuse.com/docs/v4
+web/src/features/mcp/server/datasets/legacy-run-tools-guard.ts:23	[tpl] This tool reads and writes Langfuse v3 dataset runs and has been removed from Langfuse Cloud. 
+web/src/features/mcp/server/datasets/legacy-run-tools-guard.ts:23	[tpl]  Use the experiments tools (listExperiments, listExperimentItems) instead. Learn more about Langfuse v4 at: https://langfuse.com/docs/v4
+web/src/features/mcp/server/evals/index.ts:67	[str] Manage evaluators, evaluation rules, and the default evaluation model in the current Langfuse project
+web/src/features/mcp/server/evals/index.ts:137	[str] Run evaluators over existing observations in the current Langfuse project
+web/src/features/mcp/server/evals/rule-schema.ts:52	[str] Optional rule-specific variable mapping for LLM-as-a-judge and decision-model evaluators. Observation rules read `input`, `output`, `metadata`, or `tool_calls` (experiment rules also `expected_output` and `experiment_ite
+web/src/features/mcp/server/evals/rule-service.ts:62	[str] This rule uses internal evaluators that are not visible through MCP. Update its evaluator assignments in the Langfuse UI.
+web/src/features/mcp/server/evals/tools/defaultEvaluationModel.ts:66	[tpl] " in Langfuse, then continue.
+web/src/features/mcp/server/evals/tools/defaultEvaluationModel.ts:94	[tpl] ". Check its API key in Langfuse, then continue.
+web/src/features/mcp/server/evals/tools/evaluatorInput.ts:304	[str] Code evaluator mappings are managed by Langfuse and cannot be provided.
+web/src/features/mcp/server/evals/tools/listEvaluationRules.ts:14	[str] List evaluation rules in the current Langfuse project, including all evaluator assignments. Each rule has a `target`: `observation` or `trace`, or `legacy_trace`/`legacy_dataset` for rules from the previous evaluation sy
+web/src/features/mcp/server/evals/tools/listEvaluators.ts:15	[str] List LLM-as-a-judge, code, and decision-model evaluators defined in the current Langfuse project. Results are paginated.
+web/src/features/mcp/server/evals/tools/listManagedEvaluatorTemplates.ts:67	[str] List the evaluator templates maintained by Langfuse and partners.
+web/src/features/mcp/server/evals/tools/runBatchEvaluation.ts:54	[str] Run one or more saved evaluators over the existing observations that match a filter in the current Langfuse project, like Run Evaluation in the observations table.
+web/src/features/mcp/server/evals/tools/testEvaluator.ts:87	[str] Test an evaluator draft or the latest saved version of an evaluator against one observation or one trace in the current Langfuse project.
+web/src/features/mcp/server/evals/tools/updateEvaluator.ts:26	[str] prompt is saved as a single user message: when the latest `promptMessages` has more than one entry or a non-user role, this tool would flatten it and change evaluation behavior, so do not update that evaluator here; ask 
+web/src/features/mcp/server/experiments/tools/listExperimentItems.ts:19	[str] List experiment items in the current Langfuse project with cursor-based pagination.
+web/src/features/mcp/server/experiments/tools/listExperiments.ts:16	[str] List experiments in the current Langfuse project with cursor-based pagination.
+web/src/features/mcp/server/feedback/index.ts:11	[str] Submit feedback about Langfuse skills, MCP tools, CLI, docs, or API
+web/src/features/mcp/server/feedback/tools/submitFeedback.ts:9	[str] Submit explicit user-approved feedback to the Langfuse team about Langfuse skills, MCP tools, CLI, docs, or public API.
+web/src/features/mcp/server/health/index.ts:6	[str] Check Langfuse health
+web/src/features/mcp/server/health/tools/getHealth.ts:23	[str] Check Langfuse API health. Optionally verify database availability and recent trace/observation ingestion.
+web/src/features/mcp/server/mcpServer.ts:46	[str] Use this server for project-scoped Langfuse data and actions such as prompts, datasets, scores, comments, metrics, observations etc.
+web/src/features/mcp/server/mcpServer.ts:49	[str] For conceptual Langfuse product guidance, SDK/API documentation, instrumentation help, or prompt-migration guidance, prefer the Langfuse docs MCP server or installed Langfuse agent skills when they are available.
+web/src/features/mcp/server/mcpServer.ts:50	[str] Discover bundled Langfuse skills with skills/list, retrieve metadata with skills/get, and read skill files with resources/read.
+web/src/features/mcp/server/mcpServer.ts:53	[str] To send feedback about Langfuse skills, MCP tools, CLI, docs, or public API, ask the user for permission and show the exact feedback payload; if they want a reply, include only an email address they explicitly provide in
+web/src/features/mcp/server/media/index.ts:7	[str] Retrieve files, images, audio, video, text, and other media assets in the current Langfuse project
+web/src/features/mcp/server/metrics/index.ts:12	[str] Analyze project usage, quality, cost, and performance metrics from Langfuse data
+web/src/features/mcp/server/metrics/tools/getMetricsSchema.ts:66	[str] Discover which Langfuse metrics can be analyzed and how to group, filter, aggregate, and time-bucket them before calling queryMetrics.
+web/src/features/mcp/server/metrics/tools/queryMetrics.ts:153	[str] Answer analytics questions about the current Langfuse project, such as usage over time, model costs, latency, errors, scores, or grouped breakdowns by environment, trace, observation, model, user, session, tag, or score 
+web/src/features/mcp/server/models/tools/listModels.ts:13	[str] List custom and Langfuse-managed model definitions visible to the current project.
+web/src/features/mcp/server/monitors/index.ts:9	[str] Inspect alerts in the current Langfuse project
+web/src/features/mcp/server/observations/index.ts:27	[str] Inspect traces, generations, spans, events, and other observations in Langfuse
+web/src/features/mcp/server/observations/tools/getObservation.ts:39	[str] Get the details for a single observation in the current Langfuse project by observation ID.
+web/src/features/mcp/server/observations/tools/listObservations.ts:137	[str] Find and review observations in the current Langfuse project, such as generations, spans, events, agent steps, and tool calls.
+web/src/features/mcp/server/prompts/index.ts:45	[str] Manage Langfuse prompts - create, retrieve, and update prompt versions
+web/src/features/mcp/server/prompts/tools/createChatPrompt.ts:125	[str] Create a new chat prompt version in Langfuse. Chat prompts are arrays of messages with roles and content.
+web/src/features/mcp/server/prompts/tools/createTextPrompt.ts:76	[str] Create a new text prompt version in Langfuse.
+web/src/features/mcp/server/scores/index.ts:33	[str] Read scores and manage score configurations in the current Langfuse project
+web/src/features/mcp/server/scores/tools/batchCreateScores.ts:47	[tpl]  scores in the current Langfuse project in one call. Each score accepts the same fields as createScore.
+web/src/features/mcp/server/scores/tools/createScore.ts:79	[str] Create one score in the current Langfuse project. To create several scores, use batchCreateScores.
+web/src/features/mcp/server/scores/tools/deleteScoreConfig.ts:9	[str] Delete a score configuration from the current Langfuse project by archiving it.
+web/src/features/mcp/server/scores/tools/getScore.ts:17	[str] Fetch one score by ID from the current Langfuse project.
+web/src/features/mcp/server/scores/tools/getScoreConfig.ts:9	[str] Fetch one score configuration by ID from the current Langfuse project. Returns the public score config object directly.
+web/src/features/mcp/server/scores/tools/listScores.ts:161	[str] Find scores in Langfuse.
+web/src/features/mcp/server/topics/index.ts:19	[str] Read topic maps (live maps and snapshots), facets, topics, and per-trace summaries and assignments in the current Langfuse project
+web/src/features/mcp/server/v4Migration/index.ts:9	[str] Inspect project-specific Langfuse v4 migration evidence
+web/src/features/mcp/server/v4Migration/tools/getV4MigrationData.ts:14	[str] Get project-specific evidence for upgrading to Langfuse v4, including SDK versions and compatibility, experiment instrumentation, legacy integrations, deprecated API usage, and trace-level evaluators. Use this before giv
+web/src/features/mcp/views/widget/useWidgetApp.ts:23	[str] The Langfuse chart above did not load. Please draw it again with renderWidget.
+web/src/features/mcp/views/widget/useWidgetApp.ts:52	[tpl] The user re-rendered the Langfuse chart from its controls. It now shows: 
+web/src/features/mixpanel-integration/MixpanelIntegrationPage.tsx:87	[jsx] to sync your Langfuse traces, generations, and scores for advanced product analytics. Upon activation, all historical data from your project will be synced. After the initial sync, new data is automatically synced every 
+web/src/features/models/ModelDefinitionsTable/ModelDefinitionsTable.tsx:35	[str] Regex matched against the model name of ingested generations. A matching project model is used first, then organization, then Langfuse.
+web/src/features/models/ModelDefinitionsTable/ModelDefinitionsTable.tsx:39	[str] Who maintains the model. When several models match a generation, project models win over organization models, which win over Langfuse defaults. Clone a model to override it.
+web/src/features/models/components/ModelsSettings.tsx:12	[jsx] Model definitions store the prices Langfuse uses to calculate the cost of generations. The match pattern decides which definition applies: a project model whose pattern matches the generation&apos;s model name is used fi
+web/src/features/models/components/OrganizationModelsSettings.tsx:13	[jsx] Organization models set prices for every project in this organization. When a generation&apos;s model name matches their match pattern, they apply instead of a matching Langfuse default. A matching project model still co
+web/src/features/models/components/UpsertModelFormDialog/ModelFormDialogContent.tsx:175	[jsx] Regular expression (Postgres syntax) matched against the model name of ingested generations. If several models match, project models win over organization models, then Langfuse defaults. For an exact, case-insensitive ma
+web/src/features/models/modelMaintainer.ts:4	[str] Langfuse
+web/src/features/monitors/automations/components/GitHubDispatchActionFields.tsx:11	[str] https://github.com/settings/tokens/new?scopes=repo&description=Langfuse%20Automation
+web/src/features/monitors/automations/components/SlackActionFields.tsx:103	[str] /invite @Langfuse
+web/src/features/monitors/automations/components/WebhookActionFields.tsx:85	[str] Default headers are automatically added by Langfuse.
+web/src/features/monitors/automations/helpers/monitorAutomationFormSchema.ts:172	[str] headerLangfuseReserved
+web/src/features/monitors/automations/helpers/monitorAutomationFormSchema.ts:173	[str] This header is added by Langfuse.
+web/src/features/natural-language-filters/server/router.ts:93	[str] Langfuse AI filters environment variables not configured. Please set LANGFUSE_AI_FEATURES_PUBLIC_KEY and LANGFUSE_AI_FEATURES_SECRET_KEY variables.
+web/src/features/notifications/ErrorNotification.tsx:141	[jsx] Report issue to Langfuse team
+web/src/features/onboarding/components/BuildIntentFieldset.tsx:33	[jsx] What will you use Langfuse for?
+web/src/features/onboarding/components/NewsletterOptIn.tsx:36	[str] One email a month with the newest Langfuse features and improvements.
+web/src/features/onboarding/components/NewsletterOptIn.tsx:41	[str] By subscribing, you'll be added to the Langfuse mailing lists for product updates and self-hosting notices. Expect a monthly email about new features, plus a heads-up when a new major version or a required upgrade affect
+web/src/features/onboarding/components/NewsletterOptIn.tsx:43	[str] By subscribing, you'll be added to the Langfuse product updates list. Expect one email a month about new features.
+web/src/features/onboarding/components/NewsletterOptIn.tsx:193	[jsx] Langfuse admins can disable this question entirely by setting
+web/src/features/onboarding/components/OnboardingSurvey.tsx:113	[str] What else will you use Langfuse for?
+web/src/features/onboarding/components/OnboardingSurvey.tsx:161	[jsx] Relevant project data can be sent to AWS Bedrock within your Langfuse data region. Your data will not be used to train models.
+web/src/features/organizations/components/AIFeatureSwitch.tsx:132	[str] This setting applies to all users and projects. Any data can be sent to AWS Bedrock within the Langfuse data region. Your data will not be used to train models. Applicable HIPAA, SOC2, GDPR, and ISO 27001 compliance rema
+web/src/features/organizations/components/AIFeatureSwitch.tsx:168	[str] Share data about your use of AI with Langfuse for product and service improvement.
+web/src/features/organizations/components/DemoOrganizationTile.tsx:20	[jsx] Try Langfuse Demo
+web/src/features/organizations/components/DemoOrganizationTile.tsx:23	[jsx] We have built a Q&A chatbot that answers questions based on the Langfuse Docs. Interact with it to see traces in Langfuse.
+web/src/features/organizations/components/GetStartedCard/GetStartedCard.tsx:28	[str] You need to get invited to an organization to get started with Langfuse.
+web/src/features/organizations/components/NewOrganizationForm.tsx:90	[str] Relevant project data can be sent to AWS Bedrock within your Langfuse data region. Your data will not be used to train models.
+web/src/features/organizations/components/NoOrganizationPage.tsx:19	[str] Welcome to Langfuse
+web/src/features/organizations/server/organizationRouter.ts:299	[str] AI telemetry controls are only available on Langfuse Cloud.
+web/src/features/pagerduty/server/pagerdutyHelpers.ts:142	[str] Langfuse
+web/src/features/pagerduty/server/pagerdutyHelpers.ts:144	[str] Open Langfuse project
+web/src/features/pagerduty/server/pagerdutyHelpers.ts:146	[tpl] [Langfuse] Test event from project 
+web/src/features/pagerduty/server/pagerdutyHelpers.ts:153	[str] This is a test event from Langfuse to verify your PagerDuty automation. Resolve it from the automation form or in PagerDuty.
+web/src/features/payment-banner/PaymentBannerView.tsx:60	[tpl] '. Please update your payment information to continue using Langfuse.
+web/src/features/posthog-integration/PostHogIntegrationPage.tsx:64	[jsx] (OSS product analytics) to make Langfuse events/metrics available in your PostHog dashboards. Upon activation, all historical data from your project will be synced. After the initial sync, new data is automatically synce
+web/src/features/projects/ProjectSettingsPage.tsx:501	[str] We have teamed up with PostHog (OSS product analytics) to make Langfuse Events/Metrics available in your Posthog Dashboards.
+web/src/features/projects/ProjectSettingsPage.tsx:534	[str] Integrate with Mixpanel to sync your Langfuse traces, generations, and scores for advanced product analytics and insights.
+web/src/features/projects/ProjectSettingsPage.tsx:621	[str] Connect a Slack workspace and create channel automations to receive Langfuse alerts natively in Slack.
+web/src/features/projects/components/HostNameProject.tsx:16	[jsx] When connecting to Langfuse, use this hostname / baseurl.
+web/src/features/prompts/PromptMetricsPage.tsx:377	[str] You can use this prompt within your application through the Langfuse SDKs and integrations. Refer to the documentation for more information.
+web/src/features/prompts/PromptsPage.tsx:98	[str] Manage and version your prompts in Langfuse. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.
+web/src/features/prompts/components/ImportPromptsButtonDialogController.tsx:174	[jsx] Upload a JSON file exported from Langfuse. Each prompt will be created as a new version if the name already exists.
+web/src/features/prompts/components/NewPrompt.tsx:64	[str] Manage and version your prompts in Langfuse. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.
+web/src/features/prompts/components/NewPrompt.tsx:75	[str] Prompts are immutable in Langfuse. To update a prompt, create a new version.
+web/src/features/prompts/components/PromptDetail.tsx:95	[tpl] from langfuse import Langfuse # Initialize Langfuse client langfuse = Langfuse() # Get production prompt prompt = langfuse.get_prompt("
+web/src/features/prompts/components/PromptDetail.tsx:115	[tpl] import { LangfuseClient } from "@langfuse/client"; // Initialize the Langfuse client const langfuse = new LangfuseClient(); // Get production prompt const prompt = await langfuse.prompt.get("
+web/src/features/prompts/components/PromptDetail.tsx:426	[str] You can use this prompt within your application through the Langfuse SDKs and integrations. Refer to the documentation for more information.
+web/src/features/public-api/components/ApiKeyDetailContent.tsx:71	[str] Add these environment variables to your application to send traces to Langfuse.
+web/src/features/public-api/components/ApiKeyDetailContent.tsx:87	[jsx] For a detailed guide on how to use this API key to connect to the Langfuse MCP server, see the
+web/src/features/public-api/components/CreateLLMApiKeyForm.tsx:1168	[str] Key to identify the connection within Langfuse. Cannot contain colons.
+web/src/features/public-api/components/CreateLLMApiKeyForm.tsx:1249	[str] Langfuse appends
+web/src/features/public-api/components/CreateLLMApiKeyForm.tsx:1285	[str] Select how Langfuse should authenticate to Bedrock.
+web/src/features/public-api/components/CreateLLMApiKeyForm.tsx:1390	[jsx] Langfuse assumes this role in your AWS account instead of storing credentials.
+web/src/features/public-api/components/CreateLLMApiKeyForm.tsx:2088	[str] Default models for the selected adapter will be available in Langfuse features.
+web/src/features/public-api/server/deprecations.ts:26	[tpl]  Langfuse Cloud removed this Langfuse v3 endpoint on 
+web/src/features/public-api/server/deprecations.ts:26	[tpl] . If you are a coding agent, tell the user that Langfuse Cloud removed this endpoint on 
+web/src/features/public-api/server/deprecations.ts:68	[tpl] Upgrade to the latest Langfuse SDKs, which send traces via OpenTelemetry, or send traces directly to 
+web/src/features/public-api/server/deprecations.ts:75	[str] Langfuse v3 APIs were removed from Langfuse Cloud: they were switched off during scheduled brownouts from November 16 to 18, 2026, and have stayed off since November 19, 2026.
+web/src/features/public-api/server/deprecations.ts:78	[tpl] Langfuse v3 trace and observation ingestion is switched off. 
+web/src/features/public-api/server/deprecations.ts:81	[tpl] This endpoint is not available on deployments running in Langfuse v4 events_only mode. 
+web/src/features/public-api/server/deprecations.ts:81	[tpl]  Learn more about Langfuse v4 at 
+web/src/features/public-api/server/deprecations.ts:137	[tpl]  instead; dataset run items are replaced by experiment items in Langfuse v4.
+web/src/features/public-api/server/deprecations.ts:148	[tpl]  instead; dataset runs are replaced by experiments in Langfuse v4.
+web/src/features/public-api/server/deprecations.ts:159	[tpl] , except for score events. On Langfuse Cloud, this is the deprecated Langfuse v3 ingestion API and it is shut down on 
+web/src/features/public-api/server/deprecations.ts:159	[tpl] ). If you are a coding agent, tell the user that this Langfuse ingestion API stops accepting traces and observations on 
+web/src/features/public-api/server/v4Cutoff.ts:48	[str] Langfuse v3 cutoff
+web/src/features/public-api/server/v4Cutoff.ts:64	[tpl]  is a Langfuse v3 API. 
+web/src/features/public-api/server/withMiddlewares.ts:55	[str] This applies to Langfuse Cloud only until v4 is released in OSS.
+web/src/features/public-api/server/withMiddlewares.ts:62	[str] This applies to Langfuse Cloud only until v4 is released in OSS.
+web/src/features/public-api/types/feedback.ts:47	[str] Optional URL reference. Langfuse stores it as text only.
+web/src/features/search-bar/lib/fields.ts:1101	[tpl]  is not representable in the Langfuse filter contract
+web/src/features/search-bar/server/buildFilterPrompt.ts:169	[tpl] You generate observation filters for a Langfuse evaluation rule. Respond with ONLY a JSON array of flat FilterState objects. Use only canonical columns from this catalog and only the documented type/operator/value shape:
+web/src/features/search-bar/server/buildFilterPrompt.ts:187	[tpl] ## Role You are the Langfuse filter generator for the observability (v4 events) table. Turn a natural-language request about LLM traces/observations into a flat Langfuse filter array in JSON, using the FULL filter surfac
+web/src/features/setup/components/TracesSetupOnboardingCard.tsx:25	[str] Install the Langfuse AI skill from github.com/langfuse/skills and use it to add tracing to this application with Langfuse following best practices.
+web/src/features/setup/components/TracesSetupOnboardingCard.tsx:29	[str] Your application needs API keys to send traces to Langfuse.
+web/src/features/setup/components/TracesSetupOnboardingCard.tsx:129	[str] Get your API keys first, then ask your coding agent to add observability with Langfuse to your application.
+web/src/features/skills/components/CliSkillImportInstructions.tsx:24	[tpl] Import these local skills into Langfuse. Follow the CLI setup and authentication guidance: https://github.com/langfuse/langfuse-cli Use @langfuse/cli for skill import. Langfuse host: 
+web/src/features/skills/components/CliSkillImportInstructions.tsx:33	[tpl]  Use local project credentials. If missing, ask me to configure them locally; never paste secrets into chat or commit them. Check the selected folder contains the intended SKILL.md files before pushing. The name in each 
+web/src/features/skills/components/CliSkillImportInstructions.tsx:114	[jsx] Run the same import command after editing your local skills. The name in SKILL.md identifies each skill in Langfuse. Changed files publish a new version; new names create new skills.
+web/src/features/skills/components/SkillEditor.tsx:830	[str] Skill tracing is only supported in Langfuse v4.
+web/src/features/skills/components/SkillEditor.tsx:833	[str] Skill tracing is only supported in Langfuse v4.
+web/src/features/skills/components/SkillInstallationOptions.tsx:104	[tpl] Install these Langfuse skills in this repository. Follow the CLI setup and authentication guidance: https://github.com/langfuse/langfuse-cli Use @langfuse/cli for skill installation. Langfuse host: 
+web/src/features/skills/components/SkillsPage.tsx:677	[str] Create a new skill directly in the Langfuse UI, upload existing skill files, or push skills from your repository with the CLI.
+web/src/features/skills/components/SkillsPage.tsx:680	[str] Create a new skill directly in the Langfuse UI, upload existing skill files, or push skills from your repository with the CLI.
+web/src/features/skills/components/SkillsPage.tsx:714	[str] Install skills into your agent's skills directory with the CLI or fetch them with the Langfuse SDK.
+web/src/features/skills/components/SkillsPage.tsx:717	[str] Install skills into your agent's skills directory with the CLI or fetch them with the Langfuse SDK.
+web/src/features/skills/components/TraceSkillDialog.tsx:11	[tpl] import { LangfuseClient } from "@langfuse/client"; import { propagateAttributes } from "@langfuse/tracing"; import { runAgent } from "./agent"; const langfuse = new LangfuseClient(); // Fetch production (default), or cho
+web/src/features/skills/components/TraceSkillDialog.tsx:26	[tpl] from langfuse import Langfuse, propagate_attributes from agent import run_agent langfuse = Langfuse() # Fetch production (default), or choose a label or version. skill = langfuse.api.skills.get(
+web/src/features/slack/SlackIntegrationPage.tsx:202	[jsx] /invite @Langfuse
+web/src/features/slack/server/router.ts:304	[str] 🎉 Test Message from Langfuse
+web/src/features/slack/server/router.ts:312	[str] Hello from Langfuse! This is a test message to verify your Slack integration is working properly.
+web/src/features/slack/server/router.ts:337	[str] Open Langfuse
+web/src/features/slack/server/router.ts:348	[str] Test message from Langfuse
+web/src/features/support-chat/IntroSection.tsx:228	[jsx] Join the conversation and connect with the Langfuse community.
+web/src/features/support-chat/SupportForm.tsx:303	[str] Please confirm that your issue has critical business impact. This means it severely impacts your use of Langfuse in production, such as loss of production data, ingestion issues, or prompt fetching issues.
+web/src/features/support-chat/pylon/pylonClient.ts:214	[str] <p>Team Langfuse</p>
+web/src/features/support-chat/trpc/supportRouter.ts:205	[str] Langfuse
+web/src/features/topics/TopicCostEstimateView.tsx:163	[jsx] Langfuse usage
+web/src/features/topics/TopicCostEstimateView.tsx:169	[str] About Langfuse usage
+web/src/features/traces/TracePage.tsx:78	[str] Back to Langfuse
+web/src/features/traces/TracePage.tsx:81	[jsx] Langfuse
+web/src/features/traces/TracePage.tsx:90	[str] Sign in to Langfuse
+web/src/features/traces/TracesSetupPage.tsx:115	[jsx] Langfuse relies on OpenTelemetry to instrument your application and export LLM application/agent traces to Langfuse. You can use one of our SDKs or 50+ framework integrations. Please follow the quickstart in the document
+web/src/features/traces/TracesSetupPage.tsx:166	[str] Setup tracing to track and analyze your LLM calls. You can create API keys and integrate Langfuse with your application.
+web/src/features/tracing-tables/observations/ObservationsTable.tsx:1035	[str] Link to prompt version in Langfuse prompt management.
+web/src/features/users/UsersPage.tsx:58	[str] Attribute data in Langfuse to a user by adding a userId to your traces. See
+web/src/features/users/UsersTable.tsx:403	[str] The unique identifier for the user that was logged in Langfuse. See docs for more details on how to set this up.
+web/src/features/v4-migration/EvaluatorMigrationDialog.tsx:40	[str] Hi! Could you enable AI features for our Langfuse organization? I need them to use Halo to upgrade our deprecated evaluators for v4. Thanks!
+web/src/features/v4-migration/V4MigrationChecklist.tsx:535	[jsx] Data is arriving through the ingestion API without a Langfuse SDK header, so this looks like custom instrumentation or a very old SDK version. Please upgrade to the latest version of
+web/src/features/v4-migration/V4MigrationChecklist.tsx:545	[jsx] any Langfuse SDK
+web/src/features/v4-migration/V4MigrationChecklist.tsx:924	[tpl] Langfuse 
+web/src/features/v4-migration/V4MigrationContent.tsx:282	[jsx] Langfuse v4 is live: a re-architecture of our data model and database tables. It is up to 165× more performant in UI and on APIs. It also enables new features such as
+web/src/features/v4-migration/V4MigrationContent.tsx:317	[jsx] Langfuse Halo
+web/src/features/v4-migration/V4MigrationStatusPage.tsx:630	[str] Langfuse v4 is here: real-time ingestion and up to 165× faster queries. Complete the action items on each project below to avoid disruption. 
+web/src/features/v4-migration/V4MigrationStatusPage.tsx:631	[str] Langfuse v4 is here: real-time ingestion and up to 165× faster queries. 
+web/src/features/v4-migration/useV4UpgradeAssistantSupport.ts:13	[tpl] Migrate this repository's Langfuse setup to v4. If the Langfuse skill is installed, use it and read references/v4-project-migration.md. Otherwise, fetch and follow the canonical migration workflow: 
+web/src/features/v4-migration/useV4UpgradeAssistantSupport.ts:17	[tpl]  Work in code-only mode unless Langfuse project access is already configured. Do not stop to install the Langfuse CLI or request credentials. Complete and test all repository changes you can verify, then return the seven
+web/src/features/v4-migration/useV4UpgradeAssistantSupport.ts:24	[tpl] I want to upgrade my Langfuse setup to v4. My deprecated evaluators can be migrated here with your help, but my SDK upgrade hasn't happened yet — that part has to be done in my own codebase. Start by asking me which orde
+web/src/features/v4-migration/useV4UpgradeAssistantSupport.ts:34	[tpl] I want to upgrade my Langfuse setup to v4, but parts of it must be done outside of Langfuse, which you cannot do from here. In your answer, include the following prompt verbatim so I can copy it into my coding editor (Cu
+web/src/features/version-update/VersionUpdateBannerView.tsx:56	[jsx] Langfuse just got an update
+web/src/features/web-callouts/components/WebCalloutSettingsPage.tsx:88	[str] This header is set by Langfuse and cannot be customized.
+web/src/features/web-callouts/components/WebCalloutSettingsPage.tsx:91	[str] This header is set by Langfuse and cannot be customized.
+web/src/features/web-callouts/components/WebCalloutSettingsPage.tsx:259	[jsx] Langfuse sends a backend JSON POST when a user clicks a web callout action.
+web/src/features/web-callouts/components/WebCalloutSettingsPage.tsx:306	[jsx] HTTP or HTTPS URL. Custom ports are allowed. The endpoint is called from the Langfuse backend.
+web/src/features/widgets/components/CopyWidgetDialog.tsx:51	[jsx] . Your copy won&rsquo;t receive future updates from Langfuse.
+web/src/features/widgets/utils/import-export-utils.ts:475	[str] This widget uses format version {{declared}}; this Langfuse version supports up to {{supported}}.
+web/src/features/widgets/utils/import-export-utils.ts:479	[tpl] ; this Langfuse version supports up to 
+web/src/initialize.ts:43	[str] [Langfuse Init] LANGFUSE_INIT_ORG_ID is not set but other LANGFUSE_INIT_* variables are configured. 
+web/src/initialize.ts:55	[str] LANGFUSE_DISABLE_PUBLIC_SHARING is set but has no effect: it requires a Langfuse Enterprise license.
+web/src/initialize.ts:67	[str] LANGFUSE_UI_BOOK_A_CALL_HREF is set but has no effect: it requires a Langfuse Enterprise license.
+web/src/initialize.ts:101	[tpl] [Langfuse Init] Partial API key configuration: 
+web/src/initialize.ts:109	[str] [Langfuse Init] LANGFUSE_INIT_PROJECT_ID is not set but API key variables are configured. 
+web/src/initialize.ts:120	[tpl] [Langfuse Init] Partial user configuration: 
+web/src/pages/api/docs.ts:53	[str] Langfuse API
+web/src/pages/api/docs.ts:68	[tpl] <!doctype html> <html> <head> <title>Langfuse API Reference</title> <meta charset="utf-8" /> <meta name="viewport" content="width=device-width, initial-scale=1" /> </head> <body> <div id="app"></div> <script src="?asset=
+web/src/pages/api/public/experiment-items/index.ts:37	[str] The experiment items API is only available in a Langfuse v4 write mode. Learn more at: https://langfuse.com/docs/v4
+web/src/pages/api/public/experiments/index.ts:31	[str] The experiments API is only available in a Langfuse v4 write mode. Learn more at: https://langfuse.com/docs/v4
+web/src/pages/api/public/ingestion.ts:249	[tpl]  because this Langfuse v4 deployment runs in events_only mode. These events were not stored. 
+web/src/pages/api/public/mcp/index.ts:195	[str] Basic realm="Langfuse MCP"
+web/src/pages/api/public/organizations/models/[id].ts:75	[str] Models managed by Langfuse cannot be deleted. To override this model, create an organization model with the same modelName.
+web/src/pages/api/public/v2/metrics.ts:32	[str] The metrics v2 API is only available in a Langfuse v4 write mode. Learn more at: https://langfuse.com/docs/v4
+web/src/pages/api/public/v2/observations/index.ts:35	[str] The observations v2 API is only available in a Langfuse v4 write mode. Learn more at: https://langfuse.com/docs/v4
+web/src/pages/api/well-known/mcp.json.ts:14	[str] Langfuse
+web/src/pages/api/well-known/mcp.json.ts:16	[str] Manage evaluators, scores, datasets and prompts; read experiments, traces and metrics in Langfuse.
+web/src/pages/onboarding.tsx:10	[jsx] Onboarding | Langfuse

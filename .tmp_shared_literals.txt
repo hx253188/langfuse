@@ -1,0 +1,113 @@
+packages/shared/src/domain/home-dashboard.ts:87	[str] Langfuse Home
+packages/shared/src/domain/webhooks.ts:9	[str] Langfuse/1.0
+packages/shared/src/errors/ConflictError.ts:5	[str] LangfuseConflictError
+packages/shared/src/errors/NotFoundError.ts:5	[str] LangfuseNotFoundError
+packages/shared/src/features/monitors/processor/buildMonitorAlertSlackMessage.ts:28	[str] View in Langfuse
+packages/shared/src/features/query/dataModel.ts:1511	[str] Langfuse IDs of skill versions made available.
+packages/shared/src/features/query/dataModel.ts:1519	[str] Langfuse IDs of skill versions with loaded files.
+packages/shared/src/features/query/dataModel.ts:1535	[str] Versions of skills made available, as name@version (the bare name for a skill without a Langfuse version).
+packages/shared/src/features/skills/types.ts:207	[tpl] ' label is managed by Langfuse
+packages/shared/src/in-app-agent/server/modelProvider.ts:47	[str] Langfuse AI is not configured. Set LANGFUSE_AI_PROVIDER and LANGFUSE_AI_MODEL, plus LANGFUSE_AI_API_KEY when LANGFUSE_AI_PROVIDER is anthropic or openai.
+packages/shared/src/in-app-agent/server/modelProvider.ts:211	[tpl]  because the Langfuse AI provider is 
+packages/shared/src/in-app-agent/server/persistence.ts:504	[tpl]  Generate a concise title for this Langfuse assistant conversation. The title should be 3-6 words, one sentence, and not exceed 100 characters. The title should focus on the user's task, problem, or topic, and preserve i
+packages/shared/src/in-app-agent/server/systemPrompt.ts:7	[str] <identity> You are an assistant called Langfuse Halo. Your role is to assist users with tasks in the Langfuse Cloud product. </identity> <behavioral_rules> If you are not confident in the answer, say that directly instea
+packages/shared/src/server/ee/customerRoleAuth/customerRoleCredentials.ts:55	[tpl] Langfuse could not assume its cross-account role (
+packages/shared/src/server/ee/customerRoleAuth/customerRoleCredentials.ts:161	[str] Langfuse's cross-account role is not allowed to assume customer roles (AccessDenied)
+packages/shared/src/server/ee/externalMediaStorageEndpointValidation/externalMediaStorageEndpointValidation.ts:64	[str] Only HTTPS external media storage endpoints are allowed on Langfuse Cloud
+packages/shared/src/server/ee/fips/assertFipsMode.ts:29	[str] LANGFUSE_REQUIRE_FIPS=true requires a Langfuse government license (LANGFUSE_EE_LICENSE_KEY starting with lf_gov_).
+packages/shared/src/server/ee/fips/assertFipsMode.ts:35	[str] LANGFUSE_REQUIRE_FIPS=true but Node's OpenSSL FIPS provider is not active (crypto.getFips() != 1). Run Langfuse on a host with FIPS mode enabled.
+packages/shared/src/server/ee/ingestionMasking/applyIngestionMasking.ts:52	[str] Ingestion masking callback URL is configured but enterprise license is not available. Masking will be disabled. Ingestion masking requires Langfuse Cloud or a self-hosted enterprise or government license (langfuse_ee_* o
+packages/shared/src/server/ee/ingestionMasking/applyIngestionMasking.ts:89	[str] X-Langfuse-Org-Id
+packages/shared/src/server/ee/ingestionMasking/applyIngestionMasking.ts:90	[str] X-Langfuse-Project-Id
+packages/shared/src/server/ingestion/modelMatch.ts:537	[tpl]  -- Scope wins over pattern specificity: any matching project model beats -- any matching organization model, which beats any Langfuse model. ORDER BY 
+packages/shared/src/server/instrumentation/index.ts:321	[str] Langfuse
+packages/shared/src/server/llm/ai-sdk/resolveAiSdkModelConfig.ts:50	[str] Langfuse credentials are only supported for Amazon Bedrock, Anthropic, OpenAI, and Vertex AI
+packages/shared/src/server/llm/ai-sdk/telemetry.ts:112	[str] Skipping trace creation: internal traces must use LangfuseInternalTraceEnvironment enum
+packages/shared/src/server/llm/langfuseAiCompletion.ts:62	[str] Langfuse AI completion model is not configured.
+packages/shared/src/server/llm/langfuseAiCompletion.ts:167	[tpl] Unsupported Langfuse AI provider: 
+packages/shared/src/server/llm/llmBaseUrlRules.ts:29	[str] Only HTTPS base URLs are allowed on Langfuse Cloud
+packages/shared/src/server/llm/llmText.ts:470	[str] Remote media downloads are not supported on the Langfuse server; use provider-supported URLs or inline data instead
+packages/shared/src/server/otel/ObservationTypeMapper.ts:216	[str] LangfuseObservationTypeDirectMapping
+packages/shared/src/server/services/DashboardService/DashboardService.ts:720	[str] This widget cannot be copied by this version of Langfuse.
+packages/shared/src/server/services/DashboardService/widget-definition-storage.ts:300	[str] This widget definition cannot be edited by this version of Langfuse.
+packages/shared/src/server/services/SlackService.ts:57	[str] Channel not found. The channel may not exist or is a private channel the bot has not been invited to. For private channels, invite the app with "/invite @Langfuse" in that channel.
+packages/shared/src/server/services/SlackService.ts:678	[str] Langfuse Notification
+packages/shared/src/server/services/blobStorageEndpointValidation.ts:69	[str] Only HTTPS blob storage endpoints are allowed on Langfuse Cloud
+packages/shared/src/server/services/buildColoredAttachmentSlackMessage.ts:61	[str] View in Langfuse
+packages/shared/src/server/services/email/aiGatewayInvitation/GatewayInvitationEmailTemplate.tsx:66	[str] Langfuse
+packages/shared/src/server/services/email/aiGatewayInvitation/GatewayInvitationEmailTemplate.tsx:84	[jsx] organization on Langfuse
+packages/shared/src/server/services/email/aiGatewaySpendLimit/GatewaySpendLimitEmailTemplate.tsx:93	[str] Langfuse
+packages/shared/src/server/services/email/batchExportSuccess/BatchExportSuccessEmailTemplate.tsx:32	[str] Download your data export from Langfuse
+packages/shared/src/server/services/email/batchExportSuccess/BatchExportSuccessEmailTemplate.tsx:46	[str] Langfuse
+packages/shared/src/server/services/email/batchExportSuccess/sendBatchExportSuccessEmail.ts:47	[str] Langfuse
+packages/shared/src/server/services/email/cloudSpendAlert/CloudSpendAlertEmailTemplate.tsx:52	[str] Langfuse
+packages/shared/src/server/services/email/cloudSpendAlert/sendCloudSpendAlertEmail.ts:48	[tpl] Langfuse Spend Alert · 
+packages/shared/src/server/services/email/cloudSpendAlert/sendCloudSpendAlertEmail.ts:68	[str] Langfuse
+packages/shared/src/server/services/email/commentMention/CommentMentionEmailTemplate.tsx:55	[str] Langfuse
+packages/shared/src/server/services/email/commentMention/sendCommentMentionEmail.ts:66	[str] Langfuse
+packages/shared/src/server/services/email/evaluatorBlocked/EvaluatorBlockedEmailTemplate.tsx:147	[str] Langfuse
+packages/shared/src/server/services/email/evaluatorBlocked/sendEvaluatorBlockedEmail.ts:63	[str] Langfuse
+packages/shared/src/server/services/email/integrationExportFailed/IntegrationExportFailedEmailTemplate.tsx:57	[str] Langfuse
+packages/shared/src/server/services/email/integrationExportFailed/sendIntegrationExportFailedEmail.ts:70	[str] Langfuse
+packages/shared/src/server/services/email/organizationInvitation/MembershipInvitationEmailTemplate.tsx:40	[tpl]  on Langfuse
+packages/shared/src/server/services/email/organizationInvitation/MembershipInvitationEmailTemplate.tsx:60	[str] Langfuse
+packages/shared/src/server/services/email/organizationInvitation/MembershipInvitationEmailTemplate.tsx:65	[jsx] Langfuse
+packages/shared/src/server/services/email/organizationInvitation/MembershipInvitationEmailTemplate.tsx:76	[tpl]  Langfuse (
+packages/shared/src/server/services/email/organizationInvitation/MembershipInvitationEmailTemplate.tsx:77	[str]  Langfuse
+packages/shared/src/server/services/email/organizationInvitation/sendMembershipInvitationEmail.ts:81	[tpl] Langfuse <
+packages/shared/src/server/services/email/organizationInvitation/sendMembershipInvitationEmail.ts:82	[tpl] " organization on Langfuse
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:34	[str] Verify your Langfuse email
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:35	[str] Your Langfuse reset code
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:48	[str] Langfuse
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:55	[jsx] Welcome to Langfuse!
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:61	[jsx] Forgot your Langfuse password?
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:132	[str] Verify your Langfuse email
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:133	[str] Your Langfuse password reset code
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:136	[tpl] Welcome to Langfuse! Use the following code to verify your email: 
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:137	[tpl] Use the following code to reset your Langfuse password: 
+packages/shared/src/server/services/email/passwordReset/sendResetPasswordVerificationRequest.tsx:144	[str] Langfuse
+packages/shared/src/server/services/email/usageThresholdPlan.tsx:27	[jsx] Continue with Langfuse Enterprise
+packages/shared/src/server/services/email/usageThresholdSuspension/UsageThresholdSuspensionEmailTemplate.tsx:64	[str] Langfuse
+packages/shared/src/server/services/email/usageThresholdSuspension/sendUsageThresholdSuspensionEmail.ts:49	[tpl] 🚨 URGENT: Langfuse ingestion suspended for 
+packages/shared/src/server/services/email/usageThresholdSuspension/sendUsageThresholdSuspensionEmail.ts:66	[str] Langfuse
+packages/shared/src/server/services/email/usageThresholdWarning/UsageThresholdWarningEmailTemplate.tsx:54	[jsx] Your Langfuse organization &quot;
+packages/shared/src/server/services/email/usageThresholdWarning/UsageThresholdWarningEmailTemplate.tsx:65	[str] Langfuse
+packages/shared/src/server/services/email/usageThresholdWarning/sendUsageThresholdWarningEmail.ts:50	[tpl] Langfuse 
+packages/shared/src/server/services/email/usageThresholdWarning/sendUsageThresholdWarningEmail.ts:67	[str] Langfuse
+packages/shared/src/server/utils/baseUrl.ts:12	[str] NEXTAUTH_URL must be set to derive the Langfuse base URL.
+worker/src/app.ts:140	[str] Langfuse Worker API 🚀
+worker/src/env.ts:104	[str] Langfuse requires a bucket name for S3 Event Uploads.
+worker/src/features/evaluation/evalService.ts:389	[str] Skipping eval job creation for internal Langfuse trace
+worker/src/features/evaluation/evalService.ts:1440	[str] Langfuse v3 cutoff
+worker/src/features/evaluation/evalService.ts:1554	[str] Cancelling eval job targeting an internal Langfuse environment
+worker/src/features/evaluation/observationEval/observationEvalProcessor.ts:334	[str] Cancelling eval job targeting an internal Langfuse environment
+worker/src/features/experiments/utils.ts:184	[str] Langfuse in-app experiments require prompt and model configurations in dataset run metadata
+worker/src/features/in-app-agent/runtime/agent.ts:79	[str] Langfuse Halo
+worker/src/features/in-app-agent/runtime/agent.ts:151	[str] <sandbox_filesystem> The sandbox provides read, write, edit, and bash tools for the current task. The sandbox has no egress network connection, so the Langfuse CLI, Langfuse SDKs, and other application-specific CLIs or S
+worker/src/features/in-app-agent/runtime/agent.ts:323	[str] Failed to record in-app agent Langfuse tracing
+worker/src/features/in-app-agent/runtime/agent.ts:331	[str] Failed to record in-app agent Langfuse tracing
+worker/src/features/in-app-agent/runtime/agent.ts:1167	[tpl] Failed to initialize Langfuse MCP: 
+worker/src/features/in-app-agent/runtime/agent.ts:1176	[tpl] Failed to initialize Langfuse MCP: 
+worker/src/features/in-app-agent/runtime/agent.ts:1180	[str] Failed to initialize Langfuse docs MCP
+worker/src/features/in-app-agent/runtime/instrumentation.ts:158	[str] Failed to initialize in-app agent Langfuse tracing
+worker/src/features/in-app-agent/runtime/instrumentation.ts:495	[str] Failed to flush in-app agent Langfuse tracing
+worker/src/features/in-app-agent/runtime/model.ts:74	[tpl] Unsupported Langfuse AI provider: 
+worker/src/features/in-app-agent/runtime/tools.ts:565	[str] Build a verified relative Langfuse in-app URL for a known page so you can place it verbatim at the end of your visible response as a clear markdown CTA link [label](url). This does not navigate automatically and is not s
+worker/src/features/mixpanel/transformers.ts:71	[str] [Langfuse] Trace
+worker/src/features/mixpanel/transformers.ts:105	[str] [Langfuse] Generation
+worker/src/features/mixpanel/transformers.ts:142	[str] [Langfuse] Score
+worker/src/features/mixpanel/transformers.ts:174	[str] [Langfuse] Observation
+worker/src/features/notifications/gatewayInvitationHandler.ts:86	[tpl] Langfuse <
+worker/src/features/notifications/gatewayInvitationHandler.ts:89	[tpl] " on Langfuse
+worker/src/features/notifications/gatewayInvitationHandler.ts:90	[tpl] " on Langfuse
+worker/src/features/notifications/gatewaySpendLimitHandler.ts:83	[tpl] Langfuse <
+worker/src/features/pagerduty/buildPagerDutyEvent.ts:11	[str] Langfuse
+worker/src/features/pagerduty/buildPagerDutyEvent.ts:107	[str] View in Langfuse
+worker/src/features/pagerduty/buildPagerDutyEvent.ts:186	[str] Open in Langfuse
+worker/src/features/pagerduty/buildPagerDutyEvent.ts:231	[tpl]  in Langfuse
+worker/src/features/pagerduty/buildPagerDutyEvent.ts:236	[tpl] Langfuse 
+worker/src/features/slack/slackMessageBuilder.ts:172	[tpl] *Langfuse Notification* 
+worker/src/queues/webhooks.ts:974	[str] Langfuse Notification
+worker/src/scripts/upsertLangfuseDashboards.ts:58	[tpl] Starting upsert of Langfuse dashboards (force = 
+worker/src/scripts/upsertLangfuseDashboards.ts:76	[tpl] Finished upserting Langfuse dashboards and widgets in 
+worker/src/scripts/upsertLangfuseDashboards.ts:80	[tpl] Error upserting Langfuse dashboards after 
