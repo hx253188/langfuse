@@ -2,6 +2,7 @@ import {
   type MultiQueryFormula,
   type MultiQueryTab,
 } from "@langfuse/shared/dashboards";
+import { useTranslation } from "react-i18next";
 import { BracesIcon, PlusIcon } from "@langfuse/icons";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { MultiQuerySourceEditor } from "./MultiQuerySourceEditor";
@@ -31,6 +32,7 @@ export function MultiQueryTabSources({
   onInvalidChange: (id: string, invalid: boolean) => void;
   track: (action: string, count?: number) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const formulas = tab.formulas ?? [];
   const ids = [...tab.queries, ...formulas];
   const hasRowLimit = [
@@ -149,7 +151,7 @@ export function MultiQueryTabSources({
       ))}
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          text="Add query"
+          text={t("addQuery", { defaultValue: "Add query" })}
           size="sm"
           variant="outline"
           icon={PlusIcon}
@@ -157,7 +159,7 @@ export function MultiQueryTabSources({
           onClick={() => addSource()}
         />
         <Button
-          text="Add formula"
+          text={t("addFormula", { defaultValue: "Add formula" })}
           size="sm"
           variant="outline"
           icon={BracesIcon}

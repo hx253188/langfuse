@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 
 type ReactivateSubscriptionConfirmDialogProps = {
@@ -10,13 +11,18 @@ export function ReactivateSubscriptionConfirmDialog({
   isProcessing,
   onConfirm,
 }: ReactivateSubscriptionConfirmDialogProps) {
+  const { t } = useTranslation("settings");
   return (
     <Dialog
-      title="Confirm reactivation: keep your subscription"
-      closeLabel="Cancel"
+      title={t("reactivateTitle", {
+        defaultValue: "Confirm reactivation: keep your subscription",
+      })}
+      closeLabel={t("cancel", { defaultValue: "Cancel" })}
       actions={[
         {
-          label: "Confirm reactivation",
+          label: t("reactivateConfirm", {
+            defaultValue: "Confirm reactivation",
+          }),
           loading: isProcessing,
           onClick: onConfirm,
         },
@@ -24,13 +30,16 @@ export function ReactivateSubscriptionConfirmDialog({
     >
       <Dialog.Body>
         <p>
-          Reactivating removes the scheduled cancellation. Your subscription
-          will continue beyond the current billing period and renew until you
-          cancel again.
+          {t("reactivateBody1", {
+            defaultValue:
+              "Reactivating removes the scheduled cancellation. Your subscription will continue beyond the current billing period and renew until you cancel again.",
+          })}
         </p>
         <p>
-          Your features and usage billing remain unchanged. By confirming, you
-          agree to future renewals and charges.
+          {t("reactivateBody2", {
+            defaultValue:
+              "Your features and usage billing remain unchanged. By confirming, you agree to future renewals and charges.",
+          })}
         </p>
       </Dialog.Body>
     </Dialog>

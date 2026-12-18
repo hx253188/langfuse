@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -33,6 +34,7 @@ export function IngestionDialog({
   onSave,
   onSaved,
 }: IngestionDialogProps) {
+  const { t } = useGatewayTranslation();
   const [settings, setSettings] = useState(() =>
     getInitialIngestionSettings({ config, projects }),
   );
@@ -43,11 +45,11 @@ export function IngestionDialog({
 
   return (
     <Dialog
-      title="Gateway ingestion"
+      title={t("gatewayIngestion", { defaultValue: "Gateway ingestion" })}
       size="md"
       actions={[
         {
-          label: "Save",
+          label: t("save", { defaultValue: "Save" }),
           onClick: handleSave,
           loading: isSaving,
           disabled: !isIngestionSettingsValid(settings),
@@ -56,9 +58,14 @@ export function IngestionDialog({
     >
       <Dialog.Body>
         <p className="text-muted-foreground">
-          Choose what Langfuse records for requests sent through the gateway.{" "}
+          {t("gatewayIngestionDescription", {
+            defaultValue:
+              "Choose what Melwatch records for requests sent through the gateway.",
+          })}{" "}
           <InlineButton
-            text="How ingestion modes work"
+            text={t("howIngestionModesWork", {
+              defaultValue: "How ingestion modes work",
+            })}
             href={GATEWAY_SETUP.docsUrl}
           />
         </p>

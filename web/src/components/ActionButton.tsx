@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-use-before-define */
 import React, { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Lock,
   AlertCircle,
@@ -64,6 +65,7 @@ export const ActionButton = React.forwardRef<
   ref,
 ) {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("common");
 
   const hasReachedLimit =
     usageLimit?.current !== undefined && usageLimit.current >= usageLimit.max;
@@ -76,13 +78,23 @@ export const ActionButton = React.forwardRef<
 
   const disabledReason = useMemo(() => {
     if (!hasAccess) {
-      return "You do not have access to this resource, please ask your admin to grant you access.";
+      return t("noResourceAccess", {
+        defaultValue:
+          "You do not have access to this resource, please ask your admin to grant you access.",
+      });
     }
     if (!hasEntitlement) {
-      return "This feature is not available in your current plan.";
+      return t("featureNotInPlan", {
+        defaultValue: "This feature is not available in your current plan.",
+      });
     }
     if (hasReachedLimit) {
-      return `You have reached the limit (${usageLimitCurrent}/${usageLimitMax}) for this resource at your current plan. Upgrade your plan to increase the limit.`;
+      return t("resourceLimitReached", {
+        defaultValue:
+          "You have reached the limit ({{current}}/{{max}}) for this resource at your current plan. Upgrade your plan to increase the limit.",
+        current: usageLimitCurrent,
+        max: usageLimitMax,
+      });
     }
 
     return null;
@@ -92,6 +104,7 @@ export const ActionButton = React.forwardRef<
     hasReachedLimit,
     usageLimitCurrent,
     usageLimitMax,
+    t,
   ]);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {

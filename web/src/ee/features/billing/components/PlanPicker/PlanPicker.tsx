@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { DisabledActionTooltip } from "@/src/components/design-system/DisabledActionTooltip/DisabledActionTooltip";
@@ -102,12 +103,14 @@ export function PlanPicker({
   onPrimaryAction,
   onClose,
 }: PlanPickerProps) {
+  const { t } = useTranslation("settings");
   const action = planPickerAction(currentPlan, pickedPlan, subscription);
   // A trial has no row of its own, so its name comes from the subscription.
   const { primary, closeLabel } = planPickerButtons(
     action,
     subscription.trialPlanName ?? pricingPlans[currentPlan].name,
     pricingPlans[pickedPlan].name,
+    t,
   );
   const status = statusOf(currentPlan, subscription);
   const isPaymentMethodMissing =
@@ -137,7 +140,9 @@ export function PlanPicker({
           <div className="mt-auto flex justify-center">
             <span className="inline-flex text-xs">
               <InlineButton
-                text="Compare all plans"
+                text={t("Compare all plans", {
+                  defaultValue: "Compare all plans",
+                })}
                 href="https://langfuse.com/pricing"
               />
             </span>
@@ -148,7 +153,7 @@ export function PlanPicker({
             </span>{" "}
             Yearly contracts, invoices and volume pricing go through our team.{" "}
             <InlineButton
-              text="Talk to sales"
+              text={t("Talk to sales", { defaultValue: "Talk to sales" })}
               href="https://langfuse.com/talk-to-us"
             />
           </p>
@@ -165,7 +170,13 @@ export function PlanPicker({
 
       <footer className="bg-muted flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t px-5 py-3">
         <PlanPickerBar
-          cells={planChangeDue(action, currentPlan, pickedPlan, subscription)}
+          cells={planChangeDue(
+            action,
+            currentPlan,
+            pickedPlan,
+            subscription,
+            t,
+          )}
         />
         <div className="flex items-center gap-2">
           <Button variant="ghost" text={closeLabel} onClick={onClose} />

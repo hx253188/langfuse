@@ -30,7 +30,7 @@ const meta = preview.meta({
 export const Default = meta.story({
   args: {
     value: "home",
-    currentDashboardName: "Langfuse Home",
+    currentDashboardName: "Melwatch Home",
     onValueChange: fn(),
     options: [
       {
@@ -42,14 +42,14 @@ export const Default = meta.story({
       {
         type: "group",
         id: "langfuse",
-        label: "Langfuse-maintained",
+        label: "Melwatch-maintained",
         options: [
           {
             value: "home",
-            label: "Langfuse Home",
+            label: "Melwatch Home",
             badges: [{ text: "default" }],
           },
-          { value: "cost", label: "Langfuse Cost Dashboard" },
+          { value: "cost", label: "Melwatch Cost Dashboard" },
         ],
       },
     ],

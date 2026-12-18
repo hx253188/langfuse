@@ -67,6 +67,7 @@ import {
   getMessageTitle,
   shouldRenderMessageForContentMode,
 } from "@/src/features/traces/fns/chatMessageUtils";
+import { useTranslation } from "react-i18next";
 import { type ObservationStatusMessage } from "./components/statusMessagePresentation";
 import { useStatusMessage } from "./hooks/useStatusMessage";
 import { copyTextToClipboard } from "@/src/utils/clipboard";
@@ -114,6 +115,7 @@ function JsonInputOutputView({
   onOutputExpansionChange,
   outputActions,
 }: JsonInputOutputViewProps) {
+  const { t } = useTranslation("traces");
   const showInput = !hideInput && !(hideIfNull && !parsedInput);
   const showOutput = !hideOutput && !(hideIfNull && !parsedOutput);
 
@@ -131,7 +133,7 @@ function JsonInputOutputView({
         >
           {(state) => (
             <IOSection
-              title="Input"
+              title={t("io.input", { defaultValue: "Input" })}
               onCopy={state.copy}
               actions={
                 state.contentKind === "table" && state.hasExpandableRows
@@ -141,8 +143,12 @@ function JsonInputOutputView({
                           ? FoldVertical
                           : UnfoldVertical,
                         label: state.allRowsExpanded
-                          ? "Collapse all rows"
-                          : "Expand all rows",
+                          ? t("io.collapseAllRows", {
+                              defaultValue: "Collapse all rows",
+                            })
+                          : t("io.expandAllRows", {
+                              defaultValue: "Expand all rows",
+                            }),
                         onClick: state.toggleAllRows,
                       },
                     ]
@@ -150,7 +156,11 @@ function JsonInputOutputView({
               }
               variant={state.contentKind === "table" ? "table" : "text"}
             >
-              <PrettyJsonViewContent state={state} title="Input" borderless />
+              <PrettyJsonViewContent
+                state={state}
+                title={t("io.input", { defaultValue: "Input" })}
+                borderless
+              />
             </IOSection>
           )}
         </JsonViewController>
@@ -167,7 +177,7 @@ function JsonInputOutputView({
         >
           {(state) => (
             <IOSection
-              title="Output"
+              title={t("io.output", { defaultValue: "Output" })}
               onCopy={state.copy}
               actions={
                 state.contentKind === "table" && state.hasExpandableRows
@@ -177,8 +187,12 @@ function JsonInputOutputView({
                           ? FoldVertical
                           : UnfoldVertical,
                         label: state.allRowsExpanded
-                          ? "Collapse all rows"
-                          : "Expand all rows",
+                          ? t("io.collapseAllRows", {
+                              defaultValue: "Collapse all rows",
+                            })
+                          : t("io.expandAllRows", {
+                              defaultValue: "Expand all rows",
+                            }),
                         onClick: state.toggleAllRows,
                       },
                       ...(outputActions ?? []),
@@ -187,7 +201,11 @@ function JsonInputOutputView({
               }
               variant={state.contentKind === "table" ? "table" : "text"}
             >
-              <PrettyJsonViewContent state={state} title="Output" borderless />
+              <PrettyJsonViewContent
+                state={state}
+                title={t("io.output", { defaultValue: "Output" })}
+                borderless
+              />
             </IOSection>
           )}
         </JsonViewController>
@@ -217,8 +235,6 @@ function isChatIO(value: unknown): boolean {
   if (Array.isArray(messages)) return messages.some(hasDeclaredRole);
   return hasDeclaredRole(value);
 }
-
-const SIDE_TITLES = { input: "Input", output: "Output" } as const;
 
 export interface IOPreviewPrettyProps extends ExpansionStateProps {
   skills?:
@@ -294,6 +310,7 @@ export function IOPreviewPretty({
   contentMode = "all",
   showSystemPrompt,
 }: IOPreviewPrettyProps) {
+  const { t } = useTranslation("traces");
   const { forcedTheme, resolvedTheme } = useTheme();
   const { statusPresentation, parsedStatusMessage } = useStatusMessage(status);
   const [isSkillsExpanded, setSkillsExpanded] = useState(false);
@@ -481,7 +498,14 @@ export function IOPreviewPretty({
   const foldsMiddle = messagesToRender.length > FOLD_ABOVE_MESSAGES;
   const foldEnd = messagesToRender.length - EXPANDED_TAIL_LENGTH;
   const otherMessagesCount = foldEnd - 1;
-  const otherMessagesLabel = `${otherMessagesCount} other ${otherMessagesCount === 1 ? "message" : "messages"}`;
+  const otherMessagesLabel = t("io.otherMessages", {
+    defaultValue: "{{total}} other {{unit}}",
+    total: otherMessagesCount,
+    unit:
+      otherMessagesCount === 1
+        ? t("io.message", { defaultValue: "message" })
+        : t("io.messages", { defaultValue: "messages" }),
+  });
   const HistoryCaret = othersOpen ? ChevronDown : ChevronRight;
   const lastOutputIndex = messagesToRender.reduce(
     (last, { originalIndex }, index) =>
@@ -639,8 +663,12 @@ export function IOPreviewPretty({
                           ? FoldVertical
                           : UnfoldVertical,
                         label: state.allRowsExpanded
-                          ? "Collapse all rows"
-                          : "Expand all rows",
+                          ? t("io.collapseAllRows", {
+                              defaultValue: "Collapse all rows",
+                            })
+                          : t("io.expandAllRows", {
+                              defaultValue: "Expand all rows",
+                            }),
                         onClick: state.toggleAllRows,
                       },
                     ]
@@ -670,7 +698,7 @@ export function IOPreviewPretty({
 
       {showData && allTools.length > 0 ? (
         <IOSection
-          title="Tools"
+          title={t("io.tools", { defaultValue: "Tools" })}
           variant="table"
           collapsed={
             storedToolsCollapsed ?? allTools.length > TOOLS_COLLAPSE_THRESHOLD
@@ -687,12 +715,12 @@ export function IOPreviewPretty({
                   items: [
                     {
                       value: "called",
-                      label: "Called",
+                      label: t("io.called", { defaultValue: "Called" }),
                       count: calledTools.length,
                     },
                     {
                       value: "not-called",
-                      label: "Not called",
+                      label: t("io.notCalled", { defaultValue: "Not called" }),
                       count: notCalledTools.length,
                     },
                   ],
@@ -710,7 +738,7 @@ export function IOPreviewPretty({
 
       {showData && skills && skills.items.length > 0 ? (
         <IOSection
-          title="Skills"
+          title={t("io.skills", { defaultValue: "Skills" })}
           count={hasSkillTabs ? undefined : skillGroups.size}
           tabs={
             hasSkillTabs
@@ -723,12 +751,16 @@ export function IOPreviewPretty({
                   items: [
                     {
                       value: "requested",
-                      label: "Requested",
+                      label: t("io.requested", {
+                        defaultValue: "Requested",
+                      }),
                       count: requestedSkillGroups.length,
                     },
                     {
                       value: "not-requested",
-                      label: "Not requested",
+                      label: t("io.notRequested", {
+                        defaultValue: "Not requested",
+                      }),
                       count: notRequestedSkillGroups.length,
                     },
                   ],
@@ -738,8 +770,15 @@ export function IOPreviewPretty({
           info={
             skillLoadRequests.size > 0
               ? {
-                  label: "About skill load requests",
-                  text: `${skillLoadRequests.size} of ${skillGroups.size} available skills requested by this generation's output tool calls. A request does not confirm that the skill was loaded successfully.`,
+                  label: t("io.skillsAbout", {
+                    defaultValue: "About skill load requests",
+                  }),
+                  text: t("io.skillsAboutText", {
+                    defaultValue:
+                      "{{requested}} of {{total}} available skills requested by this generation's output tool calls. A request does not confirm that the skill was loaded successfully.",
+                    requested: skillLoadRequests.size,
+                    total: skillGroups.size,
+                  }),
                 }
               : undefined
           }
@@ -880,7 +919,9 @@ export function IOPreviewPretty({
                         message={message}
                         title={
                           titleBySide[side]
-                            ? SIDE_TITLES[side]
+                            ? side === "input"
+                              ? t("io.input", { defaultValue: "Input" })
+                              : t("io.output", { defaultValue: "Output" })
                             : getMessageTitle(message)
                         }
                         toolCallNumbers={messageToToolCallNumbers.get(
@@ -964,8 +1005,14 @@ export function IOPreviewPretty({
                                               ? FoldVertical
                                               : UnfoldVertical,
                                             label: state.allRowsExpanded
-                                              ? "Collapse all rows"
-                                              : "Expand all rows",
+                                              ? t("io.collapseAllRows", {
+                                                  defaultValue:
+                                                    "Collapse all rows",
+                                                })
+                                              : t("io.expandAllRows", {
+                                                  defaultValue:
+                                                    "Expand all rows",
+                                                }),
                                             onClick: state.toggleAllRows,
                                           },
                                         ]
@@ -1112,8 +1159,14 @@ export function IOPreviewPretty({
                                                   ? FoldVertical
                                                   : UnfoldVertical,
                                                 label: state.allRowsExpanded
-                                                  ? "Collapse all rows"
-                                                  : "Expand all rows",
+                                                  ? t("io.collapseAllRows", {
+                                                      defaultValue:
+                                                        "Collapse all rows",
+                                                    })
+                                                  : t("io.expandAllRows", {
+                                                      defaultValue:
+                                                        "Expand all rows",
+                                                    }),
                                                 onClick: state.toggleAllRows,
                                               },
                                             ]
@@ -1208,8 +1261,14 @@ export function IOPreviewPretty({
                                                 ? FoldVertical
                                                 : UnfoldVertical,
                                               label: state.allRowsExpanded
-                                                ? "Collapse all rows"
-                                                : "Expand all rows",
+                                                ? t("io.collapseAllRows", {
+                                                    defaultValue:
+                                                      "Collapse all rows",
+                                                  })
+                                                : t("io.expandAllRows", {
+                                                    defaultValue:
+                                                      "Expand all rows",
+                                                  }),
                                               onClick: state.toggleAllRows,
                                             },
                                           ]
@@ -1327,7 +1386,9 @@ export function IOPreviewPretty({
                 >
                   {(state) => (
                     <IOSection
-                      title="Additional Input"
+                      title={t("io.additionalInput", {
+                        defaultValue: "Additional Input",
+                      })}
                       onCopy={state.copy}
                       actions={
                         state.contentKind === "table" && state.hasExpandableRows
@@ -1337,8 +1398,12 @@ export function IOPreviewPretty({
                                   ? FoldVertical
                                   : UnfoldVertical,
                                 label: state.allRowsExpanded
-                                  ? "Collapse all rows"
-                                  : "Expand all rows",
+                                  ? t("io.collapseAllRows", {
+                                      defaultValue: "Collapse all rows",
+                                    })
+                                  : t("io.expandAllRows", {
+                                      defaultValue: "Expand all rows",
+                                    }),
                                 onClick: state.toggleAllRows,
                               },
                             ]
@@ -1348,7 +1413,9 @@ export function IOPreviewPretty({
                     >
                       <PrettyJsonViewContent
                         state={state}
-                        title="Additional Input"
+                        title={t("io.additionalInput", {
+                          defaultValue: "Additional Input",
+                        })}
                         borderless
                       />
                     </IOSection>
@@ -1356,7 +1423,10 @@ export function IOPreviewPretty({
                 </JsonViewController>
               )}
               {remainingMedia.length > 0 && (
-                <IOSection title="Media" variant="media">
+                <IOSection
+                  title={t("io.media", { defaultValue: "Media" })}
+                  variant="media"
+                >
                   <div className="flex flex-wrap gap-2">
                     {remainingMedia.map((media) => (
                       <LangfuseMediaView

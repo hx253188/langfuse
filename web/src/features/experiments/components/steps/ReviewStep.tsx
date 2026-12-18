@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Card,
   CardContent,
@@ -17,6 +18,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
   errorMessage,
   summary,
 }) => {
+  const { t } = useTranslation("experiments");
   const { form } = formState;
   const { setActiveStep } = navigationState;
   const {
@@ -34,8 +36,11 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
   return (
     <div className="space-y-6">
       <StepHeader
-        title="Review & Run"
-        description="Review your experiment configuration before running it. You can go back to any step to make changes."
+        title={t("form.reviewTitle", { defaultValue: "Review & Run" })}
+        description={t("form.reviewDescription", {
+          defaultValue:
+            "Review your experiment configuration before running it. You can go back to any step to make changes.",
+        })}
         errorMessage={errorMessage}
       />
 
@@ -47,15 +52,21 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
           onClick={() => setActiveStep("prompt")}
         >
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Prompt</CardTitle>
+            <CardTitle className="text-base">
+              {t("form.promptLabel", { defaultValue: "Prompt" })}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <div className="flex gap-2">
-              <span className="text-muted-foreground">Name:</span>
+              <span className="text-muted-foreground">
+                {t("form.nameLabel", { defaultValue: "Name:" })}
+              </span>
               <span className="font-bold">{selectedPromptName}</span>
             </div>
             <div className="flex gap-2">
-              <span className="text-muted-foreground">Version:</span>
+              <span className="text-muted-foreground">
+                {t("form.versionValueLabel", { defaultValue: "Version:" })}
+              </span>
               <span className="font-bold">v{selectedPromptVersion}</span>
             </div>
           </CardContent>
@@ -67,33 +78,45 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
           onClick={() => setActiveStep("prompt")}
         >
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Model</CardTitle>
+            <CardTitle className="text-base">
+              {t("form.modelLabel", { defaultValue: "Model" })}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <div className="flex gap-2">
-              <span className="text-muted-foreground">Provider:</span>
+              <span className="text-muted-foreground">
+                {t("form.providerLabel", { defaultValue: "Provider:" })}
+              </span>
               <span>{modelParams.provider.value}</span>
             </div>
             <div className="flex gap-2">
-              <span className="text-muted-foreground">Model:</span>
+              <span className="text-muted-foreground">
+                {t("form.modelValueLabel", { defaultValue: "Model:" })}
+              </span>
               <span>{modelParams.model.value}</span>
             </div>
             {modelParams.temperature.enabled && (
               <div className="flex gap-2">
-                <span className="text-muted-foreground">Temperature:</span>
+                <span className="text-muted-foreground">
+                  {t("form.temperatureLabel", { defaultValue: "Temperature:" })}
+                </span>
                 <span>{modelParams.temperature.value}</span>
               </div>
             )}
             {modelParams.max_tokens.enabled && (
               <div className="flex gap-2">
-                <span className="text-muted-foreground">Max Tokens:</span>
+                <span className="text-muted-foreground">
+                  {t("form.maxTokensLabel", { defaultValue: "Max Tokens:" })}
+                </span>
                 <span>{modelParams.max_tokens.value}</span>
               </div>
             )}
             {structuredOutputEnabled && selectedSchemaName && (
               <div className="flex gap-2">
                 <span className="text-muted-foreground">
-                  Structured Output:
+                  {t("form.structuredOutputLabel", {
+                    defaultValue: "Structured Output:",
+                  })}
                 </span>
                 <span>{selectedSchemaName}</span>
               </div>
@@ -107,16 +130,22 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
           onClick={() => setActiveStep("dataset")}
         >
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Dataset</CardTitle>
+            <CardTitle className="text-base">
+              {t("create.dataset", { defaultValue: "Dataset" })}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <div className="flex gap-2">
-              <span className="text-muted-foreground">Name:</span>
+              <span className="text-muted-foreground">
+                {t("form.nameLabel", { defaultValue: "Name:" })}
+              </span>
               <span className="font-bold">{selectedDataset?.name}</span>
             </div>
             {validationResult?.isValid && (
               <div className="flex gap-2">
-                <span className="text-muted-foreground">Items:</span>
+                <span className="text-muted-foreground">
+                  {t("form.itemsLabel", { defaultValue: "Items:" })}
+                </span>
                 <span>{validationResult.totalItems}</span>
               </div>
             )}
@@ -131,7 +160,10 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
           >
             <CardHeader className="pb-3">
               <CardTitle className="text-base">
-                Evaluators ({activeEvaluatorNames.length})
+                {t("form.evaluatorsCount", {
+                  defaultValue: `Evaluators (${activeEvaluatorNames.length})`,
+                  count: activeEvaluatorNames.length,
+                })}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -150,17 +182,32 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
           onClick={() => setActiveStep("details")}
         >
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Experiment Run Details</CardTitle>
+            <CardTitle className="text-base">
+              {t("form.detailsTitle", {
+                defaultValue: "Experiment Run Details",
+              })}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <div className="flex gap-2">
-              <span className="text-muted-foreground">Experiment Name:</span>
+              <span className="text-muted-foreground">
+                {t("form.experimentNameLabel", {
+                  defaultValue: "Experiment Name:",
+                })}
+              </span>
               <span className="font-bold">{formValues.name}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">Run Name:</span>
+              <span className="text-muted-foreground">
+                {t("form.runNameLabel", { defaultValue: "Run Name:" })}
+              </span>
               <span className="font-bold">{formValues.runName}</span>
-              <Tooltip label="This run name is auto-generated from the experiment name and can be used to fetch the resulting experiment run via the public API.">
+              <Tooltip
+                label={t("form.runNameTooltip", {
+                  defaultValue:
+                    "This run name is auto-generated from the experiment name and can be used to fetch the resulting experiment run via the public API.",
+                })}
+              >
                 {({ getTriggerProps }) => (
                   <InfoIcon {...getTriggerProps()} size="base" color="muted" />
                 )}
@@ -168,7 +215,9 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
             </div>
             {formValues.description && (
               <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground">Description:</span>
+                <span className="text-muted-foreground">
+                  {t("form.descriptionLabel", { defaultValue: "Description:" })}
+                </span>
                 <span className="text-sm">{formValues.description}</span>
               </div>
             )}

@@ -1,13 +1,29 @@
+import type { TFunction } from "i18next";
+
 import { formatGatewayPricePerMillion } from "@/src/features/ai-gateway/components/GatewayConnectionModelsPage/components/GatewayConnectionModelsTable/components/ModelPriceTooltip/fns/formatGatewayPricePerMillion";
 
+type PriceGroupLabelKey =
+  | "priceGroupAudioCacheRead"
+  | "priceGroupAudioInput"
+  | "priceGroupAudioOutput"
+  | "priceGroupCacheRead"
+  | "priceGroupCacheWrite"
+  | "priceGroupCacheWrite1h"
+  | "priceGroupCacheWrite5m"
+  | "priceGroupImageInput"
+  | "priceGroupInput"
+  | "priceGroupOutput"
+  | "priceGroupReasoning"
+  | "priceGroupTotal";
+
 type PriceGroup = {
-  label: string;
+  labelKey: PriceGroupLabelKey;
   keys: readonly string[];
 };
 
 const PRICE_GROUPS: readonly PriceGroup[] = [
   {
-    label: "Input",
+    labelKey: "priceGroupInput",
     keys: [
       "input",
       "input_tokens",
@@ -19,7 +35,7 @@ const PRICE_GROUPS: readonly PriceGroup[] = [
     ],
   },
   {
-    label: "Output",
+    labelKey: "priceGroupOutput",
     keys: [
       "output",
       "output_tokens",
@@ -31,7 +47,7 @@ const PRICE_GROUPS: readonly PriceGroup[] = [
     ],
   },
   {
-    label: "Cache read",
+    labelKey: "priceGroupCacheRead",
     keys: [
       "input_cache_read",
       "input_cached_tokens",
@@ -41,7 +57,7 @@ const PRICE_GROUPS: readonly PriceGroup[] = [
     ],
   },
   {
-    label: "Cache write",
+    labelKey: "priceGroupCacheWrite",
     keys: [
       "input_cache_creation",
       "cache_creation_input_tokens",
@@ -50,15 +66,15 @@ const PRICE_GROUPS: readonly PriceGroup[] = [
     ],
   },
   {
-    label: "Cache write (5m)",
+    labelKey: "priceGroupCacheWrite5m",
     keys: ["input_cache_creation_5m"],
   },
   {
-    label: "Cache write (1h)",
+    labelKey: "priceGroupCacheWrite1h",
     keys: ["input_cache_creation_1h"],
   },
   {
-    label: "Reasoning",
+    labelKey: "priceGroupReasoning",
     keys: [
       "output_reasoning",
       "output_reasoning_tokens",
@@ -68,23 +84,23 @@ const PRICE_GROUPS: readonly PriceGroup[] = [
     ],
   },
   {
-    label: "Audio input",
+    labelKey: "priceGroupAudioInput",
     keys: ["input_audio", "input_audio_tokens"],
   },
   {
-    label: "Audio cache read",
+    labelKey: "priceGroupAudioCacheRead",
     keys: ["input_cached_audio_tokens"],
   },
   {
-    label: "Audio output",
+    labelKey: "priceGroupAudioOutput",
     keys: ["output_audio", "output_audio_tokens"],
   },
   {
-    label: "Image input",
+    labelKey: "priceGroupImageInput",
     keys: ["input_image"],
   },
   {
-    label: "Total",
+    labelKey: "priceGroupTotal",
     keys: ["total"],
   },
 ];
@@ -97,11 +113,16 @@ export type GatewayModelPriceBreakdownRow = {
 
 /**
  * Turns a model's default-tier usage prices into human-readable rows per 1M
- * units, deduplicating provider alias keys that carry the same price.
+ * units, deduplicating provider alias keys that carry the same price. Keys
+ * that do not map to a labeled group keep their raw provider key as label.
  */
-export function buildGatewayModelPriceBreakdown(
-  prices: Record<string, number>,
-): GatewayModelPriceBreakdownRow[] {
+export function buildGatewayModelPriceBreakdown({
+  prices,
+  t,
+}: {
+  prices: Record<string, number>;
+  t: TFunction<"ai-gateway">;
+}): GatewayModelPriceBreakdownRow[] {
   const rows: GatewayModelPriceBreakdownRow[] = [];
   const consumedKeys = new Set<string>();
 
@@ -114,8 +135,8 @@ export function buildGatewayModelPriceBreakdown(
       if (groupPrice === undefined) {
         groupPrice = price;
         rows.push({
-          key: group.label,
-          label: group.label,
+          key: group.labelKey,
+          label: t(group.labelKey),
           formattedPrice: formatGatewayPricePerMillion(price),
         });
         consumedKeys.add(key);

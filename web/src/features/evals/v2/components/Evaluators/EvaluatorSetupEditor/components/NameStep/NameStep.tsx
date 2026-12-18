@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
 
 import { AIAssistedInput } from "@/src/components/ui/AIAssistedInput";
 import { Label } from "@/src/components/ui/label";
@@ -30,11 +31,12 @@ export function NameStep({
     typeof AIAssistedInput
   >["aiAssistance"];
 }) {
+  const { t } = useTranslation("evals");
   return (
     <Stepper
       number={step}
       size="md"
-      title="Name evaluator"
+      title={t("nameEvaluatorStep", { defaultValue: "Name evaluator" })}
       open={open}
       onOpenChange={onOpenChange}
     >
@@ -42,12 +44,17 @@ export function NameStep({
         <div className="space-y-2">
           <div className="flex items-center gap-1.5">
             <Label htmlFor="evaluator-name" className="text-muted-foreground">
-              Name
+              {t("name", { defaultValue: "Name" })}
             </Label>
             {variant === "default" ? (
               <InfoHint
-                label="About evaluator names"
-                content="The evaluator name is also used as the score name for the scores it produces."
+                label={t("aboutEvaluatorNamesLabel", {
+                  defaultValue: "About evaluator names",
+                })}
+                content={t("aboutEvaluatorNamesContent", {
+                  defaultValue:
+                    "The evaluator name is also used as the score name for the scores it produces.",
+                })}
               />
             ) : null}
           </div>
@@ -57,8 +64,10 @@ export function NameStep({
             onChange={(event) => onNameChange(event.target.value)}
             placeholder={
               nameAIAssistance.state === "generating"
-                ? "Generating a name…"
-                : "Evaluator name"
+                ? t("generatingName", { defaultValue: "Generating a name…" })
+                : t("evaluatorNamePlaceholder", {
+                    defaultValue: "Evaluator name",
+                  })
             }
             aiAssistance={nameAIAssistance}
           />
@@ -68,9 +77,9 @@ export function NameStep({
             htmlFor="evaluator-description"
             className="text-muted-foreground flex items-center gap-1"
           >
-            Description
+            {t("descriptionLabel", { defaultValue: "Description" })}
             <span className="text-muted-foreground font-normal">
-              (optional)
+              {t("optional", { defaultValue: "(optional)" })}
             </span>
           </Label>
           <AIAssistedInput
@@ -79,8 +88,12 @@ export function NameStep({
             onChange={(event) => onDescriptionChange(event.target.value)}
             placeholder={
               descriptionAIAssistance.state === "generating"
-                ? "Generating a description…"
-                : "Describe what this evaluator measures"
+                ? t("generatingDescription", {
+                    defaultValue: "Generating a description…",
+                  })
+                : t("evaluatorDescriptionPlaceholder", {
+                    defaultValue: "Describe what this evaluator measures",
+                  })
             }
             fieldName="description"
             aiAssistance={descriptionAIAssistance}

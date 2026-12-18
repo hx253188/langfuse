@@ -1,4 +1,5 @@
 import { CheckIcon, CopyIcon } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 import { type DropdownMenuItemDefinition } from "@/src/components/design-system/DropdownMenu/DropdownMenu";
 import { useShareMenuItems } from "@/src/components/useShareMenuItems";
@@ -48,30 +49,33 @@ type DisplaySettingProps = {
   onShowSystemPromptChange?: (isEnabled: boolean) => void;
 };
 
-function buildDisplayItems({
-  showCorrections,
-  showInlineToolCalls,
-  showSystemPrompt,
-  onShowCorrectionsChange,
-  onShowInlineToolCallsChange,
-  onShowSystemPromptChange,
-}: DisplaySettingProps) {
+function buildDisplayItems(
+  {
+    showCorrections,
+    showInlineToolCalls,
+    showSystemPrompt,
+    onShowCorrectionsChange,
+    onShowInlineToolCallsChange,
+    onShowSystemPromptChange,
+  }: DisplaySettingProps,
+  translate: (key: string, defaultValue: string) => string,
+) {
   const settings = [
     {
       id: "show-corrections",
-      title: "Show corrections",
+      title: translate("detailHeader.showCorrections", "Show corrections"),
       checked: showCorrections,
       onChange: onShowCorrectionsChange,
     },
     {
       id: "show-tool-calls",
-      title: "Show tool calls",
+      title: translate("detailHeader.showToolCalls", "Show tool calls"),
       checked: showInlineToolCalls,
       onChange: onShowInlineToolCallsChange,
     },
     {
       id: "show-system-prompt",
-      title: "Show system prompt",
+      title: translate("detailHeader.showSystemPrompt", "Show system prompt"),
       checked: showSystemPrompt,
       onChange: onShowSystemPromptChange,
     },
@@ -106,6 +110,9 @@ export function useSessionHeaderMenuItems({
   shareUrl?: string;
   openShareDialog: OpenPublicShareDialog;
 }) {
+  const { t } = useTranslation("sessions");
+  const translate = (key: string, defaultValue: string) =>
+    t(key, { defaultValue });
   const capture = usePostHogClientCapture();
   const { copy } = useCopyToClipboard();
   const { copy: copySessionId, isCopied } = useCopyToClipboard({
@@ -119,14 +126,17 @@ export function useSessionHeaderMenuItems({
     shareUrl,
     openShareDialog,
   });
-  const displayItems = buildDisplayItems(displaySettings);
+  const displayItems = buildDisplayItems(displaySettings, translate);
 
   const internalFeaturesEnabled = useInternalFeaturesEnabled();
   const internalItems: DropdownMenuItemDefinition[] = internalFeaturesEnabled
     ? (["events_full", "events_core"] as const).map((table) => ({
         type: "item" as const,
         id: `copy-${table}-query`,
-        title: `Copy ${table} query`,
+        title: t("detailHeader.copyQuery", {
+          defaultValue: "Copy {{table}} query",
+          table,
+        }),
         icon: CopyIcon,
         onClick: async () => {
           await copy(buildSessionClickHouseQuery(table, projectId, sessionId));
@@ -139,7 +149,9 @@ export function useSessionHeaderMenuItems({
     {
       type: "item",
       id: "copy-session-id",
-      title: "Copy session ID",
+      title: t("detailHeader.copySessionId", {
+        defaultValue: "Copy session ID",
+      }),
       icon: isCopied ? CheckIcon : CopyIcon,
       onClick: () => {
         capture("session_detail:copy_session_id_click");
@@ -153,7 +165,7 @@ export function useSessionHeaderMenuItems({
           {
             type: "submenu" as const,
             id: "display",
-            title: "Display",
+            title: t("detailHeader.display", { defaultValue: "Display" }),
             items: displayItems,
           },
         ]

@@ -72,7 +72,7 @@ export default withStablePublicApiMiddlewares({
     const model = await getModelDefinition({ owner, modelId: query.id });
     if (model.scope === "LANGFUSE") {
       throw new ForbiddenError(
-        "Models managed by Langfuse cannot be deleted. To override this model, create an organization model with the same modelName.",
+        "Models managed by Melwatch cannot be deleted. To override this model, create an organization model with the same modelName.",
       );
     }
 

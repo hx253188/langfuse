@@ -169,7 +169,7 @@ export class SlackMessageBuilder {
         type: "section",
         text: {
           type: "mrkdwn",
-          text: `*Langfuse Notification*\n${payload.type} event: *${action}*`,
+          text: `*Melwatch Notification*\n${payload.type} event: *${action}*`,
         },
       },
     ];

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { DashboardChartSyncProvider } from "@/src/features/dashboard/hooks/DashboardChartSyncProvider";
 import { useRouter } from "next/router";
 import { ConnectedCloneDashboardDialogController } from "@/src/features/dashboard/components/ConnectedCloneDashboardDialogController";
@@ -44,6 +45,7 @@ function ManagedDashboardCanvas({
   gridProps: GridProps;
   dashboardName: string;
 }) {
+  const { t } = useTranslation("dashboards");
   const router = useRouter();
   const context = useDashboardBlocks();
   const utils = api.useUtils();
@@ -90,7 +92,7 @@ function ManagedDashboardCanvas({
       });
     } catch (error) {
       showErrorToast(
-        "Could not open widget",
+        t("couldNotOpenWidget", { defaultValue: "Could not open widget" }),
         "Your dashboard copy is saved. Open it to continue editing.",
         classifyTrpcToastError(error, "dashboardWidgets.get"),
       );

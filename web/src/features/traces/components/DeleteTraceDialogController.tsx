@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { type ReactNode, useMemo, useState } from "react";
 
@@ -26,6 +27,7 @@ export function DeleteTraceDialogController({
     openDialog: () => void;
   }) => ReactNode;
 }) {
+  const { t } = useTranslation("traces");
   const router = useRouter();
   const capture = usePostHogClientCapture();
   const utils = api.useUtils();
@@ -36,13 +38,21 @@ export function DeleteTraceDialogController({
 
   const disabled = useMemo(() => {
     if (!hasAccess) {
-      return { reason: "You don't have permission to delete this trace." };
+      return {
+        reason: t("noPermissionDeleteTrace", {
+          defaultValue: "You don't have permission to delete this trace.",
+        }),
+      };
     }
     if (!hasEntitlement) {
-      return { reason: "Trace deletion is not available on your plan." };
+      return {
+        reason: t("traceDeletionNotOnPlan", {
+          defaultValue: "Trace deletion is not available on your plan.",
+        }),
+      };
     }
     return undefined;
-  }, [hasAccess, hasEntitlement]);
+  }, [hasAccess, hasEntitlement, t]);
 
   return (
     <ConfirmationDialogController<{
@@ -52,10 +62,18 @@ export function DeleteTraceDialogController({
       redirectUrl?: string;
       onAfterDelete?: (deletedTraceId: string) => void;
     }>
-      title={(target) => `Delete trace ${target.traceName || target.traceId}?`}
-      text="This action cannot be undone. It removes all the data associated with this trace. Trace deletion happens asynchronously and may take up to 24 hours."
+      title={(target) =>
+        t("deleteTraceNamed", {
+          defaultValue: "Delete trace {{name}}?",
+          name: target.traceName || target.traceId,
+        })
+      }
+      text={t("deleteTraceWarning", {
+        defaultValue:
+          "This action cannot be undone. It removes all the data associated with this trace. Trace deletion happens asynchronously and may take up to 24 hours.",
+      })}
       confirmationText={(target) => target.traceName || ""}
-      confirmLabel="Delete trace"
+      confirmLabel={t("deleteTrace", { defaultValue: "Delete trace" })}
       variant="destructive"
       loading={deleteMutation.isPending || isDeleted}
       error={deleteMutation.error?.message}

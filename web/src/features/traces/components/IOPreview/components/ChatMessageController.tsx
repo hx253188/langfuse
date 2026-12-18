@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { type OpenAIOutputAudioType, stringify } from "@langfuse/shared";
 import { ListChevronsDownUp, ListChevronsUpDown } from "@langfuse/icons";
@@ -67,6 +68,7 @@ export function ChatMessageController({
   actions?: IOSectionAction[];
   children: RenderChatMessage;
 }) {
+  const { t } = useTranslation("traces");
   const [showPassthrough, setShowPassthrough] = useState(false);
   const [collapsed, setCollapsed] = useState(defaultCollapsed ?? false);
   const sectionTitle = title || (isOutputMessage ? "Output" : "Input");
@@ -78,9 +80,13 @@ export function ChatMessageController({
     if (isPlaceholderMessage(message)) {
       return {
         kind: "message",
-        title: "Placeholder",
-        content: message.name || "Unnamed placeholder",
-        originalContent: message.name || "Unnamed placeholder",
+        title: t("placeholder", { defaultValue: "Placeholder" }),
+        content:
+          message.name ||
+          t("unnamedPlaceholder", { defaultValue: "Unnamed placeholder" }),
+        originalContent:
+          message.name ||
+          t("unnamedPlaceholder", { defaultValue: "Unnamed placeholder" }),
         includeMessageExtras: false,
       };
     }
@@ -122,8 +128,10 @@ export function ChatMessageController({
       ? {
           icon: showPassthrough ? ListChevronsDownUp : ListChevronsUpDown,
           label: showPassthrough
-            ? "Show formatted view"
-            : "Show passthrough JSON data",
+            ? t("showFormattedView", { defaultValue: "Show formatted view" })
+            : t("showPassthroughJson", {
+                defaultValue: "Show passthrough JSON data",
+              }),
           onClick: () => setShowPassthrough((value) => !value),
           active: showPassthrough,
         }

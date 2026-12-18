@@ -223,3 +223,21 @@ export type {
   IconProps,
   IconSize,
 } from "./create-icon.js";
+
+function RawTeamoRouterMark({
+  size: _size,
+  ...props
+}: SVGProps<SVGSVGElement> & { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" {...props}>
+      <path d="M12 3C7 3 2.6 6.4 2.6 10.2C2.6 12 4.4 12.6 6 12.6L7.2 12.6C7.5 13 7.9 13.2 8.4 13.2L9.2 13.2L9.2 18.2C9.2 19.8 10.3 20.8 12 20.8C13.7 20.8 14.8 19.8 14.8 18.2L14.8 13.2L15.6 13.2C16.1 13.2 16.5 13 16.8 12.6L18 12.6C19.6 12.6 21.4 12 21.4 10.2C21.4 6.4 17 3 12 3ZM9.4 6.1L12.6 8.4C12.9 8.6 13.3 8.6 13.5 8.3C13.7 8 13.6 7.6 13.3 7.4L10.1 5.1C9.8 4.9 9.4 4.9 9.2 5.2C9 5.5 9.1 5.9 9.4 6.1ZM15.9 5.4C16.4 5.4 16.8 5.8 16.8 6.3C16.8 6.8 16.4 7.2 15.9 7.2C15.4 7.2 15 6.8 15 6.3C15 5.8 15.4 5.4 15.9 5.4Z" />
+    </svg>
+  );
+}
+
+/** The TeamoRouter mushroom mark, drawn in the current color. */
+export const TeamoRouterMark = /* @__PURE__ */ createIcon(
+  RawTeamoRouterMark,
+  "TeamoRouterMark",
+  0,
+);

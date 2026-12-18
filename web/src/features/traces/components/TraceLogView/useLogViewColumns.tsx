@@ -6,6 +6,7 @@
  */
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import type { JSONTableViewColumn } from "@/src/features/traces/components/JSONTableView/json-table-view-types";
 import { type FlatLogItem } from "./log-view-types";
 import { LogViewObservationCell } from "./LogViewObservationCell";
@@ -31,11 +32,14 @@ export function useLogViewColumns({
   projectId,
   traceId,
 }: UseLogViewColumnsParams): JSONTableViewColumn<FlatLogItem>[] {
+  const { t } = useTranslation("traces");
   return useMemo((): JSONTableViewColumn<FlatLogItem>[] => {
     return [
       {
         key: "observation",
-        header: "Observation",
+        header: t("logView.columnObservation", {
+          defaultValue: "Observation",
+        }),
         width: "flex-1",
         render: (item) => (
           <LogViewObservationCell
@@ -48,7 +52,7 @@ export function useLogViewColumns({
       },
       {
         key: "depth",
-        header: "Depth",
+        header: t("logView.columnDepth", { defaultValue: "Depth" }),
         width: "w-12",
         align: "right" as const,
         render: (item) => (
@@ -59,7 +63,7 @@ export function useLogViewColumns({
       },
       {
         key: "start",
-        header: "Start",
+        header: t("logView.columnStart", { defaultValue: "Start" }),
         width: showMilliseconds ? "w-20" : "w-12",
         align: "right" as const,
         render: (item) => (
@@ -73,7 +77,7 @@ export function useLogViewColumns({
       },
       {
         key: "duration",
-        header: "Duration",
+        header: t("logView.columnDuration", { defaultValue: "Duration" }),
         width: "w-16",
         align: "right" as const,
         render: (item) => (
@@ -83,5 +87,5 @@ export function useLogViewColumns({
         ),
       },
     ];
-  }, [indentEnabled, showMilliseconds, projectId, traceId]);
+  }, [indentEnabled, showMilliseconds, projectId, traceId, t]);
 }

@@ -11,6 +11,7 @@ import { useEvaluationModel } from "@/src/features/evals/hooks/useEvaluationMode
 import { DeleteEvaluationModelButton } from "@/src/components/deleteButton";
 import { ManageDefaultEvalModel } from "@/src/features/evals/components/ManageDefaultEvalModel";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   DialogContent,
   DialogTitle,
@@ -138,6 +139,7 @@ export function DefaultEvalModelSetup({
   projectId: string;
   onSuccess?: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const [isEditing, setIsEditing] = useState(false);
   const setup = useDefaultEvalModelSetup({
     projectId,
@@ -147,8 +149,12 @@ export function DefaultEvalModelSetup({
     },
     successMessage: {
       operation: "evaluation_model.update",
-      title: "Default evaluation model updated",
-      description: "All running evaluators will use the new model.",
+      title: t("defaultEvalModelUpdatedTitle", {
+        defaultValue: "Default evaluation model updated",
+      }),
+      description: t("defaultEvalModelUpdatedDescription", {
+        defaultValue: "All running evaluators will use the new model.",
+      }),
     },
   });
 
@@ -161,22 +167,26 @@ export function DefaultEvalModelSetup({
       <Card className="mt-3 flex flex-col gap-6">
         <CardContent>
           <p className="my-2 text-lg font-bold">
-            Set up LLM connection to use for evaluations
+            {t("setUpLlmConnectionHeading", {
+              defaultValue: "Set up LLM connection to use for evaluations",
+            })}
           </p>
           <ManageDefaultEvalModel
             projectId={projectId}
             variant="color-coded"
             setUpMessage={
               <>
-                LLM-as-a-judge evaluations require an LLM connection for
-                scoring. You can also specify a custom model for each evaluator.{" "}
+                {t("setUpMessageBody", {
+                  defaultValue:
+                    "LLM-as-a-judge evaluations require an LLM connection for scoring. You can also specify a custom model for each evaluator. ",
+                })}
                 <a
                   href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge#how-llm-as-a-judge-works"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline"
                 >
-                  Learn more.
+                  {t("learnMoreLink", { defaultValue: "Learn more." })}
                 </a>
               </>
             }
@@ -211,7 +221,9 @@ export function DefaultEvalModelSetup({
               }}
             >
               <Pencil size="base" __rawClassName="mr-2" />
-              {setup.selectedModel ? "Edit" : "Set up"}
+              {setup.selectedModel
+                ? t("edit", { defaultValue: "Edit" })
+                : t("setUp", { defaultValue: "Set up" })}
             </Button>
           </DialogTrigger>
           <DialogContent className="px-3 py-10">
@@ -253,19 +265,24 @@ export function DefaultEvalModelSetup({
 export function InlineDefaultEvalModelSetup({
   projectId,
   onSuccess,
-  submitLabel = "Save",
+  submitLabel,
 }: {
   projectId: string;
   onSuccess?: () => void;
   submitLabel?: string;
 }) {
+  const { t } = useTranslation("evals");
   const setup = useDefaultEvalModelSetup({
     projectId,
     onSuccess,
     successMessage: {
       operation: "evaluation_model.set",
-      title: "Default evaluation model set",
-      description: "LLM-as-a-judge evaluators can now use this model.",
+      title: t("defaultEvalModelSetTitle", {
+        defaultValue: "Default evaluation model set",
+      }),
+      description: t("defaultEvalModelSetDescription", {
+        defaultValue: "LLM-as-a-judge evaluators can now use this model.",
+      }),
     },
   });
 
@@ -287,7 +304,7 @@ export function InlineDefaultEvalModelSetup({
           disabled={!setup.hasWriteAccess || !setup.modelParams.provider.value}
           onClick={setup.executeUpsertMutation}
         >
-          {submitLabel}
+          {submitLabel ?? t("save", { defaultValue: "Save" })}
         </Button>
       </div>
     </>
@@ -305,6 +322,7 @@ function UpdateButton({
   error?: string;
   executeUpsertMutation: () => Promise<void>;
 }) {
+  const { t } = useTranslation("evals");
   const hasWriteAccess = useHasProjectAccess({
     projectId,
     scope: "evalDefaultModel:CUD",
@@ -312,10 +330,15 @@ function UpdateButton({
 
   return (
     <ConfirmationDialogController
-      title="Update default model?"
-      text="Updating the default model will impact any currently running evaluators that use it. Please confirm that you want to proceed with this change."
+      title={t("updateDefaultModelTitle", {
+        defaultValue: "Update default model?",
+      })}
+      text={t("updateDefaultModelText", {
+        defaultValue:
+          "Updating the default model will impact any currently running evaluators that use it. Please confirm that you want to proceed with this change.",
+      })}
       confirmationText="update"
-      confirmLabel="Confirm"
+      confirmLabel={t("confirm", { defaultValue: "Confirm" })}
       variant="default"
       loading={isLoading}
       error={error}

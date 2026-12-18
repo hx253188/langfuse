@@ -1,4 +1,5 @@
 /* eslint-disable @repo/no-length-as-boolean */
+import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
 
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
@@ -21,6 +22,7 @@ export function ConnectedWebCalloutSettingsTable({
   onCreate: () => void;
   onEdit: (endpoint: WebCalloutEndpoint) => void;
 }) {
+  const { t } = useTranslation("settings");
   const utils = api.useUtils();
   const endpoints = api.webCallouts.all.useQuery({ projectId });
   const deleteMutation = api.webCallouts.delete.useMutation({
@@ -28,8 +30,12 @@ export function ConnectedWebCalloutSettingsTable({
       await utils.webCallouts.invalidate();
       showSuccessToast({
         operation: "web_callout_endpoint.delete",
-        title: "Callout endpoint deleted",
-        description: "The endpoint was removed from this project.",
+        title: t("Callout endpoint deleted", {
+          defaultValue: "Callout endpoint deleted",
+        }),
+        description: t("The endpoint was removed from this project.", {
+          defaultValue: "The endpoint was removed from this project.",
+        }),
       });
     },
     onError: (error) => {
@@ -46,30 +52,47 @@ export function ConnectedWebCalloutSettingsTable({
     if (endpoints.isError) {
       return {
         status: "error",
-        error: "Failed to load the callout endpoint. Please try again.",
+        error: t("Failed to load the callout endpoint. Please try again.", {
+          defaultValue:
+            "Failed to load the callout endpoint. Please try again.",
+        }),
       };
     }
     return { status: "success", data: endpoints.data ?? [] };
-  }, [endpoints.data, endpoints.isError, endpoints.isLoading]);
+  }, [endpoints.data, endpoints.isError, endpoints.isLoading, t]);
 
   const disabledReason = useMemo(() => {
     if (endpoints.isLoading) {
-      return "Loading callout endpoint configuration.";
+      return t("Loading callout endpoint configuration.", {
+        defaultValue: "Loading callout endpoint configuration.",
+      });
     }
     if (endpoints.isError) {
-      return "Could not load the callout endpoint configuration.";
+      return t("Could not load the callout endpoint configuration.", {
+        defaultValue: "Could not load the callout endpoint configuration.",
+      });
     }
     if (endpoints.data?.length) {
-      return "Currently you can only create one callout per project.";
+      return t("Currently you can only create one callout per project.", {
+        defaultValue: "Currently you can only create one callout per project.",
+      });
     }
     return undefined;
-  }, [endpoints.data, endpoints.isError, endpoints.isLoading]);
+  }, [endpoints.data, endpoints.isError, endpoints.isLoading, t]);
 
   return (
     <ConfirmationDialogController<WebCalloutEndpoint>
-      title="Delete Callout Endpoint"
-      text="This removes the configured endpoint and hides the web callout action."
-      confirmLabel="Delete endpoint"
+      title={t("Delete Callout Endpoint", {
+        defaultValue: "Delete Callout Endpoint",
+      })}
+      text={t(
+        "This removes the configured endpoint and hides the web callout action.",
+        {
+          defaultValue:
+            "This removes the configured endpoint and hides the web callout action.",
+        },
+      )}
+      confirmLabel={t("Delete endpoint", { defaultValue: "Delete endpoint" })}
       variant="destructive"
       loading={deleteMutation.isPending}
       onConfirm={(endpoint) =>

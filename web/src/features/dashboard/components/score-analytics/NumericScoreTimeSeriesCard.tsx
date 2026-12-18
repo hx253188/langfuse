@@ -13,6 +13,7 @@ import {
   dashboardDateRangeAggregationSettings,
 } from "@/src/utils/date-range-utils";
 import React, { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { DataCard } from "@/src/components/design-system/DataCard/DataCard";
 import { dashboardQuery, type ViewVersion } from "@langfuse/shared/query";
 import { mapLegacyUiTableFilterToView } from "@/src/features/dashboard/lib/dashboardUiTableToViewMapping";
@@ -44,6 +45,7 @@ export function NumericScoreTimeSeriesCard(props: {
     onActiveKeyChange: (key: string | undefined) => void;
   };
 }) {
+  const { t } = useTranslation("dashboards");
   const scoresQuery = dashboardQuery(props.metricsVersion, "scores-numeric", {
     dimensions: [{ field: "name" }],
     metrics: [{ measure: "value", aggregation: "avg" }],
@@ -128,8 +130,10 @@ export function NumericScoreTimeSeriesCard(props: {
   const card = {
     title:
       props.dataType === "NUMERIC"
-        ? "Moving average over time"
-        : "Scores over time",
+        ? t("movingAverageOverTime", {
+            defaultValue: "Moving average over time",
+          })
+        : t("scoresOverTime", { defaultValue: "Scores over time" }),
   };
   if (scores.isPending)
     return (
@@ -144,7 +148,9 @@ export function NumericScoreTimeSeriesCard(props: {
         {...card}
         content={{
           type: "error",
-          message: scores.error ?? "Failed to load scores",
+          message:
+            scores.error ??
+            t("failedToLoadScores", { defaultValue: "Failed to load scores" }),
         }}
       />
     );

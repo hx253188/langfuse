@@ -3,6 +3,7 @@ import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePos
 import { api } from "@/src/utils/api";
 import { type ReactNode } from "react";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 
 export interface DeleteDatasetDialogDataProps {
   projectId: string;
@@ -20,6 +21,7 @@ export function DeleteDatasetDialog({
 }: DeleteDatasetDialogDataProps & {
   children: (control: { openDialog: () => void }) => ReactNode;
 }) {
+  const { t } = useTranslation("datasets");
   const router = useRouter();
   const capture = usePostHogClientCapture();
   const utils = api.useUtils();
@@ -41,10 +43,13 @@ export function DeleteDatasetDialog({
 
   return (
     <ConfirmationDialogController
-      title="Please confirm"
-      text="This action cannot be undone and removes all the data associated with this dataset."
+      title={t("delete.title", { defaultValue: "Please confirm" })}
+      text={t("delete.text", {
+        defaultValue:
+          "This action cannot be undone and removes all the data associated with this dataset.",
+      })}
       confirmationText={datasetName}
-      confirmLabel="Delete dataset"
+      confirmLabel={t("delete.confirm", { defaultValue: "Delete dataset" })}
       variant="destructive"
       loading={deleteMutation.isPending}
       onConfirm={handleDelete}

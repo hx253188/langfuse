@@ -8,6 +8,7 @@ import {
   ConnectionTestStatus,
   type ConnectionTestFailure,
 } from "@/src/features/ai-gateway/components/ConnectionTestStatus/ConnectionTestStatus";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type {
   DecisionModelGuardrailTestQuestionResult,
   GatewayGuardrailUiAction,
@@ -40,6 +41,7 @@ export function DecisionModelGuardrailTestPanel({
   outcome,
   onRunTest,
 }: DecisionModelGuardrailTestPanelProps) {
+  const { t } = useGatewayTranslation();
   const inputId = useId();
   const results =
     outcome?.status === "success" ? (outcome.decisionModelResults ?? []) : null;
@@ -51,12 +53,14 @@ export function DecisionModelGuardrailTestPanel({
         className="text-foreground inline-flex items-center gap-1.5 text-sm leading-none font-bold"
       >
         <FlaskConical size="base" color="muted" aria-hidden />
-        <span>Test</span>
+        <span>{t("test", { defaultValue: "Test" })}</span>
       </label>
 
       <p className="text-muted-foreground text-xs leading-relaxed">
-        Paste sample text to score against your questions using the thresholds
-        on the left. Each run calls your decision model.
+        {t("testPanelDescription", {
+          defaultValue:
+            "Paste sample text to score against your questions using the thresholds on the left. Each run calls your decision model.",
+        })}
       </p>
 
       <Textarea
@@ -64,7 +68,9 @@ export function DecisionModelGuardrailTestPanel({
         rows={5}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Paste a sample input to score against your questions…"
+        placeholder={t("testPanelPlaceholder", {
+          defaultValue: "Paste a sample input to score against your questions…",
+        })}
         className="ph-no-capture min-h-28 resize-y"
       />
 
@@ -72,7 +78,11 @@ export function DecisionModelGuardrailTestPanel({
         <Button
           type="button"
           variant="secondary"
-          text={results ? "Run test again" : "Run test"}
+          text={
+            results
+              ? t("runTestAgain", { defaultValue: "Run test again" })
+              : t("runTest", { defaultValue: "Run test" })
+          }
           loading={isPending}
           disabled={!canRun || isPending}
           onClick={onRunTest}
@@ -97,12 +107,18 @@ function DecisionModelTestResultsList({
   results: DecisionModelGuardrailTestQuestionResult[];
   action: GatewayGuardrailUiAction;
 }) {
+  const { t } = useGatewayTranslation();
   const matchBadgeColor = action === "BLOCK" ? "error" : "warning";
-  const matchLabel = action === "BLOCK" ? "Block" : "Log";
+  const matchLabel =
+    action === "BLOCK"
+      ? t("actionLabel.BLOCK", { defaultValue: "Block" })
+      : t("actionLabel.LOG", { defaultValue: "Log" });
 
   return (
     <div className="flex flex-col gap-2 pt-1">
-      <span className="text-muted-foreground text-xs font-bold">Results</span>
+      <span className="text-muted-foreground text-xs font-bold">
+        {t("resultsLabel", { defaultValue: "Results" })}
+      </span>
       <ul className="border-border divide-border flex flex-col divide-y rounded-md border">
         {results.map((result) => (
           <li
@@ -117,18 +133,24 @@ function DecisionModelTestResultsList({
                 {result.question}
               </span>
               <span className="text-muted-foreground tabular-nums">
-                Score{" "}
-                {formatScorePercent(
-                  result.probability,
-                  result.threshold,
-                  result.matched,
-                )}{" "}
-                (threshold ≥ {Math.round(result.threshold * 100)}%)
+                {t("scoreWithThreshold", {
+                  defaultValue: "Score {{score}} (threshold ≥ {{threshold}}%)",
+                  score: formatScorePercent(
+                    result.probability,
+                    result.threshold,
+                    result.matched,
+                  ),
+                  threshold: Math.round(result.threshold * 100),
+                })}
               </span>
             </div>
             <Badge
               color={result.matched ? matchBadgeColor : "success"}
-              text={result.matched ? matchLabel : "Pass"}
+              text={
+                result.matched
+                  ? matchLabel
+                  : t("passBadge", { defaultValue: "Pass" })
+              }
             />
           </li>
         ))}

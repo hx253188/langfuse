@@ -37,6 +37,7 @@ export const gatewayProviders = [
   "GOOGLE_AI_STUDIO",
   "VERTEX",
   "ALIBABA_CLOUD",
+  "TEAMOROUTER",
 ] as const;
 
 export type GatewayApiFormat = (typeof gatewayApiFormats)[number];
@@ -67,6 +68,7 @@ const gatewayProviderIds = [
   "google_ai_studio",
   "vertex",
   "alibaba_cloud",
+  "teamorouter",
 ] as const;
 export type GatewayProviderId = (typeof gatewayProviderIds)[number];
 
@@ -530,6 +532,23 @@ const PROVIDER_REGISTRY: Record<HostedGatewayProviderName, ProviderDefinition> =
       credentialCheck: { path: "/models" },
       apiFormats: ["openai.chat-completions", "openai.embeddings"],
     },
+    // TeamoRouter takes a Bearer key on every format, including Anthropic
+    // Messages. Its Decisions endpoint is not routed, and its Anthropic-format
+    // origin is the bare host while the OpenAI formats live under /v1 —
+    // getGatewayUpstream picks the origin per format.
+    TEAMOROUTER: {
+      baseUrl: "https://api.teamorouter.com/v1",
+      modelsPath: "/models",
+      authType: "bearer",
+      // The OpenAI-compatible model list rejects an invalid key with 401.
+      credentialCheck: { path: "/models" },
+      apiFormats: [
+        "openai.responses",
+        "openai.chat-completions",
+        "openai.embeddings",
+        "anthropic.messages",
+      ],
+    },
   };
 
 export function getGatewayProviderDefinition(
@@ -600,6 +619,16 @@ export function getGatewayUpstream(params: {
       return { baseUrl: `${origin}/apps/anthropic/v1`, authType: "x-api-key" };
     }
     return { baseUrl: `${origin}/compatible-mode/v1`, authType: "bearer" };
+  }
+  if (params.provider === "TEAMOROUTER") {
+    // A customer-entered base URL overrides the per-format origins, matching
+    // the gateway's allows_base_url semantics for the provider.
+    const baseUrl =
+      params.baseURL ??
+      (params.apiFormat === "anthropic.messages"
+        ? "https://api.teamorouter.com"
+        : "https://api.teamorouter.com/v1");
+    return { baseUrl, authType: "bearer" };
   }
   if (params.provider !== "BEDROCK") {
     const { baseUrl, authType } = PROVIDER_REGISTRY[params.provider];

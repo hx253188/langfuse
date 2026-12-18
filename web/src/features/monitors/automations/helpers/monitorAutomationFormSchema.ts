@@ -11,37 +11,85 @@ const maxEventTypeLength = 100;
 const pagerDutyRoutingKeySchema =
   PagerDutyActionCreateSchema.shape.routingKey.unwrap();
 
+/**
+ * Translation callback for schema validation messages. `NewMonitorAutomationDialog`
+ * passes the ns-bound t from `useTranslation("monitors")`; other callers may omit
+ * it and keep the English fallback.
+ */
+type SchemaTranslate = (
+  key: string,
+  defaultValue: string,
+  options?: Record<string, unknown>,
+) => string;
+
+/** issue builds a custom zod issue for a form field. The message resolves through
+ * the translate callback when provided, else keeps the English fallback. */
+function issue(
+  path: (string | number)[],
+  key: string,
+  english: string,
+  translate?: SchemaTranslate,
+): FormIssue {
+  return {
+    code: "custom",
+    path,
+    message: translate
+      ? translate(`automationErrors.${key}`, english)
+      : english,
+  };
+}
+
+/**
+ * monitorAutomationFormSchema validates the format of the active action's fields;
+ * completeness is gated by the submit button. Pass a translate callback to resolve
+ * validation messages through the monitors catalog (`automationErrors.*` keys);
+ * without one the messages stay English.
+ */
+export function getMonitorAutomationFormSchema(translate?: SchemaTranslate) {
+  return z
+    .object({
+      name: z
+        .string()
+        .max(
+          maxNameLength,
+          issue(
+            ["name"],
+            "nameTooLong",
+            `Name must be ${maxNameLength} characters or less.`,
+            translate,
+          ).message,
+        ),
+      actionType: ActionTypeSchema,
+      slack: z.object({ channelId: z.string(), channelName: z.string() }),
+      webhook: z.object({
+        url: z.string(),
+        headers: z.array(
+          z.object({
+            name: z.string(),
+            value: z.string(),
+            isSecret: z.boolean(),
+          }),
+        ),
+      }),
+      githubDispatch: z.object({
+        url: z.string(),
+        eventType: z.string(),
+        githubToken: z.string(),
+      }),
+      pagerDuty: z.object({
+        routingKey: z.string(),
+        region: PagerDutyActionCreateSchema.shape.region,
+      }),
+    })
+    .superRefine((values, ctx) => {
+      for (const formIssue of activeActionIssues(values, translate)) {
+        ctx.addIssue(formIssue);
+      }
+    });
+}
+
 /** monitorAutomationFormSchema validates the format of the active action's fields; completeness is gated by the submit button. */
-export const monitorAutomationFormSchema = z
-  .object({
-    name: z
-      .string()
-      .max(maxNameLength, `Name must be ${maxNameLength} characters or less.`),
-    actionType: ActionTypeSchema,
-    slack: z.object({ channelId: z.string(), channelName: z.string() }),
-    webhook: z.object({
-      url: z.string(),
-      headers: z.array(
-        z.object({
-          name: z.string(),
-          value: z.string(),
-          isSecret: z.boolean(),
-        }),
-      ),
-    }),
-    githubDispatch: z.object({
-      url: z.string(),
-      eventType: z.string(),
-      githubToken: z.string(),
-    }),
-    pagerDuty: z.object({
-      routingKey: z.string(),
-      region: PagerDutyActionCreateSchema.shape.region,
-    }),
-  })
-  .superRefine((values, ctx) => {
-    for (const issue of activeActionIssues(values)) ctx.addIssue(issue);
-  });
+export const monitorAutomationFormSchema = getMonitorAutomationFormSchema();
 
 /** defaultMonitorAutomationFormValues is an empty form for the given action. */
 export function defaultMonitorAutomationFormValues(
@@ -59,14 +107,17 @@ export function defaultMonitorAutomationFormValues(
 }
 
 /** activeActionIssues lists the format issues of the fields the selected action submits. */
-function activeActionIssues(values: MonitorAutomationFormValues): FormIssue[] {
+function activeActionIssues(
+  values: MonitorAutomationFormValues,
+  translate?: SchemaTranslate,
+): FormIssue[] {
   switch (values.actionType) {
     case "WEBHOOK":
-      return webhookIssues(values.webhook);
+      return webhookIssues(values.webhook, translate);
     case "GITHUB_DISPATCH":
-      return githubDispatchIssues(values.githubDispatch);
+      return githubDispatchIssues(values.githubDispatch, translate);
     case "PAGERDUTY":
-      return pagerDutyIssues(values.pagerDuty);
+      return pagerDutyIssues(values.pagerDuty, translate);
     case "SLACK":
       return [];
   }
@@ -75,11 +126,17 @@ function activeActionIssues(values: MonitorAutomationFormValues): FormIssue[] {
 /** webhookIssues checks the URL and the custom headers. */
 function webhookIssues(
   webhook: MonitorAutomationFormValues["webhook"],
+  translate?: SchemaTranslate,
 ): FormIssue[] {
-  const headerIssues = webhookHeaderIssues(webhook.headers);
+  const headerIssues = webhookHeaderIssues(webhook.headers, translate);
   if (isHttpsUrl(httpsUrl(webhook.url))) return headerIssues;
   return [
-    issue(["webhook", "url"], "Enter a valid HTTPS URL."),
+    issue(
+      ["webhook", "url"],
+      "invalidHttpsUrl",
+      "Enter a valid HTTPS URL.",
+      translate,
+    ),
     ...headerIssues,
   ];
 }
@@ -87,6 +144,7 @@ function webhookIssues(
 /** webhookHeaderIssues checks each partly filled header row; fully empty rows are dropped on submit. */
 function webhookHeaderIssues(
   headers: MonitorAutomationFormValues["webhook"]["headers"],
+  translate?: SchemaTranslate,
 ): FormIssue[] {
   const seenNames = new Set<string>();
   return headers.flatMap((header, index) => {
@@ -98,16 +156,45 @@ function webhookHeaderIssues(
       field,
     ];
     if (!name && !header.value.trim()) return [];
-    if (!name) return [issue(path("name"), "Header name is required.")];
+    if (!name)
+      return [
+        issue(
+          path("name"),
+          "headerNameRequired",
+          "Header name is required.",
+          translate,
+        ),
+      ];
     if (WebhookProtectedHeaders.includes(name)) {
-      return [issue(path("name"), "This header is added by Langfuse.")];
+      return [
+        issue(
+          path("name"),
+          "headerLangfuseReserved",
+          "This header is added by Melwatch.",
+          translate,
+        ),
+      ];
     }
     if (seenNames.has(name)) {
-      return [issue(path("name"), "Header names must be unique.")];
+      return [
+        issue(
+          path("name"),
+          "headerNamesUnique",
+          "Header names must be unique.",
+          translate,
+        ),
+      ];
     }
     seenNames.add(name);
     if (!header.value.trim()) {
-      return [issue(path("value"), "Header value is required.")];
+      return [
+        issue(
+          path("value"),
+          "headerValueRequired",
+          "Header value is required.",
+          translate,
+        ),
+      ];
     }
     return [];
   });
@@ -116,13 +203,16 @@ function webhookHeaderIssues(
 /** githubDispatchIssues checks the dispatch URL and the event type length. */
 function githubDispatchIssues(
   githubDispatch: MonitorAutomationFormValues["githubDispatch"],
+  translate?: SchemaTranslate,
 ): FormIssue[] {
   const issues: FormIssue[] = [];
   if (!isHttpsUrl(httpsUrl(githubDispatch.url))) {
     issues.push(
       issue(
         ["githubDispatch", "url"],
+        "invalidDispatchUrl",
         "Enter a valid repository dispatch URL.",
+        translate,
       ),
     );
   }
@@ -130,7 +220,9 @@ function githubDispatchIssues(
     issues.push(
       issue(
         ["githubDispatch", "eventType"],
+        "eventTypeTooLong",
         `Event type must be ${maxEventTypeLength} characters or less.`,
+        translate,
       ),
     );
   }
@@ -140,11 +232,17 @@ function githubDispatchIssues(
 /** pagerDutyIssues checks the routing key against PagerDuty's key format. */
 function pagerDutyIssues(
   pagerDuty: MonitorAutomationFormValues["pagerDuty"],
+  translate?: SchemaTranslate,
 ): FormIssue[] {
   const result = pagerDutyRoutingKeySchema.safeParse(pagerDuty.routingKey);
   if (result.success) return [];
   return [
-    issue(["pagerDuty", "routingKey"], result.error.issues[0]?.message ?? ""),
+    issue(
+      ["pagerDuty", "routingKey"],
+      "invalidRoutingKey",
+      result.error.issues[0]?.message ?? "",
+      translate,
+    ),
   ];
 }
 
@@ -172,11 +270,6 @@ function parseHostname(url: string): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-/** issue builds a custom zod issue for a form field. */
-function issue(path: (string | number)[], message: string): FormIssue {
-  return { code: "custom", path, message };
 }
 
 /** MonitorAutomationFormValues is the state of the new monitor automation form. */

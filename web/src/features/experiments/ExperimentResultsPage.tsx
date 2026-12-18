@@ -12,6 +12,7 @@ import { useCallback, useEffect } from "react";
 import { ExperimentDisplaySettings } from "@/src/features/experiments/components/ExperimentDisplaySettings";
 import { useExperimentAccess } from "@/src/features/experiments/hooks/useExperimentAccess";
 import { Spinner } from "@/src/components/design-system/Spinner/Spinner";
+import { useTranslation } from "react-i18next";
 import { ExperimentSelectionControls } from "@/src/features/experiments/components/ExperimentSelectionControls";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/src/features/experiments/hooks/useExperimentResultsState";
 
 export default function ExperimentResultsPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
 
@@ -112,7 +114,11 @@ export default function ExperimentResultsPage() {
   // Show spinner while session loads or while redirecting when beta is off
   if (!isExperimentsBetaActive) {
     return (
-      <Page headerProps={{ title: "Experiments" }}>
+      <Page
+        headerProps={{
+          title: t("Experiments", { defaultValue: "Experiments" }),
+        }}
+      >
         <div className="flex h-full items-center justify-center">
           <Spinner size="xl" variant="muted" />
         </div>
@@ -126,7 +132,10 @@ export default function ExperimentResultsPage() {
         title: "",
         itemType: "EXPERIMENT",
         breadcrumb: [
-          { name: "Experiments", href: `/project/${projectId}/experiments` },
+          {
+            name: t("Experiments", { defaultValue: "Experiments" }),
+            href: `/project/${projectId}/experiments`,
+          },
         ],
         actionButtonsLeft: (
           <ExperimentSelectionControls

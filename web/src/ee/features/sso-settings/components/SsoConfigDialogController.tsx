@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -129,6 +130,7 @@ function SsoConfigDialogContent({
   existing: SsoConfigRow | null;
   closeDialog: () => void;
 }) {
+  const { t } = useTranslation("settings");
   const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
 
   const defaultValues = useMemo<FormValues>(() => {
@@ -199,7 +201,11 @@ function SsoConfigDialogContent({
       ];
       if (!FORM_FIELDS.includes(formField)) {
         showErrorToast(
-          existing ? "Update failed" : "SSO configuration failed",
+          existing
+            ? t("sso.updateFailed", { defaultValue: "Update failed" })
+            : t("sso.configureFailed", {
+                defaultValue: "SSO configuration failed",
+              }),
           firstIssue.message,
           {
             operation: existing ? "sso.update" : "sso.configure",
@@ -420,6 +426,7 @@ function SsoConfigDialogContent({
 }
 
 function CallbackUrlPanel({ callbackUrl }: { callbackUrl: string }) {
+  const { t } = useTranslation("settings");
   const inputId = useId();
   const { copy, isCopied } = useCopyToClipboard();
 
@@ -441,8 +448,12 @@ function CallbackUrlPanel({ callbackUrl }: { callbackUrl: string }) {
           variant="ghost"
           size="icon-xs"
           className="absolute top-1/2 right-0 -translate-y-1/2"
-          title="Copy to clipboard"
-          aria-label="Copy to clipboard"
+          title={t("sso.copyToClipboard", {
+            defaultValue: "Copy to clipboard",
+          })}
+          aria-label={t("sso.copyToClipboard", {
+            defaultValue: "Copy to clipboard",
+          })}
           onClick={async (event) => {
             const button = event.currentTarget;
             await copy(callbackUrl).catch(() => undefined);

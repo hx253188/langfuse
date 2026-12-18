@@ -297,7 +297,7 @@ export async function saveWidgetDefinition(
         const stored = widgetDefinitionSchema.safeParse(existing.definition);
         if (!stored.success)
           throw new LangfuseConflictError(
-            "This widget definition cannot be edited by this version of Langfuse.",
+            "This widget definition cannot be edited by this version of Melwatch.",
           );
         if (
           stored.data.kind === "markdown" &&

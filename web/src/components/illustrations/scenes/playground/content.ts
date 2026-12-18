@@ -24,17 +24,17 @@ export const PLAYGROUND_LIMITS = {
 } as const;
 
 const REPLY =
-  "No, you don't need an SDK to run Langfuse locally. To run Langfuse locally on your machine, you now need Git, Docker, and Docker Compose installed. You can use Docker Desktop on Mac and Windows (which includes Docker Compose).\nThe process involves cloning the GitHub repository and starting the services with Docker Compose.";
+  "No, you don't need an SDK to run Melwatch locally. To run Melwatch locally on your machine, you now need Git, Docker, and Docker Compose installed. You can use Docker Desktop on Mac and Windows (which includes Docker Compose).\nThe process involves cloning the GitHub repository and starting the services with Docker Compose.";
 
 export const PLAYGROUND_DEFAULTS: PlaygroundContent = {
-  system: "You're skilled customer service representative for Langfuse.",
-  user: "Do I need SDK to run Langfuse on my machine",
+  system: "You're skilled customer service representative for Melwatch.",
+  user: "Do I need SDK to run Melwatch on my machine",
   models: [
     { name: "Opus 5.5", output: REPLY },
     {
       name: "GPT 6.1",
       output:
-        "No SDK is needed to self-host Langfuse. Clone the repository, then run docker compose up: it starts the web app, the worker, Postgres, ClickHouse, Redis and MinIO on your machine.",
+        "No SDK is needed to self-host Melwatch. Clone the repository, then run docker compose up: it starts the web app, the worker, Postgres, ClickHouse, Redis and MinIO on your machine.",
     },
   ],
 };

@@ -168,7 +168,7 @@ describe("chbMetricsApiHandler", () => {
 
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({
-      message: "Billing metrics endpoint only available in Langfuse Cloud",
+      message: "Billing metrics endpoint only available in Melwatch Cloud",
     });
   });
 

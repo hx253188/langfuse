@@ -8,6 +8,7 @@ import {
   type IconComponent,
 } from "@langfuse/icons";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { HoverCard } from "@/src/components/design-system/HoverCard/HoverCard";
@@ -164,9 +165,13 @@ export function IOSection({
   tone,
   children,
 }: IOSectionProps) {
+  const { t } = useTranslation("common");
   const [internalCollapsed, setInternalCollapsed] = useState(defaultCollapsed);
   const isCollapsed = collapsed ?? internalCollapsed;
   const Caret = isCollapsed ? ChevronRight : ChevronDown;
+  const toggleLabel = isCollapsed
+    ? t("io.expand", { defaultValue: "Expand" })
+    : t("io.collapse", { defaultValue: "Collapse" });
 
   const toggleCollapsed = () => {
     const next = !isCollapsed;
@@ -187,7 +192,7 @@ export function IOSection({
           type="button"
           className="ph-no-capture focus-visible:ring-ring flex h-full min-w-0 shrink cursor-pointer items-center gap-2 rounded-sm text-left capitalize focus-visible:ring-2 focus-visible:outline-hidden"
           aria-expanded={!isCollapsed}
-          aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${title}`}
+          aria-label={`${toggleLabel} ${title}`}
           onClick={toggleCollapsed}
         >
           {TitleIcon ? (
@@ -268,6 +273,7 @@ function IOSectionControls({
   toggle,
   onCopy,
 }: Pick<IOSectionProps, "status" | "actions" | "toggle" | "onCopy">) {
+  const { t } = useTranslation("common");
   const [isCopied, setIsCopied] = useState(false);
 
   return (
@@ -307,7 +313,7 @@ function IOSectionControls({
       ) : null}
       {onCopy ? (
         <Button
-          title="Copy to clipboard"
+          title={t("io.copyToClipboard", { defaultValue: "Copy to clipboard" })}
           variant="ghost"
           size="icon-xs"
           type="button"
@@ -346,6 +352,7 @@ function StatusLabel({ status }: { status: IOSectionStatus }) {
 
 /** Info trigger with a hover card; sits outside the title toggle. */
 function IOSectionInfoButton({ info }: { info: IOSectionInfo }) {
+  const { t } = useTranslation("common");
   return (
     <HoverCard
       placement="right"
@@ -356,16 +363,16 @@ function IOSectionInfoButton({ info }: { info: IOSectionInfo }) {
             {info.docsHref ? (
               <>
                 {" "}
-                Learn more in the{" "}
                 <Link
                   href={info.docsHref}
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-foreground underline"
                 >
-                  documentation
+                  {t("io.learnMore", {
+                    defaultValue: "Learn more in the documentation.",
+                  })}
                 </Link>
-                .
               </>
             ) : null}
           </p>

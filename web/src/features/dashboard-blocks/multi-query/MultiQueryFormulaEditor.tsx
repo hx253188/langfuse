@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   type MultiQueryFormula,
   type MultiQueryTab,
@@ -23,6 +24,7 @@ export function MultiQueryFormulaEditor({
   track: (action: string) => void;
   validationMessage?: string;
 }) {
+  const { t } = useTranslation("dashboards");
   return (
     <section className="flex min-w-0 flex-col gap-3 border-b pb-4">
       <div className="flex min-w-0 items-center gap-2">
@@ -30,7 +32,7 @@ export function MultiQueryFormulaEditor({
           className={`flex min-w-0 flex-1 items-center ${formula.hidden ? "opacity-50" : ""}`}
         >
           <InlineNameField
-            label="Formula name"
+            label={t("formulaNameLabel", { defaultValue: "Formula name" })}
             placeholder="Formula"
             placeholderIsName
             value={formula.label}
@@ -39,7 +41,13 @@ export function MultiQueryFormulaEditor({
         </div>
         <IconButton
           label={
-            formula.hidden ? "Show formula on chart" : "Hide formula from chart"
+            formula.hidden
+              ? t("showFormulaOnChart", {
+                  defaultValue: "Show formula on chart",
+                })
+              : t("hideFormulaFromChart", {
+                  defaultValue: "Hide formula from chart",
+                })
           }
           icon={formula.hidden ? EyeOff : EyeIcon}
           size="sm"
@@ -49,13 +57,13 @@ export function MultiQueryFormulaEditor({
           }}
         />
         <IconButton
-          label="Remove formula"
+          label={t("removeFormulaLabel", { defaultValue: "Remove formula" })}
           icon={TrashIcon}
           size="sm"
           onClick={onRemove}
         />
       </div>
-      <EditorFieldRow label="Formula">
+      <EditorFieldRow label={t("formulaLabel", { defaultValue: "Formula" })}>
         <MultiQueryFormulaInput
           tab={tab}
           formula={formula}

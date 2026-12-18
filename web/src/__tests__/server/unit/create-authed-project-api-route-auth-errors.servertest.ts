@@ -696,7 +696,7 @@ describe("createAuthedProjectAPIRoute auth error handling", () => {
       expect(message).toContain(
         "no longer accepts trace or observation writes for this organization",
       );
-      expect(message).toContain("Upgrade to the latest Langfuse SDKs");
+      expect(message).toContain("Upgrade to the latest Melwatch SDKs");
       expect(message).toContain("POST /api/public/otel/v1/traces");
       expect(message).not.toContain("events_only");
       expect(fn).not.toHaveBeenCalled();
@@ -790,8 +790,8 @@ describe("createAuthedProjectAPIRoute auth error handling", () => {
 
       expect(res.statusCode).toBe(404);
       const { message } = res._getJSONData() as { message: string };
-      expect(message).toContain("Langfuse v4 events_only mode");
-      expect(message).toContain("Upgrade to the latest Langfuse SDKs");
+      expect(message).toContain("Melwatch v4 events_only mode");
+      expect(message).toContain("Upgrade to the latest Melwatch SDKs");
       expect(message).toContain("POST /api/public/otel/v1/traces");
     });
   });

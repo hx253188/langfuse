@@ -48,6 +48,8 @@ import { useExternalMediaStorage } from "@/src/ee/features/external-media-storag
 import { ExternalMediaStorageIntegrationCard } from "@/src/ee/features/external-media-storage/components/ExternalMediaStorageIntegrationCard/ExternalMediaStorageIntegrationCard";
 import { useSlackIntegration } from "@/src/features/slack/hooks/useSlackIntegration";
 import { ProjectGroupsSettings } from "@/src/features/groups/components/ProjectGroupsSettings";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 
 type ProjectSettingsPageEntry = {
   title: string;
@@ -57,6 +59,7 @@ type ProjectSettingsPageEntry = {
 } & ({ content: React.ReactNode } | { href: string });
 
 export function useProjectSettingsPages(): ProjectSettingsPageEntry[] {
+  const { t } = useTranslation("settings");
   const router = useRouter();
   const { project, organization } = useQueryProject();
   const showBillingSettings = useHasEntitlement("cloud-billing");
@@ -93,6 +96,7 @@ export function useProjectSettingsPages(): ProjectSettingsPageEntry[] {
     showScoreConfigSettings,
     showV4Migration,
     showGroups,
+    t,
   });
 }
 
@@ -107,6 +111,7 @@ const getProjectSettingsPages = ({
   showScoreConfigSettings,
   showV4Migration,
   showGroups,
+  t,
 }: {
   project: { id: string; name: string; metadata: Record<string, unknown> };
   organization: { id: string; name: string; metadata: Record<string, unknown> };
@@ -118,9 +123,10 @@ const getProjectSettingsPages = ({
   showScoreConfigSettings: boolean;
   showV4Migration: boolean;
   showGroups: boolean;
+  t: TFunction<"settings">;
 }): ProjectSettingsPageEntry[] => [
   {
-    title: "General",
+    title: t("General", { defaultValue: "General" }),
     slug: "index",
     cmdKKeywords: ["name", "id", "delete", "transfer", "ownership"],
     content: (
@@ -129,10 +135,14 @@ const getProjectSettingsPages = ({
         <RenameProject />
         {showRetentionSettings && <ConfigureRetention />}
         <div>
-          <Header title="Debug Information" />
+          <Header
+            title={t("Debug Information", {
+              defaultValue: "Debug Information",
+            })}
+          />
           <Card className="mb-4 p-3">
             <JSONView
-              title="Metadata"
+              title={t("Metadata", { defaultValue: "Metadata" })}
               json={{
                 project: {
                   name: project.name,
@@ -155,9 +165,13 @@ const getProjectSettingsPages = ({
         <SettingsDangerZone
           items={[
             {
-              title: "Transfer ownership",
-              description:
-                "Transfer this project to another organization where you have the ability to create projects.",
+              title: t("transferOwnershipTitle", {
+                defaultValue: "Transfer ownership",
+              }),
+              description: t("transferOwnershipDescription", {
+                defaultValue:
+                  "Transfer this project to another organization where you have the ability to create projects.",
+              }),
               button: (
                 <TransferProjectDialogController
                   project={project}
@@ -169,16 +183,22 @@ const getProjectSettingsPages = ({
                       disabled={disabled !== undefined}
                       onClick={openDialog}
                     >
-                      Transfer Project
+                      {t("transferProject", {
+                        defaultValue: "Transfer Project",
+                      })}
                     </Button>
                   )}
                 </TransferProjectDialogController>
               ),
             },
             {
-              title: "Delete this project",
-              description:
-                "Once you delete a project, there is no going back. Deletion time scales with project size and can take multiple days for very large projects.",
+              title: t("deleteProjectTitle", {
+                defaultValue: "Delete this project",
+              }),
+              description: t("deleteProjectDescription", {
+                defaultValue:
+                  "Once you delete a project, there is no going back. Deletion time scales with project size and can take multiple days for very large projects.",
+              }),
               button: (
                 <DeleteProjectDialogController>
                   {({ hasAccess, openDialog }) => (
@@ -187,7 +207,7 @@ const getProjectSettingsPages = ({
                       disabled={!hasAccess}
                       onClick={openDialog}
                     >
-                      Delete Project
+                      {t("deleteProject", { defaultValue: "Delete Project" })}
                     </Button>
                   )}
                 </DeleteProjectDialogController>
@@ -199,7 +219,7 @@ const getProjectSettingsPages = ({
     ),
   },
   {
-    title: "API Keys",
+    title: t("API Keys", { defaultValue: "API Keys" }),
     slug: "api-keys",
     cmdKKeywords: ["auth", "public key", "secret key"],
     content: (
@@ -209,7 +229,7 @@ const getProjectSettingsPages = ({
     ),
   },
   {
-    title: "MCP & CLI",
+    title: t("MCP & CLI", { defaultValue: "MCP & CLI" }),
     slug: "developer-tools",
     cmdKKeywords: [
       "mcp",
@@ -224,7 +244,7 @@ const getProjectSettingsPages = ({
     content: <DeveloperToolsSettings projectId={project.id} />,
   },
   {
-    title: "LLM Connections",
+    title: t("LLM Connections", { defaultValue: "LLM Connections" }),
     slug: "llm-connections",
     cmdKKeywords: [
       "llm",
@@ -250,27 +270,27 @@ const getProjectSettingsPages = ({
     show: showLLMConnectionsSettings,
   },
   {
-    title: "Model Definitions",
+    title: t("Model Definitions", { defaultValue: "Model Definitions" }),
     slug: "models",
     cmdKKeywords: ["cost", "token"],
     content: <ModelsSettings projectId={project.id} />,
   },
   {
-    title: "Protected Labels",
+    title: t("Protected Labels", { defaultValue: "Protected Labels" }),
     slug: "protected-prompt-labels",
     cmdKKeywords: ["prompt", "skill", "label", "protect", "lock"],
     content: <ProtectedLabelsSettings projectId={project.id} />,
     show: showProtectedLabelsSettings,
   },
   {
-    title: "Scores Configs",
+    title: t("Scores Configs", { defaultValue: "Scores Configs" }),
     slug: "scores",
     cmdKKeywords: ["config"],
     content: <ScoreConfigSettings projectId={project.id} />,
     show: showScoreConfigSettings,
   },
   {
-    title: "Members",
+    title: t("Members", { defaultValue: "Members" }),
     slug: "members",
     cmdKKeywords: ["invite", "user"],
     content: (
@@ -281,38 +301,38 @@ const getProjectSettingsPages = ({
     ),
   },
   {
-    title: "Groups",
+    title: t("Groups", { defaultValue: "Groups" }),
     slug: "groups",
     cmdKKeywords: ["scim", "groups", "okta", "entra", "idp"],
     content: <ProjectGroupsSettings projectId={project.id} />,
     show: showGroups,
   },
   {
-    title: "Integrations",
+    title: t("Integrations", { defaultValue: "Integrations" }),
     slug: "integrations",
     cmdKKeywords: ["posthog", "mixpanel", "analytics", "callback", "webhook"],
     content: <Integrations projectId={project.id} />,
   },
   {
-    title: "Exports",
+    title: t("Exports", { defaultValue: "Exports" }),
     slug: "exports",
     cmdKKeywords: ["csv", "download", "json", "batch"],
     content: <BatchExportsSettingsPage projectId={project.id} />,
   },
   {
-    title: "Batch Actions",
+    title: t("Batch Actions", { defaultValue: "Batch Actions" }),
     slug: "batch-actions",
     cmdKKeywords: ["bulk", "batch", "action", "dataset", "delete"],
     content: <BatchActionsSettingsPage projectId={project.id} />,
   },
   {
-    title: "Audit Logs",
+    title: t("Audit Logs", { defaultValue: "Audit Logs" }),
     slug: "audit-logs",
     cmdKKeywords: ["trail"],
     content: <AuditLogsSettingsPage projectId={project.id} />,
   },
   {
-    title: "Notifications",
+    title: t("Notifications", { defaultValue: "Notifications" }),
     slug: "notifications",
     cmdKKeywords: ["inbox", "email", "mention", "alert", "slack", "webhook"],
     content: (
@@ -325,18 +345,20 @@ const getProjectSettingsPages = ({
     ),
   },
   {
-    title: "Billing",
+    title: t("Billing", { defaultValue: "Billing" }),
     slug: "billing",
     href: `/organization/${organization.id}/settings/billing`,
     show: showBillingSettings,
   },
   {
-    title: "Organization Settings",
+    title: t("Organization Settings", {
+      defaultValue: "Organization Settings",
+    }),
     slug: "organization",
     href: `/organization/${organization.id}/settings`,
   },
   {
-    title: "V4 migration",
+    title: t("V4 migration", { defaultValue: "V4 migration" }),
     slug: "v4-migration",
     href: "/v4-migration",
     show: showV4Migration,
@@ -344,6 +366,7 @@ const getProjectSettingsPages = ({
 ];
 
 export default function ProjectSettingsPage() {
+  const { t } = useTranslation("settings");
   const { project, organization } = useQueryProject();
   const router = useRouter();
   const pages = useProjectSettingsPages();
@@ -352,7 +375,7 @@ export default function ProjectSettingsPage() {
     return (
       <ContainerPage
         headerProps={{
-          title: "Project Settings",
+          title: t("Project Settings", { defaultValue: "Project Settings" }),
         }}
       >
         <div className="flex h-3/4 min-h-36 w-full items-center justify-center rounded-md">
@@ -365,7 +388,7 @@ export default function ProjectSettingsPage() {
   return (
     <ContainerPage
       headerProps={{
-        title: "Project Settings",
+        title: t("Project Settings", { defaultValue: "Project Settings" }),
       }}
     >
       <PagedSettingsContainer
@@ -383,6 +406,7 @@ function ProjectMembersSettings({
   orgId: string;
   project: { id: string; name: string };
 }) {
+  const { t } = useTranslation("settings");
   const [invitesPagination, setInvitesPagination] = useSessionStorage(
     `projectInvites_${project.id}_pagination`,
     { pageIndex: 0, pageSize: 10 },
@@ -411,7 +435,9 @@ function ProjectMembersSettings({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Header title="Project Members" />
+        <Header
+          title={t("Project Members", { defaultValue: "Project Members" })}
+        />
         <ConnectedMembersSettingsTable orgId={orgId} project={project} />
       </div>
       {hasProjectViewAccess && (
@@ -420,7 +446,11 @@ function ProjectMembersSettings({
             membershipInvites.data?.totalCount === 0 ? "hidden" : undefined
           }
         >
-          <Header title="Membership Invites" />
+          <Header
+            title={t("Membership Invites", {
+              defaultValue: "Membership Invites",
+            })}
+          />
           <ConnectedMembershipInvitesSettingsTable
             orgId={orgId}
             projectId={project.id}
@@ -435,6 +465,7 @@ function ProjectMembersSettings({
 }
 
 const Integrations = (props: { projectId: string }) => {
+  const { t } = useTranslation("settings");
   const hasAccess = useHasProjectAccess({
     projectId: props.projectId,
     scope: "integrations:CRUD",
@@ -454,7 +485,7 @@ const Integrations = (props: { projectId: string }) => {
 
   return (
     <div>
-      <Header title="Integrations" />
+      <Header title={t("Integrations", { defaultValue: "Integrations" })} />
       <div className="space-y-6">
         <Card className="p-3">
           <IntegrationCardHeader
@@ -465,8 +496,10 @@ const Integrations = (props: { projectId: string }) => {
             <PostHogLogo className="text-foreground w-40" />
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            We have teamed up with PostHog (OSS product analytics) to make
-            Langfuse Events/Metrics available in your Posthog Dashboards.
+            {t("posthogIntegrationDescription", {
+              defaultValue:
+                "We have teamed up with PostHog (OSS product analytics) to make Melwatch Events/Metrics available in your Posthog Dashboards.",
+            })}
           </p>
           <div className="flex items-center gap-2">
             <ActionButton
@@ -474,14 +507,14 @@ const Integrations = (props: { projectId: string }) => {
               hasAccess={hasAccess}
               href={`/project/${props.projectId}/settings/integrations/posthog`}
             >
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
             </ActionButton>
             <Button asChild variant="ghost">
               <Link
                 href="https://langfuse.com/integrations/analytics/posthog"
                 target="_blank"
               >
-                Integration Docs ↗
+                {t("integrationDocs", { defaultValue: "Integration Docs ↗" })}
               </Link>
             </Button>
           </div>
@@ -496,8 +529,10 @@ const Integrations = (props: { projectId: string }) => {
             <MixpanelLogo className="text-foreground w-20" />
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            Integrate with Mixpanel to sync your Langfuse traces, generations,
-            and scores for advanced product analytics and insights.
+            {t("mixpanelIntegrationDescription", {
+              defaultValue:
+                "Integrate with Mixpanel to sync your Melwatch traces, generations, and scores for advanced product analytics and insights.",
+            })}
           </p>
           <div className="flex items-center gap-2">
             <ActionButton
@@ -505,14 +540,14 @@ const Integrations = (props: { projectId: string }) => {
               hasAccess={hasAccess}
               href={`/project/${props.projectId}/settings/integrations/mixpanel`}
             >
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
             </ActionButton>
             <Button asChild variant="ghost">
               <Link
                 href="https://langfuse.com/integrations/analytics/mixpanel"
                 target="_blank"
               >
-                Integration Docs ↗
+                {t("integrationDocs", { defaultValue: "Integration Docs ↗" })}
               </Link>
             </Button>
           </div>
@@ -527,10 +562,10 @@ const Integrations = (props: { projectId: string }) => {
             <span className="font-bold">Blob Storage</span>
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            Configure scheduled exports of your trace data to S3 compatible
-            storages, Azure Blob Storage, or Google Cloud Storage. Set up a
-            scheduled export to your own storage for data analysis or backup
-            purposes.
+            {t("blobStorageIntegrationDescription", {
+              defaultValue:
+                "Configure scheduled exports of your trace data to S3 compatible storages, Azure Blob Storage, or Google Cloud Storage. Set up a scheduled export to your own storage for data analysis or backup purposes.",
+            })}
           </p>
           <div className="flex items-center gap-2">
             <ActionButton
@@ -544,14 +579,14 @@ const Integrations = (props: { projectId: string }) => {
               }
               href={`/project/${props.projectId}/settings/integrations/blobstorage`}
             >
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
             </ActionButton>
             <Button asChild variant="ghost">
               <Link
                 href="https://langfuse.com/docs/query-traces#blob-storage"
                 target="_blank"
               >
-                Integration Docs ↗
+                {t("integrationDocs", { defaultValue: "Integration Docs ↗" })}
               </Link>
             </Button>
           </div>
@@ -581,8 +616,10 @@ const Integrations = (props: { projectId: string }) => {
             <span className="font-bold">Slack</span>
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            Connect a Slack workspace and create channel automations to receive
-            Langfuse alerts natively in Slack.
+            {t("slackIntegrationDescription", {
+              defaultValue:
+                "Connect a Slack workspace and create channel automations to receive Melwatch alerts natively in Slack.",
+            })}
           </p>
           <div className="flex items-center gap-2">
             <ActionButton
@@ -590,7 +627,7 @@ const Integrations = (props: { projectId: string }) => {
               hasAccess={hasAccess}
               href={`/project/${props.projectId}/settings/integrations/slack`}
             >
-              Configure
+              {t("configure", { defaultValue: "Configure" })}
             </ActionButton>
           </div>
         </Card>
@@ -605,15 +642,17 @@ const Integrations = (props: { projectId: string }) => {
             <span className="font-bold">Web Callouts</span>
           </IntegrationCardHeader>
           <p className="text-primary mb-4 text-sm">
-            Send backend callouts from trace, observation, and session detail
-            views to your own application.
+            {t("webCalloutsIntegrationDescription", {
+              defaultValue:
+                "Send backend callouts from trace, observation, and session detail views to your own application.",
+            })}
           </p>
           <ActionButton
             variant="secondary"
             hasAccess={hasAccess}
             href={`/project/${props.projectId}/settings/integrations/web-callouts`}
           >
-            Configure
+            {t("configure", { defaultValue: "Configure" })}
           </ActionButton>
         </Card>
       </div>

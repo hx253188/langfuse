@@ -12,7 +12,7 @@ export function OrganizationModelsSettings({
       <p className="mb-2 text-sm">
         Organization models set prices for every project in this organization.
         When a generation&apos;s model name matches their match pattern, they
-        apply instead of a matching Langfuse default. A matching project model
+        apply instead of a matching Melwatch default. A matching project model
         still comes first in its project.
       </p>
       <ConnectedModelDefinitionsTable

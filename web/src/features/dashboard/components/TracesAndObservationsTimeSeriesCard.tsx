@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-style-props */
 import { type FilterState } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 import type { PresetSelectionActions } from "./home-preset-registry";
 import { type DataCardActions } from "@/src/components/design-system/DataCard/DataCard";
 import { compactNumberFormatter } from "@/src/utils/numbers";
@@ -48,6 +49,7 @@ export const TracesAndObservationsTimeSeriesCard = ({
     onActiveKeyChange: (key: string | undefined) => void;
   };
 }) => {
+  const { t } = useTranslation("dashboards");
   const isV2 = metricsVersion === "v2";
 
   const tracesQuery = dashboardQuery(metricsVersion, "traces", {
@@ -156,26 +158,36 @@ export const TracesAndObservationsTimeSeriesCard = ({
   const data = isV2
     ? ([
         {
-          tabTitle: "Observations by Level",
+          tabTitle: t("observationsByLevel", {
+            defaultValue: "Observations by Level",
+          }),
           data: transformedObservations,
           totalMetric: totalObservations,
-          metricDescription: `Observations tracked`,
+          metricDescription: t("observationsTracked", {
+            defaultValue: "Observations tracked",
+          }),
           chartMetricLabel: "Observations",
         },
       ] as const)
     : ([
         {
-          tabTitle: "Traces",
+          tabTitle: t("tracesTab", { defaultValue: "Traces" }),
           data: transformedTraces,
           totalMetric: total,
-          metricDescription: `Traces tracked`,
+          metricDescription: t("tracesTracked", {
+            defaultValue: "Traces tracked",
+          }),
           chartMetricLabel: "Traces",
         },
         {
-          tabTitle: "Observations by Level",
+          tabTitle: t("observationsByLevel", {
+            defaultValue: "Observations by Level",
+          }),
           data: transformedObservations,
           totalMetric: totalObservations,
-          metricDescription: `Observations tracked`,
+          metricDescription: t("observationsTracked", {
+            defaultValue: "Observations tracked",
+          }),
           chartMetricLabel: "Observations",
         },
       ] as const);
@@ -188,7 +200,9 @@ export const TracesAndObservationsTimeSeriesCard = ({
       <WidgetChartCard
         chartType="LINE_TIME_SERIES"
         actions={actionsForSelection?.({ activeTab: tabs.value }) ?? actions}
-        title={isV2 ? "Observations by time" : "Traces by time"}
+        title={t("tracesObservationsByTimeTitle", {
+          defaultValue: isV2 ? "Observations by time" : "Traces by time",
+        })}
         tabs={tabs}
         content={(() => {
           if (

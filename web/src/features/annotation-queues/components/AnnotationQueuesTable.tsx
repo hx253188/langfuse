@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary, react/no-unstable-nested-components */
+import { useTranslation } from "react-i18next";
 import { DataTable } from "@/src/components/table/data-table";
 import { type LangfuseColumnDef } from "@/src/components/table/types";
 import { api, type RouterInputs } from "@/src/utils/api";
@@ -76,6 +77,7 @@ function AnnotationQueueScoreConfigs({
 }
 
 export function AnnotationQueuesTable({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("nav");
   const [rowHeight, setRowHeight, rowHeights] = useRowHeightLocalStorage(
     "annotationQueues",
     "s",
@@ -111,7 +113,7 @@ export function AnnotationQueuesTable({ projectId }: { projectId: string }) {
   const columns: LangfuseColumnDef<RowData>[] = [
     createLinkTableColumn<RowData, RowData["key"]>({
       accessorKey: "key",
-      header: "Name",
+      header: t("Name", { defaultValue: "Name" }),
       enableSorting: true,
       size: 150,
       isPinnedLeft: true,
@@ -132,27 +134,27 @@ export function AnnotationQueuesTable({ projectId }: { projectId: string }) {
     }),
     createTextTableColumn<RowData>({
       accessorKey: "description",
-      header: "Description",
+      header: t("Description", { defaultValue: "Description" }),
       enableHiding: true,
       size: 200,
     }),
     createNumberTableColumn<RowData>({
       accessorKey: "countCompletedItems",
-      header: "Completed Items",
+      header: t("Completed Items", { defaultValue: "Completed Items" }),
       enableHiding: true,
       size: 90,
       formatter: (value) => String(value),
     }),
     createNumberTableColumn<RowData>({
       accessorKey: "countPendingItems",
-      header: "Pending Items",
+      header: t("Pending Items", { defaultValue: "Pending Items" }),
       enableHiding: true,
       size: 90,
       formatter: (value) => String(value),
     }),
     {
       accessorKey: "scoreConfigs",
-      header: "Score Configs",
+      header: t("Score Configs", { defaultValue: "Score Configs" }),
       id: "scoreConfigs",
       enableHiding: true,
       size: 200,
@@ -170,7 +172,7 @@ export function AnnotationQueuesTable({ projectId }: { projectId: string }) {
     },
     {
       accessorKey: "createdAt",
-      header: "Created",
+      header: t("Created", { defaultValue: "Created" }),
       id: "createdAt",
       enableHiding: true,
       enableSorting: true,
@@ -178,7 +180,7 @@ export function AnnotationQueuesTable({ projectId }: { projectId: string }) {
     },
     {
       accessorKey: "processAction",
-      header: "Process",
+      header: t("Process", { defaultValue: "Process" }),
       id: "processAction",
       isFixedPosition: true,
       cell: ({ row }) => {
@@ -202,7 +204,7 @@ export function AnnotationQueuesTable({ projectId }: { projectId: string }) {
     },
     {
       accessorKey: "actions",
-      header: "Actions",
+      header: t("Actions", { defaultValue: "Actions" }),
       id: "actions",
       size: 70,
       isFixedPosition: true,

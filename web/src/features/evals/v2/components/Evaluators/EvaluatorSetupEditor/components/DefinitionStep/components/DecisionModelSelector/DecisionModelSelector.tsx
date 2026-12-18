@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   DECISION_MODEL_CONNECTIONS_HINT,
   isAllowedDecisionModel,
@@ -28,6 +29,7 @@ export function DecisionModelSelector({
   projectId: string;
   onConfigureProviders: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const [open, setOpen] = useState(false);
   const selectedModel = useEvaluatorSetupStore((state) => state.selectedModel);
   const selectModel = useEvaluatorSetupStore(
@@ -71,7 +73,11 @@ export function DecisionModelSelector({
           selectedConnection.adapter,
           selectedModel.model,
         ) ??
-        `Connection "${selectedConnection.provider}" is not a decision-model connection. Use ${DECISION_MODEL_CONNECTIONS_HINT}.`)
+        t("connectionNotDecisionModel", {
+          defaultValue: `Connection "${selectedConnection.provider}" is not a decision-model connection. Use ${DECISION_MODEL_CONNECTIONS_HINT}.`,
+          provider: selectedConnection.provider,
+          hint: DECISION_MODEL_CONNECTIONS_HINT,
+        }))
       : null;
   // Shown until the user picks a model. The store stays untouched.
   const displayedModel = selectedModel ?? preferredDecisionModel(rows);
@@ -81,7 +87,9 @@ export function DecisionModelSelector({
     providerGroups.length === 0 &&
     selectedModel == null
   ) {
-    const label = "Add an OpenAI, Google AI Studio or TypeSafe connection";
+    const label = t("addDecisionModelConnection", {
+      defaultValue: "Add an OpenAI, Google AI Studio or TypeSafe connection",
+    });
     return (
       <Button
         type="button"

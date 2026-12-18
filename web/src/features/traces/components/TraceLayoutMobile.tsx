@@ -26,6 +26,8 @@ import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 import { useSelection } from "../contexts/SelectionProvider";
 import { TraceTruncationNotice } from "./TraceTruncationNotice";
 
+import { useTranslation } from "react-i18next";
+
 export type MobileTraceTab = "tree" | "timeline" | "graph" | "info";
 export function TraceLayoutMobile({
   tree,
@@ -44,6 +46,7 @@ export function TraceLayoutMobile({
   /** Skips the data-bound notice while the panels show placeholders. */
   isLoading?: boolean;
 }) {
+  const { t } = useTranslation("traces");
   const { mobileTab, setMobileTab } = useSelection();
   // The Graph tab is conditionally rendered; if a stale/shared URL asks for it
   // while it's unavailable, fall back to Tree.
@@ -63,10 +66,24 @@ export function TraceLayoutMobile({
   return (
     <Tabs value={activeTab} onValueChange={handleTabChange} layout="fill">
       <Tabs.List variant="underline">
-        <Tabs.Trigger value="tree" label="Tree" />
-        <Tabs.Trigger value="timeline" label="Timeline" />
-        {showGraph && <Tabs.Trigger value="graph" label="Graph" />}
-        <Tabs.Trigger value="info" label="Data" />
+        <Tabs.Trigger
+          value="tree"
+          label={t("shell.tree", { defaultValue: "Tree" })}
+        />
+        <Tabs.Trigger
+          value="timeline"
+          label={t("shell.timeline", { defaultValue: "Timeline" })}
+        />
+        {showGraph && (
+          <Tabs.Trigger
+            value="graph"
+            label={t("shell.graph", { defaultValue: "Graph" })}
+          />
+        )}
+        <Tabs.Trigger
+          value="info"
+          label={t("shell.data", { defaultValue: "Data" })}
+        />
       </Tabs.List>
 
       {/* Above the tab bodies, not inside one: the truncation applies to every

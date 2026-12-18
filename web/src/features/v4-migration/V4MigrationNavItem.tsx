@@ -6,6 +6,7 @@ import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePos
 import { useQueryProject } from "@/src/features/projects/hooks";
 import { useProjectV4MigrationActions } from "@/src/features/v4-migration/hooks/useV4MigrationData";
 import { useOpenV4MigrationPanel } from "@/src/features/v4-migration/hooks/useOpenV4MigrationPanel";
+import { useTranslation } from "react-i18next";
 
 export function useV4MigrationNavItemProject() {
   const { project } = useQueryProject();
@@ -29,7 +30,8 @@ export function V4MigrationNavItem({
   const openMigrationPanel = useOpenV4MigrationPanel();
   const appNavigation = useAppNavigation();
   const capture = usePostHogClientCapture();
-  const label = "Action required";
+  const { t } = useTranslation("nav");
+  const label = t("Action required", { defaultValue: "Action required" });
 
   const handleClick = () => {
     capture("sidebar:v4_migration_card_clicked");

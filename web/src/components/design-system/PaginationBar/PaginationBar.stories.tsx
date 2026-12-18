@@ -60,18 +60,18 @@ export const Cursor = meta.story({
   render: () => <CursorPaginationStory />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("1")).toBeVisible();
+    await expect(canvas.getByText("Page 1")).toBeVisible();
     await expect(canvas.queryByRole("spinbutton")).not.toBeInTheDocument();
     await userEvent.click(
       canvas.getByRole("button", { name: "Go to next page" }),
     );
-    await expect(canvas.getByText("2")).toBeVisible();
+    await expect(canvas.getByText("Page 2")).toBeVisible();
     await expect(
       canvas.getByRole("button", { name: "Go to next page" }),
     ).toBeDisabled();
     await userEvent.click(
       canvas.getByRole("button", { name: "Go to previous page" }),
     );
-    await expect(canvas.getByText("1")).toBeVisible();
+    await expect(canvas.getByText("Page 1")).toBeVisible();
   },
 });

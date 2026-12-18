@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { signIn, useSession } from "next-auth/react";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
@@ -44,6 +45,7 @@ export function RequestResetPasswordEmailButton({
     (token: string | undefined) => Promise<void>
   >(async () => {});
   const session = useSession();
+  const { t } = useTranslation("auth");
   const capture = usePostHogClientCapture();
   const isValidEmail = z.email().safeParse(email).success;
   const turnstileSiteKey = env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -75,7 +77,7 @@ export function RequestResetPasswordEmailButton({
         ...(token ? { turnstileToken: token } : {}),
       });
       if (res?.error) {
-        setErrorMessage(resetEmailSignInError(res.error));
+        setErrorMessage(resetEmailSignInError(res.error, t));
       } else if (res?.ok) {
         sent = true;
         onEmailSent();
@@ -140,8 +142,12 @@ export function RequestResetPasswordEmailButton({
         text={
           label ??
           (session.status === "authenticated"
-            ? "Send verification code"
-            : "Request password reset")
+            ? t("sendVerificationCode", {
+                defaultValue: "Send verification code",
+              })
+            : t("requestPasswordReset", {
+                defaultValue: "Request password reset",
+              }))
         }
       />
       {errorMessage && (
@@ -155,9 +161,14 @@ export function RequestResetPasswordEmailButton({
 
 // NextAuth's email sign-in catch puts the thrown Error into the query via
 // URLSearchParams, which stringifies it as "Error: <message>".
-function resetEmailSignInError(error: string): string {
+function resetEmailSignInError(
+  error: string,
+  t: ReturnType<typeof useTranslation<"auth">>["t"],
+): string {
   if (error === "AccessDenied") {
-    return "This email is not associated with any account.";
+    return t("emailNotAssociated", {
+      defaultValue: "This email is not associated with any account.",
+    });
   }
   if (error.includes(TURNSTILE_FAILED_MESSAGE)) {
     return TURNSTILE_FAILED_MESSAGE;

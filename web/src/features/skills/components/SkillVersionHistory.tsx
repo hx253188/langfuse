@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type MouseEvent, useState } from "react";
 import { FileDiffIcon, PanelLeftClose, PanelLeftOpen } from "@langfuse/icons";
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -39,6 +40,7 @@ export function SkillVersionHistory(
         onSelect: (version: number) => Promise<void>;
       },
 ) {
+  const { t } = useTranslation("nav");
   const [isCollapsed, setIsCollapsed] = useState(false);
   const sortedVersions =
     props.kind === "versions"
@@ -94,7 +96,9 @@ export function SkillVersionHistory(
                   <button
                     type="button"
                     className="flex min-w-0 flex-1 flex-col gap-1 text-left"
-                    aria-label="Open local draft"
+                    aria-label={t("openLocalDraft", {
+                      defaultValue: "Open local draft",
+                    })}
                     aria-current={
                       props.kind === "new" || props.isDraft ? "page" : undefined
                     }
@@ -103,11 +107,16 @@ export function SkillVersionHistory(
                         await props.onSelectDraft();
                     }}
                   >
-                    <Badge color="outline" text="Draft" />
+                    <Badge
+                      color="outline"
+                      text={t("draftBadge", { defaultValue: "Draft" })}
+                    />
                     <Badge
                       color="filled"
                       size="md"
-                      text="Unreleased local changes"
+                      text={t("unreleasedLocalChanges", {
+                        defaultValue: "Unreleased local changes",
+                      })}
                     />
                   </button>
                   {props.kind === "versions" ? (
@@ -115,8 +124,14 @@ export function SkillVersionHistory(
                       {({ openComparison }) => (
                         <IconButton
                           icon={FileDiffIcon}
-                          label={`Compare local draft with version ${props.selectedVersion}`}
-                          title="Compare local draft"
+                          label={t("compareLocalDraftWithVersion", {
+                            defaultValue:
+                              "Compare local draft with version {{version}}",
+                            version: props.selectedVersion,
+                          })}
+                          title={t("compareLocalDraft", {
+                            defaultValue: "Compare local draft",
+                          })}
                           variant="outline"
                           size="sm"
                           onClick={() =>
@@ -254,7 +269,9 @@ export function SkillVersionHistory(
                 size="sm"
                 disabled={props.isLoadingMore}
                 loading={props.isLoadingMore}
-                text="Load older versions"
+                text={t("loadOlderVersions", {
+                  defaultValue: "Load older versions",
+                })}
                 onClick={props.onLoadMore}
               />
             </div>

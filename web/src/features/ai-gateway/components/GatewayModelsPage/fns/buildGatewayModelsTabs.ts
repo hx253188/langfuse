@@ -1,3 +1,4 @@
+import { type TFunction } from "i18next";
 import type { PageTabsProps } from "@/src/components/layouts/PageTabs";
 import {
   GATEWAY_MODELS_TABS,
@@ -10,15 +11,20 @@ export function buildGatewayModelsTabs(
   organizationId: string,
   activeTab: GatewayModelsTab,
   canManageGateway: boolean,
+  t: TFunction<"ai-gateway">,
 ): PageTabsProps {
   const href = buildGatewayPagePath(organizationId, GATEWAY_PAGE_SLUGS.models);
   return {
     activeTab,
     tabs: [
-      { value: GATEWAY_MODELS_TABS.providers, label: "Connections", href },
+      {
+        value: GATEWAY_MODELS_TABS.providers,
+        label: t("connections", { defaultValue: "Connections" }),
+        href,
+      },
       {
         value: GATEWAY_MODELS_TABS.models,
-        label: "Models",
+        label: t("models", { defaultValue: "Models" }),
         href,
         querySelector: () => ({ tab: GATEWAY_MODELS_TABS.models }),
       },
@@ -26,7 +32,7 @@ export function buildGatewayModelsTabs(
         ? [
             {
               value: GATEWAY_MODELS_TABS.policies,
-              label: "Access policies",
+              label: t("accessPolicies", { defaultValue: "Access policies" }),
               href,
               querySelector: () => ({ tab: GATEWAY_MODELS_TABS.policies }),
             },

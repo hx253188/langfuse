@@ -6,6 +6,7 @@
  */
 
 import { ChevronRight, ChevronDown } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 import { type JSONTheme } from "../types";
 
 interface ExpandButtonProps {
@@ -21,6 +22,7 @@ export function ExpandButton({
   onClick,
   theme,
 }: ExpandButtonProps) {
+  const { t } = useTranslation("traces");
   if (!isExpandable) {
     // Empty placeholder to maintain alignment
     return <span className="inline-block w-4" />;
@@ -46,7 +48,11 @@ export function ExpandButton({
         padding: 0,
         opacity: 0.3,
       }}
-      aria-label={isExpanded ? "Collapse" : "Expand"}
+      aria-label={
+        isExpanded
+          ? t("io.collapse", { defaultValue: "Collapse" })
+          : t("io.expand", { defaultValue: "Expand" })
+      }
     >
       <Icon size="base" />
     </button>

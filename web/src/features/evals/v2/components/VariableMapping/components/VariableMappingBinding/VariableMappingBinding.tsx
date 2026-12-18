@@ -1,4 +1,5 @@
 import { ChevronRight } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 import {
   crumbLabel,
@@ -14,13 +15,14 @@ export function VariableMappingBinding({
   columnLabel: string;
   jsonSelector: string | null;
 }) {
+  const { t } = useTranslation("evals");
   const segments = jsonSelector ? jsonPathToSegments(jsonSelector) : [];
 
   if (segments === null) {
     return (
       <span
         className="min-w-0 truncate text-sm"
-        title={`${columnLabel}: ${jsonSelector ?? ""} — custom path`}
+        title={`${columnLabel}: ${jsonSelector ?? ""} — ${t("customPath", { defaultValue: "custom path" })}`}
       >
         {columnLabel}: {jsonSelector}
       </span>

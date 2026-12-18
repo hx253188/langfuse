@@ -57,7 +57,7 @@ export const cancellationReasons: ReadonlyArray<CancellationReasonOption> = [
   },
   {
     id: "self_hosting",
-    label: "We're moving to self-hosted Langfuse",
+    label: "We're moving to self-hosted Melwatch",
     notePlaceholder: "What made self-hosting the better fit?",
   },
   {
@@ -236,7 +236,7 @@ export const cancellationNextStepContent: Record<
   call: {
     title: "Tell us in 15 minutes",
     detail:
-      "Talk to someone from the team about what is missing or what the other tool does better. We will say plainly whether Langfuse can do it.",
+      "Talk to someone from the team about what is missing or what the other tool does better. We will say plainly whether Melwatch can do it.",
     actionLabel: "Book a call",
   },
 };

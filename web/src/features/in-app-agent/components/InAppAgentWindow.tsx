@@ -88,6 +88,7 @@ import {
   type InAppAgentSubmitOptions,
 } from "@/src/features/in-app-agent/quickActions";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
+import { useTranslation } from "react-i18next";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 import { HaloIcon } from "@/src/features/in-app-agent/components/HaloIcon";
 
@@ -129,6 +130,7 @@ function InAppAgentQuickActionPicker({
     position: number,
   ) => void;
 }) {
+  const { t } = useTranslation("in-app-agent");
   const [selectedContext, setSelectedContext] = useState(initialContext);
   const selectedActions =
     selectedContext === initialContext && focusedActions?.length
@@ -140,7 +142,7 @@ function InAppAgentQuickActionPicker({
   return (
     <>
       <p className="text-foreground mt-3 text-sm font-bold">
-        Hi I&apos;m Halo, your Langfuse assistant
+        Hi I&apos;m Halo, your Melwatch assistant
       </p>
       <p className="text-muted-foreground mt-1 max-w-xs text-center text-xs leading-relaxed">
         What do you want to do?
@@ -155,13 +157,21 @@ function InAppAgentQuickActionPicker({
           }}
         >
           <div className="max-w-full min-w-0 overflow-x-auto">
-            <Tabs.List aria-label="Quick action category" variant="underline">
+            <Tabs.List
+              aria-label={t("quickActionCategory", {
+                defaultValue: "Quick action category",
+              })}
+              variant="underline"
+            >
               {IN_APP_AGENT_QUICK_ACTION_CONTEXTS.map((context) => (
                 <Tabs.Trigger
                   key={context}
                   value={context}
                   disabled={isDisabled}
-                  label={IN_APP_AGENT_QUICK_ACTION_CONTEXT_LABELS[context]}
+                  label={t(`quickActionContext.${context}`, {
+                    defaultValue:
+                      IN_APP_AGENT_QUICK_ACTION_CONTEXT_LABELS[context],
+                  })}
                 />
               ))}
             </Tabs.List>
@@ -188,13 +198,19 @@ function InAppAgentQuickActionPicker({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="text-foreground block text-xs leading-snug font-bold">
-                  {action.label}
+                  {t(`quickAction.${action.id}.label`, {
+                    defaultValue: action.label,
+                  })}
                 </span>
                 <span
                   className="text-muted-foreground mt-0.5 block truncate text-xs leading-snug font-normal"
-                  title={action.description}
+                  title={t(`quickAction.${action.id}.description`, {
+                    defaultValue: action.description,
+                  })}
                 >
-                  {action.description}
+                  {t(`quickAction.${action.id}.description`, {
+                    defaultValue: action.description,
+                  })}
                 </span>
               </span>
               <ArrowRight
@@ -213,41 +229,58 @@ function InAppAgentQuickActionPicker({
 
 function formatScreenContextNotice(
   description: InAppAgentScreenContextDescription,
+  t: ReturnType<typeof useTranslation<"in-app-agent">>["t"],
 ) {
   if (description.type === "page") {
-    return "Current page in context";
+    return t("screenContextPage", { defaultValue: "Current page in context" });
   }
 
   if (description.type === "observation") {
-    return "Current observation in context";
+    return t("screenContextObservation", {
+      defaultValue: "Current observation in context",
+    });
   }
 
   if (description.type === "trace") {
-    return "Current trace in context";
+    return t("screenContextTrace", {
+      defaultValue: "Current trace in context",
+    });
   }
 
   if (description.type === "prompt") {
-    return "Current prompt in context";
+    return t("screenContextPrompt", {
+      defaultValue: "Current prompt in context",
+    });
   }
 
   if (description.type === "session") {
-    return "Current session in context";
+    return t("screenContextSession", {
+      defaultValue: "Current session in context",
+    });
   }
 
   if (description.type === "dataset") {
-    return "Current dataset in context";
+    return t("screenContextDataset", {
+      defaultValue: "Current dataset in context",
+    });
   }
 
   if (description.type === "datasetItem") {
-    return "Current dataset item in context";
+    return t("screenContextDatasetItem", {
+      defaultValue: "Current dataset item in context",
+    });
   }
 
   if (description.type === "experimentRun") {
-    return "Current experiment run in context";
+    return t("screenContextExperimentRun", {
+      defaultValue: "Current experiment run in context",
+    });
   }
 
   if (description.type === "topics") {
-    return "Current topics view in context";
+    return t("screenContextTopics", {
+      defaultValue: "Current topics view in context",
+    });
   }
 
   if (
@@ -265,7 +298,10 @@ function formatScreenContextNotice(
       "datasets-list": "dataset",
     }[description.type];
 
-    return `Current ${listLabel} view in context`;
+    return t("screenContextListView", {
+      defaultValue: "Current {{listLabel}} view in context",
+      listLabel,
+    });
   }
 
   return assertUnreachable(description);
@@ -303,55 +339,78 @@ function formatWorkedDuration(totalSeconds: number) {
   return `${totalSeconds}s`;
 }
 
-function getSettledActivityGroupLabel({
-  durationSeconds,
-  outcome,
-}: {
-  durationSeconds: number | null;
-  outcome: SettledActivityOutcome;
-}) {
+function getSettledActivityGroupLabel(
+  {
+    durationSeconds,
+    outcome,
+  }: {
+    durationSeconds: number | null;
+    outcome: SettledActivityOutcome;
+  },
+  t: ReturnType<typeof useTranslation<"in-app-agent">>["t"],
+) {
   const duration =
     durationSeconds === null ? null : formatWorkedDuration(durationSeconds);
 
   if (outcome === "stopped") {
-    return duration ? `Stopped after ${duration}` : "Stopped";
+    return duration
+      ? t("activityStoppedAfter", {
+          defaultValue: "Stopped after {{duration}}",
+          duration,
+        })
+      : t("activityStopped", { defaultValue: "Stopped" });
   }
 
   if (outcome === "failed") {
-    return duration ? `Failed after ${duration}` : "Failed";
+    return duration
+      ? t("activityFailedAfter", {
+          defaultValue: "Failed after {{duration}}",
+          duration,
+        })
+      : t("activityFailed", { defaultValue: "Failed" });
   }
 
-  return duration ? `Worked for ${duration}` : "Activity";
+  return duration
+    ? t("activityWorkedFor", {
+        defaultValue: "Worked for {{duration}}",
+        duration,
+      })
+    : t("activity", { defaultValue: "Activity" });
 }
 
-function getActivityGroupLabel({
-  durationSeconds,
-  hasDetails,
-  isAwaitingApproval,
-  isInProgress,
-  outcome,
-  toolNames,
-}: {
-  durationSeconds: number | null;
-  hasDetails: boolean;
-  isAwaitingApproval: boolean;
-  isInProgress: boolean;
-  outcome: SettledActivityOutcome;
-  toolNames: string[];
-}) {
+function getActivityGroupLabel(
+  {
+    durationSeconds,
+    hasDetails,
+    isAwaitingApproval,
+    isInProgress,
+    outcome,
+    toolNames,
+  }: {
+    durationSeconds: number | null;
+    hasDetails: boolean;
+    isAwaitingApproval: boolean;
+    isInProgress: boolean;
+    outcome: SettledActivityOutcome;
+    toolNames: string[];
+  },
+  t: ReturnType<typeof useTranslation<"in-app-agent">>["t"],
+) {
   if (!isInProgress) {
-    return getSettledActivityGroupLabel({ durationSeconds, outcome });
+    return getSettledActivityGroupLabel({ durationSeconds, outcome }, t);
   }
 
   // The run has stopped and owes the user a decision, so it must not keep
   // narrating the last thing it did.
   if (isAwaitingApproval) {
-    return "Waiting for your approval…";
+    return t("activityAwaitingApproval", {
+      defaultValue: "Waiting for your approval…",
+    });
   }
 
   return hasDetails
-    ? getInAppAgentActivityProgressLabel(toolNames)
-    : "There for you in a second…";
+    ? getInAppAgentActivityProgressLabel(toolNames, t)
+    : t("activityStarting", { defaultValue: "There for you in a second…" });
 }
 
 function AssistantActivityGroup({
@@ -382,14 +441,18 @@ function AssistantActivityGroup({
       ? message.content.tools.map((tool) => tool.name)
       : [],
   );
-  const label = getActivityGroupLabel({
-    durationSeconds,
-    hasDetails,
-    isAwaitingApproval,
-    isInProgress,
-    outcome,
-    toolNames,
-  });
+  const { t } = useTranslation("in-app-agent");
+  const label = getActivityGroupLabel(
+    {
+      durationSeconds,
+      hasDetails,
+      isAwaitingApproval,
+      isInProgress,
+      outcome,
+      toolNames,
+    },
+    t,
+  );
 
   return (
     <div className="w-full">
@@ -458,6 +521,7 @@ function ConversationScroller({
    * reveals its answer. */
   displayItems: ConversationDisplayItem[];
 }) {
+  const { t } = useTranslation("in-app-agent");
   const viewportRef = useRef<HTMLDivElement>(null);
   // Sticky intent to follow, which survives scrolling down through the middle
   // of the transcript; `isAtLatest` only says whether the pill is needed.
@@ -581,7 +645,9 @@ function ConversationScroller({
           type="button"
           variant="outline"
           size="sm"
-          aria-label="Scroll to latest message"
+          aria-label={t("scrollToLatestMessage", {
+            defaultValue: "Scroll to latest message",
+          })}
           className="bg-background absolute bottom-3 left-1/2 z-10 h-8 -translate-x-1/2 rounded-full px-3 shadow-sm"
           onClick={() => {
             isAutoScrollAttachedRef.current = true;
@@ -750,6 +816,7 @@ function InAppAgentIssueNotice({ isExpanded }: { isExpanded: boolean }) {
 }
 
 export function InAppAgentWindow(props: InAppAgentWindowProps) {
+  const { t } = useTranslation("in-app-agent");
   const {
     activityByConversationId,
     conversations,
@@ -786,6 +853,7 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
   } = props;
   const screenContextNotice = formatScreenContextNotice(
     screenContextDescription,
+    t,
   );
   const capture = usePostHogClientCapture();
   // A phone renders the assistant full-screen (see InAppAgentWindowShell), so
@@ -916,7 +984,7 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
 
   return (
     <section
-      aria-label="Halo"
+      aria-label={t("window.agentNameAria", { defaultValue: "Halo" })}
       className={cn(
         "bg-background flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border shadow/5",
         // Full-bleed on mobile: the drawer owns the edge, so drop the window chrome.
@@ -976,7 +1044,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
           data-movable-resizable-panel-ignore-drag="true"
         >
           <Tooltip
-            label="Start new conversation"
+            label={t("window.startNewConversation", {
+              defaultValue: "Start new conversation",
+            })}
             delay={100}
             hoverableContent={false}
           >
@@ -988,7 +1058,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
                 size="icon"
                 className="size-6 shrink-0"
                 onClick={onNewConversation}
-                aria-label="Start new conversation"
+                aria-label={t("startNewConversation", {
+                  defaultValue: "Start new conversation",
+                })}
               >
                 <Plus size="base" color="default" />
               </Button>
@@ -1005,7 +1077,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
             }}
           >
             <Tooltip
-              label="Conversation history"
+              label={t("conversationHistory", {
+                defaultValue: "Conversation history",
+              })}
               delay={100}
               hoverableContent={false}
             >
@@ -1051,7 +1125,10 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
               ) : (
                 conversations.map((conversation) => {
                   const conversationTitle =
-                    conversation.title?.trim() || "Untitled conversation";
+                    conversation.title?.trim() ||
+                    t("untitledConversation", {
+                      defaultValue: "Untitled conversation",
+                    });
                   const activityState = activityByConversationId.get(
                     conversation.id,
                   )?.state;
@@ -1085,7 +1162,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
                         // Deleting is always allowed; it cancels whatever the
                         // conversation was doing rather than refusing.
                         disabled={isConversationInteractionDisabled}
-                        aria-label="Delete conversation"
+                        aria-label={t("deleteConversation", {
+                          defaultValue: "Delete conversation",
+                        })}
                         onClick={(event) => {
                           event.preventDefault();
                           event.stopPropagation();
@@ -1106,7 +1185,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
                     disabled={isLoadingMoreConversations}
                     onSelect={onLoadMoreConversations}
                   >
-                    {isLoadingMoreConversations ? "Loading..." : "Load more"}
+                    {isLoadingMoreConversations
+                      ? t("loading", { defaultValue: "Loading..." })
+                      : t("loadMore", { defaultValue: "Load more" })}
                   </DropdownMenuItem>
                 </>
               ) : null}
@@ -1126,7 +1207,11 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
                   variant="ghost"
                   size="icon"
                   className="size-6"
-                  aria-label={isExpanded ? "Collapse window" : "Expand window"}
+                  aria-label={
+                    isExpanded
+                      ? t("collapseWindow", { defaultValue: "Collapse window" })
+                      : t("expandWindow", { defaultValue: "Expand window" })
+                  }
                   onClick={() => {
                     onExpandedChange(!isExpanded);
                   }}
@@ -1420,7 +1505,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
                 }
               }}
               disabled={isComposerDisabled}
-              aria-label="Message Halo"
+              aria-label={t("window.messageAgentAria", {
+                defaultValue: "Message Halo",
+              })}
               placeholder={
                 hasSettledAssistantReply
                   ? "Reply..."
@@ -1441,7 +1528,11 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
                   type="button"
                   size="icon-sm"
                   className="w-8 shrink-0 rounded-full"
-                  aria-label={isCancellingRun ? "Stopping run" : "Stop run"}
+                  aria-label={
+                    isCancellingRun
+                      ? t("stoppingRun", { defaultValue: "Stopping run" })
+                      : t("stopRun", { defaultValue: "Stop run" })
+                  }
                   variant="outline"
                   disabled={isCancellingRun}
                   onClick={() => {
@@ -1459,7 +1550,9 @@ export function InAppAgentWindow(props: InAppAgentWindowProps) {
                   type="submit"
                   size="icon-sm"
                   className="w-8 shrink-0 rounded-full"
-                  aria-label="Send message"
+                  aria-label={t("sendMessage", {
+                    defaultValue: "Send message",
+                  })}
                   disabled={isSubmitDisabled || !input.trim()}
                 >
                   <SendHorizontal size="base" />

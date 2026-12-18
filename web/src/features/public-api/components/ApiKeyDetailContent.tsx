@@ -68,7 +68,7 @@ export function ApiKeyDetailContent(props: ApiKeyDetailContentProps) {
       label: ".env",
       icon: FileCode,
       description:
-        "Add these environment variables to your application to send traces to Langfuse.",
+        "Add these environment variables to your application to send traces to Melwatch.",
       code: getLangfuseEnvCode(baseUrl, {
         secretKey: GATEWAY_KEY_PLACEHOLDER,
         publicKey,
@@ -85,7 +85,7 @@ export function ApiKeyDetailContent(props: ApiKeyDetailContentProps) {
       description: (
         <>
           For a detailed guide on how to use this API key to connect to the
-          Langfuse MCP server, see the{" "}
+          Melwatch MCP server, see the{" "}
           <a
             href="https://langfuse.com/docs/api-and-data-platform/features/mcp-server"
             target="_blank"

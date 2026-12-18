@@ -18,6 +18,7 @@ export default mergeConfig(sharedConfig, {
           execArgv: ["--no-experimental-webstorage"],
           setupFiles: [
             "@testing-library/jest-dom/vitest",
+            "./src/__tests__/i18n-client-setup.ts",
             "./src/__tests__/flush-focus-scope-timers.ts",
           ],
           server: {

@@ -1,5 +1,6 @@
 import type { EvalTemplateType } from "@langfuse/shared";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { EvaluationTypeToggle } from "@/src/features/evals/v2/components/Evaluators/EvaluationTypeConfiguration/components/EvaluationTypeToggle/EvaluationTypeToggle";
 import { FieldRow } from "@/src/features/evals/v2/components/Evaluators/FieldRow/FieldRow";
@@ -31,11 +32,15 @@ type DefinitionStepContent =
     };
 
 function DefinitionStepBody(props: DefinitionStepContent) {
+  const { t } = useTranslation("evals");
   switch (props.type) {
     case "LLM_AS_JUDGE":
       return (
         <>
-          <FieldRow label="Prompt" align="start">
+          <FieldRow
+            label={t("promptLabel", { defaultValue: "Prompt" })}
+            align="start"
+          >
             {props.promptEditor}
           </FieldRow>
           {props.scoreOutputEditor}
@@ -49,11 +54,12 @@ function DefinitionStepBody(props: DefinitionStepContent) {
 }
 
 export function DefinitionStep(props: DefinitionStepProps) {
+  const { t } = useTranslation("evals");
   return (
     <Stepper
       number={1}
       size="md"
-      title="Method"
+      title={t("method", { defaultValue: "Method" })}
       open={props.open}
       onOpenChange={props.onOpenChange}
       headerEnd={
@@ -65,7 +71,13 @@ export function DefinitionStep(props: DefinitionStepProps) {
       }
     >
       <div className="flex flex-col gap-2 pt-3">
-        <FieldRow label={props.type === "CODE" ? "Language" : "Model"}>
+        <FieldRow
+          label={
+            props.type === "CODE"
+              ? t("languageLabel", { defaultValue: "Language" })
+              : t("model", { defaultValue: "Model" })
+          }
+        >
           {props.typeConfiguration}
         </FieldRow>
         <DefinitionStepBody {...props} />

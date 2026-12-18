@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
@@ -32,11 +33,17 @@ const limitsHeading = (
   isTrial: boolean,
   isUpgrade: boolean,
   limits: ReadonlyArray<PlanLimitChange>,
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
 ): string => {
-  if (isCurrent) return isTrial ? "After your trial" : "Your limits";
+  if (isCurrent)
+    return isTrial
+      ? t("After your trial", { defaultValue: "After your trial" })
+      : t("Your limits", { defaultValue: "Your limits" });
   if (limits.every((limit) => limit.direction === "same"))
-    return "Limits stay the same";
-  return isUpgrade ? "Higher limits" : "Lower limits";
+    return t("Limits stay the same", { defaultValue: "Limits stay the same" });
+  return isUpgrade
+    ? t("Higher limits", { defaultValue: "Higher limits" })
+    : t("Lower limits", { defaultValue: "Lower limits" });
 };
 
 const featuresHeading = (
@@ -55,6 +62,7 @@ export function PlanPickerChange({
   pendingNote,
   isTrial,
 }: PlanPickerChangeProps) {
+  const { t } = useTranslation("settings");
   const picked = pricingPlans[pickedPlan];
   const isCurrent = pickedPlan === currentPlan;
   const isUpgrade =
@@ -79,7 +87,7 @@ export function PlanPickerChange({
             <h3 className="text-lg leading-tight font-bold">{picked.name}</h3>
             <span className="inline-flex text-xs">
               <InlineButton
-                text="Learn more"
+                text={t("Learn more", { defaultValue: "Learn more" })}
                 href="https://langfuse.com/pricing"
               />
             </span>
@@ -94,7 +102,7 @@ export function PlanPickerChange({
 
         <section className="flex flex-col gap-2">
           <h4 className="text-muted-foreground text-xs font-bold">
-            {limitsHeading(isCurrent, isTrial, isUpgrade, limits)}
+            {limitsHeading(isCurrent, isTrial, isUpgrade, limits, t)}
           </h4>
           <PlanLimitsGrid
             limits={limits}

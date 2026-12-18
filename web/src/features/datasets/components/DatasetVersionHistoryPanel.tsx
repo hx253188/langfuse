@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Accordion } from "@/src/components/design-system/Accordion/Accordion";
 import { Button } from "@/src/components/ui/button";
 import { DropdownMenu } from "@/src/components/design-system/DropdownMenu/DropdownMenu";
@@ -64,6 +65,7 @@ export function DatasetVersionHistoryPanel({
   datasetId,
   itemVersions,
 }: DatasetVersionHistoryPanelProps) {
+  const { t } = useTranslation("datasets");
   const { selectedVersion, setSelectedVersion, resetToLatest } =
     useDatasetVersion();
 
@@ -105,7 +107,7 @@ export function DatasetVersionHistoryPanel({
       <div className="flex h-full items-center justify-center p-4">
         <div className="text-muted-foreground text-center text-sm">
           <Clock size="xl" __rawClassName="mx-auto mb-2" />
-          <p>No versions found</p>
+          <p>{t("noVersionsFound", { defaultValue: "No versions found" })}</p>
         </div>
       </div>
     );
@@ -151,7 +153,9 @@ export function DatasetVersionHistoryPanel({
               {isItemVersion && (
                 <span
                   className="bg-primary h-1.5 w-1.5 shrink-0 rounded-full"
-                  title="Item modified in this version"
+                  title={t("itemModifiedInVersion", {
+                    defaultValue: "Item modified in this version",
+                  })}
                 />
               )}
               <span
@@ -190,7 +194,9 @@ export function DatasetVersionHistoryPanel({
               {
                 type: "item",
                 id: "documentation",
-                title: "How to use in experiments",
+                title: t("howToUseInExperiments", {
+                  defaultValue: "How to use in experiments",
+                }),
                 icon: SquareArrowOutUpRight,
                 onClick: openDocumentation,
               },

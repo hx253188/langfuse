@@ -64,7 +64,7 @@ import {
 export const evalsFeature = {
   name: "evals",
   description:
-    "Manage evaluators, evaluation rules, and the default evaluation model in the current Langfuse project",
+    "Manage evaluators, evaluation rules, and the default evaluation model in the current Melwatch project",
   tools: [
     {
       definition: listManagedEvaluatorTemplatesTool,
@@ -134,7 +134,7 @@ export const evalsFeature = {
 export const batchEvaluationsFeature = {
   name: "batchEvaluations",
   description:
-    "Run evaluators over existing observations in the current Langfuse project",
+    "Run evaluators over existing observations in the current Melwatch project",
   tools: [
     {
       definition: runBatchEvaluationTool,

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { ModelListingDeniedAlert } from "@/src/features/ai-gateway/components/ModelListingDeniedAlert/ModelListingDeniedAlert";
@@ -64,6 +65,7 @@ function ConnectionModelsContent({
   onPriceFilterChange,
   onSetModelPrice,
 }: ConnectionModelsContentProps) {
+  const { t } = useGatewayTranslation();
   const { connectionQuery, modelsQuery, retryQueries } = connectionModels;
   const connection = connectionQuery.data;
   const refreshAction = (
@@ -101,9 +103,16 @@ function ConnectionModelsContent({
     return (
       <>
         {filters}
-        <Banner variant="error" title="Models could not be loaded">
-          The provider returned a model discovery error. Refresh the provider
-          before changing model access.
+        <Banner
+          variant="error"
+          title={t("modelsCouldNotBeLoaded", {
+            defaultValue: "Models could not be loaded",
+          })}
+        >
+          {t("modelsCouldNotBeLoadedDescription", {
+            defaultValue:
+              "The provider returned a model discovery error. Refresh the provider before changing model access.",
+          })}
         </Banner>
       </>
     );

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { parseS3Uri } from "@langfuse/shared";
 import Image from "next/image";
 import { useId, useState, type SyntheticEvent } from "react";
@@ -15,6 +16,7 @@ export function TestMediaObjectDialog({
   isPending: boolean;
   onTest: (uri: string) => Promise<string | null>;
 }) {
+  const { t } = useTranslation("settings");
   const [uri, setUri] = useState("");
   const [preview, setPreview] = useState<{
     signedUrl: string;
@@ -34,7 +36,9 @@ export function TestMediaObjectDialog({
   return (
     <Dialog
       closeOnInteractionOutside
-      title="Test external media object"
+      title={t("externalMedia.testDialogTitle", {
+        defaultValue: "Test external media object",
+      })}
       actions={[
         {
           disabled: !uri.trim(),

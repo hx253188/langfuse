@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 import type { GatewayModelPriceFilter } from "@/src/features/ai-gateway/types/gatewayModelPrice";
@@ -14,6 +16,7 @@ export function PriceFilter({
   unpricedCount,
   onChange,
 }: PriceFilterProps) {
+  const { t } = useGatewayTranslation();
   function handleValueChange(nextValue: string) {
     if (nextValue === "all" || nextValue === "unpriced") {
       onChange(nextValue);
@@ -22,15 +25,29 @@ export function PriceFilter({
 
   return (
     <Tabs value={value} onValueChange={handleValueChange}>
-      <Tabs.List variant="inset" size="md" aria-label="Price filter">
-        <Tabs.Trigger value="all" label="All" />
+      <Tabs.List
+        variant="inset"
+        size="md"
+        aria-label={t("priceFilter", { defaultValue: "Price filter" })}
+      >
+        <Tabs.Trigger value="all" label={t("all", { defaultValue: "All" })} />
         {unpricedCount > 0 ? (
-          <Tabs.Trigger value="unpriced" title={`No price (${unpricedCount})`}>
-            <span>No price</span>
+          <Tabs.Trigger
+            value="unpriced"
+            title={t("noPriceWithCount", {
+              defaultValue: "No price ({{priceCount}})",
+              priceCount: unpricedCount,
+            })}
+          >
+            <span>{t("noPrice", { defaultValue: "No price" })}</span>
             <Badge color="warning" size="sm" text={String(unpricedCount)} />
           </Tabs.Trigger>
         ) : (
-          <Tabs.Trigger value="unpriced" label="No price" count={0} />
+          <Tabs.Trigger
+            value="unpriced"
+            label={t("noPrice", { defaultValue: "No price" })}
+            count={0}
+          />
         )}
       </Tabs.List>
     </Tabs>

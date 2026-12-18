@@ -8,6 +8,7 @@ import {
 } from "@/src/features/ai-gateway/components/GatewaySetupPage/components/GatewaySetupGuide/components/TeamInviteStep/components/TeamInviteForm/TeamInviteForm";
 import { TEAM_NOTIFY_COPY } from "@/src/features/ai-gateway/constants/gatewayTeamInvites";
 import type { getSetupStepStatus } from "@/src/features/ai-gateway/components/GatewaySetupPage/components/GatewaySetupGuide/fns/getSetupStepStatus";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 export type TeamInviteStepProps = TeamInviteFormProps & {
   status: ReturnType<typeof getSetupStepStatus>;
@@ -15,23 +16,32 @@ export type TeamInviteStepProps = TeamInviteFormProps & {
 
 function teamInviteDescription(
   status: TeamInviteStepProps["status"],
+  t: ReturnType<typeof useGatewayTranslation>["t"],
 ): RichDescription {
-  if (status !== "current") return TEAM_NOTIFY_COPY.description;
+  const description = t("teamNotifyDescription", {
+    defaultValue: TEAM_NOTIFY_COPY.description,
+  });
+  if (status !== "current") return description;
   return [
-    { type: "text", text: `${TEAM_NOTIFY_COPY.description} ` },
-    { type: "link", text: "About roles", href: TEAM_NOTIFY_COPY.rolesDocsUrl },
+    { type: "text", text: `${description} ` },
+    {
+      type: "link",
+      text: t("aboutRoles", { defaultValue: "About roles" }),
+      href: TEAM_NOTIFY_COPY.rolesDocsUrl,
+    },
   ];
 }
 
 export function TeamInviteStep({ status, ...formProps }: TeamInviteStepProps) {
+  const { t } = useGatewayTranslation();
   return (
     <Stepper
       number={4}
-      title={TEAM_NOTIFY_COPY.title}
+      title={t("teamNotifyTitle", { defaultValue: TEAM_NOTIFY_COPY.title })}
       status={status}
       isCollapsible={false}
       size="md"
-      description={teamInviteDescription(status)}
+      description={teamInviteDescription(status, t)}
     >
       {status === "current" ? <TeamInviteForm {...formProps} /> : null}
     </Stepper>

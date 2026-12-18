@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import type * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,6 +23,7 @@ export const NewOrganizationForm = ({
   isLangfuseCloud: boolean;
   onSubmit: (values: z.infer<typeof organizationFormSchema>) => Promise<void>;
 }) => {
+  const { t } = useTranslation("settings");
   const form = useForm({
     resolver: zodResolver(organizationFormSchema),
     defaultValues: {
@@ -39,7 +41,9 @@ export const NewOrganizationForm = ({
         message:
           error instanceof Error
             ? error.message
-            : "Failed to create organization",
+            : t("Failed to create organization", {
+                defaultValue: "Failed to create organization",
+              }),
       });
     }
   }
@@ -83,7 +87,7 @@ export const NewOrganizationForm = ({
                 <FormLabel>Enable AI powered features</FormLabel>
                 <p className="text-muted-foreground text-sm">
                   {isLangfuseCloud
-                    ? "Relevant project data can be sent to AWS Bedrock within your Langfuse data region. Your data will not be used to train models."
+                    ? "Relevant project data can be sent to AWS Bedrock within your Melwatch data region. Your data will not be used to train models."
                     : "Relevant project data can be sent to the model provider configured by your instance administrator."}{" "}
                   {isLangfuseCloud && (
                     <a

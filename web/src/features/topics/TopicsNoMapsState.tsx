@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { CalendarRange, Plus, Radio } from "@langfuse/icons";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { type TopicsActions } from "./prepare-topics-actions";
@@ -5,6 +6,7 @@ import { TopicsCenteredState } from "./TopicsCenteredState";
 
 /** Shown once every map is deleted; the facets and summaries left behind seed the next map. */
 export function TopicsNoMapsState({ actions }: { actions: TopicsActions }) {
+  const { t } = useTranslation("nav");
   const { newMap, newSnapshot } = actions;
   // Touch screens never show a tooltip, so a disabled entry point spells out why.
   const reasons = [
@@ -15,14 +17,17 @@ export function TopicsNoMapsState({ actions }: { actions: TopicsActions }) {
   return (
     <TopicsCenteredState
       icon={<Radio size="lg" color="muted" aria-hidden />}
-      title="No topic maps"
-      body="Create a live map to group your traces into topics. It starts from your facets and stored trace summaries."
+      title={t("noTopicMaps", { defaultValue: "No topic maps" })}
+      body={t("noTopicMapsBody", {
+        defaultValue:
+          "Create a live map to group your traces into topics. It starts from your facets and stored trace summaries.",
+      })}
     >
       <div className="flex flex-col items-center gap-2">
         <div className="flex flex-wrap justify-center gap-2">
           {newMap && (
             <Button
-              text="New live map"
+              text={t("newLiveMap", { defaultValue: "New live map" })}
               icon={Plus}
               disabled={Boolean(newMap.disabledReason)}
               onClick={newMap.onSelect}
@@ -30,7 +35,7 @@ export function TopicsNoMapsState({ actions }: { actions: TopicsActions }) {
           )}
           {newSnapshot && (
             <Button
-              text="New snapshot"
+              text={t("newSnapshot", { defaultValue: "New snapshot" })}
               icon={CalendarRange}
               variant="outline"
               disabled={Boolean(newSnapshot.disabledReason)}

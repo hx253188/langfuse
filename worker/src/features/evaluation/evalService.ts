@@ -386,7 +386,7 @@ export const createEvalJobs = async ({
     sourceEventType === "trace-upsert" &&
     isInternalEvalEnvironment(event.traceEnvironment)
   ) {
-    logger.debug("Skipping eval job creation for internal Langfuse trace", {
+    logger.debug("Skipping eval job creation for internal Melwatch trace", {
       traceId: event.traceId,
       environment: event.traceEnvironment,
     });
@@ -1437,7 +1437,7 @@ function isTraceDatasetEvalCutoff(projectId: string): boolean {
     return false;
   }
   recordIncrement("langfuse.v4_cutoff", 1, { surface: "evals" });
-  logger.debug("Langfuse v3 cutoff", { surface: "evals", projectId });
+  logger.debug("Melwatch v3 cutoff", { surface: "evals", projectId });
   return true;
 }
 
@@ -1551,7 +1551,7 @@ export const evaluate = async ({
   // and rely on the scheduling-time guards.
   if (!isEvalTargetEnvironmentAllowed(environment)) {
     logger.warn(
-      "Cancelling eval job targeting an internal Langfuse environment",
+      "Cancelling eval job targeting an internal Melwatch environment",
       {
         jobExecutionId: event.jobExecutionId,
         projectId: event.projectId,

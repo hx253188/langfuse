@@ -1,6 +1,8 @@
 import { useId } from "react";
 import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 
 import { type ActionTypes } from "@langfuse/shared";
 import { type PagerDutyTestEventState } from "@/src/features/pagerduty/hooks/usePagerDutyTestEvent";
@@ -15,7 +17,7 @@ import { isMonitorAutomationFormComplete } from "../helpers/isMonitorAutomationF
 import { serverErrorField } from "../helpers/serverErrorField";
 import {
   defaultMonitorAutomationFormValues,
-  monitorAutomationFormSchema,
+  getMonitorAutomationFormSchema,
   type MonitorAutomationFormValues,
 } from "../helpers/monitorAutomationFormSchema";
 
@@ -28,6 +30,14 @@ const monitorActionLabel: Record<ActionTypes, string> = {
   GITHUB_DISPATCH: "GitHub dispatch",
   PAGERDUTY: "PagerDuty",
 };
+
+/** monitorActionLabelKeys maps each action type to its monitors-namespace catalog key. */
+const monitorActionLabelKeys = {
+  SLACK: "actionSlack",
+  WEBHOOK: "actionWebhook",
+  GITHUB_DISPATCH: "actionGithubDispatch",
+  PAGERDUTY: "actionPagerDuty",
+} as const satisfies Record<ActionTypes, string>;
 
 /** NewMonitorAutomationDialog collects a name and one action's fields for a new monitor automation. */
 export function NewMonitorAutomationDialog({
@@ -47,9 +57,18 @@ export function NewMonitorAutomationDialog({
     values: MonitorAutomationFormValues,
   ) => Promise<MonitorAutomationSubmitResult>;
 }) {
+  const { t } = useTranslation("monitors");
   const formId = useId();
   const form = useForm<MonitorAutomationFormValues>({
-    resolver: zodResolver(monitorAutomationFormSchema),
+    resolver: zodResolver(
+      getMonitorAutomationFormSchema(
+        t as unknown as (
+          key: string,
+          defaultValue: string,
+          options?: Record<string, unknown>,
+        ) => string,
+      ),
+    ),
     defaultValues:
       defaultValues ??
       defaultMonitorAutomationFormValues(actionTypes[0] ?? defaultActionType),
@@ -69,10 +88,12 @@ export function NewMonitorAutomationDialog({
 
   return (
     <Dialog
-      title={dialogTitle(actionTypes)}
+      title={dialogTitle(actionTypes, t)}
       actions={[
         {
-          label: "Create automation",
+          label: t("createAutomation", {
+            defaultValue: "Create automation",
+          }),
           type: "submit",
           form: formId,
           disabled: !isComplete || isSubmitting,
@@ -109,13 +130,18 @@ export function NewMonitorAutomationDialog({
 
 /** NameField is the automation name, shown on every alert it connects to. */
 function NameField({ form }: { form: MonitorAutomationForm }) {
+  const { t } = useTranslation("monitors");
   return (
     <Form.InputField
       control={form.control}
       name="name"
-      label="Name"
-      description="Can be connected to any alert in the project."
-      placeholder="e.g. Staging alerts"
+      label={t("name", { defaultValue: "Name" })}
+      description={t("nameDescription", {
+        defaultValue: "Can be connected to any alert in the project.",
+      })}
+      placeholder={t("namePlaceholder", {
+        defaultValue: "e.g. Staging alerts",
+      })}
     />
   );
 }
@@ -128,8 +154,13 @@ function ActionTypeField({
   form: MonitorAutomationForm;
   actionTypes: ActionTypes[];
 }) {
+  const { t } = useTranslation("monitors");
   return (
-    <Form.Field control={form.control} name="actionType" label="Action">
+    <Form.Field
+      control={form.control}
+      name="actionType"
+      label={t("action", { defaultValue: "Action" })}
+    >
       {(field) => (
         <SelectInput<ActionTypes>
           id={field.id}
@@ -144,9 +175,11 @@ function ActionTypeField({
           }
           options={actionTypes.map((actionType) => ({
             value: actionType,
-            label: monitorActionLabel[actionType],
+            label: t(monitorActionLabelKeys[actionType], {
+              defaultValue: monitorActionLabel[actionType],
+            }),
           }))}
-          placeholder="Select an action"
+          placeholder={t("selectAction", { defaultValue: "Select an action" })}
           aria-describedby={field.inputDescribedById}
         />
       )}
@@ -179,9 +212,19 @@ function ActionFields({
 }
 
 /** dialogTitle names the only offered action, or the alert automation in general. */
-function dialogTitle(actionTypes: ActionTypes[]): string {
-  if (actionTypes.length !== 1) return "New alert automation";
-  return `New ${monitorActionLabel[actionTypes[0]]} automation`;
+function dialogTitle(
+  actionTypes: ActionTypes[],
+  t: TFunction<"monitors">,
+): string {
+  if (actionTypes.length !== 1)
+    return t("newAlertAutomation", { defaultValue: "New alert automation" });
+  const action = actionTypes[0];
+  return t("newActionAutomation", {
+    defaultValue: `New ${monitorActionLabel[action]} automation`,
+    action: t(monitorActionLabelKeys[action], {
+      defaultValue: monitorActionLabel[action],
+    }),
+  });
 }
 
 /** MonitorAutomationForm is the form state shared with the action field groups. */

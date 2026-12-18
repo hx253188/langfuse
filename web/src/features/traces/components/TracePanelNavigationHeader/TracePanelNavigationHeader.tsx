@@ -1,4 +1,4 @@
-/* eslint-disable no-nested-ternary, @typescript-eslint/no-use-before-define -- Legacy UI usage retained during migration to design-system components. */
+/* eslint-disable no-nested-ternary -- Legacy UI usage retained during migration to design-system components. */
 /**
  * NavigationHeader - Responsive search and controls for the navigation panel
  *
@@ -15,7 +15,6 @@ import { useSearch } from "@/src/features/traces/contexts/SearchProvider";
 import { useSelection } from "@/src/features/traces/contexts/SelectionProvider";
 import { useTraceData } from "@/src/features/traces/contexts/TraceDataProvider";
 import { useTraceGraphData } from "@/src/features/traces/contexts/TraceGraphDataProvider";
-import { type GraphUnavailableReason } from "@/src/features/traces/fns/graphAvailability";
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
 import { Command, CommandInput } from "@/src/components/ui/command";
 import { Button } from "@/src/components/ui/button";
@@ -39,6 +38,7 @@ import {
 import { StringParam, useQueryParam } from "use-query-params";
 import { cn } from "@/src/utils/tailwind";
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
   TraceSettingsDropdown,
   TraceViewOptionsMenuItems,
@@ -122,6 +122,7 @@ function TracePanelNavigationHeaderExpanded({
   isPanelCollapsed,
   onTogglePanel,
 }: TracePanelNavigationHeaderProps) {
+  const { t } = useTranslation("traces");
   const { searchInputValue, setSearchInputValue, setSearchQueryImmediate } =
     useSearch();
   const { expandAll, collapseAll, collapsedNodes } = useSelection();
@@ -190,7 +191,17 @@ function TracePanelNavigationHeaderExpanded({
   const graphDisabledReason =
     graphAvailability.available || isGraphLoading
       ? undefined
-      : GRAPH_UNAVAILABLE_COPY[graphAvailability.reason];
+      : graphAvailability.reason === "no-data"
+        ? t("nav.graphNoData", {
+            defaultValue: "No graph data on this trace.",
+          })
+        : graphAvailability.reason === "too-large"
+          ? t("nav.graphTooLarge", {
+              defaultValue: "Too many observations to graph.",
+            })
+          : t("nav.graphNoStructure", {
+              defaultValue: "Nothing to graph. This trace has only one node.",
+            });
   const activeView: TraceViewMode =
     viewMode === "timeline"
       ? "timeline"
@@ -217,7 +228,9 @@ function TracePanelNavigationHeaderExpanded({
         ) : (
           <FoldVertical size="base" color="default" __rawClassName="mr-2" />
         )}
-        {isEverythingCollapsed ? "Expand all" : "Collapse all"}
+        {isEverythingCollapsed
+          ? t("nav.expandAll", { defaultValue: "Expand all" })
+          : t("nav.collapseAll", { defaultValue: "Collapse all" })}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <TraceViewOptionsMenuItems />
@@ -234,7 +247,7 @@ function TracePanelNavigationHeaderExpanded({
       <CommandInput
         showBorder={false}
         variant="toolbar"
-        placeholder="Search"
+        placeholder={t("nav.search", { defaultValue: "Search" })}
         className="@max-[299px]/navheader:placeholder:text-muted-foreground min-w-0 border-0 pr-0 focus:ring-0 @max-[299px]/navheader:h-[1.625rem]"
         value={searchInputValue}
         onValueChange={setSearchInputValue}
@@ -272,7 +285,11 @@ function TracePanelNavigationHeaderExpanded({
                 onClick={handleToggleTreeNodes}
                 variant="ghost"
                 size="icon"
-                title={isEverythingCollapsed ? "Expand all" : "Collapse all"}
+                title={
+                  isEverythingCollapsed
+                    ? t("nav.expandAll", { defaultValue: "Expand all" })
+                    : t("nav.collapseAll", { defaultValue: "Collapse all" })
+                }
                 className="h-7 w-7"
               >
                 {isEverythingCollapsed ? (
@@ -291,8 +308,10 @@ function TracePanelNavigationHeaderExpanded({
                   <Button
                     variant="ghost"
                     size="icon"
-                    title="More"
-                    aria-label="More options"
+                    title={t("nav.more", { defaultValue: "More" })}
+                    aria-label={t("nav.moreOptions", {
+                      defaultValue: "More options",
+                    })}
                     className="h-7 w-7"
                   >
                     <MoreVertical size="base" color="default" />
@@ -322,17 +341,19 @@ function TracePanelNavigationHeaderExpanded({
                     }
                   >
                     <DropdownMenuRadioItem value="tree">
-                      Tree
+                      {t("shell.tree", { defaultValue: "Tree" })}
                     </DropdownMenuRadioItem>
                     <DropdownMenuRadioItem value="timeline">
-                      Timeline
+                      {t("shell.timeline", { defaultValue: "Timeline" })}
                     </DropdownMenuRadioItem>
                     <DropdownMenuRadioItem
                       value="graph"
                       disabled={Boolean(graphDisabledReason)}
                     >
                       <span className="flex min-w-0 flex-col">
-                        <span>Graph</span>
+                        <span>
+                          {t("shell.graph", { defaultValue: "Graph" })}
+                        </span>
                         {graphDisabledReason && (
                           <span className="text-muted-foreground text-xs font-normal">
                             {graphDisabledReason}
@@ -348,10 +369,16 @@ function TracePanelNavigationHeaderExpanded({
                     <Button
                       variant="outline"
                       size="sm"
-                      aria-label="Select trace view"
+                      aria-label={t("nav.selectTraceView", {
+                        defaultValue: "Select trace view",
+                      })}
                       className="h-7 min-w-20 justify-between gap-1 px-2 text-xs font-bold"
                     >
-                      {TRACE_VIEW_LABELS[activeView]}
+                      {activeView === "timeline"
+                        ? t("shell.timeline", { defaultValue: "Timeline" })
+                        : activeView === "graph"
+                          ? t("shell.graph", { defaultValue: "Graph" })
+                          : t("shell.tree", { defaultValue: "Tree" })}
                       <ChevronDown
                         size="base"
                         color="tertiary"
@@ -377,19 +404,7 @@ function TracePanelNavigationHeaderExpanded({
   );
 }
 
-const GRAPH_UNAVAILABLE_COPY: Record<GraphUnavailableReason, string> = {
-  "no-data": "No graph data on this trace.",
-  "too-large": "Too many observations to graph.",
-  "no-structure": "Nothing to graph. This trace has only one node.",
-};
-
 type TraceViewMode = "tree" | "timeline" | "graph";
-
-const TRACE_VIEW_LABELS: Record<TraceViewMode, string> = {
-  tree: "Tree",
-  timeline: "Timeline",
-  graph: "Graph",
-};
 
 function ViewModeSwitch({
   activeView,
@@ -401,17 +416,28 @@ function ViewModeSwitch({
   graphDisabledReason?: string;
   onSelect: (view: TraceViewMode) => void;
 }) {
+  const { t } = useTranslation("traces");
   return (
     <Tabs
       value={activeView}
       onValueChange={(value) => onSelect(value as TraceViewMode)}
     >
-      <Tabs.List variant="inset" size="md" aria-label="Trace view">
-        <Tabs.Trigger value="tree" label="Tree" />
+      <Tabs.List
+        variant="inset"
+        size="md"
+        aria-label={t("nav.traceViewAria", { defaultValue: "Trace view" })}
+      >
+        <Tabs.Trigger
+          value="tree"
+          label={t("shell.tree", { defaultValue: "Tree" })}
+        />
         {/* One Timeline. What it IS depends on the Compact Timeline feature
             preview — see TracePanelNavigation — rather than on a third segment
             the user has to understand. */}
-        <Tabs.Trigger value="timeline" label="Timeline" />
+        <Tabs.Trigger
+          value="timeline"
+          label={t("shell.timeline", { defaultValue: "Timeline" })}
+        />
         {graphDisabledReason ? (
           <Tooltip label={graphDisabledReason}>
             {({ getTriggerProps }) => (
@@ -420,12 +446,19 @@ function ViewModeSwitch({
                 tabIndex={0}
                 className="focus-visible:ring-ring rounded-sm focus-visible:ring-2 focus-visible:outline-hidden"
               >
-                <Tabs.Trigger value="graph" disabled label="Graph" />
+                <Tabs.Trigger
+                  value="graph"
+                  disabled
+                  label={t("shell.graph", { defaultValue: "Graph" })}
+                />
               </span>
             )}
           </Tooltip>
         ) : (
-          <Tabs.Trigger value="graph" label="Graph" />
+          <Tabs.Trigger
+            value="graph"
+            label={t("shell.graph", { defaultValue: "Graph" })}
+          />
         )}
       </Tabs.List>
     </Tabs>

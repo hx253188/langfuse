@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 import { TabBar } from "@/src/components/design-system/TabBar/TabBar";
 import { Copy, Pin, PinOff, Pencil, Save, Trash2 } from "@langfuse/icons";
@@ -45,24 +46,27 @@ export function SessionViewTabs({
   onSetDefaultPin?: (id: string, isPinnedByDefaultForProject: boolean) => void;
   onViewAction: (id: string, action: "edit" | "delete" | "duplicate") => void;
 }) {
+  const { t } = useTranslation("sessions");
   return (
     <Tabs value={value} onValueChange={onValueChange}>
       <TabBar
-        label="Session views"
+        label={t("views.tabLabel", { defaultValue: "Session views" })}
         tabs={[
           ...(leadingTab ? [leadingTab] : []),
           ...(isMessagesPinned
             ? [
                 {
                   value: "messages",
-                  label: "Messages",
+                  label: t("views.messages", { defaultValue: "Messages" }),
                   menu: {
-                    label: "Messages options",
+                    label: t("views.messagesOptions", {
+                      defaultValue: "Messages options",
+                    }),
                     items: [
                       {
                         type: "item" as const,
                         id: "unpin",
-                        title: "Unpin",
+                        title: t("views.unpin", { defaultValue: "Unpin" }),
                         icon: PinOff,
                         onClick: () => onUnpin("messages"),
                       },
@@ -71,7 +75,9 @@ export function SessionViewTabs({
                             {
                               type: "item" as const,
                               id: "duplicate",
-                              title: "Duplicate",
+                              title: t("views.duplicate", {
+                                defaultValue: "Duplicate",
+                              }),
                               icon: Copy,
                               onClick: () =>
                                 onViewAction("messages", "duplicate"),
@@ -93,7 +99,7 @@ export function SessionViewTabs({
                 {
                   type: "item" as const,
                   id: "unpin",
-                  title: "Unpin",
+                  title: t("views.unpin", { defaultValue: "Unpin" }),
                   icon: PinOff,
                   onClick: () => onUnpin(view.id),
                 },
@@ -104,8 +110,12 @@ export function SessionViewTabs({
                         type: "item" as const,
                         id: "set-default-pin",
                         title: view.isPinnedByDefaultForProject
-                          ? "Remove default pin"
-                          : "Pin by default",
+                          ? t("views.removeDefaultPin", {
+                              defaultValue: "Remove default pin",
+                            })
+                          : t("views.pinByDefault", {
+                              defaultValue: "Pin by default",
+                            }),
                         icon: view.isPinnedByDefaultForProject ? PinOff : Pin,
                         onClick: () =>
                           onSetDefaultPin(
@@ -120,11 +130,13 @@ export function SessionViewTabs({
                       {
                         type: "item" as const,
                         id: "edit",
-                        title: "Edit",
+                        title: t("views.edit", { defaultValue: "Edit" }),
                         disabled: !view.canEdit
                           ? {
-                              reason:
-                                "You don’t have permission to edit this view.",
+                              reason: t("views.noPermissionEdit", {
+                                defaultValue:
+                                  "You don’t have permission to edit this view.",
+                              }),
                             }
                           : undefined,
                         icon: Pencil,
@@ -133,18 +145,22 @@ export function SessionViewTabs({
                       {
                         type: "item" as const,
                         id: "duplicate",
-                        title: "Duplicate",
+                        title: t("views.duplicate", {
+                          defaultValue: "Duplicate",
+                        }),
                         icon: Copy,
                         onClick: () => onViewAction(view.id, "duplicate"),
                       },
                       {
                         type: "item" as const,
                         id: "delete",
-                        title: "Delete",
+                        title: t("views.delete", { defaultValue: "Delete" }),
                         disabled: !view.canEdit
                           ? {
-                              reason:
-                                "You don’t have permission to delete this view.",
+                              reason: t("views.noPermissionDelete", {
+                                defaultValue:
+                                  "You don’t have permission to delete this view.",
+                              }),
                             }
                           : undefined,
                         icon: Trash2,
@@ -160,16 +176,20 @@ export function SessionViewTabs({
             ? [
                 {
                   value: "unsaved",
-                  label: "Unsaved view",
+                  label: t("views.unsavedView", {
+                    defaultValue: "Unsaved view",
+                  }),
                   menu: {
-                    label: "Unsaved view options",
+                    label: t("views.unsavedViewOptions", {
+                      defaultValue: "Unsaved view options",
+                    }),
                     items: [
                       ...(canManageViews && onSaveUnsaved
                         ? [
                             {
                               type: "item" as const,
                               id: "save",
-                              title: "Save",
+                              title: t("views.save", { defaultValue: "Save" }),
                               icon: Save,
                               onClick: onSaveUnsaved,
                             },
@@ -178,14 +198,14 @@ export function SessionViewTabs({
                       {
                         type: "item" as const,
                         id: "edit",
-                        title: "Edit",
+                        title: t("views.edit", { defaultValue: "Edit" }),
                         icon: Pencil,
                         onClick: onEditUnsaved,
                       },
                       {
                         type: "item" as const,
                         id: "discard",
-                        title: "Discard",
+                        title: t("views.discard", { defaultValue: "Discard" }),
                         icon: Trash2,
                         variant: "destructive" as const,
                         onClick: onRemoveUnsaved,
@@ -196,8 +216,16 @@ export function SessionViewTabs({
               ]
             : []),
         ]}
-        createAction={{ label: "Create custom view", onClick: onCreate }}
-        manageAction={{ label: "Manage views", onClick: onManageViews }}
+        createAction={{
+          label: t("views.createCustomView", {
+            defaultValue: "Create custom view",
+          }),
+          onClick: onCreate,
+        }}
+        manageAction={{
+          label: t("views.manageViews", { defaultValue: "Manage views" }),
+          onClick: onManageViews,
+        }}
       />
     </Tabs>
   );

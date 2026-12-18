@@ -38,6 +38,7 @@ import { TraceGraphView } from "@/src/features/traces/components/TraceGraphView/
 
 import { useMemo, type ReactNode } from "react";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { getCommentDrawerInitialStateFromUrl } from "@/src/features/comments/CommentDrawerController";
 import { TraceReviewPanelProvider } from "@/src/features/traces/contexts/TraceReviewPanelProvider";
 import { getTraceCommentsDeepLink } from "@/src/features/traces/state/traceReviewPanelStore";
@@ -164,6 +165,7 @@ function ConnectedSessionTrace({
       ]),
     [observationCommentCounts, sessionTraceCommentCounts],
   );
+  const { t } = useTranslation("traces");
   const isMobile = useIsMobile();
   const desktopLayout = DESKTOP_LAYOUTS[context];
   if (result.isError) {
@@ -171,10 +173,14 @@ function ConnectedSessionTrace({
       <ErrorPage
         title={
           result.error.data?.code === "NOT_FOUND"
-            ? "Session not found"
-            : "Failed to load session"
+            ? t("sessionNotFound", { defaultValue: "Session not found" })
+            : t("failedToLoadSession", {
+                defaultValue: "Failed to load session",
+              })
         }
-        message="The session could not be loaded."
+        message={t("sessionCouldNotBeLoaded", {
+          defaultValue: "The session could not be loaded.",
+        })}
         additionalButton={{
           label: "Retry",
           onClick: () => {
@@ -492,6 +498,7 @@ function TraceContent({
   desktopLayout: DesktopLayout;
   sessionError: { onRetry: () => void } | null;
 } & Pick<TraceProps, "header">) {
+  const { t } = useTranslation("traces");
   const isMobile = useIsMobile();
   const { isPlaceholderData, scope, projectId, trace } = useTraceData();
   const { presentation, isEmbedded } = useTracePresentation();
@@ -654,7 +661,7 @@ function TraceContent({
       layout="fill"
     >
       <TabBar
-        label="Trace views"
+        label={t("shell.traceViews", { defaultValue: "Trace views" })}
         tabs={[
           { value: "trace", label: "Trace" },
           {

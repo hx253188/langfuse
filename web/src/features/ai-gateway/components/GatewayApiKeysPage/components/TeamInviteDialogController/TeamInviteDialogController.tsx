@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type { ReactNode } from "react";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -18,6 +19,7 @@ export function TeamInviteDialogController({
   organizationId: string;
   children: (control: { openDialog: () => void }) => ReactNode;
 }) {
+  const { t } = useGatewayTranslation();
   const capture = usePostHogClientCapture();
   const invite = api.aiGateway.inviteTeam.useMutation({
     onError: (error) =>
@@ -42,7 +44,7 @@ export function TeamInviteDialogController({
           result,
         }),
       );
-      if (result.failed.length === 0) showInviteOutcome(result);
+      if (result.failed.length === 0) showInviteOutcome(t, result);
       return result;
     } catch (error) {
       reportNonTrpcError(error, "ai-gateway-team-invite");

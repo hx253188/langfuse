@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type RouterOutputs } from "@/src/utils/api";
 import { Accordion } from "@/src/components/design-system/Accordion/Accordion";
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -32,19 +33,27 @@ export function AnnotationQueueSessionViewSettings({
           (view) => view.ownership === "PROJECT" && view.id === value,
         )
       : undefined;
+  const { t } = useTranslation("nav");
   return (
     <Accordion type="single" collapsible>
       <Accordion.Item value="session-view">
-        <Accordion.Trigger size="sm">Session view</Accordion.Trigger>
+        <Accordion.Trigger size="sm">
+          {t("Session view", { defaultValue: "Session view" })}
+        </Accordion.Trigger>
         <Accordion.Content>
           <div className="flex flex-col gap-3 py-3">
             <p className="text-muted-foreground text-xs">
-              Choose a project view for everyone annotating this queue. Private
-              views cannot be used by queues.
+              {t("chooseProjectView", {
+                defaultValue:
+                  "Choose a project view for everyone annotating this queue. Private views cannot be used by queues.",
+              })}
             </p>
             {viewsState.status === "forbidden" && (
               <p className="text-muted-foreground text-xs">
-                You don&apos;t have permission to choose saved views.
+                {t("noPermissionChooseViews", {
+                  defaultValue:
+                    "You don't have permission to choose saved views.",
+                })}
               </p>
             )}
             {viewsState.status === "pending" && (
@@ -53,10 +62,12 @@ export function AnnotationQueueSessionViewSettings({
             {viewsState.status === "error" && (
               <div className="flex items-center gap-2">
                 <p role="alert" className="text-destructive text-xs">
-                  Could not load saved views.
+                  {t("Could not load saved views.", {
+                    defaultValue: "Could not load saved views.",
+                  })}
                 </p>
                 <Button
-                  text="Retry"
+                  text={t("Retry", { defaultValue: "Retry" })}
                   variant="ghost"
                   onClick={viewsState.onRetry}
                 />
@@ -66,10 +77,17 @@ export function AnnotationQueueSessionViewSettings({
               <div className="ph-no-capture">
                 <SelectInput
                   aria-label="Session view"
-                  placeholder="Select a session view"
+                  placeholder={t("Select a session view", {
+                    defaultValue: "Select a session view",
+                  })}
                   value={value ?? "default"}
                   options={[
-                    { value: "default", label: "Default session view" },
+                    {
+                      value: "default",
+                      label: t("Default session view", {
+                        defaultValue: "Default session view",
+                      }),
+                    },
                     ...viewsState.views
                       .filter((view) => view.ownership === "PROJECT")
                       .map((view) => ({ value: view.id, label: view.name })),
@@ -88,7 +106,7 @@ export function AnnotationQueueSessionViewSettings({
               )}
             <div className="flex flex-wrap gap-2">
               <Button
-                text="Create view"
+                text={t("Create view", { defaultValue: "Create view" })}
                 variant="secondary"
                 disabled={
                   disabled || !canSaveViews || viewsState.status === "forbidden"
@@ -97,7 +115,7 @@ export function AnnotationQueueSessionViewSettings({
               />
               {selectedView && (
                 <Button
-                  text="Edit view"
+                  text={t("Edit view", { defaultValue: "Edit view" })}
                   variant="ghost"
                   disabled={disabled || !canSaveViews || !selectedView.canEdit}
                   onClick={(event) => onEdit(selectedView, event.currentTarget)}

@@ -274,7 +274,7 @@ const labelOf = (
   rows: HaloRow[],
   result: ReturnType<typeof resultOf>,
 ) =>
-  `Halo, Langfuse's agent, takes your message "${ask.full}" and does it for you: ${rows
+  `Halo, Melwatch's agent, takes your message "${ask.full}" and does it for you: ${rows
     .map(({ verb, object }) => `${verb.full} ${object.full}`)
     .join(", ")}, ending with ${result.label.full} ${result.value.full}`;
 

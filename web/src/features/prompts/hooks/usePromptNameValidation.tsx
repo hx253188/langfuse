@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { type UseFormReturn } from "react-hook-form";
 
 interface UsePromptNameValidationProps {
@@ -12,6 +13,10 @@ export const usePromptNameValidation = ({
   allPrompts,
   form,
 }: UsePromptNameValidationProps) => {
+  const { t } = useTranslation("prompts");
+  const duplicateNameMessage = t("promptNameAlreadyExists", {
+    defaultValue: "Prompt name already exists.",
+  });
   useEffect(() => {
     if (!currentName || !allPrompts) return;
 
@@ -20,12 +25,12 @@ export const usePromptNameValidation = ({
       .includes(currentName);
 
     if (!isNewPrompt) {
-      form.setError("name", { message: "Prompt name already exists." });
+      form.setError("name", { message: duplicateNameMessage });
     } else {
       const currentError = form.getFieldState("name").error;
-      if (currentError?.message === "Prompt name already exists.") {
+      if (currentError?.message === duplicateNameMessage) {
         form.clearErrors("name");
       }
     }
-  }, [currentName, allPrompts, form]);
+  }, [currentName, allPrompts, form, duplicateNameMessage]);
 };

@@ -1,4 +1,6 @@
 import { type ActionTypes } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 import { usePagerDutyTestEvent } from "@/src/features/pagerduty/hooks/usePagerDutyTestEvent";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import { useChannelSelectorData } from "@/src/features/slack/hooks/useChannelSelectorData";
@@ -103,6 +105,7 @@ function useSubmit(
   projectId: string,
   onCreated: (automation: CreatedMonitorAutomation) => void,
 ) {
+  const { t } = useTranslation("monitors");
   return async (
     values: MonitorAutomationFormValues,
   ): Promise<MonitorAutomationSubmitResult> => {
@@ -121,7 +124,7 @@ function useSubmit(
       });
       return {};
     } catch (error) {
-      return { error: rejectionMessage(error) };
+      return { error: rejectionMessage(error, t) };
     }
   };
 }
@@ -135,9 +138,11 @@ function offeredActionTypes(
 }
 
 /** rejectionMessage is the reason the server gave for refusing the automation. */
-function rejectionMessage(error: unknown): string {
+function rejectionMessage(error: unknown, t: TFunction<"monitors">): string {
   if (error instanceof Error && error.message) return error.message;
-  return "The automation could not be created. Try again.";
+  return t("automationCreateFailed", {
+    defaultValue: "The automation could not be created. Try again.",
+  });
 }
 
 /** webhookSigningSecret keeps the returned secret only for webhooks, the one action whose secret is shown once. */

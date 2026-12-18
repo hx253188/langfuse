@@ -7,6 +7,7 @@ import {
   extractValueFromObjectAsString,
 } from "@langfuse/shared";
 import { useEffect, useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 /**
  * Helper function to find an observation by name in the trace data
@@ -53,6 +54,7 @@ export function useExtractVariables({
   previewData: PreviewData;
   isLoading: boolean;
 }) {
+  const { t } = useTranslation("evals");
   const utils = api.useUtils();
   const [extractedVariables, setExtractedVariables] = useState<
     ExtractedVariable[]
@@ -77,8 +79,12 @@ export function useExtractVariables({
     if (!extractionError) return;
     const title =
       extractionError.kind === "jsonPath"
-        ? "Invalid JSONPath in variable mapping"
-        : "Failed to extract variable";
+        ? t("evalsInvalidJsonPathMapping", {
+            defaultValue: "Invalid JSONPath in variable mapping",
+          })
+        : t("evalsExtractVariableFailed", {
+            defaultValue: "Failed to extract variable",
+          });
     showErrorToast(
       title,
       extractionError.message,
@@ -90,7 +96,7 @@ export function useExtractVariables({
       },
       "WARNING",
     );
-  }, [extractionError]);
+  }, [extractionError, t]);
 
   useEffect(() => {
     // Return early conditions

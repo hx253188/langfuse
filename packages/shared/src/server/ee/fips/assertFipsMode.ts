@@ -26,13 +26,13 @@ export function assertFipsMode(envOverride?: SharedEnv): void {
     !isGovernmentLicenseAvailable(e)
   ) {
     throw new Error(
-      "LANGFUSE_REQUIRE_FIPS=true requires a Langfuse government license (LANGFUSE_EE_LICENSE_KEY starting with lf_gov_).",
+      "LANGFUSE_REQUIRE_FIPS=true requires a Melwatch government license (LANGFUSE_EE_LICENSE_KEY starting with lf_gov_).",
     );
   }
 
   if (getFips() !== 1) {
     throw new Error(
-      "LANGFUSE_REQUIRE_FIPS=true but Node's OpenSSL FIPS provider is not active (crypto.getFips() != 1). Run Langfuse on a host with FIPS mode enabled.",
+      "LANGFUSE_REQUIRE_FIPS=true but Node's OpenSSL FIPS provider is not active (crypto.getFips() != 1). Run Melwatch on a host with FIPS mode enabled.",
     );
   }
 

@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { Button } from "@/src/components/design-system/Button/Button";
 import Header from "@/src/components/layouts/header";
@@ -10,6 +11,7 @@ import { AddDomainDialogController } from "./AddDomainDialogController/AddDomain
 import { ConnectedVerifiedDomainsSettingsTable } from "./VerifiedDomainsSettingsTable/ConnectedVerifiedDomainsSettingsTable";
 
 export const VerifiedDomainsSettings = ({ orgId }: { orgId: string }) => {
+  const { t } = useTranslation("settings");
   const hasEntitlement = useHasEntitlement("cloud-multi-tenant-sso");
   const hasAccess = useHasOrganizationAccess({
     organizationId: orgId,
@@ -18,10 +20,14 @@ export const VerifiedDomainsSettings = ({ orgId }: { orgId: string }) => {
 
   const heading = (
     <>
-      <Header title="Verified Domains" />
+      <Header
+        title={t("verifiedDomainsTitle", { defaultValue: "Verified Domains" })}
+      />
       <p className="text-muted-foreground mb-4 text-sm">
-        You can only configure SSO for domains your organization owns. Verify a
-        domain via DNS to enable SSO for it.
+        {t("verifiedDomainsDescription", {
+          defaultValue:
+            "You can only configure SSO for domains your organization owns. Verify a domain via DNS to enable SSO for it.",
+        })}
       </p>
     </>
   );
@@ -30,9 +36,11 @@ export const VerifiedDomainsSettings = ({ orgId }: { orgId: string }) => {
     return (
       <div>
         {heading}
-        <Banner title="Not available">
-          Verified Domains and Enterprise SSO are not available on your plan.
-          Please upgrade to access this feature.
+        <Banner title={t("notAvailable", { defaultValue: "Not available" })}>
+          {t("verifiedDomainsNotAvailable", {
+            defaultValue:
+              "Verified Domains and Enterprise SSO are not available on your plan. Please upgrade to access this feature.",
+          })}
         </Banner>
       </div>
     );
@@ -42,9 +50,11 @@ export const VerifiedDomainsSettings = ({ orgId }: { orgId: string }) => {
     return (
       <div>
         {heading}
-        <Banner title="Access denied">
-          You do not have permission to manage verified domains for this
-          organization.
+        <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+          {t("verifiedDomainsAccessDenied", {
+            defaultValue:
+              "You do not have permission to manage verified domains for this organization.",
+          })}
         </Banner>
       </div>
     );
@@ -53,7 +63,7 @@ export const VerifiedDomainsSettings = ({ orgId }: { orgId: string }) => {
   return (
     <div className="space-y-6">
       <Header
-        title="Verified Domains"
+        title={t("verifiedDomainsTitle", { defaultValue: "Verified Domains" })}
         actionButtons={
           <ConnectedAddDomainDialogController orgId={orgId}>
             {({ openDialog }) => (
@@ -61,15 +71,17 @@ export const VerifiedDomainsSettings = ({ orgId }: { orgId: string }) => {
                 type="button"
                 size="sm"
                 onClick={openDialog}
-                text="Add Domain"
+                text={t("verifiedDomainsAdd", { defaultValue: "Add Domain" })}
               />
             )}
           </ConnectedAddDomainDialogController>
         }
       />
       <p className="text-muted-foreground text-sm">
-        You can only configure SSO for domains your organization owns. Verify a
-        domain via DNS to enable SSO for it.
+        {t("verifiedDomainsDescription", {
+          defaultValue:
+            "You can only configure SSO for domains your organization owns. Verify a domain via DNS to enable SSO for it.",
+        })}
       </p>
       <ConnectedVerifiedDomainsSettingsTable orgId={orgId} />
     </div>
@@ -83,6 +95,7 @@ function ConnectedAddDomainDialogController({
   orgId: string;
   children: (control: { openDialog: () => void }) => ReactNode;
 }) {
+  const { t } = useTranslation("settings");
   const utils = api.useUtils();
 
   const createMutation = api.verifiedDomain.create.useMutation({
@@ -90,9 +103,11 @@ function ConnectedAddDomainDialogController({
       utils.verifiedDomain.list.invalidate({ orgId });
       showSuccessToast({
         operation: "verified_domain.add",
-        title: "Domain added",
-        description:
-          "Click Verify to view the DNS TXT record, then confirm after adding it.",
+        title: t("verifiedDomainsAddedTitle", { defaultValue: "Domain added" }),
+        description: t("verifiedDomainsAddedDescription", {
+          defaultValue:
+            "Click Verify to view the DNS TXT record, then confirm after adding it.",
+        }),
       });
     },
     // Inline field errors are shown in AddDomainDialogController.

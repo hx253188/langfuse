@@ -8,7 +8,7 @@ type LangfuseIconProps = {
 
 export const LangfuseIcon = ({
   size = 32,
-  alt = "Langfuse",
+  alt = "Melwatch",
 }: LangfuseIconProps) => (
   <img
     src={`${env.NEXT_PUBLIC_BASE_PATH ?? ""}/icon.svg`}

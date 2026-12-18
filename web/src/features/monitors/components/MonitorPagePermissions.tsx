@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ErrorPage } from "@/src/components/ErrorPage";
 import { SupportOrUpgradePage } from "@/src/ee/features/billing/components/SupportOrUpgradePage";
@@ -17,12 +18,20 @@ export function MonitorPagePermissions({
   scope: MonitorScope;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("monitors");
   const projectId = useProjectIdFromURL();
   const v4WriteMode = useLangfuseV4WriteMode();
   const hasAccess = useHasProjectAccess({ projectId, scope });
 
   if (!v4WriteMode || v4WriteMode === "legacy") {
-    return <ErrorPage title="Not found" message="This page does not exist." />;
+    return (
+      <ErrorPage
+        title={t("notFound", { defaultValue: "Not found" })}
+        message={t("pageDoesNotExist", {
+          defaultValue: "This page does not exist.",
+        })}
+      />
+    );
   }
 
   if (!hasAccess) {

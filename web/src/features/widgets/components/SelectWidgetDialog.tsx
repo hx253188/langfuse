@@ -5,6 +5,7 @@ import React, {
   useRef,
 } from "react";
 import { DashboardBlocksContext } from "@/src/features/dashboard-blocks/dashboard-block-context";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { type WidgetDefinition } from "@langfuse/shared/dashboards";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
@@ -60,6 +61,7 @@ export function SelectWidgetDialog({
   onSelectWidget,
   dashboardId,
 }: SelectWidgetDialogProps) {
+  const { t } = useTranslation("dashboards");
   const authoring = useContext(DashboardBlocksContext);
   const capture = usePostHogClientCapture();
   const { isAvailable, openAssistant, submit } = useInAppAiAgent();
@@ -143,7 +145,7 @@ export function SelectWidgetDialog({
           .filter((option) => option.value !== "BAR_TIME_SERIES")
           .map((option) => ({
             id: option.value,
-            name: option.label,
+            name: t(option.labelKey),
             illustration: option.value,
           })),
         ...(authoring?.capabilities.markdown ? [MARKDOWN_OPTION] : []),
@@ -176,7 +178,12 @@ export function SelectWidgetDialog({
         ready
           ? HOME_DASHBOARD_PRESET_IDS.map((presetId) => {
               const meta = getHomePresetMetadata(presetId, suggestedVersion);
-              return { id: presetId, ...meta };
+              return {
+                id: presetId,
+                name: t(meta.nameKey),
+                description: t(meta.descriptionKey),
+                illustration: meta.illustration,
+              };
             })
           : undefined
       }

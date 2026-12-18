@@ -54,7 +54,7 @@ export interface GetChannelsResult {
 
 /** Same text as Slack's own channel_not_found, so private channels the viewer can't use look non-existent. */
 export const SLACK_CHANNEL_NOT_FOUND_MESSAGE =
-  'Channel not found. The channel may not exist or is a private channel the bot has not been invited to. For private channels, invite the app with "/invite @Langfuse" in that channel.';
+  'Channel not found. The channel may not exist or is a private channel the bot has not been invited to. For private channels, invite the app with "/invite @Melwatch" in that channel.';
 
 const SLACK_LOOKUP_TIMEOUT_MS = 5_000;
 
@@ -675,7 +675,7 @@ export class SlackService {
             params.text ||
             (params.blocks?.length || params.attachments?.length
               ? undefined
-              : "Langfuse Notification"),
+              : "Melwatch Notification"),
           unfurl_links: false,
           unfurl_media: false,
         }),

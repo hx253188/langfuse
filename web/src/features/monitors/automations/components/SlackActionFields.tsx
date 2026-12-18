@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 import { type UseFormReturn } from "react-hook-form";
 import { SiSlack } from "@langfuse/icons/si";
 
@@ -32,12 +34,19 @@ function SlackConnectField({
 }: {
   slack: Extract<SlackFieldsState, { status: "disconnected" }>;
 }) {
+  const { t } = useTranslation("monitors");
   return (
     <Form.CompositeField
-      label="Slack channel"
+      label={t("slackChannel", { defaultValue: "Slack channel" })}
       sublabel={[
-        "Connect your Slack workspace to enable real-time notifications for your automations.",
-        !slack.canManageIntegration && "Ask a project admin to connect Slack.",
+        t("slackConnectDescription", {
+          defaultValue:
+            "Connect your Slack workspace to enable real-time notifications for your automations.",
+        }),
+        !slack.canManageIntegration &&
+          t("slackAskAdmin", {
+            defaultValue: "Ask a project admin to connect Slack.",
+          }),
       ]
         .filter(Boolean)
         .join(" ")}
@@ -48,7 +57,7 @@ function SlackConnectField({
             type="button"
             variant="primary"
             icon={SiSlack}
-            text={connectLabel(slack.isConnecting)}
+            text={connectLabel(slack.isConnecting, t)}
             disabled={!slack.canConnect || slack.isConnecting}
             onClick={slack.onConnect}
           />
@@ -67,6 +76,7 @@ function SlackChannelFields({
   form: UseFormReturn<MonitorAutomationFormValues>;
   slack: Exclude<SlackFieldsState, { status: "disconnected" }>;
 }) {
+  const { t } = useTranslation("monitors");
   const channelId = form.watch("slack.channelId");
   const channelName = form.watch("slack.channelName");
   const selectedChannel = selectedSlackChannel(channelId, channelName);
@@ -81,13 +91,16 @@ function SlackChannelFields({
       <Form.Field
         control={form.control}
         name="slack.channelId"
-        label="Slack channel"
+        label={t("slackChannel", { defaultValue: "Slack channel" })}
         description={[
           {
             type: "text",
-            text: "Select the Slack channel where notifications will be sent. Private channels appear only for the person who connected Slack, and only if both they and the app are members. Invite the app with ",
+            text: t("slackChannelDescription", {
+              defaultValue:
+                "Select the Slack channel where notifications will be sent. Private channels appear only for the person who connected Slack, and only if both they and the app are members. Invite the app with ",
+            }),
           },
-          { type: "code", text: "/invite @Langfuse" },
+          { type: "code", text: "/invite @Melwatch" },
           { type: "text", text: "." },
         ]}
       >
@@ -103,7 +116,9 @@ function SlackChannelFields({
               setTestResult(undefined);
               selectChannel(channel);
             }}
-            placeholder="Select a channel"
+            placeholder={t("selectChannel", {
+              defaultValue: "Select a channel",
+            })}
           />
         )}
       </Form.Field>
@@ -112,7 +127,7 @@ function SlackChannelFields({
           <Button
             type="button"
             variant="secondary"
-            text="Test channel"
+            text={t("testChannel", { defaultValue: "Test channel" })}
             loading={slack.isTesting}
             onClick={async () => {
               const result = await slack.onTestChannel(selectedChannel);
@@ -139,6 +154,7 @@ function TestChannelStatus({
 }: {
   result: SlackTestMessageResult | undefined;
 }) {
+  const { t } = useTranslation("monitors");
   if (result?.status === "failed") {
     return (
       <p role="alert" className="text-destructive text-sm">
@@ -150,22 +166,26 @@ function TestChannelStatus({
   if (result?.status === "sent") {
     return (
       <p role="status" className="text-muted-foreground text-sm">
-        Test message sent. Check the channel in Slack.
+        {t("testMessageSent", {
+          defaultValue: "Test message sent. Check the channel in Slack.",
+        })}
       </p>
     );
   }
 
   return (
     <p className="text-muted-foreground text-sm">
-      Test this channel to verify the bot can send messages.
+      {t("testChannelHint", {
+        defaultValue: "Test this channel to verify the bot can send messages.",
+      })}
     </p>
   );
 }
 
 /** connectLabel reflects a pending Slack OAuth popup. */
-function connectLabel(isConnecting: boolean): string {
-  if (isConnecting) return "Connecting...";
-  return "Connect Slack";
+function connectLabel(isConnecting: boolean, t: TFunction<"monitors">): string {
+  if (isConnecting) return t("connecting", { defaultValue: "Connecting..." });
+  return t("connectSlack", { defaultValue: "Connect Slack" });
 }
 
 /** selectedSlackChannel is the channel the form holds, if one is chosen. */

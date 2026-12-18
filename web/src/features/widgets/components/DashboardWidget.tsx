@@ -1,5 +1,6 @@
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/src/utils/api";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
@@ -85,6 +86,7 @@ export function DashboardWidget(
     projectId: props.projectId,
     scope: "dashboards:CUD",
   });
+  const { t } = useTranslation("dashboards");
   const widget = api.dashboardWidgets.get.useQuery(
     { projectId: props.projectId, widgetId: props.placement.widgetId },
     { enabled: Boolean(props.projectId) },
@@ -92,7 +94,7 @@ export function DashboardWidget(
   if (widget.isPending)
     return (
       <WidgetChartCard
-        title="Loading widget"
+        title={t("loadingWidget", { defaultValue: "Loading widget" })}
         content={{ type: "loading", progress: { type: "spinner" } }}
       />
     );
@@ -165,6 +167,7 @@ function ClassicDashboardWidget({
   const router = useRouter();
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("dashboards");
   const isV4 = readPath === "v4";
   const widget = api.dashboardWidgets.get.useQuery(
     {
@@ -418,6 +421,20 @@ function ClassicDashboardWidget({
     () => (tableView ? buildViewAsTableHint(tableView) : null),
     [tableView],
   );
+  const viewAsTableTitle = useMemo(() => {
+    if (!viewAsTableHint) {
+      return t("viewAsTable", { defaultValue: "View as table" });
+    }
+    if (viewAsTableHint.count === 1) {
+      return t("viewAsTableOneFilter", {
+        defaultValue: "View as table (1 filter not shown in the table)",
+      });
+    }
+    return t("viewAsTableHiddenFilters", {
+      defaultValue: "View as table ({{count}} filters not shown in the table)",
+      count: viewAsTableHint.count,
+    });
+  }, [viewAsTableHint, t]);
 
   const handleEdit = () => {
     router.push(
@@ -440,7 +457,7 @@ function ClassicDashboardWidget({
     },
     onError: (e) => {
       showErrorToast(
-        "Failed to clone widget",
+        t("failedToCloneWidget", { defaultValue: "Failed to clone widget" }),
         e.message,
         classifyTrpcToastError(e, "widget.clone"),
       );
@@ -461,7 +478,12 @@ function ClassicDashboardWidget({
       onDeleteWidget(placement.id);
       return;
     }
-    if (onDeleteWidget && confirm("Please confirm deletion")) {
+    if (
+      onDeleteWidget &&
+      confirm(
+        t("pleaseConfirmDeletion", { defaultValue: "Please confirm deletion" }),
+      )
+    ) {
       onDeleteWidget(placement.id);
     }
   };
@@ -470,7 +492,7 @@ function ClassicDashboardWidget({
     // Built-in widgets have a subtitle even before their definition is available.
     return (
       <WidgetChartCard
-        title="Loading widget"
+        title={t("loadingWidget", { defaultValue: "Loading widget" })}
         description={dashboardOwner === "LANGFUSE" ? "\u00a0" : undefined}
         content={{ type: "loading", progress: { type: "spinner" } }}
       />
@@ -480,10 +502,12 @@ function ClassicDashboardWidget({
   if (!widget.data) {
     return (
       <WidgetChartCard
-        title="Widget unavailable"
+        title={t("widgetUnavailable", { defaultValue: "Widget unavailable" })}
         content={{
           type: "error",
-          message: widget.error?.message ?? "Widget not found",
+          message:
+            widget.error?.message ??
+            t("widgetNotFound", { defaultValue: "Widget not found" }),
         }}
       />
     );
@@ -527,15 +551,23 @@ function ClassicDashboardWidget({
       });
       showSuccessToast({
         operation: "widget.copy",
-        title: "Widget copied",
-        description: "Paste it on any dashboard with Cmd/Ctrl+V.",
+        title: t("widgetCopied", { defaultValue: "Widget copied" }),
+        description: t("widgetPasteHint", {
+          defaultValue: "Paste it on any dashboard with Cmd/Ctrl+V.",
+        }),
       });
     } catch {
-      showErrorToast("Copy failed", "Could not write to the clipboard.", {
-        operation: "widget.copy",
-        errorOrigin: "frontend",
-        errorCategory: "permission",
-      });
+      showErrorToast(
+        t("copyFailed", { defaultValue: "Copy failed" }),
+        t("couldNotWriteClipboard", {
+          defaultValue: "Could not write to the clipboard.",
+        }),
+        {
+          operation: "widget.copy",
+          errorOrigin: "frontend",
+          errorCategory: "permission",
+        },
+      );
     }
   };
 
@@ -574,7 +606,9 @@ function ClassicDashboardWidget({
             return {
               type: "error",
               layout: loadingStateLayout,
-              message: chartLoadingState.hintText ?? "Query failed",
+              message:
+                chartLoadingState.hintText ??
+                t("queryFailed", { defaultValue: "Query failed" }),
               onRetry: handleRetry,
             };
           if (queryResult.isPending)
@@ -593,7 +627,7 @@ function ClassicDashboardWidget({
               ? [
                   {
                     id: "edit",
-                    label: "Edit widget",
+                    label: t("editWidget", { defaultValue: "Edit widget" }),
                     icon: PencilIcon,
                     onClick: () => {
                       if (isLockedEditable) {
@@ -615,7 +649,9 @@ function ClassicDashboardWidget({
                     ? [
                         {
                           id: "duplicate",
-                          label: "Duplicate widget",
+                          label: t("duplicateWidget", {
+                            defaultValue: "Duplicate widget",
+                          }),
                           icon: CopyPlusIcon,
                           onClick: duplicate,
                         },
@@ -629,9 +665,7 @@ function ClassicDashboardWidget({
                   {
                     type: "item" as const,
                     id: "view-as-table",
-                    title: viewAsTableHint
-                      ? `View as table (${viewAsTableHint.count} filter${viewAsTableHint.count === 1 ? "" : "s"} not shown in the table)`
-                      : "View as table",
+                    title: viewAsTableTitle,
                     tooltip: viewAsTableHint?.title,
                     icon: TableIcon,
                     onClick: handleViewAsTable,
@@ -645,7 +679,7 @@ function ClassicDashboardWidget({
             {
               type: "item",
               id: "copy",
-              title: "Copy widget",
+              title: t("copyWidget", { defaultValue: "Copy widget" }),
               icon: CopyIcon,
               onClick: handleCopyToClipboard,
             },
@@ -654,7 +688,7 @@ function ClassicDashboardWidget({
                   {
                     type: "item" as const,
                     id: "clone",
-                    title: "Clone",
+                    title: t("cloneWidget", { defaultValue: "Clone" }),
                     icon: CopyPlusIcon,
                     onClick: duplicate,
                   },
@@ -664,17 +698,23 @@ function ClassicDashboardWidget({
             {
               type: "item",
               id: "download-json",
-              title: "Download as JSON",
+              title: t("downloadAsJson", { defaultValue: "Download as JSON" }),
               icon: FileJsonIcon,
               onClick: handleDownloadJson,
             },
             {
               type: "item",
               id: "download-csv",
-              title: "Download data as CSV",
+              title: t("downloadDataAsCsv", {
+                defaultValue: "Download data as CSV",
+              }),
               icon: DownloadIcon,
               disabled: queryResult.isPending
-                ? { reason: "Chart data is still loading" }
+                ? {
+                    reason: t("chartDataStillLoading", {
+                      defaultValue: "Chart data is still loading",
+                    }),
+                  }
                 : undefined,
               onClick: () =>
                 downloadChartDataCsv(transformedData, widgetData.name),
@@ -688,7 +728,7 @@ function ClassicDashboardWidget({
                   {
                     type: "item" as const,
                     id: "delete",
-                    title: "Delete",
+                    title: t("deleteAction", { defaultValue: "Delete" }),
                     icon: TrashIcon,
                     variant: "destructive" as const,
                     onClick: handleDelete,

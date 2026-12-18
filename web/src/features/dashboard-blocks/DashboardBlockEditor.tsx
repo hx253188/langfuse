@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { MultiQueryEditor } from "./multi-query/MultiQueryEditor";
 import { useState } from "react";
 import { type FilterState } from "@langfuse/shared";
@@ -45,6 +46,7 @@ export function DashboardBlockEditor({
   ) => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const utils = api.useUtils();
   const [sourcePlacement] = useState(placement);
   const [chosenChart, setChosenChart] = useState<MultiQueryConfig>();
@@ -96,7 +98,11 @@ export function DashboardBlockEditor({
   };
   if (!canEdit)
     return (
-      <Dialog title="Editing unavailable" closeLabel="Close" noCapture>
+      <Dialog
+        title={t("editingUnavailable", { defaultValue: "Editing unavailable" })}
+        closeLabel={t("closeAction", { defaultValue: "Close" })}
+        noCapture
+      >
         <Dialog.Body>
           <p className="text-muted-foreground text-sm">
             You can no longer edit this widget.
@@ -110,7 +116,11 @@ export function DashboardBlockEditor({
       sourcePlacement.widgetId !== request.managedSource.widgetId)
   )
     return (
-      <Dialog title="Edit widget" closeLabel="Close" noCapture>
+      <Dialog
+        title={t("editWidgetTitle", { defaultValue: "Edit widget" })}
+        closeLabel={t("closeAction", { defaultValue: "Close" })}
+        noCapture
+      >
         <Dialog.Body>
           This copy no longer contains the selected widget.
         </Dialog.Body>
@@ -157,8 +167,8 @@ export function DashboardBlockEditor({
           onContinue={setRecipe}
           actionLabel={
             request.preset.template && !choosesChart
-              ? "Open editor"
-              : "Choose charts"
+              ? t("openEditorAction", { defaultValue: "Open editor" })
+              : t("chooseCharts", { defaultValue: "Choose charts" })
           }
         />
       );
@@ -173,7 +183,13 @@ export function DashboardBlockEditor({
   if (recipe && !request.preset?.template) {
     if (sourcePlacement?.type !== "preset")
       return (
-        <Dialog title="Conversion unavailable" closeLabel="Close" noCapture>
+        <Dialog
+          title={t("conversionUnavailable", {
+            defaultValue: "Conversion unavailable",
+          })}
+          closeLabel={t("closeAction", { defaultValue: "Close" })}
+          noCapture
+        >
           <Dialog.Body>
             This card is no longer on the dashboard. Close and reopen it.
           </Dialog.Body>

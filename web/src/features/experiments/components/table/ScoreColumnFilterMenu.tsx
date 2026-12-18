@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   DropdownMenu,
   type DropdownMenuItemDefinition,
@@ -11,11 +12,14 @@ export type ScoreComparisonTarget = {
   experimentName: string;
 };
 
-const OPERATOR_LABELS: Record<ScoreComparisonOperator, string> = {
-  lower: "Worse than",
-  higher: "Better than",
-  differs: "Different from",
-};
+const getOperatorLabels = (
+  t: ReturnType<typeof useTranslation<"experiments">>["t"],
+) =>
+  ({
+    lower: t("worseThan", { defaultValue: "Worse than" }),
+    higher: t("betterThan", { defaultValue: "Better than" }),
+    differs: t("differsFrom", { defaultValue: "Different from" }),
+  }) satisfies Record<ScoreComparisonOperator, string>;
 
 const ORDERED_OPERATORS: ScoreComparisonOperator[] = [
   "lower",
@@ -52,6 +56,8 @@ export const ScoreColumnFilterMenu = ({
   onClear: () => void;
   children: ComponentProps<typeof DropdownMenu>["children"];
 }) => {
+  const { t } = useTranslation("experiments");
+  const operatorLabels = getOperatorLabels(t);
   const operators = hasOrder ? ORDERED_OPERATORS : (["differs"] as const);
   const isActive = (operator: ScoreComparisonOperator, experimentId: string) =>
     active?.operator === operator &&
@@ -65,7 +71,7 @@ export const ScoreColumnFilterMenu = ({
     id: `${operator}-${target.experimentId}`,
     title:
       targets.length === 1
-        ? `${OPERATOR_LABELS[operator]} ${target.experimentName}`
+        ? `${operatorLabels[operator]} ${target.experimentName}`
         : target.experimentName,
     icon: isActive(operator, target.experimentId) ? Check : undefined,
     onClick: () => onSelect(operator, target.experimentId),
@@ -77,14 +83,14 @@ export const ScoreColumnFilterMenu = ({
       : operators.map((operator) => ({
           type: "submenu",
           id: operator,
-          title: `${OPERATOR_LABELS[operator]}…`,
+          title: `${operatorLabels[operator]}…`,
           items: targets.map((target) => targetItem(operator, target)),
         }));
 
   return (
     <DropdownMenu
       placement="bottom-end"
-      title="Show only items"
+      title={t("showOnlyItems", { defaultValue: "Show only items" })}
       description="Compares the items loaded on this page — page through to check the rest of the run."
       items={items}
       footerItems={

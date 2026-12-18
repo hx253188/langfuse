@@ -22,6 +22,8 @@ const PILE_SLOTS = [
 
 const TICK_MS = 260;
 
+import { useTranslation } from "react-i18next";
+
 const STAGE_LABEL: Partial<Record<TopicSetupStage, string>> = {
   summarizing: "Summarizing traces",
   grouping: "Clustering and identifying topics",
@@ -55,6 +57,7 @@ export function TopicSetupProgressView({
   const processed = counted.processed;
   const percent =
     counted.requested === 0 ? 0 : (processed / counted.requested) * 100;
+  const { t } = useTranslation("nav");
   const copy =
     variant === "snapshot"
       ? snapshotCopy(failed)
@@ -69,25 +72,33 @@ export function TopicSetupProgressView({
       <TopicPilesIllustration piles={piles} bare />
       <div className="flex flex-col items-center gap-2 text-center">
         <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance">
-          {copy.title}
+          {t(copy.title, { defaultValue: copy.title })}
         </h2>
         <p className="text-muted-foreground text-sm text-pretty">
           {failed && !canRetry && variant === "setup"
-            ? NO_RETRY_DETAIL
-            : copy.detail}
+            ? t(NO_RETRY_DETAIL, { defaultValue: NO_RETRY_DETAIL })
+            : t(copy.detail, { defaultValue: copy.detail })}
         </p>
         {copy.note && (
-          <p className="text-muted-foreground text-sm">{copy.note}</p>
+          <p className="text-muted-foreground text-sm">
+            {copy.note ? t(copy.note, { defaultValue: copy.note }) : null}
+          </p>
         )}
       </div>
       {failed ? (
         <div className="flex items-center gap-2">
           {canRetry && onRetry && (
-            <Button text="Retry" loading={retrying} onClick={onRetry} />
+            <Button
+              text={t("Retry", { defaultValue: "Retry" })}
+              loading={retrying}
+              onClick={onRetry}
+            />
           )}
           {onViewDetails && (
             <Button
-              text="See run details"
+              text={t("See run details", {
+                defaultValue: "See run details",
+              })}
               variant="ghost"
               onClick={onViewDetails}
             />
@@ -98,7 +109,9 @@ export function TopicSetupProgressView({
         <div className="flex w-90 max-w-full flex-col gap-2">
           <div
             role="progressbar"
-            aria-label="Analysis progress"
+            aria-label={t("Analysis progress", {
+              defaultValue: "Analysis progress",
+            })}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(percent)}
@@ -110,7 +123,11 @@ export function TopicSetupProgressView({
             />
           </div>
           <div className="text-muted-foreground flex justify-between gap-2 text-xs">
-            <span>{STAGE_LABEL[stage]}</span>
+            <span>
+              {STAGE_LABEL[stage]
+                ? t(STAGE_LABEL[stage], { defaultValue: STAGE_LABEL[stage] })
+                : null}
+            </span>
             {counted.requested > 0 && (
               <span className="text-foreground font-mono">
                 {processed.toLocaleString("en-US")} /{" "}

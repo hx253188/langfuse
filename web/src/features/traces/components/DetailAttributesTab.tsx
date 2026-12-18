@@ -4,6 +4,7 @@
 import { JsonViewController } from "@/src/components/ui/JsonViewController";
 import { FoldVertical, UnfoldVertical } from "@langfuse/icons";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import type { MediaReturnType } from "@/src/features/media/validation";
 
@@ -50,6 +51,7 @@ export function DetailAttributesTab({
   jsonMetadataExpanded?: boolean;
   onJsonMetadataExpandedChange?: (expanded: boolean) => void;
 }) {
+  const { t } = useTranslation("traces");
   const router = useRouter();
   const capture = usePostHogClientCapture();
   const hasAttributes =
@@ -77,7 +79,7 @@ export function DetailAttributesTab({
           >
             {(state) => (
               <IOSection
-                title="Metadata"
+                title={t("attributes.metadata", { defaultValue: "Metadata" })}
                 onCopy={state.copy}
                 actions={
                   state.contentKind === "table" && state.hasExpandableRows
@@ -87,8 +89,12 @@ export function DetailAttributesTab({
                             ? FoldVertical
                             : UnfoldVertical,
                           label: state.allRowsExpanded
-                            ? "Collapse all rows"
-                            : "Expand all rows",
+                            ? t("attributes.collapseAllRows", {
+                                defaultValue: "Collapse all rows",
+                              })
+                            : t("attributes.expandAllRows", {
+                                defaultValue: "Expand all rows",
+                              }),
                           onClick: state.toggleAllRows,
                         },
                       ]
@@ -98,12 +104,13 @@ export function DetailAttributesTab({
               >
                 <PrettyJsonViewContent
                   state={state}
-                  title="Metadata"
+                  title={t("attributes.metadata", { defaultValue: "Metadata" })}
                   borderless
                   rowActions={(row) =>
                     getAttributeRowActions({
                       row,
                       projectId,
+                      t,
                       filterTarget: "observations",
                       anchorTime: observation.attributesAnchorTime,
                       analyticsTable: "attributes",
@@ -123,7 +130,9 @@ export function DetailAttributesTab({
           >
             {(state) => (
               <IOSection
-                title="Model parameters"
+                title={t("attributes.modelParameters", {
+                  defaultValue: "Model parameters",
+                })}
                 onCopy={state.copy}
                 actions={
                   state.contentKind === "table" && state.hasExpandableRows
@@ -133,8 +142,12 @@ export function DetailAttributesTab({
                             ? FoldVertical
                             : UnfoldVertical,
                           label: state.allRowsExpanded
-                            ? "Collapse all rows"
-                            : "Expand all rows",
+                            ? t("attributes.collapseAllRows", {
+                                defaultValue: "Collapse all rows",
+                              })
+                            : t("attributes.expandAllRows", {
+                                defaultValue: "Expand all rows",
+                              }),
                           onClick: state.toggleAllRows,
                         },
                       ]
@@ -144,7 +157,9 @@ export function DetailAttributesTab({
               >
                 <PrettyJsonViewContent
                   state={state}
-                  title="Model parameters"
+                  title={t("attributes.modelParameters", {
+                    defaultValue: "Model parameters",
+                  })}
                   borderless
                 />
               </IOSection>
@@ -154,9 +169,15 @@ export function DetailAttributesTab({
         {hasMetadata ? (
           <div>
             {metadataTooLarge ? (
-              <IOSection title="Custom Metadata">
+              <IOSection
+                title={t("attributes.customMetadata", {
+                  defaultValue: "Custom Metadata",
+                })}
+              >
                 <LargeJsonFieldFallback
-                  title="Custom Metadata"
+                  title={t("attributes.customMetadata", {
+                    defaultValue: "Custom Metadata",
+                  })}
                   hideTitle
                   serialized={metadataProbe.serialized}
                   isString={metadataProbe.isString}
@@ -187,7 +208,9 @@ export function DetailAttributesTab({
               >
                 {(state) => (
                   <IOSection
-                    title="Custom Metadata"
+                    title={t("attributes.customMetadata", {
+                      defaultValue: "Custom Metadata",
+                    })}
                     onCopy={state.copy}
                     actions={
                       state.contentKind === "table" && state.hasExpandableRows
@@ -197,8 +220,12 @@ export function DetailAttributesTab({
                                 ? FoldVertical
                                 : UnfoldVertical,
                               label: state.allRowsExpanded
-                                ? "Collapse all rows"
-                                : "Expand all rows",
+                                ? t("attributes.collapseAllRows", {
+                                    defaultValue: "Collapse all rows",
+                                  })
+                                : t("attributes.expandAllRows", {
+                                    defaultValue: "Expand all rows",
+                                  }),
                               onClick: state.toggleAllRows,
                             },
                           ]
@@ -208,12 +235,15 @@ export function DetailAttributesTab({
                   >
                     <PrettyJsonViewContent
                       state={state}
-                      title="Custom Metadata"
+                      title={t("attributes.customMetadata", {
+                        defaultValue: "Custom Metadata",
+                      })}
                       borderless
                       rowActions={(row) =>
                         getMetadataRowActions({
                           row,
                           projectId,
+                          t,
                           filterTarget: observation ? "observations" : "traces",
                           router,
                         })
@@ -228,8 +258,13 @@ export function DetailAttributesTab({
         {!hasAttributes && !observation?.modelParameters && !hasMetadata ? (
           <p className="text-muted-foreground text-base">
             {observation
-              ? "No attributes, model parameters or metadata on this observation."
-              : "No metadata on this trace."}
+              ? t("attributes.emptyObservation", {
+                  defaultValue:
+                    "No attributes, model parameters or metadata on this observation.",
+                })
+              : t("attributes.emptyTrace", {
+                  defaultValue: "No metadata on this trace.",
+                })}
           </p>
         ) : null}
       </div>

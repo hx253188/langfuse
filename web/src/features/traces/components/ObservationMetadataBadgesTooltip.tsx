@@ -2,6 +2,7 @@
 /** Cost and token metrics for the trace, observation and session headers; breakdowns open on hover. */
 
 import { Metric } from "@/src/components/design-system/Metric/Metric";
+import { useTranslation } from "react-i18next";
 import { UsageCostWarningBadge } from "@/src/features/traces/components/UsageCostWarningBadge";
 import {
   BreakdownTooltip,
@@ -29,15 +30,22 @@ type CostBadgeProps =
   | { variant: "missing"; projectId: string; hasUsage: boolean };
 
 export function CostBadge(props: CostBadgeProps) {
+  const { t } = useTranslation("traces");
   if (props.variant === "missing") {
     return (
       <UsageCostWarningBadge
         projectId={props.projectId}
-        label="no cost"
+        label={t("metrics.noCost", { defaultValue: "no cost" })}
         description={
           props.hasUsage
-            ? "No model price matched this generation. Add a model definition, or submit costs directly."
-            : "No token usage or cost was submitted for this generation. Send token usage and a model name, or submit costs directly."
+            ? t("metrics.noCostWithUsage", {
+                defaultValue:
+                  "No model price matched this generation. Add a model definition, or submit costs directly.",
+              })
+            : t("metrics.noCostNoUsage", {
+                defaultValue:
+                  "No token usage or cost was submitted for this generation. Send token usage and a model name, or submit costs directly.",
+              })
         }
       />
     );

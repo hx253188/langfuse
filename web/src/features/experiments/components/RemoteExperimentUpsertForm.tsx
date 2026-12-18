@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import React, { useState } from "react";
@@ -96,6 +97,7 @@ export const RemoteExperimentUpsertForm = ({
     },
   });
 
+  const { t } = useTranslation("experiments");
   const {
     fields: headerFields,
     append: appendHeader,
@@ -110,8 +112,10 @@ export const RemoteExperimentUpsertForm = ({
       onSuccess: (data) => {
         showSuccessToast({
           operation: "remote_experiment.configure",
-          title: "Setup successfully",
-          description: "Your changes have been saved.",
+          title: t("setupSuccessTitle", { defaultValue: "Setup successfully" }),
+          description: t("setupSuccessDescription", {
+            defaultValue: "Your changes have been saved.",
+          }),
         });
         utils.datasets.getRemoteExperiment.invalidate({
           projectId,
@@ -125,8 +129,11 @@ export const RemoteExperimentUpsertForm = ({
       },
       onError: (error) => {
         showErrorToast(
-          error.message || "Failed to setup",
-          "Please check your URL and config and try again.",
+          error.message ||
+            t("setupFailed", { defaultValue: "Failed to setup" }),
+          t("checkUrlConfigRetry", {
+            defaultValue: "Please check your URL and config and try again.",
+          }),
           classifyTrpcToastError(error, "remote_experiment.update"),
         );
       },
@@ -137,9 +144,13 @@ export const RemoteExperimentUpsertForm = ({
       onSuccess: () => {
         showSuccessToast({
           operation: "remote_experiment.delete",
-          title: "Deleted successfully",
-          description:
-            "The remote dataset run trigger has been removed from this dataset.",
+          title: t("deletedSuccessfully", {
+            defaultValue: "Deleted successfully",
+          }),
+          description: t("triggerRemoved", {
+            defaultValue:
+              "The remote dataset run trigger has been removed from this dataset.",
+          }),
         });
         setShowRemoteExperimentUpsertForm(false);
         utils.datasets.getRemoteExperiment.invalidate({
@@ -149,8 +160,11 @@ export const RemoteExperimentUpsertForm = ({
       },
       onError: (error) => {
         showErrorToast(
-          error.message || "Failed to delete remote dataset run trigger",
-          "Please try again.",
+          error.message ||
+            t("deleteTriggerFailed", {
+              defaultValue: "Failed to delete remote dataset run trigger",
+            }),
+          t("pleaseTryAgain", { defaultValue: "Please try again." }),
           classifyTrpcToastError(error, "remote_experiment.delete"),
         );
       },
@@ -175,7 +189,7 @@ export const RemoteExperimentUpsertForm = ({
       if (!name) continue;
       if (WebhookProtectedHeaders.includes(name.toLowerCase())) {
         form.setError(`headers.${index}.name`, {
-          message: `"${name}" is set by Langfuse and cannot be overridden`,
+          message: `"${name}" is set by Melwatch and cannot be overridden`,
         });
         return;
       }
@@ -219,9 +233,9 @@ export const RemoteExperimentUpsertForm = ({
         <DialogHeader>
           <DialogTitle>Save your signing secret</DialogTitle>
           <DialogDescription>
-            Langfuse signs every remote experiment request with this secret via
+            Melwatch signs every remote experiment request with this secret via
             the <code>x-langfuse-signature</code> header. Store it in your
-            service to verify that requests come from Langfuse. It can only be
+            service to verify that requests come from Melwatch. It can only be
             viewed once.
           </DialogDescription>
         </DialogHeader>
@@ -252,7 +266,9 @@ export const RemoteExperimentUpsertForm = ({
         </Button>
         <DialogTitle>
           {existingRemoteExperiment
-            ? "Edit remote experiment trigger"
+            ? t("editRemoteTriggerTitle", {
+                defaultValue: "Edit remote experiment trigger",
+              })
             : "Set up remote experiment trigger in UI"}
         </DialogTitle>
         <DialogDescription>
@@ -266,7 +282,7 @@ export const RemoteExperimentUpsertForm = ({
           </strong>
           . Configure a webhook URL to trigger remote custom experiments from
           UI. We will send dataset info (name, id) and config to your service,
-          which can run against the dataset and post results to Langfuse.
+          which can run against the dataset and post results to Melwatch.
         </DialogDescription>
       </DialogHeader>
 
@@ -334,7 +350,7 @@ export const RemoteExperimentUpsertForm = ({
                     return "Requests will be sent without an x-langfuse-signature header.";
                   }
                   if (existingRemoteExperiment?.displaySecretKey) {
-                    return "Requests include an x-langfuse-signature header so your service can verify they come from Langfuse.";
+                    return "Requests include an x-langfuse-signature header so your service can verify they come from Melwatch.";
                   }
                   return "A signing secret will be generated when you save and shown once.";
                 })();
@@ -449,8 +465,12 @@ export const RemoteExperimentUpsertForm = ({
                               }
                               title={
                                 isSecret
-                                  ? "Make header public"
-                                  : "Make header secret"
+                                  ? t("makeHeaderPublic", {
+                                      defaultValue: "Make header public",
+                                    })
+                                  : t("makeHeaderSecret", {
+                                      defaultValue: "Make header secret",
+                                    })
                               }
                             >
                               {isSecret ? (
@@ -551,7 +571,9 @@ export const RemoteExperimentUpsertForm = ({
                     <Spinner size="sm" />
                   </div>
                 ) : null}
-                {existingRemoteExperiment ? "Update" : "Set up"}
+                {existingRemoteExperiment
+                  ? t("updateAction", { defaultValue: "Update" })
+                  : t("setUpAction", { defaultValue: "Set up" })}
               </Button>
             </div>
           </DialogFooter>

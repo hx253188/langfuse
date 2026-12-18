@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from "react";
 
 import { ExpandToggle } from "@/src/components/design-system/ExpandToggle/ExpandToggle";
 import { SearchInput } from "@/src/components/design-system/fields/SearchInput/SearchInput";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type { GatewayEnabledModel } from "@/src/features/ai-gateway/types/gatewayEnabledModel";
 import { cn } from "@/src/utils/tailwind";
 
@@ -37,9 +38,15 @@ export function AllowedModelsPreview({
   models,
   allowedSlugs,
   unknownCatalogConnectionNames,
-  subjectLabel = "The key",
+  subjectLabel,
   defaultExpanded = false,
 }: AllowedModelsPreviewProps) {
+  const { t } = useGatewayTranslation();
+  const resolvedSubjectLabel =
+    subjectLabel ??
+    t("theKey", {
+      defaultValue: "The key",
+    });
   const panelId = useId();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [search, setSearch] = useState("");
@@ -78,19 +85,37 @@ export function AllowedModelsPreview({
   }, [normalizedSearch, orderedItems]);
 
   const totalCount = models.length;
-  const summaryLabel = `${allowedCount} of ${totalCount} ${totalCount === 1 ? "model" : "models"} allowed`;
+  const summaryLabel =
+    totalCount === 1
+      ? t("allowedModelsSummaryOne", {
+          defaultValue: "{{allowed}} of {{total}} model allowed",
+          allowed: allowedCount,
+          total: totalCount,
+        })
+      : t("allowedModelsSummaryOther", {
+          defaultValue: "{{allowed}} of {{total}} models allowed",
+          allowed: allowedCount,
+          total: totalCount,
+        });
 
   return (
     <div className="flex flex-col gap-2">
       {unknownCatalogConnectionNames.length > 0 ? (
         <p className="text-muted-foreground text-sm">
-          {`Couldn't load the models of ${unknownCatalogConnectionNames.join(", ")}, so they aren't listed. ${subjectLabel} can still call the ones these patterns match.`}
+          {t("allowedModelsUnknownConnections", {
+            defaultValue:
+              "Couldn't load the models of {{connections}}, so they aren't listed. {{subject}} can still call the ones these patterns match.",
+            connections: unknownCatalogConnectionNames.join(", "),
+            subject: resolvedSubjectLabel,
+          })}
         </p>
       ) : null}
 
       {totalCount === 0 && unknownCatalogConnectionNames.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          No models available for your connections.
+          {t("allowedModelsEmpty", {
+            defaultValue: "No models available for your connections.",
+          })}
         </p>
       ) : null}
 
@@ -121,14 +146,18 @@ export function AllowedModelsPreview({
                   value={search}
                   onChange={setSearch}
                   onSubmit={() => {}}
-                  placeholder="Search models"
+                  placeholder={t("allowedModelsSearch", {
+                    defaultValue: "Search models",
+                  })}
                 />
               </div>
 
               <div className="border-border bg-background overflow-hidden rounded-md border">
                 {visibleItems.length === 0 ? (
                   <p className="text-muted-foreground px-3 py-4 text-center text-xs">
-                    No models match your search.
+                    {t("allowedModelsNoSearchMatch", {
+                      defaultValue: "No models match your search.",
+                    })}
                   </p>
                 ) : (
                   <ul className="ph-no-capture max-h-56 overflow-y-auto py-1">

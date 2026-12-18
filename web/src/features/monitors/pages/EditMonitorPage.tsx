@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import { useRouter } from "next/router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { ErrorPage } from "@/src/components/ErrorPage";
 import Page from "@/src/components/layouts/Page";
@@ -51,9 +52,11 @@ function EditMonitorPageRouter() {
 
 /** EditMonitorFormPage renders the edit monitors form */
 const EditMonitorFormPage = ({ monitor }: { monitor: Monitor }) => {
+  const { t } = useTranslation("monitors");
   const router = useRouter();
   const utils = api.useUtils();
   const [liveName, setLiveName] = useState(monitor.name);
+  const headerProps = useMonitorEditHeaderProps(monitor.projectId, liveName);
   const canDelete = useHasProjectAccess({
     projectId: monitor.projectId,
     scope: "alerts:CUD",
@@ -63,14 +66,14 @@ const EditMonitorFormPage = ({ monitor }: { monitor: Monitor }) => {
       await invalidateMonitorQueriesAfterDelete(utils.monitors);
       showSuccessToast({
         operation: "monitor.delete",
-        title: "Alert deleted",
+        title: t("alertDeleted", { defaultValue: "Alert deleted" }),
         description: `"${monitor.name}" has been deleted.`,
       });
       await router.replace(`/project/${monitor.projectId}/alerts`);
     },
     onError: (error) =>
       showErrorToast(
-        "Failed to delete alert",
+        t("failedToDeleteAlert", { defaultValue: "Failed to delete alert" }),
         error.message,
         classifyTrpcToastError(error, "monitor.delete"),
       ),
@@ -80,7 +83,7 @@ const EditMonitorFormPage = ({ monitor }: { monitor: Monitor }) => {
     <Page
       withPadding
       headerProps={{
-        ...getHeaderProps(monitor.projectId, liveName),
+        ...headerProps,
         hideTitleRow: true,
       }}
     >
@@ -105,7 +108,7 @@ const EditMonitorFormPage = ({ monitor }: { monitor: Monitor }) => {
                   type="button"
                   variant="destructive"
                   icon={Trash2}
-                  text="Delete alert"
+                  text={t("deleteAlert", { defaultValue: "Delete alert" })}
                   onClick={openDialog}
                 />
               )}
@@ -119,27 +122,50 @@ const EditMonitorFormPage = ({ monitor }: { monitor: Monitor }) => {
 
 /** GetMonitorErrorPage renders the error message returned by the api.monitors.get method */
 const GetMonitorErrorPage = ({ error }: { error: APIError }) => {
+  const { t } = useTranslation("monitors");
   if (error?.data?.code == "NOT_FOUND") {
     return (
       <ErrorPage
-        title="Alert not found"
-        message="This alert doesn't exist or has been deleted."
+        title={t("alertNotFound", { defaultValue: "Alert not found" })}
+        message={t("alertNotFoundMessage", {
+          defaultValue: "This alert doesn't exist or has been deleted.",
+        })}
       />
     );
   }
 
   return (
-    <ErrorPage title="Alert could not be edited" message={error.message} />
+    <ErrorPage
+      title={t("alertCouldNotBeEdited", {
+        defaultValue: "Alert could not be edited",
+      })}
+      message={error.message}
+    />
   );
 };
 
 /** EditMonitorLoadingPage renders a loading page while the monitor is loading */
-const EditMonitorLoadingPage = ({ projectId }: { projectId: string }) => (
-  <Page withPadding headerProps={getHeaderProps(projectId)} />
-);
+const EditMonitorLoadingPage = ({ projectId }: { projectId: string }) => {
+  const headerProps = useMonitorEditHeaderProps(projectId);
+  return <Page withPadding headerProps={headerProps} />;
+};
 
-/** getHeaderProps returns the page header properties for the EditMonitors page */
-const getHeaderProps = (projectId: string, monitorName?: string) => ({
-  title: `Edit Alert${monitorName ? " - " + monitorName : ""}`,
-  breadcrumb: [{ name: "Alerts", href: `/project/${projectId}/alerts` }],
-});
+/** useMonitorEditHeaderProps translates the edit page header, including the live monitor name. */
+const useMonitorEditHeaderProps = (projectId: string, monitorName?: string) => {
+  const { t } = useTranslation("monitors");
+  const { t: tNav } = useTranslation("nav");
+  return {
+    title: monitorName
+      ? t("editAlertWithName", {
+          defaultValue: `Edit Alert - ${monitorName}`,
+          name: monitorName,
+        })
+      : t("editAlert", { defaultValue: "Edit Alert" }),
+    breadcrumb: [
+      {
+        name: tNav("Alerts", { defaultValue: "Alerts" }),
+        href: `/project/${projectId}/alerts`,
+      },
+    ],
+  };
+};

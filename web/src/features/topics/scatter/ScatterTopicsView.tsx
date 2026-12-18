@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMemo, type ComponentProps, type ReactNode } from "react";
 import { useRouter } from "next/router";
 import { keepPreviousData } from "@tanstack/react-query";
@@ -61,6 +62,7 @@ export function ScatterTopicsView({
   useTraces,
   onOpenTrace,
 }: ScatterTopicsViewProps) {
+  const { t } = useTranslation("nav");
   // A dot click opens its trace in the peek; the map keeps that dot's card open while the peek shows it.
   const router = useRouter();
   const capture = useTopicsCapture();
@@ -158,8 +160,11 @@ export function ScatterTopicsView({
     if (selected) selectTopic(null, "map");
   }
   function listTitle() {
-    if (isSearching) return "Matching traces";
-    return selected ? selected.name : "All traces";
+    if (isSearching)
+      return t("Matching traces", { defaultValue: "Matching traces" });
+    return selected
+      ? selected.name
+      : t("All traces", { defaultValue: "All traces" });
   }
   function listCount() {
     // A search or server-side filter's total is unknown; the list only holds the loaded pages.
@@ -397,7 +402,7 @@ export function ScatterTopicsView({
           divider="none"
           emptyMessage={
             isSearching || hasTraceFieldFilters || hasOtherFacetFilters
-              ? "No matches."
+              ? t("No matches.", { defaultValue: "No matches." })
               : undefined
           }
           topicColors={new Map(topics.map((topic) => [topic.id, topic.color]))}

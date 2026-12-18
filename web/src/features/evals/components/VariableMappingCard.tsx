@@ -22,6 +22,7 @@ import {
   fieldHasJsonSelectorOption,
   getJsonPathCompatibilityWarning,
 } from "@/src/features/evals/utils/evaluator-form-utils";
+import { useTranslation } from "react-i18next";
 import { VariableMappingDescription } from "@/src/features/evals/components/VariableMappingDescription";
 import {
   EvaluationPromptPreview,
@@ -92,6 +93,7 @@ export const VariableMappingCard = ({
   const [showPreview, setShowPreview] = useState(false);
   const [selectedPreviewPointer, setSelectedPreviewPointer] =
     useState<EvalPreviewPointer>();
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const { isV4 } = useReadPath();
   const peekId =
@@ -171,7 +173,9 @@ export const VariableMappingCard = ({
     <div className="flex items-center gap-2">
       {shouldShowPreviewControls && (
         <>
-          <span className="text-muted-foreground text-xs">Preview</span>
+          <span className="text-muted-foreground text-xs">
+            {t("preview", { defaultValue: "Preview" })}
+          </span>
           <Switch
             checked={showPreview}
             onCheckedChange={setShowPreview}
@@ -220,7 +224,9 @@ export const VariableMappingCard = ({
   return (
     <Card className="max-w-full min-w-0 p-4">
       <div className="mb-2 flex items-center gap-2">
-        <span className="text-lg font-bold">Variable mapping</span>
+        <span className="text-lg font-bold">
+          {t("variableMapping", { defaultValue: "Variable mapping" })}
+        </span>
         <div className="flex flex-wrap items-center justify-between gap-2">
           {evalTemplate.projectId ? (
             <Button asChild variant="outline" size="sm">
@@ -229,7 +235,7 @@ export const VariableMappingCard = ({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Edit prompt
+                {t("editPrompt", { defaultValue: "Edit prompt" })}
                 <SquareArrowOutUpRight
                   size="base"
                   color="default"
@@ -242,9 +248,11 @@ export const VariableMappingCard = ({
               variant="outline"
               size="sm"
               disabled
-              title="Only user-managed templates can be edited"
+              title={t("onlyUserManagedTemplatesEditable", {
+                defaultValue: "Only user-managed templates can be edited",
+              })}
             >
-              Edit prompt
+              {t("editPrompt", { defaultValue: "Edit prompt" })}
               <SquareArrowOutUpRight
                 size="base"
                 color="default"
@@ -257,8 +265,10 @@ export const VariableMappingCard = ({
       {shouldShowLegacyTracePreview(form.watch("target"), isV4) &&
         !disabled && (
           <FormDescription>
-            Preview of the evaluation prompt with the variables replaced with
-            the first matched trace data subject to the filters.
+            {t("mappingPreviewDescription", {
+              defaultValue:
+                "Preview of the evaluation prompt with the variables replaced with the first matched trace data subject to the filters.",
+            })}
           </FormDescription>
         )}
       <div className="flex max-w-full flex-col gap-4">
@@ -295,7 +305,9 @@ export const VariableMappingCard = ({
                   <div className="bg-muted/50 flex max-h-full min-h-48 w-full flex-col gap-1 lg:w-2/3">
                     <div className="flex flex-row items-center justify-between py-0 text-sm font-bold capitalize">
                       <div className="flex flex-row items-center gap-2">
-                        Evaluation Prompt Preview
+                        {t("evaluationPromptPreview", {
+                          defaultValue: "Evaluation Prompt Preview",
+                        })}
                         <div className="bg-skeleton h-[25px] w-[63px] rounded-md" />
                       </div>
                       <div className="flex justify-end">
@@ -304,15 +316,19 @@ export const VariableMappingCard = ({
                     </div>
                     <div className="flex h-full w-full flex-1 items-center justify-center rounded border">
                       <p className="text-muted-foreground text-center text-sm">
-                        No trace data found, please adjust filters or switch to
-                        not show preview.
+                        {t("noTraceDataForPreview", {
+                          defaultValue:
+                            "No trace data found, please adjust filters or switch to not show preview.",
+                        })}
                       </p>
                     </div>
                   </div>
                 )}
                 {!(showPreview && shouldShowPreviewControls) && (
                   <JSONView
-                    title="Evaluation Prompt"
+                    title={t("evaluationPrompt", {
+                      defaultValue: "Evaluation Prompt",
+                    })}
                     json={evalTemplate.prompt ?? null}
                     className={cn(
                       "bg-muted/50 min-h-48",
@@ -332,11 +348,16 @@ export const VariableMappingCard = ({
                   {disabled && !syncStatus.inSync && (
                     <Banner
                       variant="error"
-                      title="Variable mapping is out of sync"
+                      title={t("mappingOutOfSyncTitle", {
+                        defaultValue: "Variable mapping is out of sync",
+                      })}
                     >
-                      The template has {syncStatus.added.length} new variable(s)
-                      and {syncStatus.removed.length} removed variable(s).
-                      Toggle Edit Mode to update the mapping.
+                      {t("mappingOutOfSyncBody", {
+                        defaultValue:
+                          "The template has {{added}} new variable(s) and {{removed}} removed variable(s). Toggle Edit Mode to update the mapping.",
+                        added: syncStatus.added.length,
+                        removed: syncStatus.removed.length,
+                      })}
                     </Banner>
                   )}
                   {isLegacyEvalTarget(form.watch("target")) // Complex variable mapping for trace/dataset targets (legacy)
@@ -352,7 +373,10 @@ export const VariableMappingCard = ({
                             {mappingField.templateVariable}
                             {"}}"}
                             <DocPopup
-                              description="Variable in the template to be replaced with the mapped data."
+                              description={t("mappingVariableDescription", {
+                                defaultValue:
+                                  "Variable in the template to be replaced with the mapped data.",
+                              })}
                               href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                             >
                               {({ getTriggerProps }) => (
@@ -369,8 +393,13 @@ export const VariableMappingCard = ({
                             render={({ field }) => (
                               <div className="flex min-w-0 items-start gap-2">
                                 <VariableMappingDescription
-                                  title="Object"
-                                  description="Langfuse object to retrieve the data from."
+                                  title={t("mappingObject", {
+                                    defaultValue: "Object",
+                                  })}
+                                  description={t("mappingObjectDescription", {
+                                    defaultValue:
+                                      "Melwatch object to retrieve the data from.",
+                                  })}
                                   href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                                 />
                                 <FormItem className="min-w-0 flex-1">
@@ -430,8 +459,16 @@ export const VariableMappingCard = ({
                                 return (
                                   <div className="flex min-w-0 items-start gap-2">
                                     <VariableMappingDescription
-                                      title="Object Name"
-                                      description="Name of the Langfuse object to retrieve the data from."
+                                      title={t("mappingObjectName", {
+                                        defaultValue: "Object Name",
+                                      })}
+                                      description={t(
+                                        "mappingObjectNameDescription",
+                                        {
+                                          defaultValue:
+                                            "Name of the Melwatch object to retrieve the data from.",
+                                        },
+                                      )}
                                       href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                                     />
                                     <FormItem className="min-w-0 flex-1">
@@ -449,7 +486,10 @@ export const VariableMappingCard = ({
                                             >
                                               <SelectTrigger>
                                                 <SelectValue>
-                                                  Enter name...
+                                                  {t("enterName", {
+                                                    defaultValue:
+                                                      "Enter name...",
+                                                  })}
                                                 </SelectValue>
                                               </SelectTrigger>
                                               <SelectContent>
@@ -465,7 +505,10 @@ export const VariableMappingCard = ({
                                                   key="custom"
                                                   value="custom"
                                                 >
-                                                  Enter name...
+                                                  {t("enterName", {
+                                                    defaultValue:
+                                                      "Enter name...",
+                                                  })}
                                                 </SelectItem>
                                               </SelectContent>
                                             </Select>
@@ -478,7 +521,13 @@ export const VariableMappingCard = ({
                                               onChange={(e) =>
                                                 field.onChange(e.target.value)
                                               }
-                                              placeholder="Enter langfuse object name"
+                                              placeholder={t(
+                                                "enterLangfuseObjectName",
+                                                {
+                                                  defaultValue:
+                                                    "Enter Melwatch object name",
+                                                },
+                                              )}
                                               disabled={disabled}
                                             />
                                           </div>
@@ -505,7 +554,9 @@ export const VariableMappingCard = ({
                                                 key="custom"
                                                 value="custom"
                                               >
-                                                Enter name...
+                                                {t("enterName", {
+                                                  defaultValue: "Enter name...",
+                                                })}
                                               </SelectItem>
                                             </SelectContent>
                                           </Select>
@@ -526,8 +577,16 @@ export const VariableMappingCard = ({
                             render={({ field }) => (
                               <div className="flex min-w-0 items-start gap-2">
                                 <VariableMappingDescription
-                                  title="Object Field"
-                                  description="Field on the Langfuse object to insert into the template."
+                                  title={t("mappingObjectField", {
+                                    defaultValue: "Object Field",
+                                  })}
+                                  description={t(
+                                    "mappingObjectFieldDescription",
+                                    {
+                                      defaultValue:
+                                        "Field on the Melwatch object to insert into the template.",
+                                    },
+                                  )}
                                   href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                                 />
                                 <FormItem className="min-w-0 flex-1">
@@ -553,7 +612,11 @@ export const VariableMappingCard = ({
                                       }}
                                     >
                                       <SelectTrigger>
-                                        <SelectValue placeholder="Object type" />
+                                        <SelectValue
+                                          placeholder={t("mappingObjectType", {
+                                            defaultValue: "Object type",
+                                          })}
+                                        />
                                       </SelectTrigger>
                                       <SelectContent>
                                         {availableVariables
@@ -594,8 +657,16 @@ export const VariableMappingCard = ({
                                 return (
                                   <div className="flex min-w-0 items-start gap-2">
                                     <VariableMappingDescription
-                                      title="JsonPath"
-                                      description="Optional selection: Use JsonPath syntax to select from a JSON object stored on a trace. If not selected, we will pass the entire object into the prompt."
+                                      title={t("jsonPath", {
+                                        defaultValue: "JsonPath",
+                                      })}
+                                      description={t(
+                                        "jsonPathTraceDescription",
+                                        {
+                                          defaultValue:
+                                            "Optional selection: Use JsonPath syntax to select from a JSON object stored on a trace. If not selected, we will pass the entire object into the prompt.",
+                                        },
+                                      )}
                                       href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                                     />
                                     <FormItem className="min-w-0 flex-1">
@@ -604,7 +675,12 @@ export const VariableMappingCard = ({
                                           {...field}
                                           value={field.value ?? ""}
                                           disabled={disabled}
-                                          placeholder="Optional"
+                                          placeholder={t(
+                                            "optionalPlaceholder",
+                                            {
+                                              defaultValue: "Optional",
+                                            },
+                                          )}
                                         />
                                       </FormControl>
                                       <FormMessage>
@@ -631,7 +707,10 @@ export const VariableMappingCard = ({
                             {mappingField.templateVariable}
                             {"}}"}
                             <DocPopup
-                              description="Variable in the template to be replaced with the mapped data."
+                              description={t("mappingVariableDescription", {
+                                defaultValue:
+                                  "Variable in the template to be replaced with the mapped data.",
+                              })}
                               href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                             >
                               {({ getTriggerProps }) => (
@@ -644,16 +723,25 @@ export const VariableMappingCard = ({
                           {hideAdvancedSettings && (
                             <div className="flex min-w-0 items-start gap-2">
                               <VariableMappingDescription
-                                title="Object"
-                                description="Type of object to retrieve the data from."
+                                title={t("mappingObject", {
+                                  defaultValue: "Object",
+                                })}
+                                description={t("mappingObjectTypeDescription", {
+                                  defaultValue:
+                                    "Type of object to retrieve the data from.",
+                                })}
                                 href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                               />
                               <div className="min-w-0 flex-1">
                                 <Input
                                   value={
                                     isEventTarget(form.watch("target"))
-                                      ? "Observation"
-                                      : "Experiment item"
+                                      ? t("observation", {
+                                          defaultValue: "Observation",
+                                        })
+                                      : t("experimentItem", {
+                                          defaultValue: "Experiment item",
+                                        })
                                   }
                                   disabled
                                 />
@@ -675,8 +763,16 @@ export const VariableMappingCard = ({
                               return (
                                 <div className="flex min-w-0 items-start gap-2">
                                   <VariableMappingDescription
-                                    title="Object Field"
-                                    description="Observation field to insert into the template."
+                                    title={t("mappingObjectField", {
+                                      defaultValue: "Object Field",
+                                    })}
+                                    description={t(
+                                      "mappingObservationFieldDescription",
+                                      {
+                                        defaultValue:
+                                          "Observation field to insert into the template.",
+                                      },
+                                    )}
                                     href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                                   />
                                   <FormItem className="min-w-0 flex-1">
@@ -687,7 +783,11 @@ export const VariableMappingCard = ({
                                         onValueChange={field.onChange}
                                       >
                                         <SelectTrigger>
-                                          <SelectValue placeholder="Select field" />
+                                          <SelectValue
+                                            placeholder={t("selectField", {
+                                              defaultValue: "Select field",
+                                            })}
+                                          />
                                         </SelectTrigger>
                                         <SelectContent>
                                           {availableColumns.map((column) => (
@@ -721,8 +821,13 @@ export const VariableMappingCard = ({
                                 return (
                                   <div className="flex min-w-0 items-start gap-2">
                                     <VariableMappingDescription
-                                      title="JsonPath"
-                                      description="Optional selection: Use JsonPath syntax to select from a JSON object. If not selected, we will pass the entire object into the prompt."
+                                      title={t("jsonPath", {
+                                        defaultValue: "JsonPath",
+                                      })}
+                                      description={t("jsonPathDescription", {
+                                        defaultValue:
+                                          "Optional selection: Use JsonPath syntax to select from a JSON object. If not selected, we will pass the entire object into the prompt.",
+                                      })}
                                       href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                                     />
                                     <FormItem className="min-w-0 flex-1">
@@ -731,7 +836,12 @@ export const VariableMappingCard = ({
                                           {...field}
                                           value={field.value ?? ""}
                                           disabled={disabled}
-                                          placeholder="Optional"
+                                          placeholder={t(
+                                            "optionalPlaceholder",
+                                            {
+                                              defaultValue: "Optional",
+                                            },
+                                          )}
                                         />
                                       </FormControl>
                                       <FormMessage>

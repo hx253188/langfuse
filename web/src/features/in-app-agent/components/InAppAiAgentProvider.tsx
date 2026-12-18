@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { AgentSubscriber } from "@ag-ui/client";
 import { useSession } from "next-auth/react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 
 import useSessionStorage from "@/src/components/useSessionStorage";
@@ -307,6 +308,7 @@ function InAppAiAgentProviderInner({
   open,
   setOpen,
 }: InAppAiAgentProviderInnerProps) {
+  const { t } = useTranslation("in-app-agent");
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
   const session = useSession();
@@ -436,7 +438,11 @@ function InAppAiAgentProviderInner({
   const isRunning = isBackgroundRunning;
   const effectiveError =
     backgroundExecutionView.attachment.status === "error"
-      ? getInAppAgentError(backgroundExecutionView.attachment.error)
+      ? getInAppAgentError(
+          backgroundExecutionView.attachment.error,
+          Date.now(),
+          t,
+        )
       : error;
   const liveMessageVersion = backgroundExecutionView.liveMessageRevision;
 
@@ -609,7 +615,9 @@ function InAppAiAgentProviderInner({
     fetchNextConversationsPage().catch((error) => {
       const errorMessage = getAgentErrorMessage(error);
       showErrorToast(
-        "Failed to load conversations",
+        t("failedToLoadConversations", {
+          defaultValue: "Failed to load conversations",
+        }),
         errorMessage,
         classifyTrpcToastError(error, "in_app_agent_conversations.load"),
       );
@@ -619,6 +627,7 @@ function InAppAiAgentProviderInner({
     fetchNextConversationsPage,
     hasMoreConversations,
     isLoadingMoreConversations,
+    t,
   ]);
   const invalidateConversations = useCallback(() => {
     Promise.resolve(
@@ -634,7 +643,9 @@ function InAppAiAgentProviderInner({
 
     const errorMessage = getAgentErrorMessage(conversationListQuery.error);
     showErrorToast(
-      "Failed to load conversations",
+      t("failedToLoadConversations", {
+        defaultValue: "Failed to load conversations",
+      }),
       errorMessage,
       classifyTrpcToastError(
         conversationListQuery.error,
@@ -645,7 +656,7 @@ function InAppAiAgentProviderInner({
       error: conversationListQuery.error,
       projectId,
     });
-  }, [conversationListQuery.error, projectId]);
+  }, [conversationListQuery.error, projectId, t]);
 
   const isSelectedConversationHydrating =
     Boolean(selectedConversationId) &&
@@ -766,10 +777,10 @@ function InAppAiAgentProviderInner({
         },
         onRunErrorEvent: ({ event }) => {
           clearLoadingEvents();
-          setError(getInAppAgentError(event));
+          setError(getInAppAgentError(event, Date.now(), t));
         },
       }) satisfies AgentSubscriber,
-    [clearLoadingEvents, updateLoadingEvent, utils],
+    [clearLoadingEvents, updateLoadingEvent, utils, t],
   );
 
   // Release only the caller's lock; a newer conversation may own it.
@@ -1020,7 +1031,9 @@ function InAppAiAgentProviderInner({
       } catch (error) {
         const errorMessage = getAgentErrorMessage(error);
         showErrorToast(
-          "Failed to delete conversation",
+          t("failedToDeleteConversation", {
+            defaultValue: "Failed to delete conversation",
+          }),
           errorMessage,
           classifyTrpcToastError(error, "in_app_agent_conversation.delete"),
         );
@@ -1037,6 +1050,7 @@ function InAppAiAgentProviderInner({
       setSelectedConversationId,
       utils.inAppAgent.getConversation,
       utils.inAppAgent.listConversations,
+      t,
     ],
   );
 
@@ -1118,12 +1132,12 @@ function InAppAiAgentProviderInner({
         clearLoadingEvents();
         execution.catch((error: unknown) => {
           if (backgroundSession.getSnapshot().attachment.status !== "error") {
-            setError(getInAppAgentError(error));
+            setError(getInAppAgentError(error, Date.now(), t));
           }
         });
         return true;
       } catch (error) {
-        setError(getInAppAgentError(error));
+        setError(getInAppAgentError(error, Date.now(), t));
         return false;
       } finally {
         if (!startedRun) {
@@ -1145,6 +1159,7 @@ function InAppAiAgentProviderInner({
       selectedConversationId,
       setSelectedConversationId,
       unpersistedConversationIds,
+      t,
     ],
   );
 
@@ -1192,7 +1207,9 @@ function InAppAiAgentProviderInner({
       } catch (error) {
         const errorMessage = getAgentErrorMessage(error);
         showErrorToast(
-          "Failed to save feedback",
+          t("failedToSaveFeedback", {
+            defaultValue: "Failed to save feedback",
+          }),
           errorMessage,
           classifyTrpcToastError(error, "in_app_agent_feedback.save"),
         );
@@ -1205,6 +1222,7 @@ function InAppAiAgentProviderInner({
       projectId,
       selectedConversationId,
       setFeedbackByConversationId,
+      t,
     ],
   );
 
@@ -1320,7 +1338,9 @@ function InAppAiAgentProviderInner({
 
     backgroundSession.cancel().catch((error: unknown) => {
       showErrorToast(
-        "Failed to stop the run",
+        t("failedToStopTheRun", {
+          defaultValue: "Failed to stop the run",
+        }),
         getAgentErrorMessage(error),
         classifyTrpcToastError(error, "in_app_agent_run.stop"),
       );
@@ -1330,6 +1350,7 @@ function InAppAiAgentProviderInner({
     currentBackgroundRun,
     getOrCreateBackgroundSession,
     selectedConversationId,
+    t,
   ]);
 
   const decideBackgroundToolApproval = useCallback(
@@ -1364,11 +1385,11 @@ function InAppAiAgentProviderInner({
         });
         return true;
       } catch (error) {
-        setError(getInAppAgentError(error));
+        setError(getInAppAgentError(error, Date.now(), t));
         return false;
       }
     },
-    [conversationQuery.data, getOrCreateBackgroundSession],
+    [conversationQuery.data, getOrCreateBackgroundSession, t],
   );
 
   const resumeToolApproval = useCallback(

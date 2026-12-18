@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable no-nested-ternary, react/no-unstable-nested-components */
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -118,6 +119,7 @@ function EvaluatorsOverviewSelectionBar({
     selectedIds: string[];
   }) => void;
 }) {
+  const { t } = useTranslation("evals");
   const rowSelection = useStore(selectionStore, (state) => state.rowSelection);
   const selectAll = useStore(selectionStore, (state) => state.selectAll);
   const selectedIds = Object.keys(rowSelection).filter(
@@ -139,7 +141,9 @@ function EvaluatorsOverviewSelectionBar({
         onClick={() => onDeleteSelection({ selectAll, selectedIds })}
       >
         <Trash2 size="base" color="default" __rawClassName="sm:mr-2" />
-        <span className="hidden sm:inline">Delete</span>
+        <span className="hidden sm:inline">
+          {t("delete", { defaultValue: "Delete" })}
+        </span>
       </Button>
     </OverviewSelectionBar>
   );
@@ -199,6 +203,8 @@ function EvaluatorsPageContent({
     ComponentProps<typeof EvaluatorBulkDeleteDialogController>["children"]
   >[0];
 }) {
+  const { t } = useTranslation("nav");
+  const { t: tEvals } = useTranslation("evals");
   const router = useRouter();
   const capture = useEvalCapture();
   const projectId = router.query.projectId as string;
@@ -250,13 +256,18 @@ function EvaluatorsPageContent({
               ...facet,
               renderOptionSuffix: (model: string) =>
                 model === projectDefaultModel.defaultModel?.model ? (
-                  <Badge color="filled" text="Project default" />
+                  <Badge
+                    color="filled"
+                    text={tEvals("projectDefault", {
+                      defaultValue: "Project default",
+                    })}
+                  />
                 ) : null,
             }
           : facet,
       ),
     }),
-    [projectDefaultModel.defaultModel?.model],
+    [projectDefaultModel.defaultModel?.model, tEvals],
   );
   const viewControllersRef = useRef<Pick<
     ReturnType<typeof useTableViewManager>,
@@ -370,8 +381,14 @@ function EvaluatorsPageContent({
       });
       showSuccessToast({
         operation: "evaluator.bulk_delete",
-        title: "Evaluators deleted",
-        description: `${deletedCount} evaluator${deletedCount === 1 ? "" : "s"} deleted.`,
+        title: tEvals("evaluatorsDeleted", {
+          defaultValue: "Evaluators deleted",
+        }),
+        description: tEvals("deletedToastDescription", {
+          defaultValue: `${deletedCount} evaluator${deletedCount === 1 ? "" : "s"} deleted.`,
+          deletedCount,
+          suffix: deletedCount === 1 ? "" : "s",
+        }),
       });
       await Promise.all([
         utils.evalsV2.list.invalidate({ projectId }),
@@ -409,7 +426,7 @@ function EvaluatorsPageContent({
       {
         accessorKey: "name",
         id: "name",
-        header: "Name",
+        header: tEvals("name", { defaultValue: "Name" }),
         size: 240,
         isFixedPosition: true,
         enableSorting: true,
@@ -422,7 +439,7 @@ function EvaluatorsPageContent({
       {
         accessorKey: "status",
         id: "status",
-        header: "Status",
+        header: tEvals("status", { defaultValue: "Status" }),
         size: 100,
         enableHiding: true,
         cell: ({ row }) => {
@@ -457,7 +474,7 @@ function EvaluatorsPageContent({
       {
         accessorKey: "type",
         id: "type",
-        header: "Type",
+        header: tEvals("type", { defaultValue: "Type" }),
         size: 130,
         enableHiding: true,
         enableSorting: true,
@@ -466,7 +483,7 @@ function EvaluatorsPageContent({
       createNumberTableColumn<EvaluatorRow>({
         accessorFn: (row) => costs.data?.[row.id],
         id: "totalCost",
-        header: "Cost (7d)",
+        header: tEvals("cost7d", { defaultValue: "Cost (7d)" }),
         size: 110,
         enableHiding: true,
         formatter: (value) => usdFormatter(value, 2, 4),
@@ -482,7 +499,7 @@ function EvaluatorsPageContent({
       {
         accessorKey: "model",
         id: "model",
-        header: "Model",
+        header: tEvals("model", { defaultValue: "Model" }),
         size: 180,
         enableHiding: true,
         cell: ({ row }) => {
@@ -498,7 +515,7 @@ function EvaluatorsPageContent({
       },
       createUserTableColumn<EvaluatorRow>({
         accessorKey: "createdByUser",
-        header: "Created by",
+        header: tEvals("createdBy", { defaultValue: "Created by" }),
         size: 90,
         enableHiding: true,
         variant: "text",
@@ -507,7 +524,7 @@ function EvaluatorsPageContent({
       {
         accessorKey: "createdAt",
         id: "createdAt",
-        header: "Created at",
+        header: tEvals("createdAt", { defaultValue: "Created at" }),
         size: 180,
         enableHiding: true,
         defaultHidden: true,
@@ -517,7 +534,7 @@ function EvaluatorsPageContent({
       {
         accessorKey: "updatedAt",
         id: "updatedAt",
-        header: "Updated at",
+        header: tEvals("updatedAt", { defaultValue: "Updated at" }),
         size: 180,
         enableHiding: true,
         enableSorting: true,
@@ -526,7 +543,7 @@ function EvaluatorsPageContent({
       {
         accessorKey: "actions",
         id: "actions",
-        header: "Actions",
+        header: tEvals("actions", { defaultValue: "Actions" }),
         size: 130,
         isFixedPosition: true,
         isPinnedRight: true,
@@ -593,6 +610,7 @@ function EvaluatorsPageContent({
       selectActionColumn,
       confirmDelete,
       deleteDialog,
+      tEvals,
     ],
   );
   const [columnVisibility, setColumnVisibility] =
@@ -665,16 +683,18 @@ function EvaluatorsPageContent({
       {({ openDialog }) => (
         <Page
           headerProps={{
-            title: "Evaluators",
+            title: t("nav:Evaluators", { defaultValue: "Evaluators" }),
             titleBadges: <V4MigrationUpdateRequiredBadge />,
             help: {
-              description:
-                "Create reusable evaluator definitions and test them before activation.",
+              description: tEvals("overviewHelpDescription", {
+                defaultValue:
+                  "Create reusable evaluator definitions and test them before activation.",
+              }),
             },
             mobileActionButtons: showOnboarding ? (
               <Button size="sm" onClick={openGalleryFromNewEvaluatorButton}>
                 <Plus size="base" __rawClassName="mr-2" />
-                New evaluator
+                {tEvals("newEvaluator", { defaultValue: "New evaluator" })}
               </Button>
             ) : undefined,
             actionButtonsRight: (
@@ -716,9 +736,13 @@ function EvaluatorsPageContent({
                         mode="default"
                         defaultModel={projectDefaultModel.defaultModel}
                         selectedModel={null}
-                        missingDefaultLabel="Set project default model"
+                        missingDefaultLabel={tEvals("setProjectDefaultModel", {
+                          defaultValue: "Set project default model",
+                        })}
                         loading={projectDefaultModel.update.isPending}
-                        loadingText="Setting model..."
+                        loadingText={tEvals("settingModel", {
+                          defaultValue: "Setting model...",
+                        })}
                         disabled={
                           !projectDefaultModel.canUpdate ||
                           !projectDefaultModel.canRead ||
@@ -739,7 +763,7 @@ function EvaluatorsPageContent({
                 )}
                 <Button onClick={openGalleryFromNewEvaluatorButton}>
                   <Plus size="base" color="default" __rawClassName="mr-2" />
-                  New evaluator
+                  {tEvals("newEvaluator", { defaultValue: "New evaluator" })}
                 </Button>
               </div>
             ),
@@ -864,7 +888,9 @@ function EvaluatorsPageContent({
                       onRowClick={(row) =>
                         router.push(`/project/${projectId}/evals/${row.id}`)
                       }
-                      noResultsMessage="No evaluators found."
+                      noResultsMessage={tEvals("noEvaluatorsFound", {
+                        defaultValue: "No evaluators found.",
+                      })}
                     />
                   </div>
                 </SearchableTableFilterLayout>

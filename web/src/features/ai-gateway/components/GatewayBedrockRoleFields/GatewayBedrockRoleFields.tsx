@@ -122,7 +122,7 @@ function BedrockIamRoleSection({
       <div className="ph-no-capture">
         <FormField
           label="Role ARN"
-          description="Langfuse assumes this role in your AWS account instead of storing credentials."
+          description="Melwatch assumes this role in your AWS account instead of storing credentials."
           error={roleArnError ?? undefined}
         >
           {({ id, inputDescribedById }) => (

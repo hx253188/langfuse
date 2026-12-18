@@ -1,25 +1,41 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { SplashScreen } from "@/src/components/ui/SplashScreen";
 import { ActionButton } from "@/src/components/ActionButton";
 
 export function SessionsOnboarding() {
+  const { t } = useTranslation("sessions");
   return (
     <SplashScreen
-      title="You aren't using sessions yet"
-      description="Sessions let you group traces that belong to the same workflow, or conversation."
+      title={t("onboarding.sessionsTitle", {
+        defaultValue: "You aren't using sessions yet",
+      })}
+      description={t("onboarding.sessionsDescription", {
+        defaultValue:
+          "Sessions let you group traces that belong to the same workflow, or conversation.",
+      })}
       videoSrc="https://static.langfuse.com/prod-assets/onboarding/sessions-overview-v2.mp4"
     >
       <div className="mt-8">
-        <h3 className="mb-4 text-2xl font-bold">Start using sessions</h3>
+        <h3 className="mb-4 text-2xl font-bold">
+          {t("onboarding.startUsingSessions", {
+            defaultValue: "Start using sessions",
+          })}
+        </h3>
         <p className="text-muted-foreground mb-4 text-sm">
-          To start using sessions, you need to add a <code>sessionId</code> to
-          your traces.
+          {t("onboarding.addSessionIdPrefix", {
+            defaultValue: "To start using sessions, you need to add a",
+          })}{" "}
+          <code>sessionId</code>{" "}
+          {t("onboarding.addSessionIdSuffix", {
+            defaultValue: "to your traces.",
+          })}
         </p>
         <ActionButton
           href="https://langfuse.com/docs/observability/features/sessions"
           variant="default"
         >
-          Read the docs
+          {t("onboarding.readDocs", { defaultValue: "Read the docs" })}
         </ActionButton>
       </div>
     </SplashScreen>

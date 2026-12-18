@@ -120,7 +120,7 @@ function validateRoleAuthInput(params: {
   if (roleArn !== params.storedRoleArn) {
     if (!getCrossAccountRoleArn()) {
       throw new InvalidRequestError(
-        "IAM role auth is not available on this Langfuse deployment",
+        "IAM role auth is not available on this Melwatch deployment",
       );
     }
     if (!params.canUseRoleAuth) {

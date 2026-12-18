@@ -40,6 +40,7 @@ export function resolveGatewayModelApiFormats(
       return ["anthropic.messages"];
     case "OPENROUTER":
     case "VERCEL":
+    case "TEAMOROUTER":
       return MULTI_API_DEFAULT_FORMATS;
     // A deployment's name does not say which model it serves.
     case "AZURE":

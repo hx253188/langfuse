@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import type { Session } from "next-auth";
 import { signOutCleanly } from "@/src/features/auth/lib/signOut";
 import { Avatar } from "@/src/components/design-system/Avatar/Avatar";
@@ -29,6 +30,7 @@ export const TopbarAccount = ({
   user: NonNullable<Session["user"]>;
 }) => {
   const showV4Migration = useV4UpgradeUiFlag();
+  const { t } = useTranslation("nav");
   const { organization } = useQueryProjectOrOrganization();
 
   const name = user.name ?? "";
@@ -81,7 +83,7 @@ export const TopbarAccount = ({
             signOutCleanly().catch(() => {});
           }}
         >
-          Sign out
+          {t("Sign out", { defaultValue: "Sign out" })}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

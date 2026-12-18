@@ -24,10 +24,10 @@ export function AgentToolsBanner() {
           >
             <span>
               <span className="font-bold">
-                Langfuse works great with your AI coding agents.
+                Melwatch works great with your AI coding agents.
               </span>{" "}
               Connect Claude Code, Codex, and other agents to your data with the
-              Langfuse Agent Skill, MCP server, and CLI.
+              Melwatch Agent Skill, MCP server, and CLI.
             </span>
           </Callout>
         </div>

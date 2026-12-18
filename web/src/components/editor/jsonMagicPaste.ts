@@ -4,6 +4,7 @@ import {
   showTooltip,
   type Tooltip,
 } from "@uiw/react-codemirror";
+import { getColumnTranslate } from "@/src/components/design-system/table/columns/utils/getColumnTranslation";
 import {
   type EditorState,
   StateEffect,
@@ -243,6 +244,7 @@ function revertToRaw(view: EditorView, tip: ActiveTip): void {
 }
 
 function buildTooltip(tip: ActiveTip): Tooltip {
+  const t = getColumnTranslate("common");
   return {
     // Anchor at the caret (end of the insert), where `scrollIntoView` brought the
     // viewport — anchoring at the start would land off-screen when a long paste
@@ -269,11 +271,16 @@ function buildTooltip(tip: ActiveTip): Tooltip {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "cm-json-magic-paste-action";
-      button.textContent = "Paste raw";
-      button.title = `Insert the original text, unescaped (${PASTE_RAW_KEY_LABEL})`;
+      button.textContent = t("pasteRaw", { defaultValue: "Paste raw" });
+      button.title = t("pasteRawTitle", {
+        defaultValue: "Insert the original text, unescaped ({{key}})",
+        key: PASTE_RAW_KEY_LABEL,
+      });
       button.setAttribute(
         "aria-label",
-        `Paste raw — insert the original text, unescaped`,
+        t("pasteRawAria", {
+          defaultValue: "Paste raw — insert the original text, unescaped",
+        }),
       );
       button.setAttribute("aria-keyshortcuts", PASTE_RAW_ARIA_KEYS);
       // Keep editor focus so the replace doesn't blur the editor first.
@@ -336,6 +343,7 @@ const magicPasteTheme = EditorView.baseTheme({
  * `mode="json"` editor's `extensions` (memoize at the call site).
  */
 export function createJsonMagicPasteExtension(): Extension {
+  const t = getColumnTranslate("common");
   return [
     magicPasteTipField,
     magicPasteTheme,
@@ -386,8 +394,12 @@ export function createJsonMagicPasteExtension(): Extension {
             raw: plan.raw,
             message:
               plan.kind === "wrap"
-                ? "Wrapped as a JSON string"
-                : "Escaped to keep JSON valid",
+                ? t("wrappedAsJsonString", {
+                    defaultValue: "Wrapped as a JSON string",
+                  })
+                : t("escapedToKeepJsonValid", {
+                    defaultValue: "Escaped to keep JSON valid",
+                  }),
           }),
           userEvent: "input.paste",
           scrollIntoView: true,

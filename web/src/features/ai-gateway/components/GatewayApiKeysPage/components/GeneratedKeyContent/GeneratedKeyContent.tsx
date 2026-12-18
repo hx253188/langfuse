@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { SetupInstructions } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/SetupInstructions";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
@@ -12,6 +14,7 @@ export function GeneratedKeyContent({
   organizationId,
   secretKey,
 }: GeneratedKeyContentProps) {
+  const { t } = useGatewayTranslation();
   const capture = usePostHogClientCapture();
 
   const handleAfterSecretCopy = () =>
@@ -22,7 +25,9 @@ export function GeneratedKeyContent({
   return (
     <Dialog.Body>
       <p className="text-muted-foreground">
-        Copy the key now. It is shown only once.
+        {t("copyKeyNow", {
+          defaultValue: "Copy the key now. It is shown only once.",
+        })}
       </p>
       <MaskedGatewayKey
         secretKey={secretKey}

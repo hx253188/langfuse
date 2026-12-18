@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { MediaTag, type MediaTagProps } from "../../MediaTag/MediaTag";
 import { useResolvedMedia } from "./useResolvedMedia";
 import { useResolvedExternalMedia } from "./useResolvedExternalMedia";
@@ -94,6 +95,7 @@ function LangfuseRefMediaTag({
   descriptor: LangfuseRefDescriptor;
   size?: MediaTagProps["size"];
 }) {
+  const { t } = useTranslation("table");
   const peek = useMediaPeek();
   const { status, url, contentLength, refreshIfNeeded } = useResolvedMedia(
     descriptor,
@@ -111,13 +113,21 @@ function LangfuseRefMediaTag({
       status={status}
       url={url}
       contentLength={contentLength}
-      label={isOversizedField ? "Full value attached" : undefined}
-      description={
+      label={
         isOversizedField
-          ? "This field was too large to process inline, so Langfuse saved the complete original value as an attachment at ingestion."
+          ? t("fullValueAttached", { defaultValue: "Full value attached" })
           : undefined
       }
-      openActionLabel={isOversizedField ? "Open original" : undefined}
+      description={
+        isOversizedField
+          ? "This field was too large to process inline, so Melwatch saved the complete original value as an attachment at ingestion."
+          : undefined
+      }
+      openActionLabel={
+        isOversizedField
+          ? t("openOriginal", { defaultValue: "Open original" })
+          : undefined
+      }
       intent={isOversizedField ? "attachment" : undefined}
       open={peek.open}
       onOpenChange={handleOpenChange}

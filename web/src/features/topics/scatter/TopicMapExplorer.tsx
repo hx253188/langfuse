@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
+import { useTranslation } from "react-i18next";
 import {
   type CSSProperties,
   useEffect,
@@ -79,6 +80,7 @@ export function TopicMapExplorer({
 }: TopicMapExplorerProps) {
   // Projection preparation is independent of the high-frequency camera store.
   const model = useMemo(() => prepareTopicMap(data, topics), [data, topics]);
+  const { t } = useTranslation("nav");
   const [store] = useState(createTopicMapStore);
   const [stageRef, stageSize] = useElementSize<HTMLDivElement>();
   const sectionRef = useRef<HTMLElement>(null);
@@ -377,7 +379,7 @@ export function TopicMapExplorer({
   return (
     <section
       ref={sectionRef}
-      aria-label="Scatter"
+      aria-label={t("Scatter", { defaultValue: "Scatter" })}
       className={cn(
         "ph-no-capture bg-background flex min-w-0 flex-col overflow-hidden",
         // Filling a panel, the panel draws the edges; a standalone map keeps its card.
@@ -396,7 +398,13 @@ export function TopicMapExplorer({
         ref={stageRef}
         tabIndex={0}
         role="group"
-        aria-label="Interactive scatter. Drag or scroll to pan, pinch or control scroll to zoom. Arrow keys pan, plus and minus zoom, zero fits the scatter."
+        aria-label={t(
+          "Interactive scatter. Drag or scroll to pan, pinch or control scroll to zoom. Arrow keys pan, plus and minus zoom, zero fits the scatter.",
+          {
+            defaultValue:
+              "Interactive scatter. Drag or scroll to pan, pinch or control scroll to zoom. Arrow keys pan, plus and minus zoom, zero fits the scatter.",
+          },
+        )}
         className={cn(
           "bg-muted/10 focus-visible:ring-ring relative w-full overflow-hidden overscroll-contain outline-none select-none focus-visible:ring-2 focus-visible:ring-inset",
           fullscreen || fillContainer
@@ -414,7 +422,9 @@ export function TopicMapExplorer({
       >
         <div
           role="toolbar"
-          aria-label="Scatter controls"
+          aria-label={t("Scatter controls", {
+            defaultValue: "Scatter controls",
+          })}
           className="bg-background/85 absolute top-2 right-2 z-20 flex items-center gap-0.5 rounded-md border p-0.5 shadow-sm backdrop-blur-sm"
           onPointerDown={stopPointerPropagation}
           onPointerMove={stopPointerPropagation}
@@ -422,12 +432,12 @@ export function TopicMapExplorer({
         >
           <IconButton
             icon={LocateFixed}
-            label="Fit scatter (0)"
+            label={t("Fit scatter (0)", { defaultValue: "Fit scatter (0)" })}
             onClick={handleFitMap}
           />
           <IconButton
             icon={Minus}
-            label="Zoom out (-)"
+            label={t("Zoom out (-)", { defaultValue: "Zoom out (-)" })}
             onClick={handleZoomOut}
           />
           <ZoomReadout
@@ -435,7 +445,11 @@ export function TopicMapExplorer({
             initialCamera={initialCamera}
             scope={selectedTopic}
           />
-          <IconButton icon={Plus} label="Zoom in (+)" onClick={handleZoomIn} />
+          <IconButton
+            icon={Plus}
+            label={t("Zoom in (+)", { defaultValue: "Zoom in (+)" })}
+            onClick={handleZoomIn}
+          />
           <IconButton
             icon={fullscreen ? X : Maximize2}
             label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
@@ -502,12 +516,13 @@ function ZoomReadout({
   initialCamera: Camera;
   scope: string | null;
 }) {
+  const { t } = useTranslation("nav");
   const camera = useStore(store, (s) => s.camera);
   const cameraScope = useStore(store, (s) => s.scope);
   return (
     <span
       className="text-muted-foreground w-12 text-center text-xs tabular-nums"
-      aria-label="Zoom level"
+      aria-label={t("Zoom level", { defaultValue: "Zoom level" })}
     >
       {Math.round(
         (cameraScope === scope && camera ? camera.zoom : initialCamera.zoom) *

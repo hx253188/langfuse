@@ -1349,6 +1349,84 @@ async fn openrouter_connections_serve_every_format_with_bearer_auth_from_their_b
     }
 }
 
+fn teamo_router_success(api_format: &str, base_url: &str, auth: &Value) -> Value {
+    let mut body = bedrock_success(api_format, base_url, auth);
+    body["connection"]["provider"] = json!("teamorouter");
+    body
+}
+
+#[tokio::test]
+async fn teamo_router_connections_serve_every_format_with_bearer_auth_from_their_format_base_url()
+{
+    const TEAMO_OPENAI: &str = "https://api.teamorouter.com/v1";
+    const TEAMO_ANTHROPIC: &str = "https://api.teamorouter.com";
+    const TEAMO_EU: &str = "https://eu.api.teamorouter.com/v1";
+    let bearer = json!({"type": "Bearer", "token": "teamorouter-key"});
+    for (api_format, official) in [
+        (ApiFormat::OpenAiResponses, TEAMO_OPENAI),
+        (ApiFormat::OpenAiChatCompletions, TEAMO_OPENAI),
+        (ApiFormat::AnthropicMessages, TEAMO_ANTHROPIC),
+    ] {
+        let body = teamo_router_success(api_format.as_str(), official, &bearer);
+        let web = FakeWeb::start(move |_| {
+            let body = body.clone();
+            async move { response(body) }
+        })
+        .await;
+        let context = web
+            .control_plane()
+            .resolve_at(
+                GATEWAY_KEY,
+                api_format,
+                "teamorouter:model",
+                0,
+                NOW_TIME,
+                REQUEST_ID,
+            )
+            .await
+            .unwrap();
+        assert_eq!(context.connection().provider().as_str(), "teamorouter");
+        assert_eq!(context.connection().base_url(), official);
+        assert!(!context.connection().has_custom_base_url());
+    }
+
+    let web = FakeWeb::start(move |_| async move {
+        response(teamo_router_success(
+            "openai.chat-completions",
+            TEAMO_EU,
+            &json!({"type": "Bearer", "token": "teamorouter-key"}),
+        ))
+    })
+    .await;
+    let context = web
+        .control_plane()
+        .resolve_at(
+            GATEWAY_KEY,
+            ApiFormat::OpenAiChatCompletions,
+            "teamorouter:model",
+            0,
+            NOW_TIME,
+            REQUEST_ID,
+        )
+        .await
+        .unwrap();
+    assert_eq!(context.connection().base_url(), TEAMO_EU);
+    assert!(context.connection().has_custom_base_url());
+
+    let x_api_key = json!({"type": "x-api-key", "header": "x-api-key", "value": "teamorouter-key"});
+    for (base_url, auth) in [
+        (TEAMO_ANTHROPIC, &x_api_key),
+        ("ftp://eu.api.teamorouter.com/v1", &bearer),
+        ("https://user:pass@eu.api.teamorouter.com/v1", &bearer),
+    ] {
+        assert_invalid_context_for(
+            teamo_router_success("anthropic.messages", base_url, auth),
+            ApiFormat::AnthropicMessages,
+        )
+        .await;
+    }
+}
+
 fn xai_success(api_format: &str, base_url: &str, auth: &Value) -> Value {
     let mut body = bedrock_success(api_format, base_url, auth);
     body["connection"]["provider"] = json!("xai");

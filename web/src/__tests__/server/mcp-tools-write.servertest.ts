@@ -370,7 +370,7 @@ describe("MCP Write Tools", () => {
           { name, version: 2, labels: ["latest"] },
           setup.context,
         ),
-      ).rejects.toThrow("managed by Langfuse");
+      ).rejects.toThrow("managed by Melwatch");
 
       const otherProject = await createMcpTestSetup();
       await expect(
@@ -823,7 +823,7 @@ describe("MCP Write Tools", () => {
           context,
         ),
       ).rejects.toThrow(
-        "Code evaluator mappings are managed by Langfuse and cannot be provided.",
+        "Code evaluator mappings are managed by Melwatch and cannot be provided.",
       );
 
       const evaluator = (await handleCreateEvaluator(
@@ -851,7 +851,7 @@ describe("MCP Write Tools", () => {
           context,
         ),
       ).rejects.toThrow(
-        "Code evaluator mappings are managed by Langfuse and cannot be provided.",
+        "Code evaluator mappings are managed by Melwatch and cannot be provided.",
       );
     });
   });
@@ -1059,7 +1059,7 @@ describe("MCP Write Tools", () => {
           context,
         ),
       ).rejects.toThrow(
-        "Code evaluator mappings are managed by Langfuse and cannot be provided.",
+        "Code evaluator mappings are managed by Melwatch and cannot be provided.",
       );
     });
 

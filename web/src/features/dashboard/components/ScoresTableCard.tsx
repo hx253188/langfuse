@@ -12,6 +12,7 @@ import { type ViewVersion } from "@langfuse/shared/query";
 import { api } from "@/src/utils/api";
 import { compactNumberFormatter } from "@/src/utils/numbers";
 import { cn } from "@/src/utils/tailwind";
+import { useTranslation } from "react-i18next";
 import { createTracesTimeFilter } from "@/src/features/dashboard/lib/dashboard-utils";
 import { getScoreDataTypeIcon } from "@/src/features/scores/lib/scoreColumns";
 import {
@@ -58,6 +59,7 @@ export const ScoresTableCard = ({
   isLoading?: boolean;
   metricsVersion: ViewVersion;
 }) => {
+  const { t } = useTranslation("dashboards");
   const localFilters = createTracesTimeFilter(
     globalFilterState,
     "scoreTimestamp",
@@ -148,7 +150,11 @@ export const ScoresTableCard = ({
 
   if (!zeroValueScores || !oneValueScores) {
     return (
-      <DataCard content={{ type: "empty" }} title="Scores" actions={actions} />
+      <DataCard
+        content={{ type: "empty" }}
+        title={t("scoresTitle", { defaultValue: "Scores" })}
+        actions={actions}
+      />
     );
   }
 
@@ -200,10 +206,10 @@ export const ScoresTableCard = ({
     <div className={cn(className, "h-full")}>
       <DataCard
         actions={actions}
-        title="Scores"
+        title={t("scoresTitle", { defaultValue: "Scores" })}
         content={(() => {
           const columns = [
-            { id: "name", label: "Name" },
+            { id: "name", label: t("nameColumn", { defaultValue: "Name" }) },
             { id: "count", label: "#", align: "right" as const },
             { id: "average", label: "Avg", align: "right" as const },
             { id: "zero", label: "0", align: "right" as const },

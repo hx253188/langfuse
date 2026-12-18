@@ -11,12 +11,14 @@
  * Fixed height component placed below NavigationHeader
  */
 
+import { useTranslation } from "react-i18next";
 import { ObservationLevel } from "@langfuse/shared";
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { useTraceData } from "@/src/features/traces/contexts/TraceDataProvider";
 import { useViewPreferences } from "@/src/features/traces/contexts/ViewPreferencesProvider";
 
 export function TracePanelNavigationHiddenNotice() {
+  const { t } = useTranslation("traces");
   const { hiddenObservationsCount } = useTraceData();
   const { minObservationLevel, setMinObservationLevel } = useViewPreferences();
 
@@ -33,10 +35,17 @@ export function TracePanelNavigationHiddenNotice() {
     <div className="flex shrink-0 items-center justify-end gap-1 border-b px-4 py-1">
       <span className="text-muted-foreground flex flex-col gap-1 text-xs sm:flex-row">
         <p>
-          {hiddenObservationsCount} hidden observations below{" "}
-          {minObservationLevel} level.
+          {t("hiddenObservationsNotice", {
+            defaultValue:
+              "{{count}} hidden observations below {{level}} level.",
+            count: hiddenObservationsCount,
+            level: minObservationLevel,
+          })}
         </p>
-        <InlineButton text="Show all" onClick={handleShowAll} />
+        <InlineButton
+          text={t("showAll", { defaultValue: "Show all" })}
+          onClick={handleShowAll}
+        />
       </span>
     </div>
   );

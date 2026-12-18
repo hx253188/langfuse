@@ -106,7 +106,7 @@ export function ConnectedSupportFormSection({
     if (data.pylonIssueFailed) {
       showErrorToast(
         "Support request was not sent",
-        "Please contact support@langfuse.com",
+        "Please try again or contact support.",
         {
           operation: "support_request.submit",
           errorOrigin: "backend",

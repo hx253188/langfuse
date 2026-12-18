@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -14,23 +15,24 @@ import {
 } from "@/src/components/ui/form";
 import { Input } from "@/src/components/ui/input";
 
-const addDomainSchema = z.object({
-  domain: z
-    .string()
-    .trim()
-    .min(3)
-    .max(253)
-    .transform((v) => v.toLowerCase())
-    .refine(
-      (v) =>
-        /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(
-          v,
-        ),
-      { message: "Must be a valid domain (e.g. acme.com)" },
-    ),
-});
+const makeAddDomainSchema = (invalidMessage: string) =>
+  z.object({
+    domain: z
+      .string()
+      .trim()
+      .min(3)
+      .max(253)
+      .transform((v) => v.toLowerCase())
+      .refine(
+        (v) =>
+          /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(
+            v,
+          ),
+        { message: invalidMessage },
+      ),
+  });
 
-type AddDomainInput = z.infer<typeof addDomainSchema>;
+type AddDomainInput = z.infer<ReturnType<typeof makeAddDomainSchema>>;
 
 export function AddDomainDialogController({
   children,
@@ -70,10 +72,17 @@ function AddDomainDialogContent({
   isSubmitting: boolean;
   onSubmitDomain: (domain: string) => Promise<void>;
 }) {
+  const { t } = useTranslation("settings");
   const formId = useId();
 
   const form = useForm<AddDomainInput>({
-    resolver: zodResolver(addDomainSchema),
+    resolver: zodResolver(
+      makeAddDomainSchema(
+        t("verifiedDomainsInvalidDomain", {
+          defaultValue: "Must be a valid domain (e.g. acme.com)",
+        }),
+      ),
+    ),
     defaultValues: { domain: "" },
   });
 
@@ -84,18 +93,24 @@ function AddDomainDialogContent({
       closeDialog();
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Failed to add domain";
+        err instanceof Error
+          ? err.message
+          : t("verifiedDomainsAddFailed", {
+              defaultValue: "Failed to add domain",
+            });
       form.setError("domain", { message });
     }
   }
 
   return (
     <Dialog
-      title="Add a domain"
+      title={t("verifiedDomainsAddDialogTitle", {
+        defaultValue: "Add a domain",
+      })}
       noCapture
       actions={[
         {
-          label: "Add",
+          label: t("verifiedDomainsAddConfirm", { defaultValue: "Add" }),
           loading: isSubmitting,
           type: "submit",
           form: formId,
@@ -114,7 +129,11 @@ function AddDomainDialogContent({
               name="domain"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Domain</FormLabel>
+                  <FormLabel>
+                    {t("verifiedDomainsColumnDomain", {
+                      defaultValue: "Domain",
+                    })}
+                  </FormLabel>
                   <FormControl>
                     <Input placeholder="acme.com" autoFocus {...field} />
                   </FormControl>

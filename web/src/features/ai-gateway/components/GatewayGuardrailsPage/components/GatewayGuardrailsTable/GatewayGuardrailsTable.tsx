@@ -1,3 +1,5 @@
+import { type TFunction } from "i18next";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { ArrowUpRight, Pencil, Trash2 } from "@langfuse/icons";
 
 import { TableCard } from "@/src/components/TableCard/TableCard";
@@ -51,62 +53,76 @@ const guardrailCellSkeleton = (
   </div>
 );
 
-const guardrailColumn = createTableColumn<
-  GatewayGuardrailRow,
-  GatewayGuardrailRow["name"]
->({
-  accessorFn: (row) => row.name,
-  id: "guardrail",
-  header: "Guardrail",
-  size: 280,
-  enableResizing: false,
-  loadingCell: guardrailCellSkeleton,
-  renderCell: (_name, { row }) => (
-    <div className="ph-no-capture flex min-w-0 items-center gap-2.5">
-      <span className="bg-muted text-foreground flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-[11px] font-bold">
-        {getGuardrailBadge(row.original)}
-      </span>
-      <span
-        className="text-foreground truncate text-sm font-bold"
-        title={row.original.name}
-      >
-        {row.original.name}
-      </span>
-    </div>
-  ),
-});
+type Translate = TFunction<"ai-gateway">;
 
-const runsOnColumn = createTextTableColumn<GatewayGuardrailRow>({
-  accessorFn: (row) => GATEWAY_GUARDRAIL_SCOPE_LABELS[row.scope],
-  id: "runsOn",
-  header: "Runs on",
-  tooltip: (context) =>
-    GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[context.row.original.scope],
-  size: 150,
-  hideBelowMd: true,
-  enableResizing: false,
-});
+function createStaticDataColumns(
+  t: Translate,
+): LangfuseColumnDef<GatewayGuardrailRow>[] {
+  const guardrailColumn = createTableColumn<
+    GatewayGuardrailRow,
+    GatewayGuardrailRow["name"]
+  >({
+    accessorFn: (row) => row.name,
+    id: "guardrail",
+    header: t("guardrail", { defaultValue: "Guardrail" }),
+    size: 280,
+    enableResizing: false,
+    loadingCell: guardrailCellSkeleton,
+    renderCell: (_name, { row }) => (
+      <div className="ph-no-capture flex min-w-0 items-center gap-2.5">
+        <span className="bg-muted text-foreground flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-[11px] font-bold">
+          {getGuardrailBadge(row.original)}
+        </span>
+        <span
+          className="text-foreground truncate text-sm font-bold"
+          title={row.original.name}
+        >
+          {row.original.name}
+        </span>
+      </div>
+    ),
+  });
 
-const onMatchColumn = createTextTableColumn<GatewayGuardrailRow>({
-  accessorFn: (row) => GATEWAY_GUARDRAIL_ACTION_LABELS[row.action],
-  id: "onMatch",
-  header: "On match",
-  tooltip: (context) =>
-    GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[context.row.original.action],
-  size: 120,
-  enableResizing: false,
-});
+  const runsOnColumn = createTextTableColumn<GatewayGuardrailRow>({
+    accessorFn: (row) =>
+      t(`scopeLabel.${row.scope}`, {
+        defaultValue: GATEWAY_GUARDRAIL_SCOPE_LABELS[row.scope],
+      }),
+    id: "runsOn",
+    header: t("runsOn", { defaultValue: "Runs on" }),
+    tooltip: (context) =>
+      t(`scopeDescription.${context.row.original.scope}`, {
+        defaultValue:
+          GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[context.row.original.scope],
+      }),
+    size: 150,
+    hideBelowMd: true,
+    enableResizing: false,
+  });
 
-const appliesToColumn = createGatewayAppliesToColumn<GatewayGuardrailRow>({
-  size: 260,
-});
+  const onMatchColumn = createTextTableColumn<GatewayGuardrailRow>({
+    accessorFn: (row) =>
+      t(`actionLabel.${row.action}`, {
+        defaultValue: GATEWAY_GUARDRAIL_ACTION_LABELS[row.action],
+      }),
+    id: "onMatch",
+    header: t("onMatch", { defaultValue: "On match" }),
+    tooltip: (context) =>
+      t(`actionDescription.${context.row.original.action}`, {
+        defaultValue:
+          GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[context.row.original.action],
+      }),
+    size: 120,
+    enableResizing: false,
+  });
 
-const STATIC_DATA_COLUMNS: LangfuseColumnDef<GatewayGuardrailRow>[] = [
-  guardrailColumn,
-  runsOnColumn,
-  onMatchColumn,
-  appliesToColumn,
-];
+  const appliesToColumn = createGatewayAppliesToColumn<GatewayGuardrailRow>({
+    size: 260,
+    t,
+  });
+
+  return [guardrailColumn, runsOnColumn, onMatchColumn, appliesToColumn];
+}
 
 export function GatewayGuardrailsTable({
   canManage,
@@ -121,6 +137,7 @@ export function GatewayGuardrailsTable({
   onEditGuardrail,
   onDeleteGuardrail,
 }: GatewayGuardrailsTableProps) {
+  const { t } = useGatewayTranslation();
   const isFiltered = search.value.trim().length > 0;
 
   return (
@@ -129,8 +146,8 @@ export function GatewayGuardrailsTable({
       height="fill"
       columns={[
         selectColumn,
-        ...STATIC_DATA_COLUMNS,
-        createFlaggedColumn({ ingestionProjectId, tracesTarget }),
+        ...createStaticDataColumns(t),
+        createFlaggedColumn({ ingestionProjectId, tracesTarget, t }),
       ]}
       data={data}
       onRowClick={onRowClick}
@@ -140,14 +157,16 @@ export function GatewayGuardrailsTable({
               {
                 id: "editGuardrail",
                 type: "item",
-                title: "Edit guardrail",
+                title: t("editGuardrail", { defaultValue: "Edit guardrail" }),
                 icon: Pencil,
                 onClick: () => onEditGuardrail(row),
               },
               {
                 id: "deleteGuardrail",
                 type: "item",
-                title: "Delete guardrail",
+                title: t("deleteGuardrail", {
+                  defaultValue: "Delete guardrail",
+                }),
                 icon: Trash2,
                 variant: "destructive",
                 onClick: () => onDeleteGuardrail(row),
@@ -157,11 +176,20 @@ export function GatewayGuardrailsTable({
       }
       pagination={pagination}
       multiSelect={multiSelect}
-      search={{ ...search, placeholder: "Search guardrails" }}
+      search={{
+        ...search,
+        placeholder: t("searchGuardrails", {
+          defaultValue: "Search guardrails",
+        }),
+      }}
       noResultsMessage={
         isFiltered
-          ? "No guardrails match your search."
-          : "No guardrails configured yet."
+          ? t("noGuardrailsMatchSearch", {
+              defaultValue: "No guardrails match your search.",
+            })
+          : t("noGuardrailsConfigured", {
+              defaultValue: "No guardrails configured yet.",
+            })
       }
     />
   );
@@ -170,9 +198,11 @@ export function GatewayGuardrailsTable({
 function createFlaggedColumn({
   ingestionProjectId,
   tracesTarget,
+  t,
 }: {
   ingestionProjectId?: string | null;
   tracesTarget?: GatewayTracesTarget;
+  t: Translate;
 }) {
   return createLinkTableColumn<
     GatewayGuardrailRow,
@@ -180,7 +210,7 @@ function createFlaggedColumn({
   >({
     accessorFn: (row) => row.flaggedCount7d,
     id: "flagged7d",
-    header: "Flagged 7d",
+    header: t("flagged7d", { defaultValue: "Flagged 7d" }),
     size: 120,
     enableResizing: false,
     getCell: (count, { row }) => {
@@ -201,7 +231,9 @@ function createFlaggedColumn({
           }),
           value: formatted,
           trailingIcon: ArrowUpRight,
-          title: "View flagged traces (last 7 days)",
+          title: t("viewFlaggedTraces7d", {
+            defaultValue: "View flagged traces (last 7 days)",
+          }),
         },
       };
     },

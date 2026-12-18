@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import Page from "@/src/components/layouts/Page";
 import { EvalTemplateForm } from "@/src/features/evals/components/EvalTemplateForm";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import { useRouter } from "next/router";
 
 export default function NewTemplatesPage() {
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const projectId = router.query.projectId as string;
 
@@ -13,7 +15,13 @@ export default function NewTemplatesPage() {
   });
 
   if (!hasAccess) {
-    return <div>You do not have access to this page.</div>;
+    return (
+      <div>
+        {t("noPageAccess", {
+          defaultValue: "You do not have access to this page.",
+        })}
+      </div>
+    );
   }
 
   return (
@@ -21,10 +29,12 @@ export default function NewTemplatesPage() {
       withPadding
       scrollable
       headerProps={{
-        title: "Create custom evaluator",
+        title: t("createCustomEvaluator", {
+          defaultValue: "Create custom evaluator",
+        }),
         breadcrumb: [
           {
-            name: "Evaluators",
+            name: t("evaluators", { defaultValue: "Evaluators" }),
             href: `/project/${projectId}/evals/templates`,
           },
         ],

@@ -1,0 +1,379 @@
+{
+  "toolProgressReadingDocs": "Reading Melwatch docs",
+  "toolProgressLearningSkill": "Learning skill",
+  "toolProgressWorking": "Working…",
+  "haloRequestFailed": "Halo request failed. Please try again.",
+  "quickActionCategory": "Quick action category",
+  "screenContextPage": "Current page in context",
+  "screenContextObservation": "Current observation in context",
+  "screenContextTrace": "Current trace in context",
+  "screenContextPrompt": "Current prompt in context",
+  "screenContextSession": "Current session in context",
+  "screenContextDataset": "Current dataset in context",
+  "screenContextDatasetItem": "Current dataset item in context",
+  "screenContextExperimentRun": "Current experiment run in context",
+  "screenContextTopics": "Current topics view in context",
+  "screenContextListView": "Current {{listLabel}} view in context",
+  "activityStoppedAfter": "Stopped after {{duration}}",
+  "activityStopped": "Stopped",
+  "activityFailedAfter": "Failed after {{duration}}",
+  "activityFailed": "Failed",
+  "activityWorkedFor": "Worked for {{duration}}",
+  "activity": "Activity",
+  "activityAwaitingApproval": "Waiting for your approval…",
+  "activityStarting": "There for you in a second…",
+  "scrollToLatestMessage": "Scroll to latest message",
+  "startNewConversation": "Start new conversation",
+  "conversationHistory": "Conversation history",
+  "untitledConversation": "Untitled conversation",
+  "deleteConversation": "Delete conversation",
+  "loading": "Loading...",
+  "loadMore": "Load more",
+  "collapseWindow": "Collapse window",
+  "expandWindow": "Expand window",
+  "stoppingRun": "Stopping run",
+  "stopRun": "Stop run",
+  "sendMessage": "Send message",
+  "messageCopied": "Message copied",
+  "copyMessage": "Copy message",
+  "copied": "Copied",
+  "haloReasoning": "Halo reasoning",
+  "goodResponse": "Good response",
+  "badResponse": "Bad response",
+  "optionalFeedbackComment": "Optional feedback comment",
+  "saving": "Saving...",
+  "saveComment": "Save comment",
+  "copiedCode": "Copied code",
+  "copyCode": "Copy code",
+  "failedToLoadConversations": "Failed to load conversations",
+  "failedToDeleteConversation": "Failed to delete conversation",
+  "failedToSaveFeedback": "Failed to save feedback",
+  "failedToStopTheRun": "Failed to stop the run",
+  "internalMenuLoadingProject": "Loading the telemetry project.",
+  "internalMenuProjectLoadFailed": "Could not load the telemetry project.",
+  "internalMenuNoTelemetry": "Halo telemetry is not recorded for this organization or instance.",
+  "copySessionId": "Copy session ID",
+  "copySessionLink": "Copy session link",
+  "openSessionInLangfuse": "Open session in Melwatch",
+  "internalSessionActions": "Internal session actions",
+  "haloNeedsYourApproval": "Halo needs your approval",
+  "haloRunFailed": "Halo run failed",
+  "haloFinished": "Halo finished",
+  "describeTheWidgetYouWant": "Describe the widget you want",
+  "widgetComposerPlaceholder": "Ask Halo to create a chart, e.g. p95 latency by model over the last 7 days",
+  "addWidgetWithHalo": "Add with Melwatch Halo",
+  "describeTheDashboardYouWant": "Describe the dashboard you want",
+  "describeTheDashboardYouWantPlaceholder": "Describe the dashboard you want…",
+  "createWithHalo": "Create with Melwatch Halo",
+  "widgetUnavailable": "Widget unavailable",
+  "widgetStaleMessage": "This chart was drawn by an older version and can no longer be shown.",
+  "alwaysApproveForThisConversation": "Always approve for this conversation",
+  "needsYourApproval": "Needs your approval",
+  "otherAnswerLabel": "Type your answer",
+  "quickActionContext": {
+    "observability": "Observe",
+    "prompts": "Prompts",
+    "evaluation": "Evaluation",
+    "dashboards": "Dashboard"
+  },
+  "quickAction": {
+    "analyze-failure-patterns": {
+      "label": "Analyze failure patterns",
+      "description": "Run structured error analysis on failed traces"
+    },
+    "review-recent-activity": {
+      "label": "Review recent activity",
+      "description": "Get a digest of volume, cost, and latency"
+    },
+    "investigate-unusual-patterns": {
+      "label": "Investigate unusual patterns",
+      "description": "Spot unusual cost, latency, or quality patterns"
+    },
+    "monitor-production-health": {
+      "label": "Monitor production health",
+      "description": "Widget for error rate, latency, throughput"
+    },
+    "track-cost-and-usage": {
+      "label": "Track cost and usage",
+      "description": "Widget for spend by model and feature"
+    },
+    "track-quality-and-feedback": {
+      "label": "Track quality and feedback",
+      "description": "Widget for score trends and feedback"
+    },
+    "create-prompt": {
+      "label": "Create a prompt",
+      "description": "Add a new prompt to prompt management"
+    },
+    "find-prompts-to-improve": {
+      "label": "Find prompts to improve",
+      "description": "Spot prompts with weak performance"
+    },
+    "review-prompt-usage": {
+      "label": "Review prompt usage",
+      "description": "See which prompts drive production traffic"
+    },
+    "set-up-llm-judge-evaluator": {
+      "label": "Set up LLM-as-a-judge evaluator",
+      "description": "Score outputs with a model judge"
+    },
+    "set-up-annotation-queue": {
+      "label": "Set up an annotation queue",
+      "description": "Queue traces for human review and scoring"
+    },
+    "create-dataset-from-traces": {
+      "label": "Create a dataset",
+      "description": "Build a dataset from representative traces"
+    },
+    "analyze-this-trace": {
+      "label": "Analyze this trace",
+      "description": "Run structured error analysis on this trace"
+    },
+    "summarize-this-trace": {
+      "label": "Summarize this trace",
+      "description": "Get a plain-language recap of this execution"
+    },
+    "break-down-this-trace-cost": {
+      "label": "Break down this trace's cost",
+      "description": "See where latency and tokens add up"
+    },
+    "analyze-this-observation": {
+      "label": "Analyze this observation",
+      "description": "Inspect this observation for issues"
+    },
+    "explain-this-generation": {
+      "label": "Explain this observation",
+      "description": "Understand what this observation did"
+    },
+    "optimize-this-generation-cost": {
+      "label": "Optimize this observation's cost",
+      "description": "Reduce tokens and latency for this step"
+    },
+    "summarize-this-session": {
+      "label": "Summarize this session",
+      "description": "Get a plain-language recap of this session"
+    },
+    "analyze-this-session": {
+      "label": "Analyze this session",
+      "description": "Find issues across this session's traces"
+    },
+    "break-down-this-session-cost": {
+      "label": "Break down this session's cost",
+      "description": "See where this session spends tokens"
+    },
+    "review-prompt-best-practices": {
+      "label": "Review with best practices",
+      "description": "Check this prompt against Melwatch guidance"
+    },
+    "compare-prompt-versions": {
+      "label": "Compare prompt versions",
+      "description": "Review how versions changed"
+    },
+    "check-prompt-performance": {
+      "label": "Check prompt performance",
+      "description": "Connect this prompt to latency, cost, and scores"
+    },
+    "add-items-to-this-dataset": {
+      "label": "Add items from traces",
+      "description": "Populate this dataset from production traces"
+    },
+    "set-up-experiment-on-this-dataset": {
+      "label": "Prep an experiment",
+      "description": "Attach evaluators and get ready to run"
+    },
+    "review-this-dataset": {
+      "label": "Review this dataset",
+      "description": "Assess coverage and quality of items"
+    },
+    "summarize-topics": {
+      "label": "Summarize topics",
+      "description": "See the largest topics and what they cover"
+    },
+    "spot-trending-topics": {
+      "label": "Spot trending topics",
+      "description": "Compare topic volume with the previous week"
+    },
+    "create-dataset-from-topic": {
+      "label": "Build a dataset from a topic",
+      "description": "Cover a production topic in your evaluations"
+    },
+    "summarize-this-experiment-run": {
+      "label": "Summarize this experiment run",
+      "description": "Understand how this run performed"
+    },
+    "compare-this-experiment-run": {
+      "label": "Compare to other runs",
+      "description": "See how this run stacks up"
+    },
+    "investigate-this-experiment-run": {
+      "label": "Investigate this run's results",
+      "description": "Find where this run succeeded or failed"
+    }
+  },
+  "toolProgress": {
+    "addDashboardPlacement": "Adding widget to dashboard",
+    "bash": "Running command",
+    "batchCreateAnnotationQueueItems": "Adding to annotation queue",
+    "batchCreateScores": "Creating scores",
+    "batchUpsertDatasetItems": "Saving dataset items",
+    "configureExternalMediaStorage": "Configuring external media storage",
+    "convertDashboardPlacement": "Converting widget to charts",
+    "createAnnotationQueueAssignment": "Assigning annotation queue",
+    "createAnnotationQueueItem": "Adding to annotation queue",
+    "createChatPrompt": "Creating chat prompt",
+    "createDashboardWidget": "Creating widget",
+    "createTextPrompt": "Creating text prompt",
+    "deleteAnnotationQueueAssignment": "Unassigning annotation queue",
+    "deleteDashboardPlacement": "Removing widget from dashboard",
+    "deleteDashboardWidget": "Deleting widget",
+    "deleteExternalMediaStorage": "Deleting external media storage",
+    "edit": "Editing file",
+    "getDashboardWidget": "Inspecting widget",
+    "getDashboardWidgetGuide": "Reading widget guide",
+    "getExternalMediaStorage": "Inspecting external media storage",
+    "getHealth": "Checking health",
+    "getMetricsSchema": "Checking metrics",
+    "getObservationFieldSchema": "Checking observation fields",
+    "getObservationFilterSchema": "Checking observation filters",
+    "getObservationFilterValues": "Looking up observation filters",
+    "getPromptUnresolved": "Inspecting prompt",
+    "getRequestContext": "Checking request context",
+    "getSkill": "Inspecting skill",
+    "createSkillVersion": "Creating skill version",
+    "updateSkillLabels": "Updating skill labels",
+    "updateSkillTags": "Updating skill tags",
+    "listDashboardWidgets": "Browsing widgets",
+    "listLlmConnections": "Browsing LLM connections",
+    "listSkills": "Browsing skills",
+    "loadSkill": "Loading skill",
+    "loadSkillResource": "Loading skill resource",
+    "queryMetrics": "Checking metrics",
+    "read": "Reading file",
+    "renderWidget": "Charting metrics",
+    "runBatchEvaluation": "Running batch evaluation",
+    "saveDashboardWidget": "Saving widget",
+    "setDefaultEvaluationModel": "Setting default evaluation model",
+    "submitFeedback": "Submitting user feedback",
+    "testEvaluator": "Testing evaluator",
+    "testExternalMediaStorage": "Testing external media storage",
+    "updateDashboardPlacement": "Moving widget",
+    "updateDashboardWidget": "Updating widget",
+    "updatePromptLabels": "Updating prompt labels",
+    "write": "Writing file"
+  },
+  "quickAction.analyze-failure-patterns.label": "Analyze failure patterns",
+  "quickAction.analyze-failure-patterns.description": "Run structured error analysis on failed traces",
+  "quickAction.review-recent-activity.label": "Review recent activity",
+  "quickAction.review-recent-activity.description": "Get a digest of volume, cost, and latency",
+  "quickAction.investigate-unusual-patterns.label": "Investigate unusual patterns",
+  "quickAction.investigate-unusual-patterns.description": "Spot unusual cost, latency, or quality patterns",
+  "quickAction.monitor-production-health.label": "Monitor production health",
+  "quickAction.monitor-production-health.description": "Widget for error rate, latency, throughput",
+  "quickAction.track-cost-and-usage.label": "Track cost and usage",
+  "quickAction.track-cost-and-usage.description": "Widget for spend by model and feature",
+  "quickAction.track-quality-and-feedback.label": "Track quality and feedback",
+  "quickAction.track-quality-and-feedback.description": "Widget for score trends and feedback",
+  "quickAction.create-prompt.label": "Create a prompt",
+  "quickAction.create-prompt.description": "Add a new prompt to prompt management",
+  "quickAction.find-prompts-to-improve.label": "Find prompts to improve",
+  "quickAction.find-prompts-to-improve.description": "Spot prompts with weak performance",
+  "quickAction.review-prompt-usage.label": "Review prompt usage",
+  "quickAction.review-prompt-usage.description": "See which prompts drive production traffic",
+  "quickAction.set-up-llm-judge-evaluator.label": "Set up LLM-as-a-judge evaluator",
+  "quickAction.set-up-llm-judge-evaluator.description": "Score outputs with a model judge",
+  "quickAction.set-up-annotation-queue.label": "Set up an annotation queue",
+  "quickAction.set-up-annotation-queue.description": "Queue traces for human review and scoring",
+  "quickAction.create-dataset-from-traces.label": "Create a dataset",
+  "quickAction.create-dataset-from-traces.description": "Build a dataset from representative traces",
+  "quickAction.analyze-this-trace.label": "Analyze this trace",
+  "quickAction.analyze-this-trace.description": "Run structured error analysis on this trace",
+  "quickAction.summarize-this-trace.label": "Summarize this trace",
+  "quickAction.summarize-this-trace.description": "Get a plain-language recap of this execution",
+  "quickAction.break-down-this-trace-cost.label": "Break down this trace's cost",
+  "quickAction.break-down-this-trace-cost.description": "See where latency and tokens add up",
+  "quickAction.analyze-this-observation.label": "Analyze this observation",
+  "quickAction.analyze-this-observation.description": "Inspect this observation for issues",
+  "quickAction.explain-this-generation.label": "Explain this observation",
+  "quickAction.explain-this-generation.description": "Understand what this observation did",
+  "quickAction.optimize-this-generation-cost.label": "Optimize this observation's cost",
+  "quickAction.optimize-this-generation-cost.description": "Reduce tokens and latency for this step",
+  "quickAction.summarize-this-session.label": "Summarize this session",
+  "quickAction.summarize-this-session.description": "Get a plain-language recap of this session",
+  "quickAction.analyze-this-session.label": "Analyze this session",
+  "quickAction.analyze-this-session.description": "Find issues across this session's traces",
+  "quickAction.break-down-this-session-cost.label": "Break down this session's cost",
+  "quickAction.break-down-this-session-cost.description": "See where this session spends tokens",
+  "quickAction.review-prompt-best-practices.label": "Review with best practices",
+  "quickAction.review-prompt-best-practices.description": "Check this prompt against Melwatch guidance",
+  "quickAction.compare-prompt-versions.label": "Compare prompt versions",
+  "quickAction.compare-prompt-versions.description": "Review how versions changed",
+  "quickAction.check-prompt-performance.label": "Check prompt performance",
+  "quickAction.check-prompt-performance.description": "Connect this prompt to latency, cost, and scores",
+  "quickAction.add-items-to-this-dataset.label": "Add items from traces",
+  "quickAction.add-items-to-this-dataset.description": "Populate this dataset from production traces",
+  "quickAction.set-up-experiment-on-this-dataset.label": "Prep an experiment",
+  "quickAction.set-up-experiment-on-this-dataset.description": "Attach evaluators and get ready to run",
+  "quickAction.review-this-dataset.label": "Review this dataset",
+  "quickAction.review-this-dataset.description": "Assess coverage and quality of items",
+  "quickAction.summarize-topics.label": "Summarize topics",
+  "quickAction.summarize-topics.description": "See the largest topics and what they cover",
+  "quickAction.spot-trending-topics.label": "Spot trending topics",
+  "quickAction.spot-trending-topics.description": "Compare topic volume with the previous week",
+  "quickAction.create-dataset-from-topic.label": "Build a dataset from a topic",
+  "quickAction.create-dataset-from-topic.description": "Cover a production topic in your evaluations",
+  "quickAction.summarize-this-experiment-run.label": "Summarize this experiment run",
+  "quickAction.summarize-this-experiment-run.description": "Understand how this run performed",
+  "quickAction.compare-this-experiment-run.label": "Compare to other runs",
+  "quickAction.compare-this-experiment-run.description": "See how this run stacks up",
+  "quickAction.investigate-this-experiment-run.label": "Investigate this run's results",
+  "quickAction.investigate-this-experiment-run.description": "Find where this run succeeded or failed",
+  "toolProgress.addDashboardPlacement": "Adding widget to dashboard",
+  "toolProgress.bash": "Running command",
+  "toolProgress.batchCreateAnnotationQueueItems": "Adding to annotation queue",
+  "toolProgress.batchCreateScores": "Creating scores",
+  "toolProgress.batchUpsertDatasetItems": "Saving dataset items",
+  "toolProgress.configureExternalMediaStorage": "Configuring external media storage",
+  "toolProgress.convertDashboardPlacement": "Converting widget to charts",
+  "toolProgress.createAnnotationQueueAssignment": "Assigning annotation queue",
+  "toolProgress.createAnnotationQueueItem": "Adding to annotation queue",
+  "toolProgress.createChatPrompt": "Creating chat prompt",
+  "toolProgress.createDashboardWidget": "Creating widget",
+  "toolProgress.createTextPrompt": "Creating text prompt",
+  "toolProgress.deleteAnnotationQueueAssignment": "Unassigning annotation queue",
+  "toolProgress.deleteDashboardPlacement": "Removing widget from dashboard",
+  "toolProgress.deleteDashboardWidget": "Deleting widget",
+  "toolProgress.deleteExternalMediaStorage": "Deleting external media storage",
+  "toolProgress.edit": "Editing file",
+  "toolProgress.getDashboardWidget": "Inspecting widget",
+  "toolProgress.getDashboardWidgetGuide": "Reading widget guide",
+  "toolProgress.getExternalMediaStorage": "Inspecting external media storage",
+  "toolProgress.getHealth": "Checking health",
+  "toolProgress.getMetricsSchema": "Checking metrics",
+  "toolProgress.getObservationFieldSchema": "Checking observation fields",
+  "toolProgress.getObservationFilterSchema": "Checking observation filters",
+  "toolProgress.getObservationFilterValues": "Looking up observation filters",
+  "toolProgress.getPromptUnresolved": "Inspecting prompt",
+  "toolProgress.getRequestContext": "Checking request context",
+  "toolProgress.getSkill": "Inspecting skill",
+  "toolProgress.createSkillVersion": "Creating skill version",
+  "toolProgress.updateSkillLabels": "Updating skill labels",
+  "toolProgress.updateSkillTags": "Updating skill tags",
+  "toolProgress.listDashboardWidgets": "Browsing widgets",
+  "toolProgress.listLlmConnections": "Browsing LLM connections",
+  "toolProgress.listSkills": "Browsing skills",
+  "toolProgress.loadSkill": "Loading skill",
+  "toolProgress.loadSkillResource": "Loading skill resource",
+  "toolProgress.queryMetrics": "Checking metrics",
+  "toolProgress.read": "Reading file",
+  "toolProgress.renderWidget": "Charting metrics",
+  "toolProgress.runBatchEvaluation": "Running batch evaluation",
+  "toolProgress.saveDashboardWidget": "Saving widget",
+  "toolProgress.setDefaultEvaluationModel": "Setting default evaluation model",
+  "toolProgress.submitFeedback": "Submitting user feedback",
+  "toolProgress.testEvaluator": "Testing evaluator",
+  "toolProgress.testExternalMediaStorage": "Testing external media storage",
+  "toolProgress.updateDashboardPlacement": "Moving widget",
+  "toolProgress.updateDashboardWidget": "Updating widget",
+  "toolProgress.updatePromptLabels": "Updating prompt labels",
+  "toolProgress.write": "Writing file"
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useSelection } from "@/src/features/traces/contexts/SelectionProvider";
 import { useTracePresentation } from "@/src/features/traces/contexts/TracePresentationProvider";
 import { useTraceData } from "@/src/features/traces/contexts/TraceDataProvider";
@@ -41,6 +42,7 @@ export function TracePanelDetail({
 }
 
 function TracePanelDetailContent() {
+  const { t } = useTranslation("traces");
   const { selectedNodeId } = useSelection();
   const {
     trace: anchorTrace,
@@ -116,15 +118,25 @@ function TracePanelDetailContent() {
     case "not-found":
       return (
         <PanelMessage
-          title="Observation not found"
-          body="This observation is not part of this trace. It may have been deleted."
+          title={t("panel.observationNotFoundTitle", {
+            defaultValue: "Observation not found",
+          })}
+          body={t("panel.observationNotFoundBody", {
+            defaultValue:
+              "This observation is not part of this trace. It may have been deleted.",
+          })}
         />
       );
     case "error":
       return (
         <PanelMessage
-          title="Could not load observation"
-          body="Loading this observation failed. Reload the page to try again."
+          title={t("panel.observationLoadTitle", {
+            defaultValue: "Could not load observation",
+          })}
+          body={t("panel.observationLoadBody", {
+            defaultValue:
+              "Loading this observation failed. Reload the page to try again.",
+          })}
         />
       );
     case "trace":
@@ -133,10 +145,17 @@ function TracePanelDetailContent() {
           <PanelMessage
             title={
               sessionTraces !== undefined && sessionTraces.length > 0
-                ? "Select a trace or observation"
-                : "This session has no observations"
+                ? t("panel.selectTitle", {
+                    defaultValue: "Select a trace or observation",
+                  })
+                : t("panel.emptySessionTitle", {
+                    defaultValue: "This session has no observations",
+                  })
             }
-            body="Select an item in the session to inspect its details."
+            body={t("panel.selectBody", {
+              defaultValue:
+                "Select an item in the session to inspect its details.",
+            })}
           />
         );
       }
@@ -174,20 +193,30 @@ function ConnectedSessionTraceDetail({
   traceId: string;
   timestamp: Date;
 }) {
+  const { t } = useTranslation("traces");
   const result = useTraceDetailData({ projectId, traceId, timestamp });
   if (result.isError) {
     return (
       <PanelMessage
-        title="Could not load trace"
-        body="Loading this trace failed. Reload the page to try again."
+        title={t("panel.traceLoadTitle", {
+          defaultValue: "Could not load trace",
+        })}
+        body={t("panel.traceLoadBody", {
+          defaultValue:
+            "Loading this trace failed. Reload the page to try again.",
+        })}
       />
     );
   }
   if (result.isNotFound) {
     return (
       <PanelMessage
-        title="Trace not found"
-        body="This trace may have been deleted."
+        title={t("panel.traceNotFoundTitle", {
+          defaultValue: "Trace not found",
+        })}
+        body={t("panel.traceNotFoundBody", {
+          defaultValue: "This trace may have been deleted.",
+        })}
       />
     );
   }

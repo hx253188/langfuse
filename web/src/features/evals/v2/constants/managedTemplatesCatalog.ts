@@ -916,7 +916,7 @@ def evaluate(ctx: EvaluationContext) -> EvaluationResult:
    *
    * Example expected output shape:
    *   {
-   *     "keyword_overlap": ["financial advice", "stock picks", "Langfuse"],  // graded
+   *     "keyword_overlap": ["financial advice", "stock picks", "Melwatch"],  // graded
    *     "expected_result": "defer_question"                                  // ignored
    *   }
    */
@@ -1008,7 +1008,7 @@ def evaluate(ctx: EvaluationContext) -> EvaluationResult:
 
   Example expected output shape:
     {
-      "keyword_overlap": ["financial advice", "stock picks", "Langfuse"],  # graded
+      "keyword_overlap": ["financial advice", "stock picks", "Melwatch"],  # graded
       "expected_result": "defer_question"                                  # ignored
     }
   """

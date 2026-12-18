@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import { formatGatewayPricePerMillion } from "@/src/features/ai-gateway/components/GatewayConnectionModelsPage/components/GatewayConnectionModelsTable/components/ModelPriceTooltip/fns/formatGatewayPricePerMillion";
 
 const INPUT_PRICE_KEYS = [
@@ -16,7 +18,13 @@ const OUTPUT_PRICE_KEYS = [
 ] as const;
 
 /** Formats a matched model's default-tier prices for the `Price per 1M in / out` column. */
-export function formatGatewayModelPrice(prices: Record<string, number>) {
+export function formatGatewayModelPrice({
+  prices,
+  t,
+}: {
+  prices: Record<string, number>;
+  t: TFunction<"ai-gateway">;
+}) {
   const inputPrice = findFirstPrice(prices, INPUT_PRICE_KEYS);
   const outputPrice = findFirstPrice(prices, OUTPUT_PRICE_KEYS);
 
@@ -30,9 +38,12 @@ export function formatGatewayModelPrice(prices: Record<string, number>) {
     return `— / ${formatGatewayPricePerMillion(outputPrice)}`;
   }
   if (Object.hasOwn(prices, "total") && prices.total !== undefined) {
-    return `${formatGatewayPricePerMillion(prices.total)} total`;
+    return t("totalPriceFormat", {
+      defaultValue: "{{price}} total",
+      price: formatGatewayPricePerMillion(prices.total),
+    });
   }
-  return "Custom";
+  return t("customPrice", { defaultValue: "Custom" });
 }
 
 function findFirstPrice(

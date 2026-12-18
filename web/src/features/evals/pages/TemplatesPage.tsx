@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Page from "@/src/components/layouts/Page";
 import { useRouter } from "next/router";
 import { Button } from "@/src/components/ui/button";
@@ -14,6 +15,8 @@ import { ManageDefaultEvalModel } from "@/src/features/evals/components/ManageDe
 import { V4MigrationUpdateRequiredBadge } from "@/src/features/v4-migration/V4MigrationDelayBadge";
 
 export default function TemplatesPage() {
+  const { t } = useTranslation("nav");
+  const { t: tEvals } = useTranslation("evals");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const capture = usePostHogClientCapture();
@@ -28,16 +31,24 @@ export default function TemplatesPage() {
   });
 
   if (!hasReadAccess) {
-    return <div>You do not have access to this page.</div>;
+    return (
+      <div>
+        {tEvals("noPageAccess", {
+          defaultValue: "You do not have access to this page.",
+        })}
+      </div>
+    );
   }
 
   return (
     <Page
       headerProps={{
-        title: "Evaluators",
+        title: t("nav:Evaluators", { defaultValue: "Evaluators" }),
         titleBadges: <V4MigrationUpdateRequiredBadge />,
         help: {
-          description: "View all langfuse managed and custom evaluators.",
+          description: tEvals("templatesHelpDescription", {
+            defaultValue: "View all Melwatch managed and custom evaluators.",
+          }),
           href: "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
         },
         tabsProps: {
@@ -65,7 +76,9 @@ export default function TemplatesPage() {
                 ) : (
                   <Lock size="base" color="default" __rawClassName="mr-2" />
                 )}
-                Custom Evaluator
+                {tEvals("customEvaluator", {
+                  defaultValue: "Custom Evaluator",
+                })}
               </Link>
             </Button>
           </>

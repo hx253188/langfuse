@@ -76,7 +76,7 @@ export const CreateScoreBaseSchema = z
 export const [createScoreTool, handleCreateScore] = defineTool({
   name: "createScore",
   description: [
-    "Create one score in the current Langfuse project. To create several scores, use batchCreateScores.",
+    "Create one score in the current Melwatch project. To create several scores, use batchCreateScores.",
     "Score reads are eventually consistent: after creation, getScore and listScores may not return the new score immediately. Wait briefly and retry reads when confirming creation.",
   ].join("\n"),
   action: "scores:save",

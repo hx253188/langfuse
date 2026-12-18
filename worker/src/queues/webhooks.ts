@@ -971,7 +971,7 @@ async function executeSlackAction({
       channelId: slackConfig.channelId,
       blocks,
       attachments,
-      text: "Langfuse Notification",
+      text: "Melwatch Notification",
     });
 
     // Update execution status to completed

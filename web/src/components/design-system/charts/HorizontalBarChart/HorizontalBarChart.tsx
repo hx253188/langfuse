@@ -1,6 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
+import { useTranslation } from "react-i18next";
 import { scaleLinear } from "d3-scale";
 import { truncateWithSuffix } from "@langfuse/shared";
 
@@ -79,6 +80,7 @@ export function HorizontalBarChart({
   valueFormatter?: (value: number) => string;
   color?: string;
 }) {
+  const { t } = useTranslation("common");
   const {
     register,
     recompute,
@@ -238,7 +240,9 @@ export function HorizontalBarChart({
                       color: hasDistinctColors
                         ? (datum.color ?? color)
                         : undefined,
-                      hint: "Click to copy",
+                      hint: t("chart.clickToCopy", {
+                        defaultValue: "Click to copy",
+                      }),
                       copyLabel: datum.label,
                     };
                     const {

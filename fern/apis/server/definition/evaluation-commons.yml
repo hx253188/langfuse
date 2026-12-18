@@ -31,7 +31,7 @@ types:
       - `experiment_item_metadata`: the experiment item's metadata when the observation belongs to an experiment.
       - `threads`: the trace messages, for trace rules only. The value is a list of threads, each shaped `{messages: [{role, parts}]}`. Use `jsonPath` `$[0].messages` for the first thread's messages or `$[-1:].messages` for the last thread's. Negative indices such as `$[-1]` are rejected with `400`; use a slice instead.
 
-      Trace rules read only `threads`, and observation rules never read it, so an evaluator's default mapping uses either `threads` or the other sources, not both. Langfuse does not fill in a `threads` mapping for you: an `llm_as_judge` or `decision_model` evaluator used on a trace rule needs a `threads` default mapping or a rule-specific `threads` mapping.
+      Trace rules read only `threads`, and observation rules never read it, so an evaluator's default mapping uses either `threads` or the other sources, not both. Melwatch does not fill in a `threads` mapping for you: an `llm_as_judge` or `decision_model` evaluator used on a trace rule needs a `threads` default mapping or a rule-specific `threads` mapping.
     enum:
       - input
       - output
@@ -45,7 +45,7 @@ types:
     docs: |
       Structured score type returned by an evaluator.
 
-      This controls the type of score value Langfuse stores for evaluation results:
+      This controls the type of score value Melwatch stores for evaluation results:
       - `NUMERIC`: a numeric score such as `0.82`
       - `BOOLEAN`: a boolean score such as `true`
       - `CATEGORICAL`: one or more category labels from a fixed list
@@ -360,7 +360,7 @@ types:
     docs: |
       Connects one prompt variable to data from an observation or trace.
 
-      Manual mappings are used for `llm_as_judge` evaluators. `code` evaluators use a fixed runtime mapping managed by Langfuse.
+      Manual mappings are used for `llm_as_judge` evaluators. `code` evaluators use a fixed runtime mapping managed by Melwatch.
 
       How to build a valid mapping list:
       1. Create the evaluator or fetch it with `GET /evaluators/{id}`.
@@ -489,7 +489,7 @@ types:
           jsonPath: "$.answer"
 
   LegacyEvaluationObject:
-    docs: "**Deprecated:** Legacy Langfuse object kind used by trace and dataset evaluation rules."
+    docs: "**Deprecated:** Legacy Melwatch object kind used by trace and dataset evaluation rules."
     enum:
       - trace
       - span

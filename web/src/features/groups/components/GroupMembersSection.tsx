@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PlusIcon } from "@langfuse/icons";
 
 import { Button } from "@/src/components/design-system/Button/Button";
+import { useTranslation } from "react-i18next";
 import { MultiSelectInput } from "@/src/components/design-system/fields/MultiSelectInput/MultiSelectInput";
 import { GroupMemberList } from "@/src/features/groups/components/GroupMemberList";
 import {
@@ -53,19 +54,26 @@ function AddMembersControl({
   isAdding,
   onAdd,
 }: AddMembers) {
+  const { t } = useTranslation("settings");
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <div className="flex items-center gap-2">
       <div className="min-w-0 flex-1">
         <MultiSelectInput
-          aria-label="Add members"
+          aria-label={t("addMembers", { defaultValue: "Add members" })}
           value={selected}
           options={candidates}
           onValueChange={setSelected}
-          placeholder="Select organization members"
+          placeholder={t("selectOrgMembers", {
+            defaultValue: "Select organization members",
+          })}
           selectedLabel={`${memberCountLabel(selected.length)} selected`}
-          searchPlaceholder="Search members"
-          emptyMessage="No more organization members to add"
+          searchPlaceholder={t("searchMembers", {
+            defaultValue: "Search members",
+          })}
+          emptyMessage={t("noMoreOrgMembers", {
+            defaultValue: "No more organization members to add",
+          })}
           disabled={isLoadingCandidates}
         />
       </div>

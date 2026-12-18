@@ -16,6 +16,7 @@ import { treemapBadgeColor } from "@/src/features/topics/topic-map-colors";
 /** Trace totals, session/user links and tags, above the panels. */
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 import { PendingTraceDeletionBanner } from "@/src/features/traces/components/PendingTraceDeletionBanner";
 import { usePendingTraceDeletions } from "@/src/features/traces/usePendingTraceDeletions";
@@ -146,6 +147,7 @@ function ConnectedSessionScopeHeader({
 function LoadedTraceHeader({
   header,
 }: Pick<React.ComponentProps<typeof TraceHeader>, "header">) {
+  const { t } = useTranslation("traces");
   const { trace, observations, mergedScores, corrections, isPlaceholderData } =
     useSingleTraceData();
   const unifiedTraceSessionViewEnabled = useIsFeatureEnabled(
@@ -243,7 +245,7 @@ function LoadedTraceHeader({
       type: "link",
       href: `/project/${trace.projectId}/users/${encodeURIComponent(trace.userId)}`,
       text: trace.userId,
-      label: "user",
+      label: t("metrics.user", { defaultValue: "User" }),
       searchText: `user ${trace.userId}`,
     });
   if (topicFacets.some((facet) => facet.summary)) {
@@ -251,15 +253,17 @@ function LoadedTraceHeader({
     const lead = assigned[0];
     const text = lead?.topicName
       ? `${lead.topicName}${assigned.length > 1 ? ` +${assigned.length - 1}` : ""}`
-      : "Topics";
+      : t("metrics.topics", { defaultValue: "Topics" });
     metrics.push({
       id: "topics",
       type: "details",
       text,
       color: lead ? treemapBadgeColor(lead.topicIndex) : undefined,
-      title: "Topics",
+      title: t("metrics.topics", { defaultValue: "Topics" }),
       href: `/project/${encodeURIComponent(trace.projectId)}/topics`,
-      linkText: "Open in Topics →",
+      linkText: t("metrics.openInTopics", {
+        defaultValue: "Open in Topics →",
+      }),
       searchText: topicFacets
         .map(
           (facet) =>
@@ -322,6 +326,7 @@ function ConnectedTraceHeaderWorkflowActions({
   header: EntityDetailHeaderConfiguration;
   children: (props: EntityDetailHeaderConfiguration) => React.ReactNode;
 }) {
+  const { t } = useTranslation("traces");
   const { trace, projectId, scope, mergedScores, isPlaceholderData } =
     useTraceData();
   const { isAnnotationMode } = useViewPreferences();
@@ -393,7 +398,9 @@ function ConnectedTraceHeaderWorkflowActions({
                 objectType,
                 objectStartTime: sessionId ? undefined : trace?.timestamp,
               });
-            const commentLabel = count > 0 ? "Comments" : "Comment";
+            const commentLabel = count
+              ? t("detail.comments", { defaultValue: "Comments" })
+              : t("detail.comment", { defaultValue: "Comment" });
             const annotationUnavailable =
               annotationDisabled ||
               isPlaceholderData ||
@@ -407,7 +414,7 @@ function ConnectedTraceHeaderWorkflowActions({
                   isPlaceholderData,
                 ]),
                 type: "dropdown",
-                label: "Add to",
+                label: t("detail.addTo", { defaultValue: "Add to" }),
                 icon: PlusIcon,
                 items,
                 count: totalCount,
@@ -418,7 +425,9 @@ function ConnectedTraceHeaderWorkflowActions({
                     {
                       id: "annotate",
                       type: "button",
-                      label: "Annotate",
+                      label: t("detail.annotate", {
+                        defaultValue: "Annotate",
+                      }),
                       count: sessionId
                         ? session.data?.scores.filter(
                             (score) => score.source === "ANNOTATION",

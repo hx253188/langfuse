@@ -1,6 +1,7 @@
 /* eslint-disable @repo/no-length-as-boolean */
 /* eslint-disable no-nested-ternary */
 import React, { useCallback, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { SessionSidebar } from "@/src/features/sessions/components/SessionSidebar/SessionSidebar";
 import { SessionSidebarTraceCard } from "@/src/features/sessions/components/SessionSidebarTraceCard/SessionSidebarTraceCard";
@@ -103,6 +104,7 @@ function ObservationListRows({
         operator: "any of" | "none of",
       ) => void;
     }) {
+  const { t } = useTranslation("sessions");
   if (state.type === "loading") {
     return (
       <div className="flex flex-col gap-1 px-1 py-2">
@@ -116,8 +118,12 @@ function ObservationListRows({
     return (
       <p className="text-muted-foreground px-1 py-2 text-xs">
         {state.hasFilters
-          ? "No matching child observations"
-          : "No child observations"}
+          ? t("sidebar.noMatchingChildObservations", {
+              defaultValue: "No matching child observations",
+            })
+          : t("sidebar.noChildObservations", {
+              defaultValue: "No child observations",
+            })}
       </p>
     );
   }
@@ -125,7 +131,7 @@ function ObservationListRows({
   if (state.type === "trace-io-only") {
     return (
       <div className="border-border bg-border/40 text-foreground rounded-sm border px-2 py-1.5 text-xs">
-        Trace-level I/O only
+        {t("sidebar.traceIoOnly", { defaultValue: "Trace-level I/O only" })}
       </div>
     );
   }
@@ -133,7 +139,9 @@ function ObservationListRows({
   if (state.type === "error") {
     return (
       <p className="text-muted-foreground px-1 py-2 text-xs">
-        Failed to load observations
+        {t("sidebar.failedLoadObservations", {
+          defaultValue: "Failed to load observations",
+        })}
       </p>
     );
   }
@@ -175,7 +183,10 @@ function ObservationListRows({
                   variant="ghost"
                   size="icon"
                   className="text-muted-foreground hover:text-muted-foreground -my-1 -mr-0.5 h-8 w-8 shrink-0 hover:bg-transparent"
-                  aria-label={`Actions for ${observation.name}`}
+                  aria-label={t("sidebar.itemActions", {
+                    defaultValue: "Actions for {{name}}",
+                    name: observation.name,
+                  })}
                 >
                   <MoreHorizontal size="base" color="default" />
                 </Button>
@@ -189,7 +200,9 @@ function ObservationListRows({
                     )
                   }
                 >
-                  Only show observations with the same name
+                  {t("sidebar.onlyShowSameName", {
+                    defaultValue: "Only show observations with the same name",
+                  })}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() =>
@@ -199,7 +212,9 @@ function ObservationListRows({
                     )
                   }
                 >
-                  Exclude observations with the same name
+                  {t("sidebar.excludeSameName", {
+                    defaultValue: "Exclude observations with the same name",
+                  })}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -233,6 +248,7 @@ const TurnCard = React.memo(
       operator: "any of" | "none of",
     ) => void;
   }) => {
+    const { t } = useTranslation("sessions");
     const { trace, turnNumber, observations, hasMatchingTraceLevelIO } =
       sidebarTrace;
     const isTraceLevelIOOnly =
@@ -271,14 +287,20 @@ const TurnCard = React.memo(
             </span>
             <span
               className="min-w-0 flex-1 truncate text-[13px] font-bold"
-              title={trace.name ?? "Trace"}
+              title={
+                trace.name ?? t("sidebar.traceLabel", { defaultValue: "Trace" })
+              }
             >
-              {trace.name ?? "Trace"}
+              {trace.name ?? t("sidebar.traceLabel", { defaultValue: "Trace" })}
             </span>
           </button>
           <button
             type="button"
-            aria-label={isCollapsed ? "Expand turn" : "Collapse turn"}
+            aria-label={
+              isCollapsed
+                ? t("sidebar.expandTurn", { defaultValue: "Expand turn" })
+                : t("sidebar.collapseTurn", { defaultValue: "Collapse turn" })
+            }
             onClick={() => onToggleCollapse(trace.id)}
             className="text-muted-foreground -my-2 -mr-2.5 -ml-2 flex h-8 w-8 shrink-0 items-center justify-center"
           >
@@ -379,6 +401,7 @@ export function ModernSessionSidebar(
     observationLayout?: "flat" | "grouped";
   },
 ) {
+  const { t } = useTranslation("sessions");
   const traces = props.state === "loaded" ? props.traces : EMPTY_TRACES;
   const activeTraceId =
     props.state === "loaded" ? props.activeTraceId : undefined;
@@ -473,7 +496,9 @@ export function ModernSessionSidebar(
     if (props.observationLayout === "flat") {
       return (
         <SessionSidebar
-          label="Session observations"
+          label={t("sidebar.sessionObservations", {
+            defaultValue: "Session observations",
+          })}
           isLoading
           search={{ search: "", disabled: true, onSearchChange: () => {} }}
         />
@@ -482,7 +507,9 @@ export function ModernSessionSidebar(
     return (
       <div
         role="complementary"
-        aria-label="Session observations"
+        aria-label={t("sidebar.sessionObservations", {
+          defaultValue: "Session observations",
+        })}
         aria-busy="true"
         className="bg-background session-review-stack:border-r-0 session-review-stack:border-b relative flex h-full min-h-0 flex-col border-r"
       >
@@ -527,9 +554,17 @@ export function ModernSessionSidebar(
     filterControls?.activeViewName ||
     filterControls?.selectedViewId,
   );
+  const filterCount = filterControls?.activeFilterCount ?? 0;
   const filterSummaryLabel = filterControls?.activeViewName
-    ? `View: ${filterControls.activeViewName}`
-    : `${filterControls?.activeFilterCount ?? 0} active filter${filterControls?.activeFilterCount === 1 ? "" : "s"}`;
+    ? t("sidebar.viewLabel", {
+        defaultValue: "View: {{name}}",
+        name: filterControls.activeViewName,
+      })
+    : `${filterCount} ${
+        filterCount === 1
+          ? t("sidebar.activeFilter", { defaultValue: "active filter" })
+          : t("sidebar.activeFilters", { defaultValue: "active filters" })
+      }`;
   const activeFilterQuery = filterStateToQueryText(
     filterControls?.activeFilters ?? [],
   );
@@ -543,15 +578,32 @@ export function ModernSessionSidebar(
       ? { search, onSearchChange: handleSearchChange }
       : undefined;
   const emptyListMessage = (() => {
-    if (props.isLoadingMoreObservations) return "Loading observations...";
-    if (props.observationLoadError) return "Failed to load observations";
-    if (props.observationLayout === "flat") return "No matching observations";
-    if (search) return "No matching turns";
-    return "No turns";
+    if (props.isLoadingMoreObservations)
+      return t("sidebar.loadingObservations", {
+        defaultValue: "Loading observations...",
+      });
+    if (props.observationLoadError)
+      return t("sidebar.failedLoadObservations", {
+        defaultValue: "Failed to load observations",
+      });
+    if (props.observationLayout === "flat")
+      return t("sidebar.noMatchingObservations", {
+        defaultValue: "No matching observations",
+      });
+    if (search)
+      return t("sidebar.noMatchingTurns", {
+        defaultValue: "No matching turns",
+      });
+    return t("sidebar.noTurns", { defaultValue: "No turns" });
   })();
 
   return (
-    <SessionSidebar label="Session observations" search={sidebarSearch}>
+    <SessionSidebar
+      label={t("sidebar.sessionObservations", {
+        defaultValue: "Session observations",
+      })}
+      search={sidebarSearch}
+    >
       {props.observationLayout !== "flat" && (
         <div className="shrink-0 border-b">
           <div className="flex items-center gap-1 px-2 py-2.5">
@@ -564,8 +616,12 @@ export function ModernSessionSidebar(
               <Input
                 value={search}
                 onChange={(event) => handleSearchChange(event.target.value)}
-                aria-label="Search turns and observations"
-                placeholder="Search turns and observations"
+                aria-label={t("sidebar.searchTurns", {
+                  defaultValue: "Search turns and observations",
+                })}
+                placeholder={t("sidebar.searchTurns", {
+                  defaultValue: "Search turns and observations",
+                })}
                 className="h-7 rounded-sm bg-transparent pl-7 font-mono text-xs"
               />
             </div>
@@ -578,7 +634,9 @@ export function ModernSessionSidebar(
                     variant="outline"
                     size="icon"
                     className="relative h-7 w-7 shrink-0 rounded-sm"
-                    aria-label="Filter observations"
+                    aria-label={t("sidebar.filterObservations", {
+                      defaultValue: "Filter observations",
+                    })}
                   >
                     <ListFilter size="base" color="default" />
                   </Button>
@@ -614,13 +672,17 @@ export function ModernSessionSidebar(
                     </div>
                   ) : (
                     <span className="text-muted-foreground text-xs">
-                      No filters
+                      {t("sidebar.noFilters", { defaultValue: "No filters" })}
                     </span>
                   )}
                 </FilterSummaryTooltip>
                 <div className="flex shrink-0 items-center">
                   {!filterControls.activeViewName ? (
-                    <Tooltip label="Save as view">
+                    <Tooltip
+                      label={t("sidebar.saveAsView", {
+                        defaultValue: "Save as view",
+                      })}
+                    >
                       {({ getTriggerProps }) => (
                         <Button
                           {...getTriggerProps()}
@@ -628,7 +690,9 @@ export function ModernSessionSidebar(
                           variant="ghost"
                           size="icon-xs"
                           className="text-muted-foreground hover:text-foreground h-5 w-5"
-                          aria-label="Save filters as view"
+                          aria-label={t("sidebar.saveFiltersAsView", {
+                            defaultValue: "Save filters as view",
+                          })}
                           onClick={filterControls.onOpenFilterDialog}
                         >
                           <Save size="sm" color="default" />
@@ -636,7 +700,11 @@ export function ModernSessionSidebar(
                       )}
                     </Tooltip>
                   ) : null}
-                  <Tooltip label="Edit filters">
+                  <Tooltip
+                    label={t("sidebar.editFilters", {
+                      defaultValue: "Edit filters",
+                    })}
+                  >
                     {({ getTriggerProps }) => (
                       <Button
                         {...getTriggerProps()}
@@ -644,14 +712,20 @@ export function ModernSessionSidebar(
                         variant="ghost"
                         size="icon-xs"
                         className="text-muted-foreground hover:text-foreground h-5 w-5"
-                        aria-label="Edit filters"
+                        aria-label={t("sidebar.editFilters", {
+                          defaultValue: "Edit filters",
+                        })}
                         onClick={filterControls.onOpenFilterDialog}
                       >
                         <Pencil size="sm" color="default" />
                       </Button>
                     )}
                   </Tooltip>
-                  <Tooltip label="Clear filters">
+                  <Tooltip
+                    label={t("sidebar.clearFilters", {
+                      defaultValue: "Clear filters",
+                    })}
+                  >
                     {({ getTriggerProps }) => (
                       <Button
                         {...getTriggerProps()}
@@ -659,7 +733,9 @@ export function ModernSessionSidebar(
                         variant="ghost"
                         size="icon-xs"
                         className="text-muted-foreground hover:text-foreground h-5 w-5"
-                        aria-label="Clear filters"
+                        aria-label={t("sidebar.clearFilters", {
+                          defaultValue: "Clear filters",
+                        })}
                         onClick={filterControls.onClearFilters}
                       >
                         <X size="sm" color="default" />
@@ -677,8 +753,10 @@ export function ModernSessionSidebar(
         role="region"
         aria-label={
           props.observationLayout === "flat"
-            ? "Session observations"
-            : "Session turns"
+            ? t("sidebar.sessionObservations", {
+                defaultValue: "Session observations",
+              })
+            : t("sidebar.sessionTurns", { defaultValue: "Session turns" })
         }
         className={
           props.observationLayout === "flat"
@@ -739,7 +817,10 @@ export function ModernSessionSidebar(
                     {props.observationLayout === "flat" && (
                       <SessionSidebarTraceCard
                         isPeeked={trace.id === props.peekTraceId}
-                        title={trace.name ?? "Trace"}
+                        title={
+                          trace.name ??
+                          t("sidebar.traceLabel", { defaultValue: "Trace" })
+                        }
                         isActive={trace.id === activeTraceId}
                         number={sidebarTrace.turnNumber}
                         onSelect={() => onSelect(sidebarTrace.turnNumber - 1)}

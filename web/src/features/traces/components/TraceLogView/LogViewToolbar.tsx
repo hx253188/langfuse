@@ -9,6 +9,7 @@
  */
 
 import { memo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   FoldVertical,
   UnfoldVertical,
@@ -83,6 +84,7 @@ export const LogViewToolbar = memo(function LogViewToolbar({
   showMilliseconds = false,
   onToggleMilliseconds,
 }: LogViewToolbarProps) {
+  const { t } = useTranslation("traces");
   const [isCopied, setIsCopied] = useState(false);
 
   const handleCopyClick = () => {
@@ -94,14 +96,22 @@ export const LogViewToolbar = memo(function LogViewToolbar({
   };
 
   const expandLabel = (() => {
-    if (isVirtualized) return "Disabled for large traces";
-    if (allRowsExpanded) return "Collapse all";
-    return "Expand all";
+    if (isVirtualized)
+      return t("logView.disabledForLarge", {
+        defaultValue: "Disabled for large traces",
+      });
+    if (allRowsExpanded)
+      return t("logView.collapseAll", { defaultValue: "Collapse all" });
+    return t("logView.expandAll", { defaultValue: "Expand all" });
   })();
   const copyLabel = (() => {
-    if (isCopyOrDownloadLoading) return "Loading data...";
-    if (isCopyOrDownloadCacheOnly) return "Copy as JSON (cache only)";
-    return "Copy as JSON";
+    if (isCopyOrDownloadLoading)
+      return t("logView.loadingData", { defaultValue: "Loading data..." });
+    if (isCopyOrDownloadCacheOnly)
+      return t("logView.copyAsJsonCacheOnly", {
+        defaultValue: "Copy as JSON (cache only)",
+      });
+    return t("logView.copyAsJson", { defaultValue: "Copy as JSON" });
   })();
 
   return (
@@ -114,15 +124,35 @@ export const LogViewToolbar = memo(function LogViewToolbar({
           sideOffset={8}
           content={
             <div className="w-72 p-3 text-sm">
-              <p className="font-bold">Optimized for performance</p>
+              <p className="font-bold">
+                {t("logView.optimizedTitle", {
+                  defaultValue: "Optimized for performance",
+                })}
+              </p>
               <p className="text-muted-foreground mt-1.5">
-                This trace has {observationCount?.toLocaleString() ?? "many"}{" "}
-                observations. To keep things smooth:
+                {t("logView.optimizedBody", {
+                  defaultValue:
+                    "This trace has {{total}} observations. To keep things smooth:",
+                  total: observationCount?.toLocaleString() ?? "many",
+                })}
               </p>
               <ul className="text-muted-foreground mt-1.5 list-inside list-disc space-y-0.5">
-                <li>Content loads as you scroll</li>
-                <li>JSON view is disabled</li>
-                <li>Download/copy includes I/O for cached observations only</li>
+                <li>
+                  {t("logView.optimizedBulletContent", {
+                    defaultValue: "Content loads as you scroll",
+                  })}
+                </li>
+                <li>
+                  {t("logView.optimizedBulletJson", {
+                    defaultValue: "JSON view is disabled",
+                  })}
+                </li>
+                <li>
+                  {t("logView.optimizedBulletCopy", {
+                    defaultValue:
+                      "Download/copy includes I/O for cached observations only",
+                  })}
+                </li>
               </ul>
             </div>
           }
@@ -133,7 +163,7 @@ export const LogViewToolbar = memo(function LogViewToolbar({
               tabIndex={0}
               {...getTriggerProps()}
             >
-              Large Trace
+              {t("logView.largeTrace", { defaultValue: "Large Trace" })}
             </span>
           )}
         </HoverCard>
@@ -147,7 +177,9 @@ export const LogViewToolbar = memo(function LogViewToolbar({
           <CommandInput
             showBorder={false}
             variant="toolbar"
-            placeholder="Search observations..."
+            placeholder={t("logView.searchPlaceholder", {
+              defaultValue: "Search observations...",
+            })}
             className="border-0 focus:ring-0"
             value={searchQuery}
             onValueChange={onSearchChange}
@@ -166,9 +198,16 @@ export const LogViewToolbar = memo(function LogViewToolbar({
             sideOffset={8}
             content={
               <div className="w-56 p-3 text-sm">
-                <p className="font-bold">Indentation unavailable</p>
+                <p className="font-bold">
+                  {t("logView.indentUnavailableTitle", {
+                    defaultValue: "Indentation unavailable",
+                  })}
+                </p>
                 <p className="text-muted-foreground mt-1">
-                  Disabled for deeply nested trees to maintain readability.
+                  {t("logView.indentUnavailableBody", {
+                    defaultValue:
+                      "Disabled for deeply nested trees to maintain readability.",
+                  })}
                 </p>
               </div>
             }
@@ -192,8 +231,12 @@ export const LogViewToolbar = memo(function LogViewToolbar({
                     indentDisabled
                       ? undefined
                       : indentEnabled
-                        ? "Hide indentation"
-                        : "Show indentation"
+                        ? t("logView.hideIndentation", {
+                            defaultValue: "Hide indentation",
+                          })
+                        : t("logView.showIndentation", {
+                            defaultValue: "Show indentation",
+                          })
                   }
                 >
                   <IndentIncrease size="base" />
@@ -213,7 +256,15 @@ export const LogViewToolbar = memo(function LogViewToolbar({
               showMilliseconds && "bg-primary text-primary-foreground",
             )}
             onClick={onToggleMilliseconds}
-            title={showMilliseconds ? "Hide milliseconds" : "Show milliseconds"}
+            title={
+              showMilliseconds
+                ? t("logView.hideMilliseconds", {
+                    defaultValue: "Hide milliseconds",
+                  })
+                : t("logView.showMilliseconds", {
+                    defaultValue: "Show milliseconds",
+                  })
+            }
           >
             <Timer size="base" />
           </Button>
@@ -261,18 +312,30 @@ export const LogViewToolbar = memo(function LogViewToolbar({
             sideOffset={8}
             content={
               <div className="w-64 p-3 text-sm">
-                <p className="font-bold">Cache-only mode</p>
+                <p className="font-bold">
+                  {t("logView.cacheOnlyTitle", {
+                    defaultValue: "Cache-only mode",
+                  })}
+                </p>
                 <p className="text-muted-foreground mt-1">
-                  For large traces, only expanded observations include full I/O
-                  data.
+                  {t("logView.cacheOnlyBody", {
+                    defaultValue:
+                      "For large traces, only expanded observations include full I/O data.",
+                  })}
                 </p>
                 {loadedObservationCount !== undefined &&
                   observationCount !== undefined && (
                     <p className="text-muted-foreground mt-1.5">
                       <span className="font-bold">
-                        {loadedObservationCount} of {observationCount}
+                        {t("logView.loadedOf", {
+                          defaultValue: "{{loaded}} of {{total}}",
+                          loaded: loadedObservationCount,
+                          total: observationCount,
+                        })}
                       </span>{" "}
-                      observations loaded
+                      {t("logView.observationsLoaded", {
+                        defaultValue: "observations loaded",
+                      })}
                     </p>
                   )}
               </div>

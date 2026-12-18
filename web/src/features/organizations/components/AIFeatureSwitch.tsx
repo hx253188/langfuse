@@ -21,8 +21,10 @@ import { Card } from "@/src/components/ui/card";
 import { SquareArrowOutUpRight } from "@langfuse/icons";
 import { useSession } from "next-auth/react";
 import { AIFeatureSettingRow } from "@/src/features/organizations/components/AIFeatureSettingRow";
+import { useTranslation } from "react-i18next";
 
 export default function AIFeatureSwitch() {
+  const { t } = useTranslation("settings");
   const { data: session, update: updateSession } = useSession();
   const utils = api.useUtils();
   const { isLangfuseCloud } = useLangfuseCloudRegion();
@@ -116,29 +118,36 @@ export default function AIFeatureSwitch() {
 
   return (
     <div>
-      <Header title="AI Features" />
+      <Header title={t("AI Features", { defaultValue: "AI Features" })} />
       <Card className="mb-4 p-3">
         <AIFeatureSettingRow
-          title="Enable AI powered features for your organization"
+          title={t("aiEnableTitle", {
+            defaultValue: "Enable AI powered features for your organization",
+          })}
           description={
             isLangfuseCloud ? (
               <>
-                This setting applies to all users and projects. Any data{" "}
-                <i>can</i> be sent to AWS Bedrock within the Langfuse data
-                region. Your data will not be used to train models. Applicable
-                HIPAA, SOC2, GDPR, and ISO 27001 compliance remains intact.{" "}
+                {t("aiEnableDescriptionCloud", {
+                  defaultValue:
+                    "This setting applies to all users and projects. Any data can be sent to AWS Bedrock within the Melwatch data region. Your data will not be used to train models. Applicable HIPAA, SOC2, GDPR, and ISO 27001 compliance remains intact.",
+                })}{" "}
                 <a
                   href="https://langfuse.com/security/ai-features"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary inline-flex items-center gap-1 hover:underline"
                 >
-                  More details in the docs here.
+                  {t("moreDetailsInDocs", {
+                    defaultValue: "More details in the docs here.",
+                  })}
                   <SquareArrowOutUpRight size="sm" />
                 </a>
               </>
             ) : (
-              "This setting applies to all users and projects. When enabled, Halo can send relevant project data to the model provider configured by your instance administrator."
+              t("aiEnableDescriptionSelfHosted", {
+                defaultValue:
+                  "This setting applies to all users and projects. When enabled, Halo can send relevant project data to the model provider configured by your instance administrator.",
+              })
             )
           }
           checked={isAIFeatureSwitchEnabled}
@@ -151,8 +160,13 @@ export default function AIFeatureSwitch() {
           aiFeaturesTracingConfigured && (
             <div className="mt-4 border-t pt-4">
               <AIFeatureSettingRow
-                title="AI Data Use for Product/Service Improvement"
-                description="Share data about your use of AI with Langfuse for product and service improvement."
+                title={t("aiTelemetryTitle", {
+                  defaultValue: "AI Data Use for Product/Service Improvement",
+                })}
+                description={t("aiTelemetryDescription", {
+                  defaultValue:
+                    "Share data about your use of AI with Melwatch for product and service improvement.",
+                })}
                 checked={isAITelemetrySwitchEnabled}
                 onCheckedChange={handleTelemetrySwitchChange}
                 disabled={!hasAccess || updateAITelemetry.isPending}
@@ -172,20 +186,37 @@ export default function AIFeatureSwitch() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm AI Features Change</DialogTitle>
+            <DialogTitle>
+              {t("confirmAiFeaturesTitle", {
+                defaultValue: "Confirm AI Features Change",
+              })}
+            </DialogTitle>
           </DialogHeader>
           <DialogBody>
             <span className="text-sm">
-              You are about to{" "}
+              {t("confirmAiFeaturesIntro", {
+                defaultValue: "You are about to",
+              })}{" "}
               <strong>
-                {isAIFeatureSwitchEnabled ? "enable " : "disable"}
+                {isAIFeatureSwitchEnabled
+                  ? t("confirmAiFeaturesEnable", { defaultValue: "enable" })
+                  : t("confirmAiFeaturesDisable", { defaultValue: "disable" })}
               </strong>{" "}
-              AI features for your organization. When enabled, relevant data can
-              be sent{" "}
+              {t("confirmAiFeaturesBodyMiddle", {
+                defaultValue:
+                  "AI features for your organization. When enabled, relevant data can be sent",
+              })}{" "}
               {isLangfuseCloud
-                ? "to AWS Bedrock in your data region"
-                : "to the model provider configured by your instance administrator"}{" "}
-              for processing.
+                ? t("confirmAiFeaturesCloudDestination", {
+                    defaultValue: "to AWS Bedrock in your data region",
+                  })
+                : t("confirmAiFeaturesSelfHostedDestination", {
+                    defaultValue:
+                      "to the model provider configured by your instance administrator",
+                  })}{" "}
+              {t("confirmAiFeaturesBodyEnd", {
+                defaultValue: "for processing.",
+              })}
               {isLangfuseCloud && (
                 <>
                   <br />
@@ -196,14 +227,18 @@ export default function AIFeatureSwitch() {
                     rel="noopener noreferrer"
                     className="text-primary inline-flex items-center gap-1 hover:underline"
                   >
-                    Learn more in the docs.
+                    {t("learnMoreInDocs", {
+                      defaultValue: "Learn more in the docs.",
+                    })}
                     <SquareArrowOutUpRight size="sm" />
                   </a>
                 </>
               )}
             </span>
             <p className="text-muted-foreground mt-3 text-sm">
-              Are you sure you want to proceed?
+              {t("confirmAiFeaturesQuestion", {
+                defaultValue: "Are you sure you want to proceed?",
+              })}
             </p>
           </DialogBody>
           <DialogFooter>
@@ -214,14 +249,14 @@ export default function AIFeatureSwitch() {
                 disabled={updateAIFeatures.isPending}
                 onClick={handleCancel}
               >
-                Cancel
+                {t("cancel", { defaultValue: "Cancel" })}
               </Button>
               <Button
                 type="submit"
                 onClick={handleConfirm}
                 loading={updateAIFeatures.isPending}
               >
-                Confirm
+                {t("confirm", { defaultValue: "Confirm" })}
               </Button>
             </div>
           </DialogFooter>

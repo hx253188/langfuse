@@ -1,5 +1,6 @@
 import { useDefaultLayout } from "@/src/components/ui/resizable";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { StringParam, useQueryParam } from "use-query-params";
 import {
   Group,
@@ -640,6 +641,7 @@ TraceLayoutDesktop.DetailPanel = function Detail({
 }: {
   children: ReactNode;
 }) {
+  const { t } = useTranslation("traces");
   const {
     detailPanelRef,
     setIsDetailPanelCollapsed,
@@ -683,8 +685,12 @@ TraceLayoutDesktop.DetailPanel = function Detail({
           <Button
             variant="ghost"
             size="icon"
-            title="Show detail panel"
-            aria-label="Show detail panel"
+            title={t("shell.showDetailPanel", {
+              defaultValue: "Show detail panel",
+            })}
+            aria-label={t("shell.showDetailPanel", {
+              defaultValue: "Show detail panel",
+            })}
             onClick={expandDetailPanel}
             className="h-7 w-7 shrink-0"
           >

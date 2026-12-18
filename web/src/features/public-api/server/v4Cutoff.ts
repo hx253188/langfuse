@@ -45,7 +45,7 @@ export function recordV4CutoffRejection(params: {
     surface: params.surface,
     route: params.route,
   });
-  logger.debug("Langfuse v3 cutoff", {
+  logger.debug("Melwatch v3 cutoff", {
     surface: params.surface,
     route: params.route,
     orgId: params.orgId,
@@ -61,7 +61,7 @@ export function v4CutoffRejectionBody(
 ) {
   return {
     error: "LANGFUSE_V3_API_REMOVED",
-    message: `${apiPath} is a Langfuse v3 API. ${V4_CUTOFF_NOTICE} Migrate this request to ${deprecation.replacement}. See the migration documentation at ${deprecation.docsUrl}.`,
+    message: `${apiPath} is a Melwatch v3 API. ${V4_CUTOFF_NOTICE} Migrate this request to ${deprecation.replacement}. See the migration documentation at ${deprecation.docsUrl}.`,
     requestedEndpoint: apiPath,
     replacementEndpoint: deprecation.replacement,
     documentationUrl: deprecation.docsUrl,

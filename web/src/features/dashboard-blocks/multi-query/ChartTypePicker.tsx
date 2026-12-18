@@ -6,35 +6,51 @@ import { PopoverController } from "@/src/components/ui/popover";
 import { Tabs } from "@/src/components/design-system/Tabs/Tabs";
 import { WidgetTypeIllustration } from "@/src/features/dashboard-blocks/WidgetTypeIllustration";
 import { cn } from "@/src/utils/tailwind";
+import { useTranslation } from "react-i18next";
+
+export type ChartTypeLabelKey =
+  | "chartTypeBar"
+  | "chartTypeTopList"
+  | "chartTypeLine"
+  | "chartTypeArea"
+  | "chartTypeBarsOverTime"
+  | "chartTypeTable"
+  | "chartTypePie"
+  | "chartTypeBigNumber"
+  | "chartTypeHistogram"
+  | "chartTypeBarShort"
+  | "chartTypeLineShort"
+  | "chartTypeAreaShort"
+  | "chartTypePieShort";
 export const chartOptions = [
-  { value: "VERTICAL_BAR", label: "Bar chart" },
-  { value: "HORIZONTAL_BAR", label: "Top list" },
-  { value: "LINE_TIME_SERIES", label: "Line chart" },
-  { value: "AREA_TIME_SERIES", label: "Area chart" },
-  { value: "BAR_TIME_SERIES", label: "Bars over time" },
-  { value: "PIVOT_TABLE", label: "Table" },
-  { value: "PIE", label: "Pie chart" },
-  { value: "NUMBER", label: "Big number" },
-  { value: "HISTOGRAM", label: "Histogram" },
+  { value: "VERTICAL_BAR", labelKey: "chartTypeBar" },
+  { value: "HORIZONTAL_BAR", labelKey: "chartTypeTopList" },
+  { value: "LINE_TIME_SERIES", labelKey: "chartTypeLine" },
+  { value: "AREA_TIME_SERIES", labelKey: "chartTypeArea" },
+  { value: "BAR_TIME_SERIES", labelKey: "chartTypeBarsOverTime" },
+  { value: "PIVOT_TABLE", labelKey: "chartTypeTable" },
+  { value: "PIE", labelKey: "chartTypePie" },
+  { value: "NUMBER", labelKey: "chartTypeBigNumber" },
+  { value: "HISTOGRAM", labelKey: "chartTypeHistogram" },
 ] satisfies {
   value: MultiQueryTab["display"]["chartType"];
-  label: string;
+  labelKey: ChartTypeLabelKey;
 }[];
 
 /** The one-row toggle: every chart type, with short names. */
 const fieldOptions = [
-  { value: "VERTICAL_BAR", label: "Bar" },
-  { value: "HORIZONTAL_BAR", label: "Top list" },
-  { value: "LINE_TIME_SERIES", label: "Line" },
-  { value: "AREA_TIME_SERIES", label: "Area" },
-  { value: "BAR_TIME_SERIES", label: "Bars over time" },
-  { value: "PIVOT_TABLE", label: "Table" },
-  { value: "PIE", label: "Pie" },
-  { value: "NUMBER", label: "Big number" },
-  { value: "HISTOGRAM", label: "Histogram" },
+  { value: "VERTICAL_BAR", labelKey: "chartTypeBarShort" },
+  { value: "HORIZONTAL_BAR", labelKey: "chartTypeTopList" },
+  { value: "LINE_TIME_SERIES", labelKey: "chartTypeLineShort" },
+  { value: "AREA_TIME_SERIES", labelKey: "chartTypeAreaShort" },
+  { value: "BAR_TIME_SERIES", labelKey: "chartTypeBarsOverTime" },
+  { value: "PIVOT_TABLE", labelKey: "chartTypeTable" },
+  { value: "PIE", labelKey: "chartTypePieShort" },
+  { value: "NUMBER", labelKey: "chartTypeBigNumber" },
+  { value: "HISTOGRAM", labelKey: "chartTypeHistogram" },
 ] satisfies {
   value: MultiQueryTab["display"]["chartType"];
-  label: string;
+  labelKey: ChartTypeLabelKey;
 }[];
 
 export function ChartTypePicker({
@@ -49,6 +65,7 @@ export function ChartTypePicker({
   /** List every chart type by name instead of a dropdown. */
   field?: boolean;
 }) {
+  const { t } = useTranslation("dashboards");
   const selectedIndex = Math.max(
     0,
     chartOptions.findIndex((option) => option.value === value),
@@ -84,12 +101,16 @@ export function ChartTypePicker({
         {/* Keep every chart type accessible when the preview column is narrow. */}
         <div className="hidden @2xl:block">
           <Tabs value={value} onValueChange={select} activationMode="manual">
-            <Tabs.List variant="inset" size="md" aria-label="Chart type">
+            <Tabs.List
+              variant="inset"
+              size="md"
+              aria-label={t("chartTypeAria", { defaultValue: "Chart type" })}
+            >
               {fieldOptions.map((option) => (
                 <Tabs.Trigger
                   key={option.value}
                   value={option.value}
-                  label={option.label}
+                  label={t(option.labelKey)}
                 />
               ))}
             </Tabs.List>
@@ -110,7 +131,7 @@ export function ChartTypePicker({
       align="end"
       disabled={false}
       modal={false}
-      ariaLabel="Chart type"
+      ariaLabel={t("chartTypeAria", { defaultValue: "Chart type" })}
       contentClassName="ph-no-capture w-[21rem] min-w-0 max-w-[calc(100vw-1rem)] p-2"
       onOpenChange={(open) => {
         if (!open) return;
@@ -124,7 +145,7 @@ export function ChartTypePicker({
       renderContent={({ closePopover }) => (
         <div
           role="group"
-          aria-label="Chart types"
+          aria-label={t("chartTypesAria", { defaultValue: "Chart types" })}
           className="grid min-w-0 grid-cols-3 gap-1"
         >
           {chartOptions.map((option, index) => (
@@ -150,7 +171,7 @@ export function ChartTypePicker({
             >
               <WidgetTypeIllustration type={option.value} />
               <span className="flex min-h-8 items-center justify-center text-xs leading-4 whitespace-normal">
-                {option.label}
+                {t(option.labelKey)}
               </span>
             </Button>
           ))}
@@ -160,14 +181,14 @@ export function ChartTypePicker({
       {({ Trigger }) => (
         <Trigger
           type="button"
-          aria-label="Chart type"
+          aria-label={t("chartTypeAria", { defaultValue: "Chart type" })}
           className="hover:bg-accent focus-visible:ring-ring inline-flex min-h-7 max-w-full items-center gap-1.5 rounded px-1.5 text-left text-sm font-bold focus-visible:ring-2 focus-visible:outline-hidden"
         >
           <span
             className="min-w-0 truncate"
-            title={chartOptions[selectedIndex]!.label}
+            title={t(chartOptions[selectedIndex]!.labelKey)}
           >
-            {chartOptions[selectedIndex]!.label}
+            {t(chartOptions[selectedIndex]!.labelKey)}
           </span>
           <DropdownIndicator />
         </Trigger>

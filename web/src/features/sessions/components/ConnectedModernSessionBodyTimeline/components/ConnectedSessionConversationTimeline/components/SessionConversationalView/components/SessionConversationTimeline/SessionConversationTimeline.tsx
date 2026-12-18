@@ -3,6 +3,8 @@ import { SessionConversationTimelineTrace } from "@/src/features/sessions/compon
 import { type SessionConversationTimelineController } from "@/src/features/sessions/hooks/useSessionConversationTimelineController";
 import styles from "./SessionConversationTimeline.module.css";
 
+import { useTranslation } from "react-i18next";
+
 export function SessionConversationTimeline({
   traces,
   controller,
@@ -10,6 +12,7 @@ export function SessionConversationTimeline({
   traces: readonly ComponentProps<typeof SessionConversationTimelineTrace>[];
   controller: SessionConversationTimelineController;
 }) {
+  const { t } = useTranslation("sessions");
   const { feedRef, virtualItems, virtualizer } = controller;
   const isSingleTraceView =
     traces.length > 0 &&
@@ -25,7 +28,9 @@ export function SessionConversationTimeline({
   return (
     <div
       ref={feedRef}
-      aria-label="Session conversation timeline"
+      aria-label={t("sessionConversationTimeline", {
+        defaultValue: "Session conversation timeline",
+      })}
       className={`${styles.timeline} h-full min-h-0 overflow-y-auto [overflow-anchor:none]`}
     >
       <div

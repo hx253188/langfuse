@@ -38,6 +38,7 @@ import { default as ExperimentsTable } from "@/src/features/experiments/componen
 import { RouteParamsPendingFallback } from "@/src/components/RouteParamsPendingFallback/RouteParamsPendingFallback";
 import { useReadyRouteParams } from "@/src/hooks/useReadyRouteParams";
 import { DatasetActionMenu } from "@/src/features/datasets/components/DatasetActionMenu";
+import { useTranslation } from "react-i18next";
 
 export default function DatasetExperimentsPage() {
   const route = useReadyRouteParams(["projectId", "datasetId"]);
@@ -57,6 +58,7 @@ function DatasetExperimentsView({
   projectId: string;
   datasetId: string;
 }) {
+  const { t } = useTranslation("datasets");
   const capture = usePostHogClientCapture();
   const utils = api.useUtils();
   const [isCreateExperimentDialogOpen, setIsCreateExperimentDialogOpen] =
@@ -114,10 +116,16 @@ function DatasetExperimentsView({
 
     showSuccessToast({
       operation: "experiment.trigger",
-      title: "Experiment triggered successfully",
-      description: "Waiting for experiment to complete...",
+      title: t("experiments.toastTitle", {
+        defaultValue: "Experiment triggered successfully",
+      }),
+      description: t("experiments.toastDescription", {
+        defaultValue: "Waiting for experiment to complete...",
+      }),
       link: {
-        text: "View experiment",
+        text: t("experiments.viewExperiment", {
+          defaultValue: "View experiment",
+        }),
         href: isExperimentsBetaActive
           ? singleRunToExperimentsUrl(projectId, data.runId)
           : `/project/${projectId}/datasets/${data.datasetId}/compare?runs=${data.runId}`,
@@ -215,7 +223,11 @@ function DatasetExperimentsView({
                   onClick={() => capture("dataset_run:new_form_open")}
                 >
                   <FlaskConical size="base" color="default" />
-                  <span className="ml-2 hidden md:block">Run experiment</span>
+                  <span className="ml-2 hidden md:block">
+                    {t("experiments.runExperiment", {
+                      defaultValue: "Run experiment",
+                    })}
+                  </span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
@@ -278,7 +290,11 @@ function DatasetExperimentsView({
                   onClick={() => capture("dataset_run:new_form_open")}
                 >
                   <FlaskConical size="base" color="default" />
-                  <span className="ml-2 hidden md:block">Run experiment</span>
+                  <span className="ml-2 hidden md:block">
+                    {t("experiments.runExperiment", {
+                      defaultValue: "Run experiment",
+                    })}
+                  </span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
@@ -372,8 +388,13 @@ function DatasetExperimentsView({
           <DialogContent className="max-h-[90vh] max-w-(--breakpoint-md) overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
-                {selectedEvaluatorData.evaluator.id ? "Edit" : "Configure"}{" "}
-                Evaluator
+                {selectedEvaluatorData.evaluator.id
+                  ? t("experiments.editEvaluator", {
+                      defaultValue: "Edit Evaluator",
+                    })
+                  : t("experiments.configureEvaluator", {
+                      defaultValue: "Configure Evaluator",
+                    })}
               </DialogTitle>
             </DialogHeader>
             <EvaluatorForm

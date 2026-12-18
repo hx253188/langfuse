@@ -225,7 +225,7 @@ const labelOf = (
   files: SkillsFile[],
   targets: SkillsTarget[],
 ) =>
-  `A skill in Langfuse: ${name.full} ${version.full}, with ${files.map(({ path }) => path.full).join(", ")}, moves to ${tag.full} and reaches ${targets.map(({ via, path }) => `${path.full} (${via.full})`).join(", ")}`;
+  `A skill in Melwatch: ${name.full} ${version.full}, with ${files.map(({ path }) => path.full).join(", ")}, moves to ${tag.full} and reaches ${targets.map(({ via, path }) => `${path.full} (${via.full})`).join(", ")}`;
 
 /** The content as slots: names and paths as written, the version as v3, each capped at its limit. */
 function slotsOf(content: SkillsContent) {

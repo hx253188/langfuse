@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import {
   type CloudPlan,
   cloudPlans,
@@ -9,10 +11,13 @@ import { type PlanPickerSubscription } from "@/src/ee/features/billing/types/Pla
 
 export type PlanDueCell = { label: string; value: string };
 
-const priceWithUsage = (plan: CloudPlan): string =>
+const priceWithUsage = (plan: CloudPlan, t: TFunction<"settings">): string =>
   pricingPlans[plan].monthlyPrice === 0
-    ? "Free"
-    : `${formatPlanPrice(plan)} plus usage`;
+    ? t("planDue.free", { defaultValue: "Free" })
+    : t("planDue.plusUsage", {
+        defaultValue: "{{price}} plus usage",
+        price: formatPlanPrice(plan),
+      });
 
 const planAfterPeriod = (
   currentPlan: CloudPlan,
@@ -48,11 +53,15 @@ export function planChangeDue(
     PlanPickerSubscription,
     "pending" | "periodEnd" | "isLegacy"
   >,
+  t: TFunction<"settings">,
 ): ReadonlyArray<PlanDueCell> {
   const { pending, periodEnd } = subscription;
   const fromPeriodEnd = periodEnd
-    ? `From ${periodEnd}`
-    : "From the next period";
+    ? t("planDue.fromDate", {
+        defaultValue: "From {{date}}",
+        date: periodEnd,
+      })
+    : t("planDue.fromNextPeriod", { defaultValue: "From the next period" });
   const picked = pricingPlans[pickedPlan];
   const current = pricingPlans[currentPlan];
   const after = planAfterPeriod(currentPlan, pending);
@@ -61,10 +70,16 @@ export function planChangeDue(
     case "checkout":
       return [
         {
-          label: "Due today",
-          value: `$${picked.monthlyPrice.toLocaleString("en-US")}, at checkout`,
+          label: t("planDue.dueToday", { defaultValue: "Due today" }),
+          value: t("planDue.checkoutPrice", {
+            defaultValue: "{{price}}, at checkout",
+            price: `$${picked.monthlyPrice.toLocaleString("en-US")}`,
+          }),
         },
-        { label: "Then", value: priceWithUsage(pickedPlan) },
+        {
+          label: t("planDue.then", { defaultValue: "Then" }),
+          value: priceWithUsage(pickedPlan, t),
+        },
       ];
     case "payment-method-required":
       return planChangeDue(
@@ -72,51 +87,83 @@ export function planChangeDue(
         currentPlan,
         pickedPlan,
         subscription,
+        t,
       );
     case "upgrade": {
       const difference = picked.monthlyPrice - current.monthlyPrice;
       return [
         {
-          label: "Due today",
+          label: t("planDue.dueToday", { defaultValue: "Due today" }),
           value:
             difference > 0
-              ? `$${difference.toLocaleString("en-US")} or less, for the days left`
-              : "Nothing",
+              ? t("planDue.prorated", {
+                  defaultValue: "{{price}} or less, for the days left",
+                  price: `$${difference.toLocaleString("en-US")}`,
+                })
+              : t("planDue.nothing", { defaultValue: "Nothing" }),
         },
-        { label: fromPeriodEnd, value: priceWithUsage(pickedPlan) },
+        { label: fromPeriodEnd, value: priceWithUsage(pickedPlan, t) },
       ];
     }
     case "downgrade":
     case "scheduled":
       return [
-        { label: "Due today", value: "Nothing" },
-        { label: fromPeriodEnd, value: priceWithUsage(pickedPlan) },
+        {
+          label: t("planDue.dueToday", { defaultValue: "Due today" }),
+          value: t("planDue.nothing", { defaultValue: "Nothing" }),
+        },
+        { label: fromPeriodEnd, value: priceWithUsage(pickedPlan, t) },
       ];
     case "switch-now":
       return [
-        { label: "Due today", value: "A new invoice, starting a fresh period" },
-        { label: "Then", value: priceWithUsage(pickedPlan) },
+        {
+          label: t("planDue.dueToday", { defaultValue: "Due today" }),
+          value: t("planDue.newInvoice", {
+            defaultValue: "A new invoice, starting a fresh period",
+          }),
+        },
+        {
+          label: t("planDue.then", { defaultValue: "Then" }),
+          value: priceWithUsage(pickedPlan, t),
+        },
       ];
     case "keep":
     case "reactivate":
       return [
         {
-          label: periodEnd ? `Until ${periodEnd}` : "This period",
-          value: priceWithUsage(currentPlan),
+          label: periodEnd
+            ? t("planDue.untilDate", {
+                defaultValue: "Until {{date}}",
+                date: periodEnd,
+              })
+            : t("planDue.thisPeriod", { defaultValue: "This period" }),
+          value: priceWithUsage(currentPlan, t),
         },
         // What is scheduled now, which the button removes; not the button's result.
         {
           label: periodEnd
-            ? `Scheduled from ${periodEnd}`
-            : "Scheduled for the next period",
+            ? t("planDue.scheduledFrom", {
+                defaultValue: "Scheduled from {{date}}",
+                date: periodEnd,
+              })
+            : t("planDue.scheduledNextPeriod", {
+                defaultValue: "Scheduled for the next period",
+              }),
           value: after
-            ? `${pricingPlans[after].name}, ${priceWithUsage(after)}`
-            : "Another plan",
+            ? t("planDue.planWithPrice", {
+                defaultValue: "{{plan}}, {{price}}",
+                plan: pricingPlans[after].name,
+                price: priceWithUsage(after, t),
+              })
+            : t("planDue.anotherPlan", { defaultValue: "Another plan" }),
         },
       ];
     case "none":
       return [
-        { label: "Price", value: priceWithUsage(currentPlan) },
+        {
+          label: t("planDue.price", { defaultValue: "Price" }),
+          value: priceWithUsage(currentPlan, t),
+        },
         ...(periodEnd && current.monthlyPrice > 0
           ? [{ label: "Renews", value: periodEnd }]
           : []),

@@ -1,5 +1,6 @@
 import { ExpandToggle } from "@/src/components/design-system/ExpandToggle/ExpandToggle";
 import { memo, type ComponentProps, type JSX, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type Row } from "@tanstack/react-table";
 import { urlRegex } from "@langfuse/shared";
 import {
@@ -199,6 +200,7 @@ export const ValueCell = memo(
       row: Row<JsonTableRow>,
     ) => ComponentProps<typeof DropdownMenu>["items"];
   }) => {
+    const { t } = useTranslation("table");
     const { value, type } = row.original;
     const cellId = `${row.id}-value`;
     const isCellExpanded = expandedCells.has(cellId);
@@ -380,14 +382,16 @@ export const ValueCell = memo(
             <DropdownMenu
               items={rowActions(row)}
               placement="bottom-end"
-              ariaLabel="Value actions"
+              ariaLabel={t("valueActions", { defaultValue: "Value actions" })}
             >
               {({ getTriggerProps }) => (
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Value actions"
-                  title="Actions"
+                  aria-label={t("valueActions", {
+                    defaultValue: "Value actions",
+                  })}
+                  title={t("actions", { defaultValue: "Actions" })}
                   className={cn(
                     ROW_ACTION_BUTTON_CLASSES,
                     "-right-1.5 aria-expanded:opacity-100",
@@ -405,8 +409,8 @@ export const ValueCell = memo(
             size="icon"
             className={cn(ROW_ACTION_BUTTON_CLASSES, ROW_COPY_OFFSET)}
             onClick={handleCopy}
-            title="Copy value"
-            aria-label="Copy cell value"
+            title={t("copyValue", { defaultValue: "Copy value" })}
+            aria-label={t("copyCellValue", { defaultValue: "Copy cell value" })}
           >
             {showCopySuccess ? (
               <Check size="base" color="default" />

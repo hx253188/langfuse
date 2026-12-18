@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Plus } from "@langfuse/icons";
 
 import { GatewayCatalogEmptyState } from "@/src/features/ai-gateway/components/GatewayCatalogEmptyState/GatewayCatalogEmptyState";
@@ -20,21 +21,34 @@ export type GatewayNoGuardrailsEmptyStateProps =
 export function GatewayNoGuardrailsEmptyState(
   props: GatewayNoGuardrailsEmptyStateProps,
 ) {
+  const { t } = useGatewayTranslation();
+  const options = GUARDRAIL_TEMPLATE_OPTIONS.map((template) => ({
+    ...template,
+    title: t(`guardrailTemplateOption.${template.id}.title`, {
+      defaultValue: template.title,
+    }),
+    hint: t(`guardrailTemplateOption.${template.id}.hint`, {
+      defaultValue: template.hint,
+    }),
+  }));
   if (props.mode === "readOnly") {
     return (
       <GatewayCatalogEmptyState
-        title="No guardrails yet"
-        description="Ask your organization admin to add a guardrail to check prompts and responses passing through the gateway."
+        title={t("noGuardrailsYet", { defaultValue: "No guardrails yet" })}
+        description={t("noGuardrailsReadOnlyDescription", {
+          defaultValue:
+            "Ask your organization admin to add a guardrail to check prompts and responses passing through the gateway.",
+        })}
         actions={[
           {
             variant: "outline",
-            text: "About guardrails",
+            text: t("aboutGuardrails", { defaultValue: "About guardrails" }),
             href: GATEWAY_GUARDRAILS_DOCS_URL,
           },
         ]}
-        optionsHeading="Guardrails"
+        optionsHeading={t("guardrails", { defaultValue: "Guardrails" })}
         requestNew="guardrail"
-        options={GUARDRAIL_TEMPLATE_OPTIONS}
+        options={options}
       >
         <NoGuardrailsDiagram />
       </GatewayCatalogEmptyState>
@@ -43,25 +57,28 @@ export function GatewayNoGuardrailsEmptyState(
 
   return (
     <GatewayCatalogEmptyState
-      title="No guardrails yet"
-      description="Guardrails check prompts and responses as they pass through the gateway. On a match, they mask the value, block the request or log it."
+      title={t("noGuardrailsYet", { defaultValue: "No guardrails yet" })}
+      description={t("noGuardrailsDescription", {
+        defaultValue:
+          "Guardrails check prompts and responses as they pass through the gateway. On a match, they mask the value, block the request or log it.",
+      })}
       actions={[
         {
           variant: "outline",
-          text: "Setup guide",
+          text: t("setupGuide", { defaultValue: "Setup guide" }),
           href: GATEWAY_GUARDRAILS_DOCS_URL,
         },
         {
-          text: "Add guardrail",
+          text: t("addGuardrail", { defaultValue: "Add guardrail" }),
           icon: Plus,
           onClick: props.onAddGuardrail,
         },
       ]}
-      optionsHeading="Guardrails"
+      optionsHeading={t("guardrails", { defaultValue: "Guardrails" })}
       requestNew="guardrail"
-      options={GUARDRAIL_TEMPLATE_OPTIONS.map((template) => ({
+      options={options.map((template) => ({
         ...template,
-        actionLabel: "Configure",
+        actionLabel: t("configure", { defaultValue: "Configure" }),
         onSelect: () => props.onSelectTemplate(template.id),
       }))}
     >

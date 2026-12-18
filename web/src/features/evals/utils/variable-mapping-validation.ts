@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { z } from "zod";
 import {
   variableMapping,
@@ -34,6 +35,7 @@ type ValidationResult =
  * Returns validated data or an error message.
  */
 export function validateAndTransformVariableMapping(
+  t: TFunction<"evals">,
   mappings: FormMappingValue[],
   target: EvalTargetObject,
 ): ValidationResult {
@@ -51,7 +53,9 @@ export function validateAndTransformVariableMapping(
   if (incompleteMappings.length > 0) {
     return {
       success: false,
-      error: "Please complete all variable mappings",
+      error: t("evalsCompleteVariableMappings", {
+        defaultValue: "Please complete all variable mappings",
+      }),
     };
   }
 
@@ -67,7 +71,9 @@ export function validateAndTransformVariableMapping(
     if (missingObjectName.length > 0) {
       return {
         success: false,
-        error: "Please complete all variable mappings",
+        error: t("evalsCompleteVariableMappings", {
+          defaultValue: "Please complete all variable mappings",
+        }),
       };
     }
   }
@@ -109,7 +115,9 @@ export function validateAndTransformVariableMapping(
   if (!validatedVarMapping.success) {
     return {
       success: false,
-      error: "Please complete all variable mappings",
+      error: t("evalsCompleteVariableMappings", {
+        defaultValue: "Please complete all variable mappings",
+      }),
     };
   }
 

@@ -8,7 +8,7 @@ import {
 } from "@langfuse/shared/pagerduty/server";
 import { monitorDataTable, type MonitorAlert } from "@langfuse/shared/monitors";
 
-const client = "Langfuse";
+const client = "Melwatch";
 
 const monitorSeverities: Partial<
   Record<MonitorAlert["severity"], PagerDutySeverity>
@@ -104,7 +104,7 @@ function buildMonitorTriggerEvent(
 /** toLinks links the alert and its breaching data window. */
 function toLinks(alert: MonitorAlert): PagerDutyLink[] {
   return compactLinks([
-    { href: alert.permalink, text: "View in Langfuse" },
+    { href: alert.permalink, text: "View in Melwatch" },
     { href: alert.dataPermalink, text: dataLinkText(alert.view) },
   ]);
 }
@@ -168,7 +168,7 @@ function compactLinks(
 
 /** source identifies the Langfuse project as the affected system. */
 function source(projectName: string): string {
-  return `langfuse/${projectName}`;
+  return `melwatch/${projectName}`;
 }
 
 /** buildProjectNotificationEvent always triggers, keyed by event type and resource; these are never resolved automatically. */
@@ -183,7 +183,7 @@ function buildProjectNotificationEvent(
       event_action: "trigger",
       dedup_key: `langfuse-${context.projectId}-${event.eventType}-${event.resourceId}`,
       ...clientFields(context.projectId),
-      links: compactLinks([{ href: event.url, text: "Open in Langfuse" }]),
+      links: compactLinks([{ href: event.url, text: "Open in Melwatch" }]),
       payload: {
         summary: truncatePagerDutySummary(
           `${event.message} (${event.resourceName})`,
@@ -228,12 +228,12 @@ function buildVersionChangeEvent(
                   getProductBaseUrl(),
                 ).toString(),
           ),
-          text: `View ${entity} in Langfuse`,
+          text: `View ${entity} in Melwatch`,
         },
       ]),
       payload: {
         summary: truncatePagerDutySummary(
-          `Langfuse ${entity} "${version.name}" version ${version.version} ${envelope.action}`,
+          `Melwatch ${entity} "${version.name}" version ${version.version} ${envelope.action}`,
         ),
         source: source(context.projectName),
         timestamp: new Date().toISOString(),

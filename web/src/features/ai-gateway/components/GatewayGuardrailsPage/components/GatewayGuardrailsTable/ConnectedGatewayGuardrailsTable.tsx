@@ -1,5 +1,7 @@
+import { type TFunction } from "i18next";
 import { useMemo } from "react";
 import { useStore } from "zustand";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
 import type { AsyncTableData } from "@/src/components/design-system/table/Table";
@@ -38,6 +40,7 @@ export function ConnectedGatewayGuardrailsTable({
   organizationId,
   table,
 }: ConnectedGatewayGuardrailsTableProps) {
+  const { t } = useGatewayTranslation();
   const { canManageGateway } = useGatewaySettingsAccess(organizationId);
   const organization = useQueryOrganization();
   const ingestionProjectId = useGatewayIngestionNavProjectId(organization);
@@ -65,7 +68,7 @@ export function ConnectedGatewayGuardrailsTable({
         <ConfirmationDialogController<DeleteConfirmationState>
           title={(state) => state.title}
           text={(state) => state.text}
-          confirmLabel="Delete"
+          confirmLabel={t("delete", { defaultValue: "Delete" })}
           variant="destructive"
           loading={deletion.isPending}
           error={deletion.error?.message}
@@ -75,7 +78,11 @@ export function ConnectedGatewayGuardrailsTable({
               isBulk: state.isBulk,
             });
             if (deletedCount === null) {
-              throw new Error("Guardrails could not be deleted.");
+              throw new Error(
+                t("guardrailsCouldNotBeDeleted", {
+                  defaultValue: "Guardrails could not be deleted.",
+                }),
+              );
             }
             table.clampPageAfterDelete(deletedCount);
             if (state.clearAfterDelete) clearSelection();
@@ -89,8 +96,14 @@ export function ConnectedGatewayGuardrailsTable({
             const handleDeleteGuardrail = (row: GatewayGuardrailRow) => {
               openDeleteDialog({
                 target: { type: "ids", ids: [row.id] },
-                title: `Delete "${row.name}"?`,
-                text: "Requests will no longer be checked against this guardrail.",
+                title: t("deleteGuardrailTitle", {
+                  defaultValue: 'Delete "{{name}}"?',
+                  name: row.name,
+                }),
+                text: t("deleteGuardrailText", {
+                  defaultValue:
+                    "Requests will no longer be checked against this guardrail.",
+                }),
                 clearAfterDelete: Boolean(
                   selectionStore.getState().rowSelection[row.id],
                 ),
@@ -104,7 +117,7 @@ export function ConnectedGatewayGuardrailsTable({
                   canManage={canManageGateway}
                   ingestionProjectId={ingestionProjectId}
                   tracesTarget={isV3Legacy ? "observations" : "traces"}
-                  data={toTableData(guardrails)}
+                  data={toTableData(guardrails, t)}
                   onRowClick={handleRowClick}
                   selectColumn={selectColumn}
                   multiSelect={multiSelect}
@@ -148,6 +161,7 @@ function ConnectedGuardrailsSelectionBar({
   openDialog,
   openDeleteDialog,
 }: ConnectedGuardrailsSelectionBarProps) {
+  const { t } = useGatewayTranslation();
   const { guardrails, selectionStore, clearSelection } = table;
   const rowSelection = useStore(selectionStore, (s) => s.rowSelection);
   const selectAll = useStore(selectionStore, (s) => s.selectAll);
@@ -181,8 +195,19 @@ function ConnectedGuardrailsSelectionBar({
   const handleDeleteSelected = () => {
     openDeleteDialog({
       target: bulkTarget,
-      title: `Delete ${selectedCount} ${selectedCount === 1 ? "guardrail" : "guardrails"}?`,
-      text: "Requests will no longer be checked against these guardrails.",
+      title:
+        selectedCount === 1
+          ? t("deleteSelectedGuardrailTitle", {
+              defaultValue: "Delete 1 guardrail?",
+            })
+          : t("deleteSelectedGuardrailsTitle", {
+              defaultValue: "Delete {{count}} guardrails?",
+              count: selectedCount,
+            }),
+      text: t("deleteSelectedGuardrailsText", {
+        defaultValue:
+          "Requests will no longer be checked against these guardrails.",
+      }),
       clearAfterDelete: true,
       isBulk: true,
     });
@@ -199,12 +224,20 @@ function ConnectedGuardrailsSelectionBar({
   );
 }
 
-function toTableData(query: {
-  isError: boolean;
-  data?: { rows: GatewayGuardrailRow[] };
-}): AsyncTableData<GatewayGuardrailRow[]> {
+function toTableData(
+  query: {
+    isError: boolean;
+    data?: { rows: GatewayGuardrailRow[] };
+  },
+  t: TFunction<"ai-gateway">,
+): AsyncTableData<GatewayGuardrailRow[]> {
   if (query.isError) {
-    return { status: "error", error: "Guardrails could not be loaded." };
+    return {
+      status: "error",
+      error: t("guardrailsCouldNotBeLoaded", {
+        defaultValue: "Guardrails could not be loaded.",
+      }),
+    };
   }
   if (!query.data) return { status: "loading" };
   return { status: "success", data: query.data.rows };

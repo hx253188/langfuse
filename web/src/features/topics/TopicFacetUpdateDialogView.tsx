@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { Checkbox } from "@/src/components/design-system/Checkbox/Checkbox";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -56,6 +57,7 @@ export function TopicFacetUpdateDialogView({
   error,
   onSubmit,
 }: TopicFacetUpdateDialogViewProps) {
+  const { t } = useTranslation("nav");
   const form = useForm<UpdateForm>({
     defaultValues: {
       facetIds: updates.map((update) => update.facetId),
@@ -66,8 +68,15 @@ export function TopicFacetUpdateDialogView({
   const { facetIds: selected, mode, traces } = form.watch();
   const single = updates.length === 1 ? updates[0] : null;
   const title = single
-    ? `Update ${single.name} to v${single.latestVersion}`
-    : `Update ${updates.length} built-in facets`;
+    ? t("updateFacetToVersion", {
+        defaultValue: "Update {{name}} to v{{version}}",
+        name: single.name,
+        version: single.latestVersion,
+      })
+    : t("updateBuiltinFacets", {
+        defaultValue: "Update {{count}} built-in facets",
+        count: updates.length,
+      });
   // Mirrors the server: only maps using a selected facet, at most 1,000 traces each.
   const shownMaps = maps.filter((map) =>
     map.facetIds.some((id) => selected.includes(id)),
@@ -87,8 +96,11 @@ export function TopicFacetUpdateDialogView({
         {
           label:
             mode === "backfill"
-              ? `Update and backfill ${backfillTraces.toLocaleString()} traces`
-              : "Update",
+              ? t("updateAndBackfill", {
+                  defaultValue: "Update and backfill {{count}} traces",
+                  count: backfillTraces.toLocaleString(),
+                })
+              : t("updateAction", { defaultValue: "Update" }),
           disabled: selected.length === 0,
           loading: submitting,
           onClick: () => {
@@ -113,7 +125,11 @@ export function TopicFacetUpdateDialogView({
         <div className="ph-no-capture flex flex-col gap-5 text-sm">
           <section className="flex flex-col gap-3">
             <h3 className="font-bold">
-              {single ? "Why update" : "Select facets to update"}
+              {single
+                ? t("whyUpdate", { defaultValue: "Why update" })
+                : t("selectFacetsToUpdate", {
+                    defaultValue: "Select facets to update",
+                  })}
             </h3>
             {updates.map((update) => (
               <div key={update.facetId} className="flex flex-col gap-1.5">
@@ -144,11 +160,15 @@ export function TopicFacetUpdateDialogView({
 
           <section className="flex flex-col gap-2">
             <h3 className="font-bold">
-              How should your maps switch?{" "}
+              {t("howMapsSwitch", {
+                defaultValue: "How should your maps switch?",
+              })}{" "}
               <span className="text-muted-foreground font-normal">
-                {shownMaps.length === 1
-                  ? "1 live map uses this"
-                  : `${shownMaps.length} live maps use this`}
+                {t("liveMapsUseThis", {
+                  defaultValue:
+                    "{{count}} live map uses this|{{count}} live maps use this",
+                  count: shownMaps.length,
+                })}
               </span>
             </h3>
             <RadioGroup
@@ -160,20 +180,32 @@ export function TopicFacetUpdateDialogView({
               <Option
                 value="going_forward"
                 selected={mode === "going_forward"}
-                title="Going forward"
-                meta="No extra cost"
-                body="New traces use the new version. Maps keep their current topics until enough new summaries exist, usually within a day on busy projects."
+                title={t("goingForwardTitle", {
+                  defaultValue: "Going forward",
+                })}
+                meta={t("noExtraCost", { defaultValue: "No extra cost" })}
+                body={t("goingForwardBody", {
+                  defaultValue:
+                    "New traces use the new version. Maps keep their current topics until enough new summaries exist, usually within a day on busy projects.",
+                })}
               />
               {canBackfill && (
                 <Option
                   value="backfill"
                   selected={mode === "backfill"}
-                  title="Going forward and backfill recent traces"
-                  meta="Uses your summary model"
-                  body="Also re-summarizes recent traces with the new facet version. Each map uses its own filters and rebuilds in about an hour."
+                  title={t("forwardAndBackfillTitle", {
+                    defaultValue: "Going forward and backfill recent traces",
+                  })}
+                  meta={t("usesSummaryModel", {
+                    defaultValue: "Uses your summary model",
+                  })}
+                  body={t("forwardAndBackfillBody", {
+                    defaultValue:
+                      "Also re-summarizes recent traces with the new facet version. Each map uses its own filters and rebuilds in about an hour.",
+                  })}
                 >
                   <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
-                    Last
+                    {t("lastLabel", { defaultValue: "Last" })}
                     <Tabs
                       value={String(traces)}
                       onValueChange={(next) => {
@@ -187,7 +219,9 @@ export function TopicFacetUpdateDialogView({
                       <Tabs.List
                         variant="inset"
                         size="sm"
-                        aria-label="Traces to backfill"
+                        aria-label={t("tracesToBackfill", {
+                          defaultValue: "Traces to backfill",
+                        })}
                       >
                         {TOPIC_BACKFILL_SIZES.map((size) => (
                           <Tabs.Trigger
@@ -198,7 +232,10 @@ export function TopicFacetUpdateDialogView({
                         ))}
                       </Tabs.List>
                     </Tabs>
-                    traces, up to {perMap.toLocaleString()} per map
+                    {t("tracesUpToPerMap", {
+                      defaultValue: "traces, up to {{count}} per map",
+                      count: perMap.toLocaleString(),
+                    })}
                   </span>
                   <span className="flex flex-col gap-1.5 rounded-md border px-2.5 py-2">
                     {shownMaps.map((map) => (
@@ -210,7 +247,11 @@ export function TopicFacetUpdateDialogView({
                           {map.name}
                         </span>
                         {map.filters.length === 0 ? (
-                          <Tag text="All traces" />
+                          <Tag
+                            text={t("allTraces", {
+                              defaultValue: "All traces",
+                            })}
+                          />
                         ) : (
                           map.filters.map((filter) => (
                             <Tag key={filter} text={filter} />
@@ -223,7 +264,9 @@ export function TopicFacetUpdateDialogView({
                     <TopicCostEstimateCard
                       {...costEstimate}
                       newTraces={backfillTraces}
-                      newTracesPeriod="for this backfill"
+                      newTracesPeriod={t("forThisBackfill", {
+                        defaultValue: "for this backfill",
+                      })}
                     />
                   )}
                 </Option>
@@ -232,8 +275,10 @@ export function TopicFacetUpdateDialogView({
           </section>
 
           <p className="text-muted-foreground text-xs">
-            Topics are rebuilt either way, so topic names can change. Snapshots
-            keep their version.
+            {t("rebuiltEitherWay", {
+              defaultValue:
+                "Topics are rebuilt either way, so topic names can change. Snapshots keep their version.",
+            })}
           </p>
           {error && <TopicsErrorMessage message={error} />}
         </div>

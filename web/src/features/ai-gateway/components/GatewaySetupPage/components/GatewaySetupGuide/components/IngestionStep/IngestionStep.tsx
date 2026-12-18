@@ -6,6 +6,7 @@ import { IngestionStepForm } from "@/src/features/ai-gateway/components/GatewayS
 import type { getSetupStepStatus } from "@/src/features/ai-gateway/components/GatewaySetupPage/components/GatewaySetupGuide/fns/getSetupStepStatus";
 import { GATEWAY_SETUP } from "@/src/features/ai-gateway/components/GatewaySetupPage/constants/gatewaySetup";
 import { describeGatewayIngestion } from "@/src/features/ai-gateway/components/GatewaySetupPage/components/GatewaySetupGuide/components/IngestionStep/fns/describeGatewayIngestion";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type {
   GatewayConfig,
   GatewayIngestionSettings,
@@ -27,14 +28,20 @@ export function IngestionStep({
   isSaving,
   onContinue,
 }: IngestionStepProps) {
+  const { t } = useGatewayTranslation();
   const recorded = status === "complete" && config !== null;
   const description: RichDescription = recorded
-    ? describeGatewayIngestion({ config, projects })
+    ? describeGatewayIngestion({ config, projects, t })
     : [
-        { type: "text", text: "You can change this later. " },
+        {
+          type: "text",
+          text: `${t("ingestionChangeLater", { defaultValue: "You can change this later." })} `,
+        },
         {
           type: "link",
-          text: "How ingestion modes work",
+          text: t("howIngestionModesWork", {
+            defaultValue: "How ingestion modes work",
+          }),
           href: GATEWAY_SETUP.docsUrl,
         },
       ];
@@ -42,7 +49,9 @@ export function IngestionStep({
   return (
     <Stepper
       number={1}
-      title="Choose how gateway traffic is recorded"
+      title={t("chooseIngestionMode", {
+        defaultValue: "Choose how gateway traffic is recorded",
+      })}
       status={status}
       isCollapsible={false}
       size="md"

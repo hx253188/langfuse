@@ -2,6 +2,7 @@
 // Looks up the projectId for a trace and redirects to /project/[projectId]/traces/[traceId]
 // which displays the current trace view
 
+import { useTranslation } from "react-i18next";
 import { ErrorPage } from "@/src/components/ErrorPage";
 import { useRouter } from "next/router";
 
@@ -12,6 +13,7 @@ const TraceRedirectPage = ({
   notFound?: boolean;
   duplicatesFound?: boolean;
 }) => {
+  const { t } = useTranslation("traces");
   const router = useRouter();
   if (router.isFallback) {
     return <div className="p-3">Loading...</div>;
@@ -33,13 +35,15 @@ const TraceRedirectPage = ({
   if (duplicatesFound) {
     return (
       <ErrorPage
-        title="Trace not found"
-        message="Please upgrade the SDK as the URL schema has changed."
+        title={t("traceNotFound", { defaultValue: "Trace not found" })}
+        message={t("upgradeSdkUrlSchema", {
+          defaultValue: "Please upgrade the SDK as the URL schema has changed.",
+        })}
       />
     );
   }
 
-  return <div>Redirecting...</div>;
+  return <div>{t("redirecting", { defaultValue: "Redirecting..." })}</div>;
 };
 
 export default TraceRedirectPage;

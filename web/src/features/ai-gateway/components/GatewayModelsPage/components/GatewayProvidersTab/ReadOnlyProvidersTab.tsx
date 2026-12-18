@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { GATEWAY_MODELS_DOCS_URL } from "@/src/features/ai-gateway/constants/gatewayDocsUrls";
@@ -23,6 +24,7 @@ export type ReadOnlyProvidersTabProps = {
 export function ReadOnlyProvidersTab({
   organizationId,
 }: ReadOnlyProvidersTabProps) {
+  const { t } = useGatewayTranslation();
   const { connections, isError, refetch } =
     useGatewayModelConnections(organizationId);
   const catalog = useGatewayModelCatalog(organizationId, {
@@ -63,9 +65,14 @@ export function ReadOnlyProvidersTab({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">
-        The connections your organization routes gateway requests through.{" "}
+        {t("readOnlyProvidersDescription", {
+          defaultValue:
+            "The connections your organization routes gateway requests through.",
+        })}{" "}
         <InlineButton
-          text="About gateway models"
+          text={t("aboutGatewayModels", {
+            defaultValue: "About gateway models",
+          })}
           href={GATEWAY_MODELS_DOCS_URL}
         />
       </p>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { EvalTemplateTypeEnum } from "@langfuse/shared";
 
@@ -16,6 +17,7 @@ function requestedEvaluatorType(value: string | string[] | undefined) {
 }
 
 export default function NewEvaluatorPage() {
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const templateKey =
@@ -36,7 +38,13 @@ export default function NewEvaluatorPage() {
   }
 
   if (template.isNotFound) {
-    return <div className="p-6">Evaluator template not found</div>;
+    return (
+      <div className="p-6">
+        {t("evaluatorTemplateNotFound", {
+          defaultValue: "Evaluator template not found",
+        })}
+      </div>
+    );
   }
 
   const initialType = requestedEvaluatorType(router.query.type);

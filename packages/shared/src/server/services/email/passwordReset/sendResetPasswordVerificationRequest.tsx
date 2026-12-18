@@ -3,13 +3,13 @@
  */
 
 import * as React from "react";
+import { EmailLogo } from "../EmailLogo";
 import {
   Body,
   Container,
   Head,
   Heading,
   Html,
-  Img,
   Preview,
   Section,
   Tailwind,
@@ -18,21 +18,24 @@ import {
 import { render } from "@react-email/render";
 import type { SendVerificationRequestParams } from "next-auth/providers/email";
 import { createMailTransport } from "../transport";
+import { EMAIL_LOGO_PATH } from "../getEmailAppBaseUrl";
 
 interface ResetPasswordTemplateProps {
   token: string;
   isSetupMode: boolean;
   minutesValid: number;
+  logoUrl?: string;
 }
 
 const ResetPasswordTemplate = ({
   token,
   isSetupMode,
   minutesValid,
+  logoUrl,
 }: ResetPasswordTemplateProps) => {
   const previewText = isSetupMode
-    ? "Verify your Langfuse email"
-    : "Your Langfuse reset code";
+    ? "Verify your Melwatch email"
+    : "Your Melwatch reset code";
   return (
     <Html>
       <Head />
@@ -40,25 +43,17 @@ const ResetPasswordTemplate = ({
       <Tailwind>
         <Body className="mx-auto my-auto bg-background font-sans">
           <Container className="mx-auto my-10 w-[465px] rounded border border-solid border-[#eaeaea] p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://static.langfuse.com/langfuse_logo_transactional_email.png"
-                width="40"
-                height="26"
-                alt="Langfuse"
-                className="mx-auto my-0"
-              />
-            </Section>
+            <EmailLogo logoUrl={logoUrl} />
             <Heading className="mx-0 my-[30px] p-0 text-center text-xl font-normal text-black">
               {isSetupMode ? (
                 <>
-                  Welcome to Langfuse!
+                  Welcome to Melwatch!
                   <br />
                   Verify your email to get started.
                 </>
               ) : (
                 <>
-                  Forgot your Langfuse password?
+                  Forgot your Melwatch password?
                   <br />
                   It happens to the best of us.
                 </>
@@ -110,6 +105,21 @@ function isSetupPasswordFlow(url: string | undefined): boolean {
   }
 }
 
+function getEmailLogoUrlFromVerificationUrl(
+  url: string | undefined,
+): string | undefined {
+  if (!url) return undefined;
+  try {
+    const parsed = new URL(url);
+    const authPathIndex = parsed.pathname.indexOf("/api/auth/");
+    const basePath =
+      authPathIndex >= 0 ? parsed.pathname.slice(0, authPathIndex) : "";
+    return `${parsed.origin}${basePath}${EMAIL_LOGO_PATH}`;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function sendResetPasswordVerificationRequest(
   params: SendVerificationRequestParams,
 ) {
@@ -125,23 +135,24 @@ export async function sendResetPasswordVerificationRequest(
       token={token}
       isSetupMode={isSetupMode}
       minutesValid={minutesValid}
+      logoUrl={getEmailLogoUrlFromVerificationUrl(url)}
     />,
   );
 
   const subject = isSetupMode
-    ? "Verify your Langfuse email"
-    : "Your Langfuse password reset code";
+    ? "Verify your Melwatch email"
+    : "Your Melwatch password reset code";
 
   const textBody = isSetupMode
-    ? `Welcome to Langfuse! Use the following code to verify your email: ${token}\n\nThis code will expire in ${minutesValid} minutes. If you did not request this, you can ignore this email.`
-    : `Use the following code to reset your Langfuse password: ${token}\n\nThis code will expire in ${minutesValid} minutes. If you did not request a reset, you can ignore this email.`;
+    ? `Welcome to Melwatch! Use the following code to verify your email: ${token}\n\nThis code will expire in ${minutesValid} minutes. If you did not request this, you can ignore this email.`
+    : `Use the following code to reset your Melwatch password: ${token}\n\nThis code will expire in ${minutesValid} minutes. If you did not request a reset, you can ignore this email.`;
 
   const result = await transport.sendMail({
     to: identifier,
     // "Acme <noreply@acme.com>" goes as is: wrapping it breaks MAIL FROM (501)
     from: provider.from.includes("<")
       ? provider.from
-      : { name: "Langfuse", address: provider.from },
+      : { name: "Melwatch", address: provider.from },
     subject,
     text: textBody,
     html: htmlTemplate,

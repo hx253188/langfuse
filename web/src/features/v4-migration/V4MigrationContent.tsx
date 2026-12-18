@@ -279,7 +279,7 @@ export function V4MigrationHeaderContent({
       </div>
       <div className="text-muted-foreground flex flex-col gap-2 text-sm leading-relaxed">
         <p>
-          Langfuse v4 is live: a re-architecture of our data model and database
+          Melwatch v4 is live: a re-architecture of our data model and database
           tables. It is up to 165× more performant in UI and on APIs. It also
           enables new features such as{" "}
           <V4MigrationExternalLink
@@ -314,7 +314,7 @@ export function V4MigrationHeaderContent({
             href={LANGFUSE_ASSISTANT_URL}
             analytics={{ section: "header", link: "langfuse_assistant_docs" }}
           >
-            Langfuse Halo
+            Melwatch Halo
           </V4MigrationExternalLink>
           .
           {showActionPrompt

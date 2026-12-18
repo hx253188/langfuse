@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-length-as-boolean */
 /* eslint-disable no-nested-ternary, react/no-unstable-nested-components */
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { DataTable } from "@/src/components/table/data-table";
 import { TRACING_PAGE_SIZE_OPTIONS } from "@/src/components/table/DataTablePagination";
@@ -143,6 +144,7 @@ export default function SessionsTable({
   isV4 = false,
   showControlsInPageHeader = false,
 }: SessionTableProps) {
+  const { t } = useTranslation("sessions");
   const router = useRouter();
   const unifiedTraceSessionViewEnabled = useIsFeatureEnabled(
     "unifiedTraceSessionView",
@@ -495,11 +497,20 @@ export default function SessionsTable({
       }
       showSuccessToast({
         operation: "session.add_to_annotation_queue",
-        title: "Sessions added to queue",
-        description: `Selected sessions will be added to queue "${data.queueName}". This may take a minute.`,
+        title: t("table.sessionsAddedToQueue", {
+          defaultValue: "Sessions added to queue",
+        }),
+        description: t("table.sessionsAddedToQueueDescription", {
+          defaultValue:
+            'Selected sessions will be added to queue "{{queueName}}". This may take a minute.',
+          queueName: data.queueName,
+        }),
         link: {
           href: `/project/${projectId}/annotation-queues/${data.queueId}`,
-          text: `View queue "${data.queueName}"`,
+          text: t("table.viewQueue", {
+            defaultValue: 'View queue "{{queueName}}"',
+            queueName: data.queueName,
+          }),
         },
       });
     },
@@ -599,9 +610,15 @@ export default function SessionsTable({
     {
       id: ActionId.SessionAddToAnnotationQueue,
       type: BatchActionType.Create,
-      label: "Add to Annotation Queue",
-      description: "Add selected sessions to an annotation queue.",
-      targetLabel: "Annotation Queue",
+      label: t("table.addToAnnotationQueue", {
+        defaultValue: "Add to Annotation Queue",
+      }),
+      description: t("table.addToAnnotationQueueDescription", {
+        defaultValue: "Add selected sessions to an annotation queue.",
+      }),
+      targetLabel: t("table.annotationQueue", {
+        defaultValue: "Annotation Queue",
+      }),
       execute: handleAddToAnnotationQueue,
       accessCheck: {
         scope: "annotationQueues:CUD",
@@ -627,7 +644,7 @@ export default function SessionsTable({
     selectActionColumn,
     createLinkTableColumn<SessionTableRow>({
       accessorKey: "id",
-      header: "ID",
+      header: t("column.id", { defaultValue: "ID" }),
       size: 200,
       isFixedPosition: true,
       getCell: (value) => {
@@ -660,14 +677,14 @@ export default function SessionsTable({
     }),
     createDateTableColumn<SessionTableRow>({
       accessorKey: "createdAt",
-      header: "Created At",
+      header: t("column.createdAt", { defaultValue: "Created At" }),
       size: 150,
       enableHiding: true,
       enableSorting: true,
     }),
     createNumberTableColumn<SessionTableRow>({
       accessorKey: "sessionDuration",
-      header: "Duration",
+      header: t("column.duration", { defaultValue: "Duration" }),
       size: 130,
       enableHiding: true,
       formatter: (value) => formatIntervalSeconds(value),
@@ -681,13 +698,13 @@ export default function SessionsTable({
     }),
     createTagTableColumn<SessionTableRow>({
       accessorKey: "environment",
-      header: "Environment",
+      header: t("column.environment", { defaultValue: "Environment" }),
       size: 150,
       enableHiding: true,
     }),
     {
       accessorKey: "scores",
-      header: "Scores",
+      header: t("column.scores", { defaultValue: "Scores" }),
       id: "scores",
       enableHiding: true,
       defaultHidden: true,
@@ -701,7 +718,7 @@ export default function SessionsTable({
     createLinkListTableColumn<SessionTableRow>({
       accessorKey: "userIds",
       enableColumnFilter: !omittedFilter.includes("userIds"),
-      header: "User IDs",
+      header: t("column.userIds", { defaultValue: "User IDs" }),
       size: 200,
       enableHiding: true,
       getCell: (userIds) => {
@@ -716,10 +733,12 @@ export default function SessionsTable({
     }),
     createNumberTableColumn<SessionTableRow>({
       accessorKey: "countTraces",
-      header: "Traces",
+      header: t("column.traces", { defaultValue: "Traces" }),
       size: 100,
       headerTooltip: {
-        description: "The number of traces in the session.",
+        description: t("tooltip.tracesInSession", {
+          defaultValue: "The number of traces in the session.",
+        }),
       },
       enableHiding: true,
       enableSorting: true,
@@ -734,7 +753,7 @@ export default function SessionsTable({
     createNumberTableColumn<SessionTableRow>({
       accessorFn: (row) => row.inputCost?.toNumber(),
       id: "inputCost",
-      header: "Input Cost",
+      header: t("column.inputCost", { defaultValue: "Input Cost" }),
       size: 110,
       enableHiding: true,
       defaultHidden: true,
@@ -750,7 +769,7 @@ export default function SessionsTable({
     createNumberTableColumn<SessionTableRow>({
       accessorFn: (row) => row.outputCost?.toNumber(),
       id: "outputCost",
-      header: "Output Cost",
+      header: t("column.outputCost", { defaultValue: "Output Cost" }),
       size: 110,
       enableHiding: true,
       enableSorting: true,
@@ -766,7 +785,7 @@ export default function SessionsTable({
     createNumberTableColumn<SessionTableRow>({
       accessorFn: (row) => row.totalCost?.toNumber(),
       id: "totalCost",
-      header: "Total Cost",
+      header: t("column.totalCost", { defaultValue: "Total Cost" }),
       size: 110,
       enableHiding: true,
       enableSorting: true,
@@ -780,7 +799,7 @@ export default function SessionsTable({
     }),
     createNumberTableColumn<SessionTableRow>({
       accessorKey: "inputTokens",
-      header: "Input Tokens",
+      header: t("column.inputTokens", { defaultValue: "Input Tokens" }),
       size: 110,
       enableHiding: true,
       defaultHidden: true,
@@ -795,7 +814,7 @@ export default function SessionsTable({
     }),
     createNumberTableColumn<SessionTableRow>({
       accessorKey: "outputTokens",
-      header: "Output Tokens",
+      header: t("column.outputTokens", { defaultValue: "Output Tokens" }),
       size: 110,
       enableHiding: true,
       defaultHidden: true,
@@ -810,7 +829,7 @@ export default function SessionsTable({
     }),
     createNumberTableColumn<SessionTableRow>({
       accessorKey: "totalTokens",
-      header: "Total Tokens",
+      header: t("column.totalTokens", { defaultValue: "Total Tokens" }),
       size: 110,
       enableHiding: true,
       defaultHidden: true,
@@ -826,7 +845,7 @@ export default function SessionsTable({
     createTokenUsageTableColumn<SessionTableRow, number | undefined>({
       id: "usage",
       accessorFn: (row) => row.totalTokens,
-      header: "Usage",
+      header: t("column.usage", { defaultValue: "Usage" }),
       size: 220,
       enableHiding: true,
       enableSorting: true,
@@ -844,7 +863,7 @@ export default function SessionsTable({
     {
       accessorKey: "traceTags",
       id: "traceTags",
-      header: "Trace Tags",
+      header: t("column.traceTags", { defaultValue: "Trace Tags" }),
       size: 250,
       enableHiding: true,
       defaultHidden: true,
@@ -1075,8 +1094,10 @@ export default function SessionsTable({
               highlightAllRows={selectAll}
               setRowSelection={setSelectedRows}
               help={{
-                description:
-                  "A session is a collection of related traces, such as a conversation or thread. To begin, add a sessionId to the trace.",
+                description: t("help.sessions", {
+                  defaultValue:
+                    "A session is a collection of related traces, such as a conversation or thread. To begin, add a sessionId to the trace.",
+                }),
                 href: "https://langfuse.com/docs/observability/features/sessions",
               }}
               rowHeight={rowHeight}

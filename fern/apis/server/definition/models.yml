@@ -46,7 +46,7 @@ service:
       response: commons.Model
     delete:
       method: DELETE
-      docs: Delete a project-owned model. Cannot delete organization models (returns 403) or models managed by Langfuse. You can create your own definition with the same modelName to override the definition though.
+      docs: Delete a project-owned model. Cannot delete organization models (returns 403) or models managed by Melwatch. You can create your own definition with the same modelName to override the definition though.
       path: /models/{id}
       path-parameters:
         id: string

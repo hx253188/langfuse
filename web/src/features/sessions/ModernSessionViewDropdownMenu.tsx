@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type TableViewPresetState } from "@langfuse/shared";
 import { Check, Filter, Settings2 } from "@langfuse/icons";
 
@@ -29,9 +30,12 @@ export function ModernSessionViewDropdownMenu({
 }: {
   controls: ModernSessionViewDropdownMenuControls;
 }) {
+  const { t } = useTranslation("sessions");
   return (
     <DropdownMenuContent align="end" className="w-72">
-      <DropdownMenuLabel>System Presets</DropdownMenuLabel>
+      <DropdownMenuLabel>
+        {t("views.systemPresets", { defaultValue: "System Presets" })}
+      </DropdownMenuLabel>
       {SESSION_DETAIL_SYSTEM_PRESETS.filter(
         (preset) => preset.filters.length > 0,
       ).map((preset) => (
@@ -44,7 +48,10 @@ export function ModernSessionViewDropdownMenu({
             controls.matchingSystemPresetId === preset.id
               ? {
                   icon: Check,
-                  ariaLabel: `${preset.name} selected`,
+                  ariaLabel: t("views.selected", {
+                    defaultValue: "{{name}} selected",
+                    name: preset.name,
+                  }),
                   onClick: () => controls.onApplyPreset(preset),
                 }
               : undefined
@@ -52,7 +59,9 @@ export function ModernSessionViewDropdownMenu({
         />
       ))}
       <DropdownMenuSeparator />
-      <DropdownMenuLabel>Saved Views</DropdownMenuLabel>
+      <DropdownMenuLabel>
+        {t("views.savedViews", { defaultValue: "Saved Views" })}
+      </DropdownMenuLabel>
       {controls.savedViews.map((view) => (
         <DropdownMenuItemWithSecondaryAction
           key={view.id}
@@ -63,7 +72,10 @@ export function ModernSessionViewDropdownMenu({
             controls.matchingSavedViewId === view.id
               ? {
                   icon: Check,
-                  ariaLabel: `${view.name} selected`,
+                  ariaLabel: t("views.selected", {
+                    defaultValue: "{{name}} selected",
+                    name: view.name,
+                  }),
                   onClick: () => controls.onApplySavedView(view),
                 }
               : undefined
@@ -71,17 +83,21 @@ export function ModernSessionViewDropdownMenu({
         />
       ))}
       {controls.savedViews.length === 0 ? (
-        <DropdownMenuItem disabled>No saved views</DropdownMenuItem>
+        <DropdownMenuItem disabled>
+          {t("views.noSavedViews", { defaultValue: "No saved views" })}
+        </DropdownMenuItem>
       ) : null}
       <DropdownMenuSeparator />
       <DropdownMenuItemWithSecondaryAction
-        title="Manage Views"
+        title={t("views.manageViews", { defaultValue: "Manage Views" })}
         icon={Settings2}
         onClick={controls.onManageViews}
       />
       <DropdownMenuSeparator />
       <DropdownMenuItemWithSecondaryAction
-        title="Apply custom filter"
+        title={t("views.applyCustomFilter", {
+          defaultValue: "Apply custom filter",
+        })}
         icon={Filter}
         onClick={controls.onOpenFilterDialog}
       />

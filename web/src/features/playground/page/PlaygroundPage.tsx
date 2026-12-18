@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useCallback } from "react";
 import { Button } from "@/src/components/ui/button";
 import { KeyboardShortcut } from "@/src/components/design-system/KeyboardShortcut/KeyboardShortcut";
@@ -37,6 +38,7 @@ import { Spinner } from "@/src/components/design-system/Spinner/Spinner";
  * - Clean single-header design
  */
 export default function PlaygroundPage() {
+  const { t } = useTranslation("nav");
   const projectId = useProjectIdFromURL();
   const { windowIds, isLoaded, addWindowWithCopy, removeWindowId } =
     usePersistedWindowIds();
@@ -99,7 +101,7 @@ export default function PlaygroundPage() {
       <Page
         withPadding={false}
         headerProps={{
-          title: "Playground",
+          title: t("nav:Playground", { defaultValue: "Playground" }),
           help: {
             description:
               "A sandbox to test and iterate your prompts across multiple windows",
@@ -135,7 +137,7 @@ export default function PlaygroundPage() {
         scrollable={false}
         withPadding={false}
         headerProps={{
-          title: "Playground",
+          title: t("nav:Playground", { defaultValue: "Playground" }),
           help: {
             description:
               "A sandbox to test and iterate your prompts across multiple windows",

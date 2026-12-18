@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Button } from "@/src/components/design-system/Button/Button";
 import { GatewayTrafficDiagram } from "@/src/features/ai-gateway/components/GatewayPlaceholder/GatewayTrafficDiagram";
 import { GatewayPlaceholder } from "@/src/features/ai-gateway/components/GatewayPlaceholder/GatewayPlaceholder";
@@ -11,23 +13,33 @@ export type GatewayNotSetUpNoticeProps = {
 export function GatewayNotSetUpNotice({
   organizationName,
 }: GatewayNotSetUpNoticeProps) {
+  const { t } = useGatewayTranslation();
   return (
     <GatewayPlaceholder.Frame
-      title="AI Gateway isn’t set up yet"
+      title={t("gatewayNotSetUpTitle", {
+        defaultValue: "AI Gateway isn’t set up yet",
+      })}
       description={
         <>
-          An admin or owner of{" "}
+          {t("gatewayNotSetUpPrefix", {
+            defaultValue: "An admin or owner of ",
+          })}
           <span className="ph-no-capture">
-            {organizationName ?? "your organization"}
+            {organizationName ??
+              t("yourOrganization", { defaultValue: "your organization" })}
           </span>{" "}
-          needs to connect a provider before you can create a gateway key. Ask
-          them to set it up.
+          {t("gatewayNotSetUpSuffix", {
+            defaultValue:
+              "needs to connect a provider before you can create a gateway key. Ask them to set it up.",
+          })}
         </>
       }
     >
       <Button
         variant="outline"
-        text="Learn more about AI Gateway"
+        text={t("learnMoreAboutGateway", {
+          defaultValue: "Learn more about AI Gateway",
+        })}
         href={GATEWAY_OVERVIEW_DOCS_URL}
       />
       <GatewayTrafficDiagram />

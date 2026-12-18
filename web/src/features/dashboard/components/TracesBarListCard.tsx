@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-style-props */
 import { type FilterState } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 import { type DataCardActions } from "@/src/components/design-system/DataCard/DataCard";
 import { compactNumberFormatter } from "@/src/utils/numbers";
 import { type ViewVersion } from "@langfuse/shared/query";
@@ -35,6 +36,7 @@ export const TracesBarListCard = ({
   metricsVersion: ViewVersion;
   schedulerId?: string;
 }) => {
+  const { t } = useTranslation("dashboards");
   const isV2 = metricsVersion === "v2";
   const traceNameField = isV2 ? "traceName" : "name";
   const countField = isV2 ? "uniq_traceId" : "count_count";
@@ -117,7 +119,7 @@ export const TracesBarListCard = ({
       <WidgetChartCard
         chartType="HORIZONTAL_BAR"
         actions={actions}
-        title="Traces"
+        title={t("tracesTitle", { defaultValue: "Traces" })}
         description={null}
         content={(() => {
           if (isLoading || traces.isPending || totalTraces.isPending)
@@ -125,8 +127,10 @@ export const TracesBarListCard = ({
           if (transformedTraces.length === 0)
             return {
               type: "empty",
-              description:
-                "Traces contain details about LLM applications and can be created using the SDK.",
+              description: t("tracesEmptyDescription", {
+                defaultValue:
+                  "Traces contain details about LLM applications and can be created using the SDK.",
+              }),
               href: "https://langfuse.com/docs/get-started",
             };
           return undefined;

@@ -48,7 +48,7 @@ export function CopyWidgetDialog({
             <span className="text-foreground font-bold">
               &ldquo;{widgetName}&rdquo;
             </span>
-            . Your copy won&rsquo;t receive future updates from Langfuse.
+            . Your copy won&rsquo;t receive future updates from Melwatch.
           </p>
         </DialogBody>
         <DialogFooter>

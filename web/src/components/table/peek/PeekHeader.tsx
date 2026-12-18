@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
@@ -52,6 +53,7 @@ export function PeekHeader({
   openInNewTab?: () => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation("table");
   const [isMenuOpen, setMenuOpen] = useState(false);
   const [headerRef, headerSize] = useElementSize<HTMLDivElement>();
   // Control widths can change without the peek itself resizing.
@@ -166,11 +168,14 @@ export function PeekHeader({
       >
         {hasOpenInTab && !plan.foldOpenInTab && openInNewTab ? (
           <div ref={openInTabRef}>
-            <Tooltip label="Open in new tab" placement="bottom">
+            <Tooltip
+              label={t("openInNewTab", { defaultValue: "Open in new tab" })}
+              placement="bottom"
+            >
               {({ getTriggerProps }) => (
                 <IconButton
                   {...getTriggerProps()}
-                  label="Open in new tab"
+                  label={t("openInNewTab", { defaultValue: "Open in new tab" })}
                   icon={SquareArrowOutUpRight}
                   onClick={openInNewTab}
                 />
@@ -184,13 +189,21 @@ export function PeekHeader({
         >
           {expand && (
             <Tooltip
-              label={expand.isExpanded ? "Collapse" : "Expand"}
+              label={
+                expand.isExpanded
+                  ? t("collapse", { defaultValue: "Collapse" })
+                  : t("expand", { defaultValue: "Expand" })
+              }
               placement="bottom"
             >
               {({ getTriggerProps }) => (
                 <IconButton
                   {...getTriggerProps()}
-                  label={expand.isExpanded ? "Collapse" : "Expand"}
+                  label={
+                    expand.isExpanded
+                      ? t("collapse", { defaultValue: "Collapse" })
+                      : t("expand", { defaultValue: "Expand" })
+                  }
                   icon={expand.isExpanded ? Minimize2 : Maximize2}
                   onClick={expand.onToggle}
                 />
@@ -228,7 +241,9 @@ export function PeekHeader({
                 {plan.foldOpenInTab && openInNewTab && (
                   <Button
                     variant="ghost"
-                    text="Open in new tab"
+                    text={t("openInNewTab", {
+                      defaultValue: "Open in new tab",
+                    })}
                     icon={SquareArrowOutUpRight}
                     onClick={openInNewTab}
                   />
@@ -237,11 +252,14 @@ export function PeekHeader({
             )}
           >
             {({ getTriggerProps: getMenuTriggerProps }) => (
-              <Tooltip label="More actions" placement="bottom">
+              <Tooltip
+                label={t("moreActions", { defaultValue: "More actions" })}
+                placement="bottom"
+              >
                 {({ getTriggerProps }) => (
                   <IconButton
                     {...getMenuTriggerProps(getTriggerProps())}
-                    label="More actions"
+                    label={t("moreActions", { defaultValue: "More actions" })}
                     icon={MoreHorizontal}
                   />
                 )}

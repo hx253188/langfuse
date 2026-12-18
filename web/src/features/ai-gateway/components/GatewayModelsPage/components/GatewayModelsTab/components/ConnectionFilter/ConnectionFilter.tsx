@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import {
   ConnectionSelect,
   type ConnectionSelectProps,
@@ -9,12 +11,15 @@ export type ConnectionFilterProps = Pick<
 >;
 
 export function ConnectionFilter(props: ConnectionFilterProps) {
+  const { t } = useGatewayTranslation();
   return (
     <div className="w-56 max-w-full shrink-0">
       <ConnectionSelect
         {...props}
-        aria-label="Connection"
-        placeholder="Select a connection"
+        aria-label={t("connection", { defaultValue: "Connection" })}
+        placeholder={t("selectConnection", {
+          defaultValue: "Select a connection",
+        })}
       />
     </div>
   );

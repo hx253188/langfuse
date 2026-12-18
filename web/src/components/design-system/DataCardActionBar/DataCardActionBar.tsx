@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { clsx } from "clsx";
 import {
   GripVerticalIcon,
@@ -29,6 +30,7 @@ export function DataCardActionBar({
   };
   noCapture?: boolean;
 }) {
+  const { t } = useTranslation("common");
   return (
     <div
       className={clsx(
@@ -63,7 +65,7 @@ export function DataCardActionBar({
         >
           {({ getTriggerProps }) => (
             <IconButton
-              label="Card actions"
+              label={t("cardActions", { defaultValue: "Card actions" })}
               icon={MoreVerticalIcon}
               size="sm"
               {...getTriggerProps()}

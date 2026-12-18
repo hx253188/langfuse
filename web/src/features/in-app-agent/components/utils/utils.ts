@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import type { TFunction } from "i18next";
 import { z } from "zod";
 import type { InAppAgentWindowMessage } from "../InAppAgentWindow";
 import type { InAppAgentPendingToolApproval } from "../InAppAiAgentProvider";
@@ -190,22 +191,38 @@ function getAutoInAppAgentToolProgressLabel(strippedName: string): string {
 }
 
 /** @internal */
-export function getInAppAgentToolProgressLabelResolution(toolName: string): {
+export function getInAppAgentToolProgressLabelResolution(
+  toolName: string,
+  t: TFunction<"in-app-agent">,
+): {
   source: "docs" | "skill" | "override" | "auto";
   label: string;
 } {
   if (isInAppAgentDocsToolName(toolName)) {
-    return { source: "docs", label: "Reading Langfuse docs" };
+    return {
+      source: "docs",
+      label: t("toolProgressReadingDocs", {
+        defaultValue: "Reading Melwatch docs",
+      }),
+    };
   }
 
   if (isInAppAgentSkillToolName(toolName)) {
-    return { source: "skill", label: "Learning skill" };
+    return {
+      source: "skill",
+      label: t("toolProgressLearningSkill", {
+        defaultValue: "Learning skill",
+      }),
+    };
   }
 
   const strippedName = getInAppAgentToolDisplayName(toolName);
   const override = IN_APP_AGENT_TOOL_PROGRESS_LABEL_OVERRIDES[strippedName];
   if (override) {
-    return { source: "override", label: override };
+    return {
+      source: "override",
+      label: t(`toolProgress.${strippedName}`, { defaultValue: override }),
+    };
   }
 
   return {
@@ -215,8 +232,11 @@ export function getInAppAgentToolProgressLabelResolution(toolName: string): {
 }
 
 /** @internal */
-export function getInAppAgentToolProgressLabel(toolName: string): string {
-  return getInAppAgentToolProgressLabelResolution(toolName).label;
+export function getInAppAgentToolProgressLabel(
+  toolName: string,
+  t: TFunction<"in-app-agent">,
+): string {
+  return getInAppAgentToolProgressLabelResolution(toolName, t).label;
 }
 
 /** Singularised noun two tools must share to count as one act of looking. */
@@ -237,6 +257,7 @@ function getInAppAgentToolProgressNounKey(toolName: string): string | null {
 
 export function getInAppAgentActivityProgressLabel(
   allToolNames: string[],
+  t: TFunction<"in-app-agent">,
 ): string {
   // Building a link is bookkeeping, not progress the user should read about.
   const toolNames = allToolNames.filter(
@@ -244,10 +265,13 @@ export function getInAppAgentActivityProgressLabel(
   );
   const latestToolName = toolNames.at(-1);
   if (!latestToolName) {
-    return "Working…";
+    return t("toolProgressWorking", { defaultValue: "Working…" });
   }
 
-  const resolution = getInAppAgentToolProgressLabelResolution(latestToolName);
+  const resolution = getInAppAgentToolProgressLabelResolution(
+    latestToolName,
+    t,
+  );
   const latestNounKey = getInAppAgentToolProgressNounKey(latestToolName);
   if (!latestNounKey) {
     return resolution.label;
@@ -361,10 +385,11 @@ const InkeepChoiceResultSchema = z.object({
 export function getInAppAgentError(
   error: unknown,
   now = Date.now(),
+  t?: TFunction<"in-app-agent">,
 ): InAppAgentError {
   const parsedError = InAppAgentTransportErrorSchema.safeParse(error);
   const payload = parsedError.success ? parsedError.data.payload : undefined;
-  const message = getErrorMessage(error);
+  const message = getErrorMessage(error, t);
   const rateLimitError =
     parseRateLimitError(payload) ??
     parseRateLimitError(error) ??
@@ -416,10 +441,14 @@ function parseEmbeddedRateLimitError(message: string) {
   return null;
 }
 
-function getErrorMessage(error: unknown) {
+function getErrorMessage(error: unknown, t?: TFunction<"in-app-agent">) {
+  const fallback =
+    t?.("haloRequestFailed", {
+      defaultValue: "Halo request failed. Please try again.",
+    }) ?? "Halo request failed. Please try again.";
   const parsedError = InAppAgentTransportErrorSchema.safeParse(error);
   if (!parsedError.success) {
-    return "Halo request failed. Please try again.";
+    return fallback;
   }
 
   const legacyPayload = InAppAgentLegacyErrorPayloadSchema.safeParse(
@@ -429,7 +458,7 @@ function getErrorMessage(error: unknown) {
     return legacyPayload.data.error;
   }
 
-  return parsedError.data.message ?? "Halo request failed. Please try again.";
+  return parsedError.data.message ?? fallback;
 }
 
 export function getDrawerMessages({

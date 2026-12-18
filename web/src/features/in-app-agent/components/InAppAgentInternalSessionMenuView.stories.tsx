@@ -48,7 +48,7 @@ export const TestCopiesSessionLink = meta.story({
     });
     await userEvent.click(trigger);
     await expect(
-      await body.findByRole("link", { name: "Open session in Langfuse" }),
+      await body.findByRole("link", { name: "Open session in Melwatch" }),
     ).toHaveAttribute(
       "href",
       "/project/ai-features-project/sessions/aconv_example",

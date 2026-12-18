@@ -1,4 +1,5 @@
 import { type UseFormReturn } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { type PagerDutyRegion } from "@langfuse/shared/pagerduty";
 import { PagerDutyTestEventButtonsView } from "@/src/features/pagerduty/components/PagerDutyTestEventButtonsView";
@@ -22,6 +23,7 @@ export function PagerDutyActionFields({
   form: UseFormReturn<MonitorAutomationFormValues>;
   testEvent: PagerDutyTestEventState;
 }) {
+  const { t } = useTranslation("monitors");
   const routingKey = form.watch("pagerDuty.routingKey");
   const region = form.watch("pagerDuty.region");
 
@@ -30,23 +32,32 @@ export function PagerDutyActionFields({
       <Form.PasswordInputField
         control={form.control}
         name="pagerDuty.routingKey"
-        label="Integration Key"
+        label={t("integrationKey", { defaultValue: "Integration Key" })}
         placeholder="e.g. R0212P1QXGEIQE2NMTQ7L7WXD00DWHIN"
         description={[
           {
             type: "text",
-            text: "Integration key for a PagerDuty Service or Event Orchestration. ",
+            text: t("integrationKeyDescription", {
+              defaultValue:
+                "Integration key for a PagerDuty Service or Event Orchestration. ",
+            }),
           },
-          { type: "link", text: "Learn more", href: integrationDocsUrl },
+          {
+            type: "link",
+            text: t("learnMore", { defaultValue: "Learn more" }),
+            href: integrationDocsUrl,
+          },
         ]}
       />
       <Form.SelectInputField
         control={form.control}
         name="pagerDuty.region"
-        label="Region"
-        description="The service region of your PagerDuty account."
+        label={t("region", { defaultValue: "Region" })}
+        description={t("regionDescription", {
+          defaultValue: "The service region of your PagerDuty account.",
+        })}
         options={regionOptions}
-        placeholder="Select a region"
+        placeholder={t("selectRegion", { defaultValue: "Select a region" })}
       />
       <div className="flex">
         <PagerDutyTestEventButtonsView

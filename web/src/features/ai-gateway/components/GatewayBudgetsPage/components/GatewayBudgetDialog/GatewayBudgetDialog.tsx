@@ -1,4 +1,5 @@
 import { type ReactNode, useId } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -59,6 +60,7 @@ export function GatewayBudgetDialog({
   onSubmit,
   onRemove,
 }: GatewayBudgetDialogProps) {
+  const { t } = useGatewayTranslation();
   const formId = useId();
   const form = useForm<GatewayBudgetFormValues>({
     resolver: zodResolver(gatewayBudgetFormSchema),
@@ -117,7 +119,12 @@ export function GatewayBudgetDialog({
             modelsHref={modelsHref}
           />
           {errorMessage !== null ? (
-            <Banner variant="error" title="Budget could not be saved">
+            <Banner
+              variant="error"
+              title={t("budgetSaveError", {
+                defaultValue: "Budget could not be saved",
+              })}
+            >
               {errorMessage}
             </Banner>
           ) : null}

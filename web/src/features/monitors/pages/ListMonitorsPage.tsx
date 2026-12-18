@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-use-before-define */
 import { PlusIcon } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 import { ActionButton } from "@/src/components/ActionButton";
 import Page from "@/src/components/layouts/Page";
@@ -50,11 +51,30 @@ export default function ListMonitorsPage() {
   );
 }
 
+/** useAlertsHeaderProps translates the shared header at render time. */
+const useAlertsHeaderProps = () => {
+  const { t } = useTranslation("monitors");
+  const { t: tNav } = useTranslation("nav");
+  return {
+    ...headerProps,
+    title: tNav("Alerts", { defaultValue: headerProps.title }),
+    help: {
+      description: t("alertsHelpDescription", {
+        defaultValue: headerProps.help.description,
+      }),
+    },
+  };
+};
+
 /** EmptyPage is an empty monitor page */
-const EmptyPage = () => <Page headerProps={headerProps}>{null}</Page>;
+const EmptyPage = () => {
+  const translatedHeaderProps = useAlertsHeaderProps();
+  return <Page headerProps={translatedHeaderProps}>{null}</Page>;
+};
 
 /** OnboardingPage shows the onboarding message */
 const OnboardingPage = ({ projectId }: { projectId: string }) => {
+  const translatedHeaderProps = useAlertsHeaderProps();
   /** hasCUDAccess is true if the user has permission to create monitors */
   const hasCUDAccess = useHasProjectAccess({
     projectId,
@@ -62,7 +82,7 @@ const OnboardingPage = ({ projectId }: { projectId: string }) => {
   });
 
   return (
-    <Page headerProps={headerProps}>
+    <Page headerProps={translatedHeaderProps}>
       <MonitorsOnboarding projectId={projectId} hasCUDAccess={hasCUDAccess} />
     </Page>
   );
@@ -70,6 +90,8 @@ const OnboardingPage = ({ projectId }: { projectId: string }) => {
 
 /** MainPage loads and displays the list of monitors  */
 const MainPage = ({ projectId }: { projectId: string }) => {
+  const { t } = useTranslation("monitors");
+  const translatedHeaderProps = useAlertsHeaderProps();
   /** hasCUDAccess is true if the user has permission to create monitors */
   const hasCUDAccess = useHasProjectAccess({
     projectId,
@@ -92,7 +114,7 @@ const MainPage = ({ projectId }: { projectId: string }) => {
     >
       <Page
         headerProps={{
-          ...headerProps,
+          ...translatedHeaderProps,
           actionButtonsRight: (
             <>
               {/* Desktop uses the sidebar's own header toggle + collapsed
@@ -116,7 +138,7 @@ const MainPage = ({ projectId }: { projectId: string }) => {
                 href={`/project/${projectId}/alerts/new`}
                 variant="default"
               >
-                New Alert
+                {t("newAlert", { defaultValue: "New Alert" })}
               </ActionButton>
             </>
           ),

@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Download, SquareArrowOutUpRight } from "@langfuse/icons";
 
 import { TableCard } from "@/src/components/TableCard/TableCard";
@@ -29,16 +30,17 @@ export function BillingInvoiceTable({
   pagination,
   ...tableProps
 }: BillingInvoiceTableProps) {
+  const { t } = useTranslation("settings");
   const columns = useMemo<LangfuseColumnDef<BillingInvoiceRow>[]>(
     () => [
       createDateTableColumn<BillingInvoiceRow>({
         accessorKey: "created",
-        header: "Date",
+        header: t("invoiceDate", { defaultValue: "Date" }),
         size: 150,
       }),
       createBadgeTableColumn<BillingInvoiceRow>({
         accessorKey: "status",
-        header: "Status",
+        header: t("invoiceStatus", { defaultValue: "Status" }),
         size: 100,
         range: "semantic",
         nullValue: "-",
@@ -59,28 +61,30 @@ export function BillingInvoiceTable({
               accessorFn: (row) =>
                 (row.breakdown?.subscriptionCents ?? 0) / 100,
               id: "subscription",
-              header: "Subscription",
+              header: t("invoiceSubscription", {
+                defaultValue: "Subscription",
+              }),
               size: 110,
               formatter: costFormatter,
             }),
             createNumberTableColumn<BillingInvoiceRow>({
               accessorFn: (row) => (row.breakdown?.usageCents ?? 0) / 100,
               id: "usage",
-              header: "Usage",
+              header: t("invoiceUsage", { defaultValue: "Usage" }),
               size: 90,
               formatter: costFormatter,
             }),
             createNumberTableColumn<BillingInvoiceRow>({
               accessorFn: (row) => (row.breakdown?.discountCents ?? 0) / 100,
               id: "discounts",
-              header: "Discounts",
+              header: t("invoiceDiscounts", { defaultValue: "Discounts" }),
               size: 100,
               formatter: costFormatter,
             }),
             createNumberTableColumn<BillingInvoiceRow>({
               accessorFn: (row) => (row.breakdown?.taxCents ?? 0) / 100,
               id: "tax",
-              header: "Tax",
+              header: t("invoiceTax", { defaultValue: "Tax" }),
               size: 90,
               formatter: costFormatter,
             }),
@@ -89,12 +93,12 @@ export function BillingInvoiceTable({
       createNumberTableColumn<BillingInvoiceRow>({
         accessorFn: (row) => (row.breakdown?.totalCents ?? 0) / 100,
         id: "total",
-        header: "Total",
+        header: t("invoiceTotal", { defaultValue: "Total" }),
         size: 90,
         formatter: costFormatter,
       }),
     ],
-    [showBreakdownColumns],
+    [showBreakdownColumns, t],
   );
   const actions = useCallback<
     NonNullable<TableProps<BillingInvoiceRow>["actions"]>
@@ -105,7 +109,7 @@ export function BillingInvoiceTable({
             {
               id: "view",
               type: "item" as const,
-              title: "View",
+              title: t("invoiceView", { defaultValue: "View" }),
               icon: SquareArrowOutUpRight,
               href: invoice.hostedInvoiceUrl,
               linkTarget: "_blank" as const,
@@ -117,7 +121,7 @@ export function BillingInvoiceTable({
             {
               id: "pdf",
               type: "item" as const,
-              title: "PDF",
+              title: t("invoicePdf", { defaultValue: "PDF" }),
               icon: Download,
               href: invoice.invoicePdfUrl,
               linkTarget: "_blank" as const,
@@ -125,18 +129,22 @@ export function BillingInvoiceTable({
           ]
         : []),
     ],
-    [],
+    [t],
   );
 
   return (
     <div className="space-y-2 pt-4">
-      <h3 className="font-bold">Invoice History</h3>
+      <h3 className="font-bold">
+        {t("invoiceHistory", { defaultValue: "Invoice History" })}
+      </h3>
       <TableCard
         tableName="billing-invoices"
         columns={columns}
         actions={actions}
         pagination={pagination}
-        noResultsMessage="No invoices found."
+        noResultsMessage={t("invoiceNoResults", {
+          defaultValue: "No invoices found.",
+        })}
         {...tableProps}
       />
     </div>

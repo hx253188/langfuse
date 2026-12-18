@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { LangfuseWordmark } from "@/src/components/design-system/LangfuseWordmark/LangfuseWordmark";
 import { Button } from "@/src/components/ui/button";
 import {
@@ -44,6 +45,7 @@ const PROVIDER_LABELS: Record<string, string> = {
 };
 
 export default function EnterpriseSsoRequiredPage() {
+  const { t } = useTranslation("auth");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -85,7 +87,9 @@ export default function EnterpriseSsoRequiredPage() {
 
     const domain = values.email.split("@")[1]?.toLowerCase();
     if (!domain) {
-      form.setError("email", { message: "Invalid email address" });
+      form.setError("email", {
+        message: t("invalidEmail", { defaultValue: "Invalid email address" }),
+      });
       setLoading(false);
       return;
     }
@@ -131,7 +135,10 @@ export default function EnterpriseSsoRequiredPage() {
         extra: { context: "auth.enterpriseSso" },
       });
       setError(
-        "Something went wrong while checking your Enterprise SSO configuration. Please try again.",
+        t("authEnterpriseSsoCheckFailed", {
+          defaultValue:
+            "Something went wrong while checking your Enterprise SSO configuration. Please try again.",
+        }),
       );
     } finally {
       setLoading(false);
@@ -145,7 +152,7 @@ export default function EnterpriseSsoRequiredPage() {
   return (
     <>
       <Head>
-        <title>Enterprise SSO Required | Langfuse</title>
+        <title>Enterprise SSO Required | Melwatch</title>
       </Head>
       <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
@@ -197,14 +204,7 @@ export default function EnterpriseSsoRequiredPage() {
             <div className="text-destructive mt-4 text-center text-sm font-bold">
               {error}
               <br />
-              Contact{" "}
-              <a
-                href="mailto:support@langfuse.com"
-                className="text-link hover:text-link-hover"
-              >
-                support@langfuse.com
-              </a>{" "}
-              if this keeps happening.
+              Contact your administrator if this keeps happening.
             </div>
           ) : null}
           <div className="text-muted-foreground mt-6 text-center text-sm">
@@ -218,14 +218,7 @@ export default function EnterpriseSsoRequiredPage() {
         </div>
 
         <div className="text-muted-foreground mt-4 text-center text-xs">
-          Need help? Contact{" "}
-          <a
-            href="mailto:support@langfuse.com"
-            className="text-link hover:text-link-hover"
-          >
-            support@langfuse.com
-          </a>
-          .
+          Need help? Contact your administrator.
         </div>
       </div>
     </>

@@ -2,7 +2,7 @@ name: langfuse-organizations
 docs: |
   ## General Notes
 
-  This admin API is only available on self-hosted instances, not on Langfuse Cloud.
+  This admin API is only available on self-hosted instances, not on Melwatch Cloud.
   An administrator must set the `ADMIN_API_KEY` environment variable to use this API.
 
   ## Authentication
@@ -14,9 +14,9 @@ docs: |
 
   - OpenAPI spec: https://cloud.langfuse.com/generated/organizations-api/openapi.yml
 
-  ## Looking for the Langfuse API?
+  ## Looking for the Melwatch API?
 
-  Are you looking for the full Langfuse API?
+  Are you looking for the full Melwatch API?
   Check out our [API reference](https://api.reference.langfuse.com/#overview).
 
 error-discrimination:

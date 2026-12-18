@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { TopicsTargetObject } from "@langfuse/shared";
 import { Button } from "@/src/components/ui/button";
 import {
@@ -27,13 +28,17 @@ const modeOptions = [
   {
     value: "test-filters",
     title: "Reuse the configured filters",
+    titleKey: "savedModeReuseTitle",
     description:
       "Reuses a matching rule or creates a new rule from these filters.",
+    descriptionKey: "savedModeReuseDescription",
   },
   {
     value: "different-scope",
     title: "Run on a different scope",
+    titleKey: "savedModeDifferentScopeTitle",
     description: "Attach to a rule you already have, or create a new one.",
+    descriptionKey: "savedModeDifferentScopeDescription",
   },
 ] as const;
 
@@ -72,7 +77,11 @@ export function EvaluatorSavedDialog({
   onOpenAutoFocus?: () => void;
   onCloseAnimationEnd?: () => void;
 }) {
-  const unit = targetObject === TopicsTargetObject ? "traces" : "observations";
+  const { t } = useTranslation("evals");
+  const unit =
+    targetObject === TopicsTargetObject
+      ? t("unitTraces", { defaultValue: "traces" })
+      : t("unitObservations", { defaultValue: "observations" });
   return (
     <Dialog
       open={open}
@@ -87,9 +96,14 @@ export function EvaluatorSavedDialog({
         onCloseAutoFocus={onCloseAnimationEnd}
       >
         <DialogHeader className="[&>div]:items-start [&>div>button]:-mt-1">
-          <DialogTitle>Evaluator saved</DialogTitle>
+          <DialogTitle>
+            {t("savedDialogTitle", { defaultValue: "Evaluator saved" })}
+          </DialogTitle>
           <DialogDescription>
-            Choose which {unit} this evaluator should score.
+            {t("savedDialogChooseScope", {
+              defaultValue: `Choose which ${unit} this evaluator should score.`,
+              unit,
+            })}
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="gap-0 p-0">
@@ -97,7 +111,10 @@ export function EvaluatorSavedDialog({
             <div className="min-w-0 overflow-y-auto px-6 py-5">
               {warning ? <div className="mb-4">{warning}</div> : null}
               <h3 className="mb-2 text-sm font-bold">
-                Set up rule to run on incoming {unit}
+                {t("savedDialogSetUpRule", {
+                  defaultValue: `Set up rule to run on incoming ${unit}`,
+                  unit,
+                })}
               </h3>
               <RadioGroup
                 value={mode}
@@ -145,10 +162,14 @@ export function EvaluatorSavedDialog({
                               htmlFor={id}
                               className="block cursor-pointer text-sm leading-none font-bold"
                             >
-                              {option.title}
+                              {t(option.titleKey, {
+                                defaultValue: option.title,
+                              })}
                             </label>
                             <p className="text-muted-foreground mt-1.5 text-xs">
-                              {option.description}
+                              {t(option.descriptionKey, {
+                                defaultValue: option.description,
+                              })}
                             </p>
                           </div>
                         </div>
@@ -180,7 +201,10 @@ export function EvaluatorSavedDialog({
         </DialogBody>
         <DialogFooter className="px-6 py-3">
           <Tooltip
-            label={`It remains available for batch evaluations and prompt experiments. Set up incoming ${unit} later.`}
+            label={t("savedDialogSaveForLaterTooltip", {
+              defaultValue: `It remains available for batch evaluations and prompt experiments. Set up incoming ${unit} later.`,
+              unit,
+            })}
           >
             {({ getTriggerProps }) => (
               <Button
@@ -189,14 +213,18 @@ export function EvaluatorSavedDialog({
                 disabled={isSubmitting}
                 onClick={onSecondaryAction}
               >
-                Save for later
+                {t("savedDialogSaveForLater", {
+                  defaultValue: "Save for later",
+                })}
               </Button>
             )}
           </Tooltip>
           <Button
             disabled={!canSubmit}
             loading={isSubmitting}
-            loadingText="Starting evaluator..."
+            loadingText={t("startingEvaluator", {
+              defaultValue: "Starting evaluator...",
+            })}
             onClick={onPrimaryAction}
           >
             {primaryActionLabel}

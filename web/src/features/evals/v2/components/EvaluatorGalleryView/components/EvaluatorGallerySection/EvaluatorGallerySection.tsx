@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ExpandToggle } from "@/src/components/design-system/ExpandToggle/ExpandToggle";
 
 import { InfoHint } from "@/src/components/design-system/InfoHint/InfoHint";
@@ -100,13 +101,17 @@ function GalleryShowAllToggle({
   isProjectRows,
   onToggle,
 }: GalleryShowAllToggleProps) {
+  const { t } = useTranslation("evals");
   return (
     <div className={isProjectRows ? "-mt-3" : undefined}>
       <ExpandToggle
         variant="underline"
         expanded={expanded}
-        label={`Show all ${totalCount} templates`}
-        expandedLabel="Show fewer"
+        label={t("showAllTemplates", {
+          defaultValue: `Show all ${totalCount} templates`,
+          totalCount,
+        })}
+        expandedLabel={t("showFewer", { defaultValue: "Show fewer" })}
         onExpandedChange={onToggle}
       />
     </div>
@@ -129,6 +134,7 @@ function GalleryCategoryBlock({
   onSelectTemplate,
   showTarget,
 }: GalleryCategoryBlockProps) {
+  const { t } = useTranslation("evals");
   const isSafety = section.key === EVALUATOR_GALLERY_SAFETY_SECTION_KEY;
   const isProject = section.key === EVALUATOR_GALLERY_PROJECT_SECTION_KEY;
 
@@ -137,8 +143,13 @@ function GalleryCategoryBlock({
       <EvaluatorGallerySectionHeader label={section.label}>
         {isSafety ? (
           <InfoHint
-            label={`About ${section.label}`}
-            content={EVALUATOR_GALLERY_SAFETY_CALLOUT}
+            label={t("aboutSection", {
+              defaultValue: `About ${section.label}`,
+              section: section.label,
+            })}
+            content={t("safetyCallout", {
+              defaultValue: EVALUATOR_GALLERY_SAFETY_CALLOUT,
+            })}
           />
         ) : null}
       </EvaluatorGallerySectionHeader>

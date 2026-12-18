@@ -1,5 +1,6 @@
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
@@ -13,13 +14,16 @@ export function useNewDashboardActions(projectId: string) {
   const utils = api.useUtils();
   const session = useSession();
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("dashboards");
 
   const openCreated = (source: "blank" | "template", dashboardId: string) => {
     capture("dashboard:new_dashboard_started", { source });
     showSuccessToast({
       operation: source === "template" ? "dashboard.clone" : "dashboard.create",
-      title: "Dashboard created",
-      description: "Your new dashboard has been created successfully",
+      title: t("dashboardCreatedTitle", { defaultValue: "Dashboard created" }),
+      description: t("dashboardCreatedDescription", {
+        defaultValue: "Your new dashboard has been created successfully",
+      }),
     });
     router.push(
       `/project/${projectId}/dashboards/${encodeURIComponent(dashboardId)}`,
@@ -38,7 +42,7 @@ export function useNewDashboardActions(projectId: string) {
     },
     onError: (error) => {
       showErrorToast(
-        "Error creating dashboard",
+        t("dashboardCreateError", { defaultValue: "Error creating dashboard" }),
         error.message,
         classifyTrpcToastError(error, "dashboard.create"),
       );
@@ -52,7 +56,9 @@ export function useNewDashboardActions(projectId: string) {
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to clone dashboard",
+        t("dashboardCloneFailed", {
+          defaultValue: "Failed to clone dashboard",
+        }),
         error.message,
         classifyTrpcToastError(error, "dashboard.clone"),
       );

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId, type ReactNode } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
@@ -17,9 +18,6 @@ import { Input } from "@/src/components/ui/input";
 
 const ORGANIZATION_DELETION_DOCS_URL =
   "https://langfuse.com/docs/administration/data-deletion#deleting-an-organization";
-
-const PROJECTS_STILL_DELETING_MESSAGE =
-  "Your projects are still being deleted. You can delete the organization once that finishes.";
 
 export type DeleteOrganizationDialogStatus =
   | "loading"
@@ -46,6 +44,7 @@ export function DeleteOrganizationDialog({
   onConfirm,
   status,
 }: DeleteOrganizationDialogProps) {
+  const { t } = useTranslation("settings");
   const formId = useId();
   const formSchema = z.object({
     name: z.string().includes(confirmMessage, {
@@ -66,6 +65,7 @@ export function DeleteOrganizationDialog({
 
   const deleteDisabled = status !== "confirm" || Boolean(deleteDisabledReason);
   const body = deleteOrganizationDialogBody({
+    t,
     confirmMessage,
     form,
     formId,
@@ -101,6 +101,7 @@ function deleteOrganizationDialogBody({
   inlineError,
   onSubmit,
   status,
+  t,
 }: {
   confirmMessage: string;
   form: UseFormReturn<{ name: string }>;
@@ -108,13 +109,19 @@ function deleteOrganizationDialogBody({
   inlineError: string | undefined;
   onSubmit: () => void | Promise<void>;
   status: DeleteOrganizationDialogStatus;
+  t: ReturnType<typeof useTranslation<"settings">>["t"];
 }): ReactNode {
   if (status === "loading") {
     return (
       <Dialog.Body>
         <div className="flex items-center gap-2" role="status">
           <Spinner size="sm" />
-          <p>Checking whether projects are still being deleted.</p>
+          <p>
+            {t("Checking whether projects are still being deleted.", {
+              defaultValue:
+                "Checking whether projects are still being deleted.",
+            })}
+          </p>
         </div>
       </Dialog.Body>
     );
@@ -123,19 +130,31 @@ function deleteOrganizationDialogBody({
   if (status === "projects-deleting") {
     return (
       <Dialog.Body>
-        <p>{PROJECTS_STILL_DELETING_MESSAGE}</p>
+        <p>
+          {t(
+            "Your projects are still being deleted. You can delete the organization once that finishes.",
+            {
+              defaultValue:
+                "Your projects are still being deleted. You can delete the organization once that finishes.",
+            },
+          )}
+        </p>
         <p>
           <Link
             className="text-link hover:text-link-hover inline-block max-w-full text-xs leading-normal font-bold"
             href={ORGANIZATION_DELETION_DOCS_URL}
-            title="Deleting an organization"
+            title={t("Deleting an organization", {
+              defaultValue: "Deleting an organization",
+            })}
             prefetch={false}
             target="_blank"
             rel="noopener noreferrer"
           >
             <span
               className="inline-block max-w-full truncate align-middle leading-normal"
-              title="Deleting an organization"
+              title={t("Deleting an organization", {
+                defaultValue: "Deleting an organization",
+              })}
             >
               Deleting an organization
             </span>

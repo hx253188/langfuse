@@ -15,7 +15,7 @@ describe("V4_CODING_AGENT_PROMPT", () => {
     );
     expect(V4_CODING_AGENT_PROMPT).toContain("code-only mode");
     expect(V4_CODING_AGENT_PROMPT).toContain(
-      "Do not stop to install the Langfuse CLI or request credentials.",
+      "Do not stop to install the Melwatch CLI or request credentials.",
     );
     expect(V4_CODING_AGENT_PROMPT).toContain("seven-row readiness report");
   });

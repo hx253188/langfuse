@@ -51,7 +51,7 @@ const RunBatchEvaluationInputSchema = RunBatchEvaluationBaseSchema.extend({
 export const [runBatchEvaluationTool, handleRunBatchEvaluation] = defineTool({
   name: "runBatchEvaluation",
   description: [
-    "Run one or more saved evaluators over the existing observations that match a filter in the current Langfuse project, like Run Evaluation in the observations table.",
+    "Run one or more saved evaluators over the existing observations that match a filter in the current Melwatch project, like Run Evaluation in the observations table.",
     "Preview the selection with listObservations using the same filter and time range before running. Observations older than the plan's data-access window are never evaluated.",
     "The run is queued and processed asynchronously; this returns the batch action id. Results are written as scores on the evaluated observations, and each score and evaluator trace carries the batch action id as batch_action_id metadata.",
     "This executes every selected evaluator on every selected observation and may incur model or code execution cost.",

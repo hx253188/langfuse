@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { Input } from "@/src/components/design-system/fields/Input/Input";
 import { SelectInput } from "@/src/components/design-system/fields/SelectInput/SelectInput";
@@ -22,15 +23,24 @@ export function IngestionProjectRow({
   projects,
   onChange,
 }: IngestionProjectRowProps) {
+  const { t } = useGatewayTranslation();
   const targetOptions = [
-    { value: "new" as const, label: "new" },
+    {
+      value: "new" as const,
+      label: t("ingestionTargetNew", { defaultValue: "new" }),
+    },
     projects.length > 0
-      ? { value: "existing" as const, label: "existing" }
+      ? {
+          value: "existing" as const,
+          label: t("ingestionTargetExisting", { defaultValue: "existing" }),
+        }
       : {
           value: "existing" as const,
-          label: "existing",
+          label: t("ingestionTargetExisting", { defaultValue: "existing" }),
           disabled: true as const,
-          disabledReason: "This organization has no projects yet.",
+          disabledReason: t("ingestionNoProjectsYet", {
+            defaultValue: "This organization has no projects yet.",
+          }),
         },
   ];
   const projectOptions = projects.map((project) => ({
@@ -54,22 +64,34 @@ export function IngestionProjectRow({
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span>{isNewProject ? "Record in a" : "Record in the"}</span>
+      <span>
+        {isNewProject
+          ? t("ingestionRecordInANew", { defaultValue: "Record in a" })
+          : t("ingestionRecordInThe", { defaultValue: "Record in the" })}
+      </span>
       <div className="w-fit">
         <SelectInput
-          aria-label="New or existing project"
-          placeholder="new"
+          aria-label={t("ingestionTargetAria", {
+            defaultValue: "New or existing project",
+          })}
+          placeholder={t("ingestionTargetNew", { defaultValue: "new" })}
           value={settings.projectTarget}
           options={targetOptions}
           onValueChange={handleTargetChange}
         />
       </div>
-      <span>{isNewProject ? "project named" : "project"}</span>
+      <span>
+        {isNewProject
+          ? t("ingestionProjectNamed", { defaultValue: "project named" })
+          : t("ingestionProjectPlain", { defaultValue: "project" })}
+      </span>
       {isNewProject ? (
         <div className="ph-no-capture w-fit">
           <Input
             layout="inline"
-            aria-label="Project name"
+            aria-label={t("ingestionProjectNameAria", {
+              defaultValue: "Project name",
+            })}
             value={settings.newProjectName}
             onChange={handleNameChange}
             error={settings.newProjectName.trim().length === 0}
@@ -78,9 +100,17 @@ export function IngestionProjectRow({
       ) : (
         <div className="ph-no-capture w-fit max-w-full min-w-0">
           <SelectInput
-            aria-label="Ingestion project"
-            placeholder="Select a project"
-            search={{ placeholder: "Search projects" }}
+            aria-label={t("ingestionProjectAria", {
+              defaultValue: "Ingestion project",
+            })}
+            placeholder={t("ingestionSelectProject", {
+              defaultValue: "Select a project",
+            })}
+            search={{
+              placeholder: t("ingestionSearchProjects", {
+                defaultValue: "Search projects",
+              }),
+            }}
             dropdownWidth="wide"
             noCapture
             value={settings.existingProjectId ?? ""}

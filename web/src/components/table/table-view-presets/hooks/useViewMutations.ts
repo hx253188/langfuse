@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { api } from "@/src/utils/api";
@@ -13,6 +14,7 @@ export const useViewMutations = ({
   handleSetViewId,
   applyViewState,
 }: UseViewMutationsProps) => {
+  const { t } = useTranslation("table");
   const utils = api.useUtils();
 
   const createMutation = api.TableViewPresets.create.useMutation({
@@ -31,8 +33,12 @@ export const useViewMutations = ({
       utils.TableViewPresets.getByTableName.invalidate();
       showSuccessToast({
         operation: "saved_view.update",
-        title: "View updated",
-        description: `${data.view.name} has been updated to reflect your current table state`,
+        title: t("viewUpdated", { defaultValue: "View updated" }),
+        description: t("viewUpdatedDescription", {
+          defaultValue:
+            "{{name}} has been updated to reflect your current table state",
+          name: data.view.name,
+        }),
       });
     },
   });
@@ -59,14 +65,23 @@ export const useViewMutations = ({
           .then(() =>
             showSuccessToast({
               operation: "saved_view.permalink_copy",
-              title: "Permalink copied to clipboard",
-              description: "You can now share the permalink with others",
+              title: t("permalinkCopiedTitle", {
+                defaultValue: "Permalink copied to clipboard",
+              }),
+              description: t("permalinkCopiedDescription", {
+                defaultValue: "You can now share the permalink with others",
+              }),
             }),
           )
           .catch(() =>
             showErrorToast(
-              "Failed to copy permalink",
-              "Could not write to the clipboard. Please copy the link manually.",
+              t("failedToCopyPermalink", {
+                defaultValue: "Failed to copy permalink",
+              }),
+              t("clipboardWriteFailed", {
+                defaultValue:
+                  "Could not write to the clipboard. Please copy the link manually.",
+              }),
               {
                 operation: "saved_view.permalink_copy",
                 errorOrigin: "frontend",

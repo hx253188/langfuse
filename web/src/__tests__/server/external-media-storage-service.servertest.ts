@@ -345,7 +345,7 @@ describe("external media storage service", () => {
       });
 
     await expect(save()).rejects.toThrow(
-      "IAM role auth is not available on this Langfuse deployment",
+      "IAM role auth is not available on this Melwatch deployment",
     );
 
     (getCrossAccountRoleArn as Mock).mockReturnValue(

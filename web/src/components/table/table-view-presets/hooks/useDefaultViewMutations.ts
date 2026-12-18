@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
@@ -13,6 +14,7 @@ export function useDefaultViewMutations({
   tableName,
   projectId,
 }: UseDefaultViewMutationsProps) {
+  const { t } = useTranslation("table");
   const utils = api.useUtils();
 
   const setAsDefault = api.TableViewPresets.setAsDefault.useMutation({
@@ -25,16 +27,21 @@ export function useDefaultViewMutations({
         projectId,
         viewName: tableName,
       });
-      const scopeLabel = variables.scope === "user" ? "your" : "project";
+      const scopeLabel = t(variables.scope === "user" ? "your" : "project", {
+        defaultValue: variables.scope === "user" ? "your" : "project",
+      });
       showSuccessToast({
         operation: "saved_view.default_set",
-        title: "Default view set",
-        description: `Set as ${scopeLabel} default`,
+        title: t("defaultViewSet", { defaultValue: "Default view set" }),
+        description: t("defaultSetDescription", {
+          defaultValue: "Set as {{scopeLabel}} default",
+          scopeLabel,
+        }),
       });
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to set default",
+        t("failedToSetDefault", { defaultValue: "Failed to set default" }),
         error.message,
         classifyTrpcToastError(error, "saved_view.default_set"),
       );
@@ -54,13 +61,16 @@ export function useDefaultViewMutations({
       const scopeLabel = variables.scope === "user" ? "Your" : "Project";
       showSuccessToast({
         operation: "saved_view.default_clear",
-        title: "Default cleared",
-        description: `${scopeLabel} default view cleared`,
+        title: t("defaultCleared", { defaultValue: "Default cleared" }),
+        description: t("defaultClearedDescription", {
+          defaultValue: "{{scopeLabel}} default view cleared",
+          scopeLabel,
+        }),
       });
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to clear default",
+        t("failedToClearDefault", { defaultValue: "Failed to clear default" }),
         error.message,
         classifyTrpcToastError(error, "saved_view.default_clear"),
       );

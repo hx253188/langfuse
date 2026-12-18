@@ -91,7 +91,7 @@ service:
     list:
       availability:
         status: deprecated
-        message: This endpoint will be removed in the next major Langfuse version. Use `GET /api/public/v3/prompts` instead.
+        message: This endpoint will be removed in the next major Melwatch version. Use `GET /api/public/v3/prompts` instead.
       docs: Get a list of prompt names with versions and labels
       method: GET
       path: /v2/prompts
@@ -235,7 +235,7 @@ types:
       type: CreateChatPromptType
       labels:
         type: optional<list<string>>
-        docs: List of deployment labels of this prompt version. At most 4000 labels, counting the "latest" label Langfuse adds.
+        docs: List of deployment labels of this prompt version. At most 4000 labels, counting the "latest" label Melwatch adds.
       tags:
         type: optional<list<string>>
         docs: List of tags to apply to all versions of this prompt. At most 200 tags.
@@ -253,7 +253,7 @@ types:
       type: optional<CreateTextPromptType>
       labels:
         type: optional<list<string>>
-        docs: List of deployment labels of this prompt version. At most 4000 labels, counting the "latest" label Langfuse adds.
+        docs: List of deployment labels of this prompt version. At most 4000 labels, counting the "latest" label Melwatch adds.
       tags:
         type: optional<list<string>>
         docs: List of tags to apply to all versions of this prompt. At most 200 tags.

@@ -41,6 +41,7 @@ import { autoScrollOnSelectionDrag } from "@/src/components/editor/autoScrollOnS
 import { createJsonMagicPasteExtension } from "@/src/components/editor/jsonMagicPaste";
 import { tolerateUnstableViewportPosAtCoords } from "@/src/components/editor/tolerateUnstableViewportPosAtCoords";
 import { codeMirrorSearchPanel } from "@/src/constants/codeMirrorSearchPanel";
+import { getColumnTranslate } from "@/src/components/design-system/table/columns/utils/getColumnTranslation";
 
 // Custom language mode for prompts that highlights mustache variables and prompt dependency tags
 const promptLanguage = StreamLanguage.define({
@@ -76,6 +77,7 @@ const promptLanguage = StreamLanguage.define({
 
 /** @internal */
 export const getPromptVariableDiagnostics = (content: string): Diagnostic[] => {
+  const t = getColumnTranslate("common");
   const diagnostics: Diagnostic[] = [];
 
   // Check for multiline variables
@@ -84,7 +86,9 @@ export const getPromptVariableDiagnostics = (content: string): Diagnostic[] => {
       from: match.index,
       to: match.index + match[0].length,
       severity: "error",
-      message: "Variables cannot span multiple lines",
+      message: t("variablesCannotSpanLines", {
+        defaultValue: "Variables cannot span multiple lines",
+      }),
     });
   }
 
@@ -94,7 +98,9 @@ export const getPromptVariableDiagnostics = (content: string): Diagnostic[] => {
       from: match.index,
       to: match.index + 2,
       severity: "error",
-      message: "Unclosed variable brackets",
+      message: t("unclosedVariableBrackets", {
+        defaultValue: "Unclosed variable brackets",
+      }),
     });
   }
 
@@ -106,15 +112,19 @@ export const getPromptVariableDiagnostics = (content: string): Diagnostic[] => {
         from: match.index,
         to: match.index + match[0].length,
         severity: "error",
-        message: "Empty variable is not allowed",
+        message: t("emptyVariableNotAllowed", {
+          defaultValue: "Empty variable is not allowed",
+        }),
       });
     } else if (!isValidVariableName(variable)) {
       diagnostics.push({
         from: match.index,
         to: match.index + match[0].length,
         severity: "error",
-        message:
-          "Variable must start with a letter and can only contain letters and underscores",
+        message: t("invalidVariableName", {
+          defaultValue:
+            "Variable must start with a letter and can only contain letters and underscores",
+        }),
       });
     }
   }
@@ -130,7 +140,9 @@ export const getPromptVariableDiagnostics = (content: string): Diagnostic[] => {
           from: match.index,
           to: match.index + match[0].length,
           severity: "warning",
-          message: "Malformed prompt dependency tag",
+          message: t("malformedPromptDependencyTag", {
+            defaultValue: "Malformed prompt dependency tag",
+          }),
         });
       }
     } catch {
@@ -138,7 +150,9 @@ export const getPromptVariableDiagnostics = (content: string): Diagnostic[] => {
         from: match.index,
         to: match.index + match[0].length,
         severity: "warning",
-        message: "Invalid prompt dependency tag format",
+        message: t("invalidPromptDependencyTagFormat", {
+          defaultValue: "Invalid prompt dependency tag format",
+        }),
       });
     }
   }

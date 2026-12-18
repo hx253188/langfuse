@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { CustomTooltip } from "@/src/components/design-system/CustomTooltip/CustomTooltip";
 import { TagShell } from "@/src/components/design-system/Tag/Tag";
 
@@ -16,13 +18,18 @@ type GatewayDefaultBudgetTagProps = {
 export function GatewayDefaultBudgetTag({
   subject,
 }: GatewayDefaultBudgetTagProps) {
+  const { t } = useGatewayTranslation();
   return (
     <CustomTooltip
       content={
         <span className="flex flex-col gap-0.5">
-          <span className="font-bold">Default budget</span>
+          <span className="font-bold">
+            {t("defaultBudget", { defaultValue: "Default budget" })}
+          </span>
           <span className="text-muted-foreground text-xs">
-            {descriptionBySubject[subject]}
+            {t(`defaultBudgetDescription.${subject}`, {
+              defaultValue: descriptionBySubject[subject],
+            })}
           </span>
         </span>
       }
@@ -31,7 +38,9 @@ export function GatewayDefaultBudgetTag({
         <span {...getTriggerProps()} tabIndex={0} className="inline-flex">
           {/* TagShell rather than Tag: Tag adds a native title, which would show a second tooltip. */}
           <TagShell>
-            <span className="py-0.5">Default</span>
+            <span className="py-0.5">
+              {t("default", { defaultValue: "Default" })}
+            </span>
           </TagShell>
         </span>
       )}

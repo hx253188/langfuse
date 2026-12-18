@@ -2,6 +2,7 @@ import { Button } from "@/src/components/ui/button";
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { api } from "@/src/utils/api";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { showToast } from "@/src/features/notifications/showToast";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 
@@ -15,6 +16,7 @@ export const StripeCustomerPortalButton = ({
   /** "inline-link" reads as a link inside a line of text, without a button's box. */
   variant: "secondary" | "default" | "inline-link";
 }) => {
+  const { t } = useTranslation("settings");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -59,7 +61,9 @@ export const StripeCustomerPortalButton = ({
       } else {
         showToast({
           type: "ERROR",
-          title: "Could not open billing portal",
+          title: t("stripe.portalOpenFailedState", {
+            defaultValue: "Could not open billing portal",
+          }),
           analytics: {
             operation: "billing_portal.open",
             errorOrigin: "backend",
@@ -70,7 +74,9 @@ export const StripeCustomerPortalButton = ({
     } catch (error) {
       showToast({
         type: "ERROR",
-        title: "Failed to open billing portal",
+        title: t("stripe.portalOpenFailed", {
+          defaultValue: "Failed to open billing portal",
+        }),
         analytics: classifyTrpcToastError(error, "billing_portal.open"),
       });
     } finally {
@@ -83,7 +89,9 @@ export const StripeCustomerPortalButton = ({
     return (
       <span className="inline-flex text-sm">
         <InlineButton
-          text={loading ? "Opening…" : title}
+          text={
+            loading ? t("stripe.opening", { defaultValue: "Opening…" }) : title
+          }
           onClick={onClick}
           disabled={!orgId || loading}
         />
@@ -98,7 +106,7 @@ export const StripeCustomerPortalButton = ({
       disabled={!orgId || loading}
       title={title}
     >
-      {loading ? "Opening…" : title}
+      {loading ? t("stripe.opening", { defaultValue: "Opening…" }) : title}
     </Button>
   );
 };

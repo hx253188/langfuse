@@ -1,5 +1,7 @@
 /* eslint-disable @repo/no-length-as-boolean */
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated, @typescript-eslint/no-use-before-define -- Legacy UI usage retained during migration to design-system components. */
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import Link from "next/link";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -134,11 +136,16 @@ export const EvalTemplateForm = (props: {
   );
 };
 
-const selectedModelSchema = z.object({
-  provider: z.string().min(1, "Select a provider"),
-  model: z.string().min(1, "Select a model"),
-  modelParams: ZodModelConfig,
-});
+const getSelectedModelSchema = (t: TFunction<"evals">) =>
+  z.object({
+    provider: z
+      .string()
+      .min(1, t("selectProvider", { defaultValue: "Select a provider" })),
+    model: z
+      .string()
+      .min(1, t("selectModel", { defaultValue: "Select a model" })),
+    modelParams: ZodModelConfig,
+  });
 
 const toOutputDefinitionFormValues = (
   outputDefinition?: PersistedEvalOutputDefinition | null,
@@ -201,6 +208,7 @@ const InnerEvalTemplateForm = (props: {
   preventRedirect?: boolean;
   cloneSourceId?: string | null;
 }) => {
+  const { t } = useTranslation("evals");
   const capture = usePostHogClientCapture();
   const [formError, setFormError] = useState<string | null>(null);
   const codeEvalCapabilities = useIsCodeEvalEnabled();
@@ -362,9 +370,13 @@ const InnerEvalTemplateForm = (props: {
       if (data.updatedConfigCount > 0) {
         showSuccessToast({
           operation: "evaluator.update",
-          title: "Updated evaluators",
-          description:
-            "Updated referenced evaluators to use new template version.",
+          title: t("updatedEvaluatorsToastTitle", {
+            defaultValue: "Updated evaluators",
+          }),
+          description: t("updatedEvaluatorsToastDescription", {
+            defaultValue:
+              "Updated referenced evaluators to use new template version.",
+          }),
         });
       }
     },
@@ -452,8 +464,10 @@ const InnerEvalTemplateForm = (props: {
     if (getExistingTemplateForName(values.name)) {
       form.setError("name", {
         type: "validate",
-        message:
-          "Template with this name already exists. Edit this template or delete it to create a new template with this name.",
+        message: t("templateNameExists", {
+          defaultValue:
+            "Template with this name already exists. Edit this template or delete it to create a new template with this name.",
+        }),
       });
       return;
     }
@@ -526,7 +540,7 @@ const InnerEvalTemplateForm = (props: {
 
     // Only validate model if not using default
     if (!values.shouldUseDefaultModel) {
-      const parsedModel = selectedModelSchema.safeParse({
+      const parsedModel = getSelectedModelSchema(t).safeParse({
         provider: evalTemplate.provider,
         model: evalTemplate.model,
         modelParams: evalTemplate.modelParams,
@@ -564,9 +578,14 @@ const InnerEvalTemplateForm = (props: {
                 );
                 return (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t("name", { defaultValue: "Name" })}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Select a name" />
+                      <Input
+                        {...field}
+                        placeholder={t("selectNamePlaceholder", {
+                          defaultValue: "Select a name",
+                        })}
+                      />
                     </FormControl>
                     {existingTemplate && (
                       <p className="text-destructive text-sm font-bold">
@@ -615,10 +634,12 @@ const InnerEvalTemplateForm = (props: {
               <div className="w-full max-w-4xl">
                 <Banner
                   variant="warning"
-                  title="Please verify your SDK version"
+                  title={t("evalsVerifySdkVersionTitle", {
+                    defaultValue: "Please verify your SDK version",
+                  })}
                   actions={[
                     {
-                      text: "Learn more",
+                      text: t("learnMore", { defaultValue: "Learn more" }),
                       href: "https://langfuse.com/docs/observability/sdk/upgrade-path",
                     },
                   ]}
@@ -653,7 +674,9 @@ const InnerEvalTemplateForm = (props: {
           {/* Model Selection Section */}
           <Card>
             <CardContent>
-              <p className="my-2 font-bold">Model</p>
+              <p className="my-2 font-bold">
+                {t("modelLabel", { defaultValue: "Model" })}
+              </p>
               <FormField
                 control={form.control}
                 name="shouldUseDefaultModel"
@@ -720,8 +743,10 @@ const InnerEvalTemplateForm = (props: {
                       availableProviders,
                       updateModelParamValue: updateModelParamValue,
                       setModelParamEnabled,
-                      modelParamsDescription:
-                        "Select a model which supports function calling.",
+                      modelParamsDescription: t("modelParamsDescription", {
+                        defaultValue:
+                          "Select a model which supports function calling.",
+                      }),
                     }}
                     formDisabled={!props.isEditing}
                   />
@@ -738,7 +763,11 @@ const InnerEvalTemplateForm = (props: {
                   name="prompt"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Evaluation prompt</FormLabel>
+                      <FormLabel>
+                        {t("evaluationPromptLabel", {
+                          defaultValue: "Evaluation prompt",
+                        })}
+                      </FormLabel>
                       <FormDescription>
                         Define your llm-as-a-judge evaluation template. You can
                         use {"{{input}}"} and other variables to reference the
@@ -770,7 +799,9 @@ const InnerEvalTemplateForm = (props: {
                 name="scoreDataType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Score type</FormLabel>
+                    <FormLabel>
+                      {t("scoreTypeLabel", { defaultValue: "Score type" })}
+                    </FormLabel>
                     <FormDescription>
                       Choose whether the evaluator should return a numeric
                       score, a boolean verdict, or one of a fixed set of
@@ -818,7 +849,11 @@ const InnerEvalTemplateForm = (props: {
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a score type" />
+                          <SelectValue
+                            placeholder={t("selectScoreTypePlaceholder", {
+                              defaultValue: "Select a score type",
+                            })}
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -845,7 +880,9 @@ const InnerEvalTemplateForm = (props: {
                   render={() => (
                     <FormItem>
                       <div>
-                        <FormLabel>Categories</FormLabel>
+                        <FormLabel>
+                          {t("categoriesLabel", { defaultValue: "Categories" })}
+                        </FormLabel>
                         <FormDescription>
                           Add the allowed category values the model may return.
                           Categories must be exhaustive. If you need a catch-all
@@ -964,19 +1001,37 @@ const InnerEvalTemplateForm = (props: {
                   <FormItem>
                     <FormLabel>
                       {isCategoricalOutput
-                        ? "Category selection prompt"
+                        ? t("categorySelectionPromptLabel", {
+                            defaultValue: "Category selection prompt",
+                          })
                         : isBooleanOutput
-                          ? "Boolean verdict prompt"
-                          : "Score output prompt"}
+                          ? t("booleanVerdictPromptLabel", {
+                              defaultValue: "Boolean verdict prompt",
+                            })
+                          : t("scoreOutputPromptLabel", {
+                              defaultValue: "Score output prompt",
+                            })}
                     </FormLabel>
                     <FormDescription>
                       {isCategoricalOutput
                         ? shouldAllowMultipleMatches
-                          ? "Define how the LLM should choose one or more categories from the list below."
-                          : "Define how the LLM should choose exactly one category from the list below."
+                          ? t("categoricalMultiDescription", {
+                              defaultValue:
+                                "Define how the LLM should choose one or more categories from the list below.",
+                            })
+                          : t("categoricalSingleDescription", {
+                              defaultValue:
+                                "Define how the LLM should choose exactly one category from the list below.",
+                            })
                         : isBooleanOutput
-                          ? "Define how the LLM should return either true or false based on the evaluation criteria."
-                          : "Define how the LLM should return the evaluation score in natural language. Needs to yield a numeric value."}
+                          ? t("booleanOutputDescription", {
+                              defaultValue:
+                                "Define how the LLM should return either true or false based on the evaluation criteria.",
+                            })
+                          : t("scoreOutputDescription", {
+                              defaultValue:
+                                "Define how the LLM should return the evaluation score in natural language. Needs to yield a numeric value.",
+                            })}
                     </FormDescription>
                     <FormControl>
                       <Input {...field} />

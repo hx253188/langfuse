@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
@@ -38,6 +39,7 @@ const defaultValues: ExternalMediaStorageFormValues = {
 };
 
 export default function ExternalMediaStoragePage() {
+  const { t } = useTranslation("settings");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const {
@@ -55,13 +57,19 @@ export default function ExternalMediaStoragePage() {
       await utils.externalMediaStorage.invalidate();
       showSuccessToast({
         operation: "external_media_storage.save",
-        title: "External media storage saved",
-        description: "The integration configuration has been saved.",
+        title: t("externalMedia.savedTitle", {
+          defaultValue: "External media storage saved",
+        }),
+        description: t("externalMedia.savedDescription", {
+          defaultValue: "The integration configuration has been saved.",
+        }),
       });
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to save external media storage",
+        t("externalMedia.saveFailed", {
+          defaultValue: "Failed to save external media storage",
+        }),
         error.message,
         classifyTrpcToastError(error, "external_media_storage.save"),
       );
@@ -74,13 +82,19 @@ export default function ExternalMediaStoragePage() {
       await utils.externalMediaStorage.invalidate();
       showSuccessToast({
         operation: "external_media_storage.delete",
-        title: "External media storage deleted",
-        description: "The integration configuration has been deleted.",
+        title: t("externalMedia.deletedTitle", {
+          defaultValue: "External media storage deleted",
+        }),
+        description: t("externalMedia.deletedDescription", {
+          defaultValue: "The integration configuration has been deleted.",
+        }),
       });
     },
     onError: (error) => {
       showErrorToast(
-        "Failed to delete external media storage",
+        t("externalMedia.deleteFailed", {
+          defaultValue: "Failed to delete external media storage",
+        }),
         error.message,
         classifyTrpcToastError(error, "external_media_storage.delete"),
       );
@@ -126,10 +140,14 @@ export default function ExternalMediaStoragePage() {
                   return result.signedUrl;
                 } catch (error) {
                   showErrorToast(
-                    "External media test failed",
+                    t("externalMedia.testFailed", {
+                      defaultValue: "External media test failed",
+                    }),
                     error instanceof Error
                       ? error.message
-                      : "The media object could not be loaded.",
+                      : t("externalMedia.mediaLoadFailed", {
+                          defaultValue: "The media object could not be loaded.",
+                        }),
                     failureOrigin === "trpc"
                       ? classifyTrpcToastError(
                           error,
@@ -149,7 +167,7 @@ export default function ExternalMediaStoragePage() {
         >
           {({ openDialog }) => (
             <DesignSystemButton
-              text="Test"
+              text={t("externalMedia.test", { defaultValue: "Test" })}
               variant="secondary"
               onClick={openDialog}
             />
@@ -160,10 +178,18 @@ export default function ExternalMediaStoragePage() {
 
     if (!config) {
       return (
-        <Tooltip label="Save the integration before running the validation.">
+        <Tooltip
+          label={t("externalMedia.saveBeforeValidation", {
+            defaultValue: "Save the integration before running the validation.",
+          })}
+        >
           {({ getTriggerProps }) => (
             <span {...getTriggerProps()}>
-              <DesignSystemButton text="Test" variant="secondary" disabled />
+              <DesignSystemButton
+                text={t("externalMedia.test", { defaultValue: "Test" })}
+                variant="secondary"
+                disabled
+              />
             </span>
           )}
         </Tooltip>
@@ -176,9 +202,16 @@ export default function ExternalMediaStoragePage() {
   return (
     <ContainerPage
       headerProps={{
-        title: "External Media Storage",
+        title: t("externalMedia.pageTitle", {
+          defaultValue: "External Media Storage",
+        }),
         breadcrumb: [
-          { name: "Settings", href: `/project/${projectId}/settings` },
+          {
+            name: t("externalMedia.settingsBreadcrumb", {
+              defaultValue: "Settings",
+            }),
+            href: `/project/${projectId}/settings`,
+          },
         ],
         actionButtonsLeft: status && <StatusBadge type={status} />,
         actionButtonsRight: (
@@ -222,7 +255,11 @@ export default function ExternalMediaStoragePage() {
 
         return (
           <>
-            <Header title="Configuration" />
+            <Header
+              title={t("externalMedia.configuration", {
+                defaultValue: "Configuration",
+              })}
+            />
             {configuration.isLoading || !configuration.data ? (
               <Card className="p-3">
                 <IntegrationSettingsSkeleton />
@@ -246,9 +283,16 @@ export default function ExternalMediaStoragePage() {
                     {renderTestAction()}
                     {config ? (
                       <ConfirmationDialogController
-                        title="Delete external media storage?"
-                        text="Media stored in this bucket will no longer be resolved in Langfuse."
-                        confirmLabel="Delete"
+                        title={t("externalMedia.deleteConfirmTitle", {
+                          defaultValue: "Delete external media storage?",
+                        })}
+                        text={t("externalMedia.deleteConfirmBody", {
+                          defaultValue:
+                            "Media stored in this bucket will no longer be resolved in Melwatch.",
+                        })}
+                        confirmLabel={t("externalMedia.delete", {
+                          defaultValue: "Delete",
+                        })}
                         variant="destructive"
                         loading={deleteMutation.isPending}
                         onConfirm={() =>
@@ -257,7 +301,9 @@ export default function ExternalMediaStoragePage() {
                       >
                         {({ openDialog }) => (
                           <DesignSystemButton
-                            text="Delete"
+                            text={t("externalMedia.delete", {
+                              defaultValue: "Delete",
+                            })}
                             variant="destructive"
                             onClick={openDialog}
                           />
@@ -265,11 +311,17 @@ export default function ExternalMediaStoragePage() {
                       </ConfirmationDialogController>
                     ) : null}
                     {!isDirty ? (
-                      <Tooltip label="Make a change before saving.">
+                      <Tooltip
+                        label={t("externalMedia.changeBeforeSaving", {
+                          defaultValue: "Make a change before saving.",
+                        })}
+                      >
                         {({ getTriggerProps }) => (
                           <span {...getTriggerProps()}>
                             <DesignSystemButton
-                              text="Save"
+                              text={t("externalMedia.save", {
+                                defaultValue: "Save",
+                              })}
                               form={EXTERNAL_MEDIA_STORAGE_FORM_ID}
                               type="submit"
                               disabled
@@ -279,7 +331,7 @@ export default function ExternalMediaStoragePage() {
                       </Tooltip>
                     ) : (
                       <DesignSystemButton
-                        text="Save"
+                        text={t("externalMedia.save", { defaultValue: "Save" })}
                         form={EXTERNAL_MEDIA_STORAGE_FORM_ID}
                         type="submit"
                         loading={updateMutation.isPending}

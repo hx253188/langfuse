@@ -1,4 +1,5 @@
 /* eslint-disable @repo/no-length-as-boolean */
+import { useTranslation } from "react-i18next";
 import { useCallback, useMemo } from "react";
 import { Pencil, Plus, Trash2 } from "@langfuse/icons";
 
@@ -24,6 +25,7 @@ export function WebCalloutSettingsTable({
   onEdit: (endpoint: WebCalloutEndpoint) => void;
   onDelete: (endpoint: WebCalloutEndpoint) => void;
 }) {
+  const { t } = useTranslation("settings");
   const columns = useMemo<LangfuseColumnDef<WebCalloutEndpoint>[]>(
     () => [
       createTextTableColumn<WebCalloutEndpoint>({
@@ -32,25 +34,25 @@ export function WebCalloutSettingsTable({
       }),
       createTextTableColumn<WebCalloutEndpoint>({
         accessorKey: "url",
-        header: "Endpoint",
+        header: t("Endpoint", { defaultValue: "Endpoint" }),
         size: 576,
       }),
       createTextTableColumn<WebCalloutEndpoint>({
         accessorKey: "toastMessage",
-        header: "Toast Message",
+        header: t("Toast message", { defaultValue: "Toast message" }),
       }),
       createTextTableColumn<WebCalloutEndpoint, string[]>({
         accessorKey: "requestHeaderKeys",
-        header: "Headers",
+        header: t("Headers", { defaultValue: "Headers" }),
         mapValue: (headers) => (headers?.length ? headers.join(", ") : "None"),
       }),
       createStatusTableColumn<WebCalloutEndpoint, boolean>({
         accessorKey: "enabled",
-        header: "Status",
+        header: t("Status", { defaultValue: "Status" }),
         getStatus: (enabled) => (enabled ? "active" : "disabled"),
       }),
     ],
-    [],
+    [t],
   );
 
   const actions = useCallback<
@@ -60,26 +62,26 @@ export function WebCalloutSettingsTable({
       {
         id: "edit",
         type: "item",
-        title: "Edit endpoint",
+        title: t("Edit endpoint", { defaultValue: "Edit endpoint" }),
         icon: Pencil,
         onClick: () => onEdit(endpoint),
       },
       {
         id: "delete",
         type: "item",
-        title: "Delete endpoint",
+        title: t("Delete endpoint", { defaultValue: "Delete endpoint" }),
         icon: Trash2,
         variant: "destructive",
         onClick: () => onDelete(endpoint),
       },
     ],
-    [onEdit, onDelete],
+    [onEdit, onDelete, t],
   );
 
   const toolbarActions: TableCardProps<WebCalloutEndpoint>["toolbarActions"] = [
     {
       id: "add-endpoint",
-      label: "Add endpoint",
+      label: t("Add endpoint", { defaultValue: "Add endpoint" }),
       variant: "secondary",
       icon: <Plus size="base" aria-hidden="true" />,
       disabled: Boolean(createAction.disabledReason),

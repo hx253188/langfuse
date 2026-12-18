@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary, react/no-unstable-nested-components, @typescript-eslint/no-use-before-define */
 import { api } from "@/src/utils/api";
+import { useTranslation } from "react-i18next";
 import { DataTable } from "@/src/components/table/data-table";
 import { TRACING_PAGE_SIZE_OPTIONS } from "@/src/components/table/DataTablePagination";
 import { DataTableToolbar } from "@/src/components/table/data-table-toolbar";
@@ -211,6 +212,7 @@ export default function ObservationsTable({
   limitRows,
   showControlsInPageHeader = false,
 }: ObservationsTableProps) {
+  const { t } = useTranslation("traces");
   const capture = usePostHogClientCapture();
   const peekContext = usePeekTableState();
 
@@ -687,11 +689,20 @@ export default function ObservationsTable({
       }
       showSuccessToast({
         operation: "observation.add_to_annotation_queue",
-        title: "Observations added to queue",
-        description: `Selected observations will be added to queue "${data.queueName}". This may take a minute.`,
+        title: t("observationTable.toastAdded", {
+          defaultValue: "Observations added to queue",
+        }),
+        description: t("observationTable.toastAddedDescription", {
+          defaultValue:
+            'Selected observations will be added to queue "{{queueName}}". This may take a minute.',
+          queueName: data.queueName,
+        }),
         link: {
           href: `/project/${projectId}/annotation-queues/${data.queueId}`,
-          text: `View queue "${data.queueName}"`,
+          text: t("observationTable.viewQueue", {
+            defaultValue: 'View queue "{{queueName}}"',
+            queueName: data.queueName,
+          }),
         },
       });
     },
@@ -763,9 +774,15 @@ export default function ObservationsTable({
     {
       id: ActionId.ObservationAddToAnnotationQueue,
       type: BatchActionType.Create,
-      label: "Add to Annotation Queue",
-      description: "Add selected observations to an annotation queue.",
-      targetLabel: "Annotation Queue",
+      label: t("observationTable.addToAnnotationQueue", {
+        defaultValue: "Add to Annotation Queue",
+      }),
+      description: t("observationTable.addToAnnotationQueueDescription", {
+        defaultValue: "Add selected observations to an annotation queue.",
+      }),
+      targetLabel: t("observationTable.annotationQueue", {
+        defaultValue: "Annotation Queue",
+      }),
       execute: handleAddToAnnotationQueue,
       accessCheck: {
         scope: "annotationQueues:CUD",
@@ -774,8 +791,12 @@ export default function ObservationsTable({
     {
       id: ActionId.ObservationAddToDataset,
       type: BatchActionType.Create,
-      label: "Add to Dataset",
-      description: "Add selected observations to a dataset",
+      label: t("observationTable.addToDataset", {
+        defaultValue: "Add to Dataset",
+      }),
+      description: t("observationTable.addToDatasetDescription", {
+        defaultValue: "Add selected observations to a dataset",
+      }),
       customDialog: true,
       accessCheck: {
         scope: "datasets:CUD",
@@ -789,26 +810,26 @@ export default function ObservationsTable({
     ...(hideControls ? [] : [selectActionColumn]),
     createDateTableColumn<ObservationsTableRow>({
       accessorKey: "startTime",
-      header: "Start Time",
+      header: t("column.startTime", { defaultValue: "Start Time" }),
       size: 150,
       enableHiding: true,
       enableSorting,
     }),
     createItemBadgeTableColumn<ObservationsTableRow>({
       accessorKey: "type",
-      header: "Type",
+      header: t("column.type", { defaultValue: "Type" }),
       size: 50,
       enableSorting,
     }),
     createTextTableColumn<ObservationsTableRow>({
       accessorKey: "name",
-      header: "Name",
+      header: t("column.name", { defaultValue: "Name" }),
       size: 150,
       enableSorting,
     }),
     {
       accessorKey: "input",
-      header: "Input",
+      header: t("column.input", { defaultValue: "Input" }),
       id: "input",
       size: 300,
       cellBackground: "gray",
@@ -834,7 +855,7 @@ export default function ObservationsTable({
     {
       accessorKey: "output",
       id: "output",
-      header: "Output",
+      header: t("column.output", { defaultValue: "Output" }),
       size: 300,
       cellBackground: "green",
       loadingCell: () => (
@@ -858,7 +879,7 @@ export default function ObservationsTable({
     },
     createTableColumn<ObservationsTableRow, ObservationLevelType>({
       accessorKey: "level",
-      header: "Status",
+      header: t("column.level", { defaultValue: "Status" }),
       size: 100,
       headerTooltip: {
         description:
@@ -873,11 +894,13 @@ export default function ObservationsTable({
     }),
     createTextTableColumn<ObservationsTableRow>({
       accessorKey: "statusMessage",
-      header: "Status Message",
+      header: t("column.statusMessage", { defaultValue: "Status Message" }),
       size: 150,
       headerTooltip: {
-        description:
-          "Use a statusMessage to e.g. provide additional information on a status such as level=ERROR.",
+        description: t("observationTable.statusMessageDescription", {
+          defaultValue:
+            "Use a statusMessage to e.g. provide additional information on a status such as level=ERROR.",
+        }),
         href: "https://langfuse.com/docs/observability/features/log-levels",
       },
       enableHiding: true,
@@ -885,14 +908,14 @@ export default function ObservationsTable({
     }),
     createDurationTableColumn<ObservationsTableRow>({
       accessorKey: "latency",
-      header: "Latency",
+      header: t("column.latency", { defaultValue: "Latency" }),
       size: 100,
       enableHiding: true,
       enableSorting,
     }),
     {
       accessorKey: "totalCost",
-      header: "Total Cost",
+      header: t("column.totalCost", { defaultValue: "Total Cost" }),
       id: "totalCost",
       size: 120,
       cell: ({ row }) => {
@@ -921,7 +944,7 @@ export default function ObservationsTable({
     },
     createNumberTableColumn<ObservationsTableRow>({
       accessorKey: "toolDefinitions",
-      header: "Available Tools",
+      header: t("column.toolDefinitions", { defaultValue: "Available Tools" }),
       size: 120,
       enableHiding: true,
       enableSorting,
@@ -930,7 +953,7 @@ export default function ObservationsTable({
     }),
     createNumberTableColumn<ObservationsTableRow>({
       accessorKey: "toolCalls",
-      header: "Tool Calls",
+      header: t("column.toolCalls", { defaultValue: "Tool Calls" }),
       size: 100,
       enableHiding: true,
       enableSorting,
@@ -940,7 +963,9 @@ export default function ObservationsTable({
     {
       accessorKey: "timeToFirstToken",
       id: "timeToFirstToken",
-      header: "Time to First Token",
+      header: t("column.timeToFirstTokenLabel", {
+        defaultValue: "Time to First Token",
+      }),
       size: 150,
       enableHiding: true,
       enableSorting,
@@ -965,7 +990,7 @@ export default function ObservationsTable({
     >({
       id: "tokens",
       accessorFn: (row) => row.usageDetails,
-      header: "Tokens",
+      header: t("column.tokens", { defaultValue: "Tokens" }),
       size: 150,
       enableHiding: true,
       enableSorting,
@@ -984,7 +1009,7 @@ export default function ObservationsTable({
     {
       accessorKey: "model",
       id: "model",
-      header: "Model",
+      header: t("column.model", { defaultValue: "Model" }),
       size: 150,
       enableHiding: true,
       enableSorting,
@@ -1004,9 +1029,11 @@ export default function ObservationsTable({
     },
     createIdTableColumn<ObservationsTableRow>({
       accessorKey: "promptName",
-      header: "Prompt",
+      header: t("column.prompt", { defaultValue: "Prompt" }),
       headerTooltip: {
-        description: "Link to prompt version in Langfuse prompt management.",
+        description: t("observationTable.promptDescription", {
+          defaultValue: "Link to prompt version in Melwatch prompt management.",
+        }),
         href: "https://langfuse.com/docs/prompt-management/get-started",
       },
       size: 200,
@@ -1022,26 +1049,29 @@ export default function ObservationsTable({
     }),
     createTagTableColumn<ObservationsTableRow>({
       accessorKey: "environment",
-      header: "Environment",
+      header: t("column.environment", { defaultValue: "Environment" }),
       size: 150,
       enableHiding: true,
     }),
     createTagsTableColumn<ObservationsTableRow>({
       accessorKey: "traceTags",
-      header: "Trace Tags",
+      header: t("column.traceTags", { defaultValue: "Trace Tags" }),
       size: 250,
       enableHiding: true,
       shouldWrap: !compactRows,
     }),
     {
       accessorKey: "metadata",
-      header: "Metadata",
+      header: t("column.metadata", { defaultValue: "Metadata" }),
       size: 300,
       loadingCell: () => (
         <ConnectedIOTableCell isLoading singleLine={compactRows} />
       ),
       headerTooltip: {
-        description: "Add metadata to traces to track additional information.",
+        description: t("observationTable.metadataDescription", {
+          defaultValue:
+            "Add metadata to traces to track additional information.",
+        }),
         href: "https://langfuse.com/docs/observability/features/metadata",
       },
       cell: ({ row }) => {
@@ -1062,7 +1092,7 @@ export default function ObservationsTable({
     },
     {
       accessorKey: "scores",
-      header: "Scores",
+      header: t("column.scores", { defaultValue: "Scores" }),
       id: "scores",
       enableHiding: true,
       defaultHidden: true,
@@ -1075,7 +1105,7 @@ export default function ObservationsTable({
     },
     createDateTableColumn<ObservationsTableRow>({
       accessorKey: "endTime",
-      header: "End Time",
+      header: t("column.endTime", { defaultValue: "End Time" }),
       size: 150,
       enableHiding: true,
       enableSorting,
@@ -1083,7 +1113,7 @@ export default function ObservationsTable({
     }),
     createIdTableColumn<ObservationsTableRow>({
       accessorKey: "id",
-      header: "ObservationID",
+      header: t("column.observationId", { defaultValue: "ObservationID" }),
       size: 100,
       defaultHidden: true,
       enableSorting,
@@ -1097,7 +1127,7 @@ export default function ObservationsTable({
     }),
     createTextTableColumn<ObservationsTableRow>({
       accessorKey: "traceName",
-      header: "Trace Name",
+      header: t("column.traceName", { defaultValue: "Trace Name" }),
       size: 150,
       enableHiding: true,
       enableSorting,
@@ -1105,7 +1135,7 @@ export default function ObservationsTable({
     }),
     createIdTableColumn<ObservationsTableRow>({
       accessorKey: "traceId",
-      header: "Trace ID",
+      header: t("column.traceId", { defaultValue: "Trace ID" }),
       size: 100,
       enableSorting,
       enableHiding: true,
@@ -1113,17 +1143,19 @@ export default function ObservationsTable({
     }),
     createIdTableColumn<ObservationsTableRow>({
       accessorKey: "modelId",
-      header: "Model ID",
+      header: t("column.modelId", { defaultValue: "Model ID" }),
       size: 100,
       enableHiding: true,
       defaultHidden: true,
     }),
     createTextTableColumn<ObservationsTableRow>({
       accessorKey: "version",
-      header: "Version",
+      header: t("column.version", { defaultValue: "Version" }),
       size: 100,
       headerTooltip: {
-        description: "Track changes via the version tag.",
+        description: t("observationTable.versionDescription", {
+          defaultValue: "Track changes via the version tag.",
+        }),
         href: "https://langfuse.com/docs/experimentation",
       },
       enableHiding: true,
@@ -1132,7 +1164,7 @@ export default function ObservationsTable({
     }),
     {
       accessorKey: "usage",
-      header: "Usage",
+      header: t("column.usage", { defaultValue: "Usage" }),
       id: "usage",
       enableHiding: true,
       defaultHidden: true,
@@ -1148,7 +1180,9 @@ export default function ObservationsTable({
             if (!row.latency || !row.usage.outputUsage) return null;
             return row.usage.outputUsage / row.latency;
           },
-          header: "Tokens per second",
+          header: t("column.tokensPerSecond", {
+            defaultValue: "Tokens per second",
+          }),
           size: 200,
           formatter: (value) => numberFormatter(value, 0, 1),
           defaultHidden: true,
@@ -1158,7 +1192,7 @@ export default function ObservationsTable({
         createNumberTableColumn<ObservationsTableRow>({
           accessorFn: (row) => row.usage.inputUsage,
           id: "inputTokens",
-          header: "Input Tokens",
+          header: t("column.inputTokens", { defaultValue: "Input Tokens" }),
           size: 100,
           enableHiding: true,
           defaultHidden: true,
@@ -1168,7 +1202,7 @@ export default function ObservationsTable({
         createNumberTableColumn<ObservationsTableRow>({
           accessorFn: (row) => row.usage.outputUsage,
           id: "outputTokens",
-          header: "Output Tokens",
+          header: t("column.outputTokens", { defaultValue: "Output Tokens" }),
           size: 100,
           enableHiding: true,
           defaultHidden: true,
@@ -1178,7 +1212,7 @@ export default function ObservationsTable({
         createNumberTableColumn<ObservationsTableRow>({
           accessorFn: (row) => row.usage.totalUsage,
           id: "totalTokens",
-          header: "Total Tokens",
+          header: t("column.totalTokens", { defaultValue: "Total Tokens" }),
           size: 100,
           enableHiding: true,
           defaultHidden: true,
@@ -1189,7 +1223,7 @@ export default function ObservationsTable({
     },
     {
       accessorKey: "cost",
-      header: "Cost",
+      header: t("column.cost", { defaultValue: "Cost" }),
       id: "cost",
       enableHiding: true,
       defaultHidden: true,
@@ -1202,7 +1236,7 @@ export default function ObservationsTable({
         createNumberTableColumn<ObservationsTableRow>({
           accessorFn: (row) => row.cost.inputCost,
           id: "inputCost",
-          header: "Input Cost",
+          header: t("column.inputCost", { defaultValue: "Input Cost" }),
           size: 120,
           formatter: (value, { row }) =>
             formatObservationCost(value, row.original.type),
@@ -1213,7 +1247,7 @@ export default function ObservationsTable({
         createNumberTableColumn<ObservationsTableRow>({
           accessorFn: (row) => row.cost.outputCost,
           id: "outputCost",
-          header: "Output Cost",
+          header: t("column.outputCost", { defaultValue: "Output Cost" }),
           size: 120,
           formatter: (value, { row }) =>
             formatObservationCost(value, row.original.type),

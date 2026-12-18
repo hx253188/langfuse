@@ -7,6 +7,7 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Check } from "@langfuse/icons";
 import { type JSONTheme } from "../types";
 import { safeStringify } from "../utils/jsonTypes";
@@ -19,6 +20,7 @@ interface CopyButtonProps {
 }
 
 export function CopyButton({ value, theme, className }: CopyButtonProps) {
+  const { t } = useTranslation("traces");
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async (e: React.MouseEvent) => {
@@ -56,8 +58,16 @@ export function CopyButton({ value, theme, className }: CopyButtonProps) {
         marginLeft: "4px",
         opacity: 0.3,
       }}
-      aria-label={copied ? "Copied!" : "Copy value"}
-      title={copied ? "Copied!" : "Copy value"}
+      aria-label={
+        copied
+          ? t("io.copied", { defaultValue: "Copied!" })
+          : t("io.copyValue", { defaultValue: "Copy value" })
+      }
+      title={
+        copied
+          ? t("io.copied", { defaultValue: "Copied!" })
+          : t("io.copyValue", { defaultValue: "Copy value" })
+      }
     >
       <Icon size="sm" />
     </button>

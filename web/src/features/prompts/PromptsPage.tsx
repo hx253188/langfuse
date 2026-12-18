@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { ActionButton } from "@/src/components/ActionButton";
 import Page from "@/src/components/layouts/Page";
@@ -16,6 +17,8 @@ import { ImportPromptsButtonDialogController } from "@/src/features/prompts/comp
 import { Button } from "@/src/components/ui/button";
 
 export default function PromptsPage() {
+  const { t: tNav } = useTranslation("nav");
+  const { t } = useTranslation("prompts");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const routeSegments = router.query.folder;
@@ -89,10 +92,10 @@ export default function PromptsPage() {
   return (
     <Page
       headerProps={{
-        title: "Prompts",
+        title: tNav("nav:Prompts", { defaultValue: "Prompts" }),
         help: {
           description:
-            "Manage and version your prompts in Langfuse. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
+            "Manage and version your prompts in Melwatch. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
           href: "https://langfuse.com/docs/prompt-management/get-started",
         },
         actionButtonsRight: (
@@ -111,7 +114,9 @@ export default function PromptsPage() {
                       color="default"
                       __rawClassName="mr-1"
                     />
-                    {isExporting ? "Exporting…" : "Export"}
+                    {isExporting
+                      ? t("exporting", { defaultValue: "Exporting…" })
+                      : t("export", { defaultValue: "Export" })}
                   </Button>
                 )}
               </ExportPromptsDialogController>
@@ -130,7 +135,7 @@ export default function PromptsPage() {
                       color="default"
                       __rawClassName="mr-1"
                     />
-                    Import
+                    {t("import", { defaultValue: "Import" })}
                   </Button>
                 )}
               </ImportPromptsButtonDialogController>
@@ -150,7 +155,7 @@ export default function PromptsPage() {
                   : undefined
               }
             >
-              New prompt
+              {t("newPrompt", { defaultValue: "New prompt" })}
             </ActionButton>
           </>
         ),

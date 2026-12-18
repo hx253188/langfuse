@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 import { decomposeAggregateScoreKey } from "@/src/features/scores/lib/aggregateScores";
@@ -35,6 +36,7 @@ export function ExperimentGridSummaryValues({
   showScoreNames: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation("experiments");
   const hasComparison =
     !!baselineExperimentId && experimentId !== baselineExperimentId;
   const scores = useMemo(
@@ -177,15 +179,25 @@ export function ExperimentGridSummaryValues({
                     <>
                       <span
                         className="text-dark-green"
-                        title="Improved items"
-                        aria-label={`${movement.improved} improved items`}
+                        title={t("improvedItems", {
+                          defaultValue: "Improved items",
+                        })}
+                        aria-label={t("improvedItemsAria", {
+                          defaultValue: "{{count}} improved items",
+                          count: movement.improved,
+                        })}
                       >
                         ↗ {movement.improved}
                       </span>
                       <span
                         className="text-dark-red"
-                        title="Regressed items"
-                        aria-label={`${movement.regressed} regressed items`}
+                        title={t("regressedItems", {
+                          defaultValue: "Regressed items",
+                        })}
+                        aria-label={t("regressedItemsAria", {
+                          defaultValue: "{{count}} regressed items",
+                          count: movement.regressed,
+                        })}
                       >
                         ↘ {movement.regressed}
                       </span>
@@ -198,7 +210,9 @@ export function ExperimentGridSummaryValues({
         })}
       {expanded && scores.length === 0 && showScoreNames && (
         <span className="text-muted-foreground text-xs">
-          {isLoading ? "Loading scores…" : "No scores selected"}
+          {isLoading
+            ? t("loadingScores", { defaultValue: "Loading scores…" })
+            : t("noScoresSelected", { defaultValue: "No scores selected" })}
         </span>
       )}
     </div>

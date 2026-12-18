@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-null-render, @repo/component-file-structure */
 import { type RefObject, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { EditorView, ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { type Extension } from "@codemirror/state";
 import { Check, Copy, Loader2, Paperclip } from "@langfuse/icons";
@@ -174,6 +175,7 @@ function DatasetItemMediaUploadButton({
   onSelectFile: (file: File) => void | Promise<void>;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation("datasets");
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -201,7 +203,7 @@ function DatasetItemMediaUploadButton({
         size="icon-xs"
         className="text-muted-foreground"
         disabled={disabled || isUploading}
-        title="Attach media"
+        title={t("attachMedia", { defaultValue: "Attach media" })}
         onClick={() => inputRef.current?.click()}
       >
         {isUploading ? (
@@ -220,6 +222,7 @@ function DatasetItemMediaUploadButton({
  * confirmation.
  */
 function CopyFieldValueButton({ value }: { value: string }) {
+  const { t } = useTranslation("datasets");
   const [copied, setCopied] = useState(false);
 
   return (
@@ -228,7 +231,7 @@ function CopyFieldValueButton({ value }: { value: string }) {
       variant="ghost"
       size="icon-xs"
       className="text-muted-foreground"
-      title="Copy to clipboard"
+      title={t("copyToClipboard", { defaultValue: "Copy to clipboard" })}
       onClick={async () => {
         await copyTextToClipboard(value);
         setCopied(true);

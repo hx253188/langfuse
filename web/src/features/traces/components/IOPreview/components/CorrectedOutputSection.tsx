@@ -1,4 +1,5 @@
 import { type ScoreDomain } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 
 import { ScoreTag } from "@/src/components/ScoreTag";
 import { IOSection } from "@/src/components/ui/IOSection";
@@ -110,6 +111,7 @@ export function CorrectedOutputSection({
   traceEditorOpen = false,
   embedded = false,
 }: CorrectedOutputSectionProps) {
+  const { t } = useTranslation("traces");
   // Same cache-backed merge parents use for gating — remounts (Formatted/Raw)
   // must still see a just-saved obs correction while server scores lag.
   const { effectiveCorrection: effectiveObsCorrection } = useCorrectionData(
@@ -171,7 +173,13 @@ export function CorrectedOutputSection({
     if (embedded) return nested;
     return (
       <div className="pt-2">
-        <IOSection title="Corrected output">{nested}</IOSection>
+        <IOSection
+          title={t("io.correctedOutput", {
+            defaultValue: "Corrected output",
+          })}
+        >
+          {nested}
+        </IOSection>
       </div>
     );
   }

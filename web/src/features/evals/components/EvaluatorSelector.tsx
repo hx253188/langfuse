@@ -3,6 +3,7 @@ import {
   EvalTemplateType,
   type EvalTemplate,
 } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 import { AlertCircle } from "@langfuse/icons";
 import {
   InputCommand,
@@ -111,6 +112,7 @@ export function EvaluatorSelector({
   showMissingProviderWarning = true,
   onTemplateSelect,
 }: EvaluatorSelectorProps) {
+  const { t } = useTranslation("evals");
   const [search, setSearch] = useState("");
   const codeEvalCapabilities = useIsCodeEvalEnabled();
   const visibleEvalTemplates = evalTemplates.filter((template) =>
@@ -160,7 +162,11 @@ export function EvaluatorSelector({
 
         {filteredTemplates.custom.length > 0 && (
           <>
-            <InputCommandGroup heading="Custom evaluators">
+            <InputCommandGroup
+              heading={t("customEvaluatorsHeading", {
+                defaultValue: "Custom evaluators",
+              })}
+            >
               {filteredTemplates.custom.map((template) => {
                 const isInvalid = isTemplateInvalid(template);
 
@@ -244,7 +250,11 @@ export function EvaluatorSelector({
         )}
 
         {filteredTemplates.langfuse.length > 0 && (
-          <InputCommandGroup heading="Langfuse managed evaluators">
+          <InputCommandGroup
+            heading={t("langfuseManagedEvaluatorsHeading", {
+              defaultValue: "Melwatch managed evaluators",
+            })}
+          >
             {filteredTemplates.langfuse.map((template) => {
               const isInvalid = isTemplateInvalid(template);
 

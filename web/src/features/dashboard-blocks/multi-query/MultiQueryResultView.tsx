@@ -5,6 +5,7 @@ import {
   prepareMultiQueryUnitVisualization,
 } from "./multiQueryPresentation";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/src/utils/tailwind";
 import { groupedMetricTable } from "./multiQueryTable";
 import { type MultiQueryTab } from "@langfuse/shared/dashboards";
@@ -20,20 +21,25 @@ import { type useMultiQueryWidget } from "./useMultiQueryWidget";
 import { isFormulaSeriesId } from "./multiQueryFormulas";
 import { type MultiQuerySeries, type MultiQueryValue } from "./multiQueryModel";
 
-const unitLabel = (unit: string | undefined) =>
+const unitLabel = (
+  unit: string | undefined,
+  t: ReturnType<typeof useTranslation<"dashboards">>["t"],
+) =>
   ({
-    percent: "Percent",
-    USD: "US dollars",
-    milliseconds: "Duration",
-    integer: "Count",
-    tokens: "Tokens",
-    "tokens/s": "Tokens per second",
-    observations: "Observations",
-    traces: "Traces",
-    scores: "Score records",
+    percent: t("unitPercent", { defaultValue: "Percent" }),
+    USD: t("unitUsd", { defaultValue: "US dollars" }),
+    milliseconds: t("unitDuration", { defaultValue: "Duration" }),
+    integer: t("unitCount", { defaultValue: "Count" }),
+    tokens: t("unitTokens", { defaultValue: "Tokens" }),
+    "tokens/s": t("unitTokensPerSecond", {
+      defaultValue: "Tokens per second",
+    }),
+    observations: t("unitObservations", { defaultValue: "Observations" }),
+    traces: t("unitTraces", { defaultValue: "Traces" }),
+    scores: t("unitScoreRecords", { defaultValue: "Score records" }),
   })[unit ?? ""] ??
   unit ??
-  "Value";
+  t("unitValue", { defaultValue: "Value" });
 type MultiQueryRuntime = Pick<
   ReturnType<typeof useMultiQueryWidget>,
   | "hiddenSeries"
@@ -57,6 +63,7 @@ export function MultiQueryResultView({
   runtime: MultiQueryRuntime;
   asTable?: boolean;
 }) {
+  const { t } = useTranslation("dashboards");
   const hidden = runtime.hiddenSeries;
   const [page, setPage] = useState({ pageIndex: 0, pageSize: 50 });
   const capture = usePostHogClientCapture();
@@ -117,13 +124,24 @@ export function MultiQueryResultView({
   const data: Visualization = {
     type: "table",
     columns: [
-      { id: "time", label: "Time" },
-      { id: "series", label: "Query" },
-      { id: "metric", label: "Metric" },
-      { id: "group", label: "Breakdown" },
-      { id: "value", label: "Value", align: "right" },
-      { id: "unit", label: "Unit" },
-      { id: "evaluations", label: "Evaluations", align: "right" },
+      { id: "time", label: t("tableTime", { defaultValue: "Time" }) },
+      { id: "series", label: t("tableQuery", { defaultValue: "Query" }) },
+      { id: "metric", label: t("tableMetric", { defaultValue: "Metric" }) },
+      {
+        id: "group",
+        label: t("tableBreakdown", { defaultValue: "Breakdown" }),
+      },
+      {
+        id: "value",
+        label: t("tableValue", { defaultValue: "Value" }),
+        align: "right",
+      },
+      { id: "unit", label: t("tableUnit", { defaultValue: "Unit" }) },
+      {
+        id: "evaluations",
+        label: t("tableEvaluations", { defaultValue: "Evaluations" }),
+        align: "right",
+      },
     ],
     rows: detailedValues
       .slice(pageIndex * page.pageSize, (pageIndex + 1) * page.pageSize)
@@ -149,7 +167,7 @@ export function MultiQueryResultView({
             columnId: "value",
             value: row.value === null ? "null" : String(row.value),
           },
-          { columnId: "unit", value: unitLabel(row.unit) },
+          { columnId: "unit", value: unitLabel(row.unit, t) },
           { columnId: "evaluations", value: row.evaluationCount ?? "—" },
         ],
       })),
@@ -169,11 +187,19 @@ export function MultiQueryResultView({
     if (!runtime.hasVisibleMetrics)
       return {
         type: "empty",
-        message: "No query selected for display",
-        description: "Show a query or a formula in the chart editor.",
+        message: t("noQuerySelected", {
+          defaultValue: "No query selected for display",
+        }),
+        description: t("noQuerySelectedDescription", {
+          defaultValue: "Show a query or a formula in the chart editor.",
+        }),
       };
     if (showTable) {
-      if (!tableCount) return { type: "empty", message: "No matching rows" };
+      if (!tableCount)
+        return {
+          type: "empty",
+          message: t("noMatchingRows", { defaultValue: "No matching rows" }),
+        };
       return groupedTable
         ? {
             type: "table",
@@ -189,21 +215,30 @@ export function MultiQueryResultView({
     if (visibleSeries.length === 0 && result.series.length > 0)
       return {
         type: "empty",
-        message: "All series hidden",
-        description: "Select a series in the legend to show it.",
+        message: t("allSeriesHidden", { defaultValue: "All series hidden" }),
+        description: t("allSeriesHiddenDescription", {
+          defaultValue: "Select a series in the legend to show it.",
+        }),
       };
     if (groups.size > 1)
       return {
         type: "empty",
-        message: "These queries use different units",
-        description:
-          "Use separate widgets for these units, or choose a table to see the values together.",
+        message: t("differentUnits", {
+          defaultValue: "These queries use different units",
+        }),
+        description: t("differentUnitsDescription", {
+          defaultValue:
+            "Use separate widgets for these units, or choose a table to see the values together.",
+        }),
       };
     if (!visibleValues.some((row) => row.value !== null))
       return {
         type: "empty",
-        message: "No measured value",
-        description: "Try a different time range or check the query filters.",
+        message: t("noMeasuredValue", { defaultValue: "No measured value" }),
+        description: t("noMeasuredValueDescription", {
+          defaultValue:
+            "Try a different time range or check the query filters.",
+        }),
       };
     if (
       config.display.chartType === "NUMBER" &&
@@ -211,9 +246,13 @@ export function MultiQueryResultView({
     )
       return {
         type: "empty",
-        message: "A big number needs one ungrouped metric",
-        description:
-          "Plot a single metric without a breakdown, or choose a table.",
+        message: t("bigNumberNeedsOneMetric", {
+          defaultValue: "A big number needs one ungrouped metric",
+        }),
+        description: t("bigNumberNeedsOneMetricDescription", {
+          defaultValue:
+            "Plot a single metric without a breakdown, or choose a table.",
+        }),
       };
     if (
       config.display.chartType === "HISTOGRAM" &&
@@ -222,9 +261,13 @@ export function MultiQueryResultView({
     )
       return {
         type: "empty",
-        message: "Choose one histogram metric",
-        description:
-          "Use one query with a histogram aggregation and no grouping.",
+        message: t("chooseOneHistogramMetric", {
+          defaultValue: "Choose one histogram metric",
+        }),
+        description: t("chooseOneHistogramMetricDescription", {
+          defaultValue:
+            "Use one query with a histogram aggregation and no grouping.",
+        }),
       };
     return undefined;
   })();
@@ -315,6 +358,7 @@ function MultiQueryUnitChart({
   values: MultiQueryValue[];
   bucketTimes: string[];
 }) {
+  const { t } = useTranslation("dashboards");
   const ids = new Set(series.map((series) => series.id));
   const rows = values.filter((row) => ids.has(row.seriesId));
   const timeSeries = isTimeSeriesChart(config.display.chartType);
@@ -354,6 +398,7 @@ function MultiQueryUnitChart({
     series,
     rows,
     prepared,
+    t,
   );
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">

@@ -1,4 +1,5 @@
 import { LifeBuoy } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 import { SidebarNavItem } from "@/src/components/nav/SidebarNavItem";
 import { useAppNavigation } from "@/src/components/nav/AppNavigationProvider";
 import { useSupportDrawer } from "@/src/features/support-chat/SupportDrawerProvider";
@@ -10,12 +11,13 @@ export const SupportButton = ({ isCollapsed }: { isCollapsed: boolean }) => {
   const { setOpen: setMigrationPanelOpen } = useV4MigrationPanel();
   const { setOpen: setAiAgentOpen } = useInAppAiAgent();
   const appNavigation = useAppNavigation();
+  const { t } = useTranslation("nav");
 
   return (
     <SidebarNavItem.Button
       isCollapsed={isCollapsed}
       leading={<LifeBuoy size="base" />}
-      label="Support"
+      label={t("Support", { defaultValue: "Support" })}
       onClick={() => {
         appNavigation?.closeTransientNavigation();
         setTimeout(() => {

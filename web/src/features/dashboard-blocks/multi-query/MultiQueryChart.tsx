@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import { DownloadIcon, TableIcon, ListIcon } from "@langfuse/icons";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -33,6 +34,7 @@ const isDestructive = (item: MenuItem) =>
   item.type === "item" && item.variant === "destructive";
 
 export function MultiQueryChart({ config, actions, ...context }: ChartProps) {
+  const { t } = useTranslation("dashboards");
   const callerMenu = actions?.menu ?? [];
   const active = singleChart(config);
   const runtime = useMultiQueryWidget(active, context, true);
@@ -62,7 +64,12 @@ export function MultiQueryChart({ config, actions, ...context }: ChartProps) {
             </Dialog.Body>
           </Dialog>
         ) : (
-          <Dialog title="Explore source records" noCapture>
+          <Dialog
+            title={t("exploreSourceRecords", {
+              defaultValue: "Explore source records",
+            })}
+            noCapture
+          >
             <Dialog.Body>
               <p className="text-muted-foreground mb-4 text-sm">
                 Choose a query from {active.label}. Formulas are calculated from
@@ -158,7 +165,9 @@ export function MultiQueryChart({ config, actions, ...context }: ChartProps) {
                 </h3>
                 {scopeNotes.length > 0 ? (
                   <InfoHint
-                    label="Filter scope"
+                    label={t("filterScopeLabel", {
+                      defaultValue: "Filter scope",
+                    })}
                     content={scopeNotes.join(" ")}
                   />
                 ) : null}
@@ -175,7 +184,9 @@ export function MultiQueryChart({ config, actions, ...context }: ChartProps) {
                     {
                       id: "result-data",
                       type: "item",
-                      title: "View result data",
+                      title: t("viewResultData", {
+                        defaultValue: "View result data",
+                      }),
                       icon: TableIcon,
                       onClick: () => {
                         openDialog("data");
@@ -189,7 +200,9 @@ export function MultiQueryChart({ config, actions, ...context }: ChartProps) {
                     {
                       id: "source-records",
                       type: "item",
-                      title: "Explore source records",
+                      title: t("exploreSourceRecords", {
+                        defaultValue: "Explore source records",
+                      }),
                       icon: ListIcon,
                       onClick: () => {
                         openDialog("sources");
@@ -204,10 +217,16 @@ export function MultiQueryChart({ config, actions, ...context }: ChartProps) {
                     {
                       id: "download-csv",
                       type: "item",
-                      title: "Download as CSV",
+                      title: t("downloadAsCsv", {
+                        defaultValue: "Download as CSV",
+                      }),
                       icon: DownloadIcon,
                       disabled: runtime.result.pending
-                        ? { reason: "Chart data is still loading" }
+                        ? {
+                            reason: t("chartDataStillLoading", {
+                              defaultValue: "Chart data is still loading",
+                            }),
+                          }
                         : undefined,
                       onClick: () => {
                         downloadChartDataCsv(

@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { ConnectedGatewayNotSetUpNotice } from "@/src/features/ai-gateway/components/GatewayNotSetUpNotice/ConnectedGatewayNotSetUpNotice";
 import { GatewayBudgetExceededBanner } from "@/src/features/ai-gateway/components/GatewayBudgetExceededBanner/GatewayBudgetExceededBanner";
@@ -13,6 +15,7 @@ export function GatewayApiKeysPage({
 }: {
   organizationId: string;
 }) {
+  const { t } = useGatewayTranslation();
   const { canManageGateway, isIngestionConfigured, isSetupStatusPending } =
     useGatewaySettingsAccess(organizationId);
   const exceededBudget = useGatewayExceededBudgetStatus(organizationId);
@@ -27,10 +30,18 @@ export function GatewayApiKeysPage({
   const description = (
     <p className="text-muted-foreground text-sm">
       {canManageGateway
-        ? "Gateway keys authenticate requests to the AI Gateway only. User keys are revoked when their owner leaves the organization; service account keys keep working."
-        : "Your gateway keys authenticate requests to the AI Gateway only. They are revoked when you leave the organization or lose gateway access."}{" "}
+        ? t("keysDescriptionManager", {
+            defaultValue:
+              "Gateway keys authenticate requests to the AI Gateway only. User keys are revoked when their owner leaves the organization; service account keys keep working.",
+          })
+        : t("keysDescriptionMember", {
+            defaultValue:
+              "Your gateway keys authenticate requests to the AI Gateway only. They are revoked when you leave the organization or lose gateway access.",
+          })}{" "}
       <InlineButton
-        text="How gateway keys work"
+        text={t("howGatewayKeysWork", {
+          defaultValue: "How gateway keys work",
+        })}
         href={GATEWAY_API_KEYS_DOCS_URL}
       />
     </p>

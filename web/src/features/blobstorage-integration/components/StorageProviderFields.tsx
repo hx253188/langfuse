@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type UseFormSetValue, useWatch } from "react-hook-form";
 import {
   FormControl,
@@ -28,7 +29,7 @@ import {
 import { type RevealableExternalId } from "@/src/ee/features/storage-role-auth/components/types";
 
 const ROLE_AUTH_SETUP_DESCRIPTION =
-  "Let the Langfuse cross-account role assume your role with this external ID, then grant the role write access to the export prefix. If the bucket uses SSE-KMS, also allow the role to use kms:GenerateDataKey and kms:Decrypt on the key.";
+  "Let the Melwatch cross-account role assume your role with this external ID, then grant the role write access to the export prefix. If the bucket uses SSE-KMS, also allow the role to use kms:GenerateDataKey and kms:Decrypt on the key.";
 
 const ROLE_AUTH_UPGRADE_MESSAGE =
   "IAM role auth is not part of your plan. Upgrade to Enterprise to use it.";
@@ -49,6 +50,7 @@ export const StorageProviderFields = ({
   roleAuthRequiresUpgrade: boolean;
   externalId: RevealableExternalId;
 }) => {
+  const { t } = useTranslation("settings");
   const { isLangfuseCloud } = useLangfuseCloudRegion();
   // Check if this is a self-hosted instance (no cloud region set)
   const isSelfHosted = !isLangfuseCloud;
@@ -179,7 +181,9 @@ export const StorageProviderFields = ({
                   }
                   field.onChange(value);
                 }}
-                placeholder="Select provider"
+                placeholder={t("selectProvider", {
+                  defaultValue: "Select provider",
+                })}
                 options={[
                   { value: BlobStorageIntegrationType.S3, label: "Amazon S3" },
                   {
@@ -355,16 +359,20 @@ export const StorageProviderFields = ({
           name="authType"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Authentication</FormLabel>
+              <FormLabel>
+                {t("authentication", { defaultValue: "Authentication" })}
+              </FormLabel>
               <FormControl>
                 <SelectInput
                   value={field.value ?? StorageIntegrationAuthType.ACCESS_KEYS}
                   onValueChange={field.onChange}
-                  placeholder="Select authentication"
+                  placeholder={t("selectAuthentication", {
+                    defaultValue: "Select authentication",
+                  })}
                   options={[
                     {
                       value: StorageIntegrationAuthType.ACCESS_KEYS,
-                      label: "Access keys",
+                      label: t("accessKeys", { defaultValue: "Access keys" }),
                     },
                     iamRoleSelectOption,
                   ]}
@@ -396,7 +404,7 @@ export const StorageProviderFields = ({
                 />
               </FormControl>
               <FormDescription>
-                The role Langfuse assumes to write exports to your bucket
+                The role Melwatch assumes to write exports to your bucket
               </FormDescription>
               <FormMessage />
             </FormItem>

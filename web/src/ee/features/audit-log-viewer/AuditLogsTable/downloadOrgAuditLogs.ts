@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import { exportOptions, type BatchExportFileFormat } from "@langfuse/shared";
 import { env } from "@/src/env.mjs";
 import { type ToastErrorAnalytics } from "@/src/features/notifications/toastAnalytics";
@@ -58,10 +60,13 @@ export function classifyOrgAuditLogDownloadError(
   }
 }
 
-export async function downloadOrgAuditLogs(params: {
-  orgId: string;
-  format: BatchExportFileFormat;
-}) {
+export async function downloadOrgAuditLogs(
+  params: {
+    orgId: string;
+    format: BatchExportFileFormat;
+  },
+  t?: TFunction<"settings">,
+) {
   const query = new URLSearchParams({ format: params.format });
   const response = await fetch(
     `${env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/organization/${encodeURIComponent(params.orgId)}/audit-logs/download?${query.toString()}`,
@@ -70,12 +75,15 @@ export async function downloadOrgAuditLogs(params: {
 
   if (!response.ok) {
     const errorBody: unknown = await response.json().catch(() => null);
-    throw new OrgAuditLogDownloadError(
-      hasErrorMessage(errorBody)
-        ? errorBody.message
-        : "Failed to download audit logs",
-      response.status,
-    );
+    let fallbackMessage = "Failed to download audit logs";
+    if (hasErrorMessage(errorBody)) {
+      fallbackMessage = errorBody.message;
+    } else if (t) {
+      fallbackMessage = t("auditLogs.downloadFailed", {
+        defaultValue: "Failed to download audit logs",
+      });
+    }
+    throw new OrgAuditLogDownloadError(fallbackMessage, response.status);
   }
 
   const blob = await response.blob();

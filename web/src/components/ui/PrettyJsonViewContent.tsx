@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable no-nested-ternary, react/no-unstable-nested-components */
 /* eslint-disable @repo/no-style-props */
 import { type JsonViewState } from "./JsonViewController";
@@ -238,6 +239,7 @@ function JsonPrettyTable({
   rowActions?: React.ComponentProps<typeof ValueCell>["rowActions"];
   /** Drop the Path / Value header row. */
 }) {
+  const { t } = useTranslation("common");
   const topLevelRowRef = useRef<HTMLTableRowElement>(null);
   const [topLevelRowHeight, setTopLevelRowHeight] = useState(32);
 
@@ -494,8 +496,10 @@ function JsonPrettyTable({
       <table className="w-full table-auto caption-bottom border-separate border-spacing-0 space-y-4 overflow-auto text-sm">
         <thead className="sr-only">
           <tr>
-            <th scope="col">Path</th>
-            <th scope="col">Value</th>
+            <th scope="col">{t("jsonPathColumn", { defaultValue: "Path" })}</th>
+            <th scope="col">
+              {t("jsonValueColumn", { defaultValue: "Value" })}
+            </th>
           </tr>
         </thead>
         <tbody className="text-xs [&_tr:last-child]:border-0">

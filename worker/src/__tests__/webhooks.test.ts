@@ -2632,10 +2632,10 @@ describe("Webhook Integration Tests", () => {
         routing_key: routingKey,
         event_action: "trigger",
         dedup_key: `langfuse-${projectId}-${monitorId}`,
-        client: "Langfuse",
+        client: "Melwatch",
         client_url: permalink,
         links: [
-          { href: permalink, text: "View in Langfuse" },
+          { href: permalink, text: "View in Melwatch" },
           {
             href: input.payload.payload.dataPermalink,
             text: "View observations",
@@ -2643,7 +2643,7 @@ describe("Webhook Integration Tests", () => {
         ],
         payload: {
           summary: "Hallucination rate breached",
-          source: `langfuse/${project.name}`,
+          source: `melwatch/${project.name}`,
           severity: "critical",
           timestamp: "2026-05-27T14:32:00.000Z",
           class: "monitor-alert",
@@ -2762,7 +2762,7 @@ describe("Webhook Integration Tests", () => {
         expect(body).toMatchObject({
           routing_key: routingKey,
           payload: {
-            summary: `Langfuse ${entity} "test-${entity}" version 1 created`,
+            summary: `Melwatch ${entity} "test-${entity}" version 1 created`,
             custom_details: {
               [`${entity}_name`]: `test-${entity}`,
               [`${entity}_version`]: 1,

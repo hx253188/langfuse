@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
@@ -415,6 +416,7 @@ export const TestRefreshCooldown = meta.story({
   name: "(Test) Refresh waits out its cooldown",
   args: {
     refreshDisabledReason: refreshMapDisabledReason({
+      t: getBrowserI18nInstance().getFixedT(null, "nav"),
       canWrite: true,
       state: { status: "on" },
       rule: {
@@ -451,6 +453,7 @@ export const TestRefreshWhileTopicsOff = meta.story({
   name: "(Test) Refresh says why while Topics is off",
   args: {
     refreshDisabledReason: refreshMapDisabledReason({
+      t: getBrowserI18nInstance().getFixedT(null, "nav"),
       canWrite: true,
       state: { status: "off" },
       rule: { enabled: true, refresh: { availableAt: null, running: false } },

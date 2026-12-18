@@ -11,6 +11,7 @@ import { mapLegacyUiTableFilterToView } from "@/src/features/dashboard/lib/dashb
 import { useScheduledDashboardExecuteQuery } from "@/src/features/dashboard/hooks/DashboardQuerySchedulerProvider";
 import { cn } from "@/src/utils/tailwind";
 import DocPopup from "@/src/components/layouts/doc-popup";
+import { useTranslation } from "react-i18next";
 
 export const ModelCostTableCard = ({
   actions,
@@ -33,6 +34,7 @@ export const ModelCostTableCard = ({
   metricsVersion: ViewVersion;
   schedulerId?: string;
 }) => {
+  const { t } = useTranslation("dashboards");
   const modelCostQuery = dashboardQuery(metricsVersion, "observations", {
     dimensions: [{ field: "providedModelName" }],
     metrics: [
@@ -109,17 +111,27 @@ export const ModelCostTableCard = ({
   return (
     <div className={cn(className, "h-full")}>
       <DocPopup
-        description="Calculated multiplying the number of tokens with cost per token for each model."
+        description={t("modelCostDescription", {
+          defaultValue:
+            "Calculated multiplying the number of tokens with cost per token for each model.",
+        })}
         href="https://langfuse.com/docs/model-usage-and-cost"
       >
         {({ getTriggerProps }) => (
           <DataCard
             actions={actions}
-            title="Model costs"
+            title={t("modelCostsTitle", { defaultValue: "Model costs" })}
             content={(() => {
               const columns = [
-                { id: "model", label: "Model" },
-                { id: "tokens", label: "Tokens", align: "right" as const },
+                {
+                  id: "model",
+                  label: t("modelColumn", { defaultValue: "Model" }),
+                },
+                {
+                  id: "tokens",
+                  label: t("tokensColumn", { defaultValue: "Tokens" }),
+                  align: "right" as const,
+                },
                 { id: "cost", label: "USD", align: "right" as const },
               ];
               if (isLoading || metrics.isPending)

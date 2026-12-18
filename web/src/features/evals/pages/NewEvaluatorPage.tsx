@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Page from "@/src/components/layouts/Page";
 import {
   BreadcrumbSeparator,
@@ -29,6 +30,7 @@ import { useState } from "react";
 // 2. Set up LLM connection (only after selecting an evaluator that needs it): /project/:projectId/evals/legacy/new?evaluator=:evaluatorId
 // 3. Configure Evaluator: /project/:projectId/evals/legacy/new?evaluator=:evaluatorId
 export default function NewEvaluatorPage() {
+  const { t } = useTranslation("evals");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const evaluatorId = router.query.evaluator as string | undefined;
@@ -160,7 +162,13 @@ export default function NewEvaluatorPage() {
   const isProviderStepComplete = step === "run" && selectedTemplateIsLlm;
 
   if (!hasAccess) {
-    return <div>You do not have access to this page.</div>;
+    return (
+      <div>
+        {t("noPageAccess", {
+          defaultValue: "You do not have access to this page.",
+        })}
+      </div>
+    );
   }
 
   return (
@@ -168,10 +176,12 @@ export default function NewEvaluatorPage() {
       withPadding
       scrollable
       headerProps={{
-        title: "Set up evaluator",
+        title: t("setUpEvaluator", { defaultValue: "Set up evaluator" }),
         breadcrumb: [
           {
-            name: "Running Evaluators",
+            name: t("runningEvaluators", {
+              defaultValue: "Running Evaluators",
+            }),
             href: `/project/${projectId}/evals/legacy`,
           },
         ],
@@ -192,7 +202,9 @@ export default function NewEvaluatorPage() {
                   : "text-foreground font-bold",
               )}
             >
-              1. Select Evaluator
+              {t("stepSelectEvaluator", {
+                defaultValue: "1. Select Evaluator",
+              })}
               {step !== "select" && (
                 <Check size="sm" __rawClassName="ml-1 inline-block" />
               )}
@@ -207,7 +219,9 @@ export default function NewEvaluatorPage() {
                   : "text-muted-foreground",
               )}
             >
-              2. Set up LLM connection
+              {t("stepSetUpLlmConnection", {
+                defaultValue: "2. Set up LLM connection",
+              })}
               {isProviderStepComplete && (
                 <Check size="sm" __rawClassName="ml-1 inline-block" />
               )}
@@ -223,7 +237,7 @@ export default function NewEvaluatorPage() {
               )}
             >
               <div className="flex flex-row">
-                3. Run Evaluator
+                {t("stepRunEvaluator", { defaultValue: "3. Run Evaluator" })}
                 {currentTemplate && (
                   <div className="flex flex-row gap-2">
                     <span>
@@ -268,16 +282,22 @@ export default function NewEvaluatorPage() {
             {hasNewerTemplate && latestTemplate && currentTemplate ? (
               <Banner
                 variant="info"
-                title="Selected evaluator has been updated"
+                title={t("selectedEvaluatorUpdated", {
+                  defaultValue: "Selected evaluator has been updated",
+                })}
                 actions={[
                   {
-                    text: "Use updated evaluator",
+                    text: t("useUpdatedEvaluator", {
+                      defaultValue: "Use updated evaluator",
+                    }),
                     onClick: handleUseUpdatedEvaluator,
                   },
                 ]}
               >
-                Click to use the latest version of your evaluator{" "}
-                {latestTemplate.name}.
+                {t("clickToUseLatestEvaluator", {
+                  defaultValue: `Click to use the latest version of your evaluator ${latestTemplate.name}.`,
+                  name: latestTemplate.name,
+                })}
               </Banner>
             ) : null}
             <RunEvaluatorForm

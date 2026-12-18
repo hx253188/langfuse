@@ -5,6 +5,7 @@ import { z } from "zod";
 import { sanitizeEmailSubject } from "../../../../utils/zod";
 import { logger } from "../../../logger";
 import { EvaluatorBlockedEmailTemplate } from "./EvaluatorBlockedEmailTemplate";
+import { getEmailLogoUrl } from "../getEmailAppBaseUrl";
 
 export type SendEvaluatorBlockedEmailParams = {
   env: Partial<
@@ -12,6 +13,7 @@ export type SendEvaluatorBlockedEmailParams = {
       | "EMAIL_FROM_ADDRESS"
       | "SMTP_CONNECTION_URL"
       | "NEXTAUTH_URL"
+      | "NEXT_PUBLIC_LANGFUSE_CLOUD_REGION"
       | "CLOUD_CRM_EMAIL",
       string | undefined
     >
@@ -53,6 +55,7 @@ export const sendEvaluatorBlockedEmail = async ({
         blockMessage,
         resolutionUrl,
         receiverEmail,
+        logoUrl: getEmailLogoUrl(env),
       }),
     );
 
@@ -60,7 +63,7 @@ export const sendEvaluatorBlockedEmail = async ({
       to: receiverEmail,
       from: {
         address: env.EMAIL_FROM_ADDRESS,
-        name: "Langfuse",
+        name: "Melwatch",
       },
       replyTo: "support@langfuse.com",
       subject,

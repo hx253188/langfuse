@@ -1,4 +1,5 @@
 import { FilterIcon, X } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 import { type LangfuseColumnDef } from "@/src/components/table/types";
 import { DatasetAggregateTableCell } from "@/src/features/datasets/components/DatasetAggregateTableCell";
 import { type DatasetCompareRunRowData } from "@/src/features/datasets/components/DatasetCompareRunsTable";
@@ -45,6 +46,7 @@ function DatasetAggregateCellWithBaselineDetection({
 
 function BaselineToggle({ runId }: { runId: string }) {
   const router = useRouter();
+  const { t } = useTranslation("datasets");
   const [isHovered, setIsHovered] = useState(false);
   const justSetBaselineRef = useRef(false);
   const previousBaselineRef = useRef<string | undefined>(undefined);
@@ -85,10 +87,16 @@ function BaselineToggle({ runId }: { runId: string }) {
   };
 
   const baselineText =
-    isHovered && !justSetBaselineRef.current ? "Clear baseline" : "Baseline";
-  const comparisonText = isHovered ? "Set as baseline" : "Comparison";
+    isHovered && !justSetBaselineRef.current
+      ? t("clearBaseline", { defaultValue: "Clear baseline" })
+      : t("baseline", { defaultValue: "Baseline" });
+  const comparisonText = isHovered
+    ? t("setAsBaseline", { defaultValue: "Set as baseline" })
+    : t("comparison", { defaultValue: "Comparison" });
   const selectedText = isBaseline ? baselineText : comparisonText;
-  const text = hasBaseline ? selectedText : "Set as baseline";
+  const text = hasBaseline
+    ? selectedText
+    : t("setAsBaseline", { defaultValue: "Set as baseline" });
 
   return (
     <Toggle

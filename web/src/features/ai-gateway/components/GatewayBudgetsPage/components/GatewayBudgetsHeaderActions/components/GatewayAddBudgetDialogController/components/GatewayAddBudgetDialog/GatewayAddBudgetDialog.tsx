@@ -1,4 +1,5 @@
 import { type ComponentProps, useId, useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -101,6 +102,7 @@ export function GatewayAddBudgetDialog({
   isSubmitting,
   onSubmit,
 }: GatewayAddBudgetDialogProps) {
+  const { t } = useGatewayTranslation();
   const formId = useId();
   const targetsId = useId();
   const targetsDescriptionId = useId();
@@ -114,7 +116,20 @@ export function GatewayAddBudgetDialog({
     },
     mode: "onChange",
   });
-  const labels = targetLabels[targetType];
+  const labels = {
+    title: t(`addBudgetTarget.${targetType}.title`, {
+      defaultValue: targetLabels[targetType].title,
+    }),
+    field: t(`addBudgetTarget.${targetType}.field`, {
+      defaultValue: targetLabels[targetType].field,
+    }),
+    placeholder: t(`addBudgetTarget.${targetType}.placeholder`, {
+      defaultValue: targetLabels[targetType].placeholder,
+    }),
+    description: t(`addBudgetTarget.${targetType}.description`, {
+      defaultValue: targetLabels[targetType].description,
+    }),
+  };
   const budgetFieldSubject =
     targetType === "groups" && groupScope?.value === "GROUP_MEMBER_DEFAULT"
       ? "groupMemberDefault"
@@ -140,7 +155,7 @@ export function GatewayAddBudgetDialog({
       noCapture
       actions={[
         {
-          label: "Add budgets",
+          label: t("addBudgets", { defaultValue: "Add budgets" }),
           type: "submit",
           form: formId,
           loading: isSubmitting,
@@ -156,7 +171,9 @@ export function GatewayAddBudgetDialog({
           onSubmit={form.handleSubmit(handleValidSubmit)}
         >
           {targetType === "groups" && groupScope ? (
-            <FormCompositeField label="Budget type">
+            <FormCompositeField
+              label={t("budgetType", { defaultValue: "Budget type" })}
+            >
               <Tabs
                 activationMode="manual"
                 value={groupScope.value}
@@ -166,12 +183,19 @@ export function GatewayAddBudgetDialog({
                   variant="inset"
                   size="md"
                   layout="full"
-                  aria-label="Group budget type"
+                  aria-label={t("groupBudgetType", {
+                    defaultValue: "Group budget type",
+                  })}
                 >
-                  <Tabs.Trigger value="GROUP" label="Group total" />
+                  <Tabs.Trigger
+                    value="GROUP"
+                    label={t("groupTotal", { defaultValue: "Group total" })}
+                  />
                   <Tabs.Trigger
                     value="GROUP_MEMBER_DEFAULT"
-                    label="Member default"
+                    label={t("memberDefault", {
+                      defaultValue: "Member default",
+                    })}
                   />
                 </Tabs.List>
               </Tabs>
@@ -217,16 +241,24 @@ export function GatewayAddBudgetDialog({
                       options={targetPicker.options}
                       placeholder={labels.placeholder}
                       search={{
-                        placeholder: "Search…",
+                        placeholder: t("searchEllipsis", {
+                          defaultValue: "Search…",
+                        }),
                         value: targetPicker.search,
                         onValueChange: targetPicker.onSearchChange,
                       }}
                       loading={
                         targetPicker.isLoading
-                          ? { message: "Loading…" }
+                          ? {
+                              message: t("loadingEllipsis", {
+                                defaultValue: "Loading…",
+                              }),
+                            }
                           : undefined
                       }
-                      emptyMessage="No matches."
+                      emptyMessage={t("noMatches", {
+                        defaultValue: "No matches.",
+                      })}
                       disabled={unavailableReason !== undefined}
                       error={!!fieldState.error}
                       aria-describedby={describedBy}
@@ -252,7 +284,12 @@ export function GatewayAddBudgetDialog({
             modelsHref={modelsHref}
           />
           {errorMessage !== null ? (
-            <Banner variant="error" title="Budgets could not be added">
+            <Banner
+              variant="error"
+              title={t("budgetsCouldNotBeAdded", {
+                defaultValue: "Budgets could not be added",
+              })}
+            >
               {errorMessage}
             </Banner>
           ) : null}

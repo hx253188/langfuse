@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -71,6 +72,7 @@ function SkillVersionComparison({
 }: ComparisonProps & {
   initialVersions: { before: number; after: number | "draft" };
 }) {
+  const { t } = useTranslation("nav");
   const [before, setBefore] = useState(initialVersions.before);
   const [after, setAfter] = useState(initialVersions.after);
   const options = [
@@ -123,33 +125,46 @@ function SkillVersionComparison({
   }
 
   return (
-    <Dialog title="Compare skill versions" size="xxl">
+    <Dialog
+      title={t("compareSkillVersions", {
+        defaultValue: "Compare skill versions",
+      })}
+      size="xxl"
+    >
       <div className="ph-no-capture flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         <p className="text-muted-foreground text-sm">
-          Compare saved versions or your unsaved local draft.
+          {t("compareSavedOrDraft", {
+            defaultValue: "Compare saved versions or your unsaved local draft.",
+          })}
         </p>
         <div className="grid shrink-0 grid-cols-2 gap-4">
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-sm font-bold">From</span>
+            <span className="text-sm font-bold">
+              {t("fromLabel", { defaultValue: "From" })}
+            </span>
             <SelectInput
-              aria-label="From version"
+              aria-label={t("fromVersion", { defaultValue: "From version" })}
               value={String(before)}
               options={options}
-              placeholder="Select version"
+              placeholder={t("selectVersion", {
+                defaultValue: "Select version",
+              })}
               onValueChange={handleBeforeChange}
             />
           </div>
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-sm font-bold">To</span>
             <SelectInput
-              aria-label="To version"
+              aria-label={t("toVersion", { defaultValue: "To version" })}
               value={String(after)}
               options={
                 props.draftStore
                   ? [{ value: "draft", label: "Local draft" }, ...options]
                   : options
               }
-              placeholder="Select version"
+              placeholder={t("selectVersion", {
+                defaultValue: "Select version",
+              })}
               onValueChange={handleAfterChange}
             />
           </div>
@@ -162,7 +177,9 @@ function SkillVersionComparison({
               </p>
             ) : null}
             <Button
-              text="Load older versions"
+              text={t("loadOlderVersions", {
+                defaultValue: "Load older versions",
+              })}
               variant="secondary"
               size="sm"
               loading={props.isLoadingMore}

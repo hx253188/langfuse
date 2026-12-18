@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-null-render */
 import { useMemo, useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { mediaUrlQueryOptions } from "@/src/features/media/constants/mediaUrlQueryOptions";
 import { type MediaReturnType } from "@/src/features/media/validation";
 import { File, Image as ImageIcon, Volume2, Video } from "@langfuse/icons";
@@ -28,12 +29,15 @@ interface GroupedMedia {
  * AudioPlayer - Renders HTML5 audio player with controls
  */
 function AudioPlayer({ src }: { src?: string }) {
+  const { t } = useTranslation("traces");
   if (!src) return null;
 
   return (
     <audio controls className="w-full" preload="metadata">
       <source src={src} />
-      Your browser does not support the audio element.
+      {t("io.audioUnsupported", {
+        defaultValue: "Your browser does not support the audio element.",
+      })}
     </audio>
   );
 }
@@ -42,12 +46,15 @@ function AudioPlayer({ src }: { src?: string }) {
  * VideoPlayer - Renders HTML5 video player with controls
  */
 function VideoPlayer({ src }: { src?: string }) {
+  const { t } = useTranslation("traces");
   if (!src) return null;
 
   return (
     <video controls className="w-full" preload="metadata" playsInline>
       <source src={src} />
-      Your browser does not support the video element.
+      {t("io.videoUnsupported", {
+        defaultValue: "Your browser does not support the video element.",
+      })}
     </video>
   );
 }
@@ -56,6 +63,7 @@ function VideoPlayer({ src }: { src?: string }) {
  * ImagePreview - Renders 96x96px image that opens in new tab when clicked
  */
 function ImagePreview({ src }: { src?: string }) {
+  const { t } = useTranslation("traces");
   if (!src) return null;
 
   const openInNewTab = () => {
@@ -66,11 +74,13 @@ function ImagePreview({ src }: { src?: string }) {
     <button
       onClick={openInNewTab}
       className="bg-muted h-24 w-24 overflow-hidden rounded-md border transition-opacity hover:opacity-80"
-      aria-label="Open image in new tab"
+      aria-label={t("io.openImageInNewTab", {
+        defaultValue: "Open image in new tab",
+      })}
     >
       <img
         src={src}
-        alt="Media preview"
+        alt={t("io.mediaPreview", { defaultValue: "Media preview" })}
         className="h-full w-full object-cover"
       />
     </button>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import Page from "@/src/components/layouts/Page";
 import { UsersOnboarding } from "@/src/components/onboarding/UsersOnboarding";
@@ -6,6 +7,8 @@ import { api } from "@/src/utils/api";
 import { UsersTable } from "@/src/features/users/UsersTable";
 
 export default function UsersPage() {
+  const { t } = useTranslation("nav");
+  const { t: tSessions } = useTranslation("sessions");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const { isV4 } = useReadPath();
@@ -45,13 +48,15 @@ export default function UsersPage() {
   return (
     <Page
       headerProps={{
-        title: "Users",
+        title: t("nav:Users", { defaultValue: "Users" }),
         divider: false,
         help: {
           description: (
             <>
-              Attribute data in Langfuse to a user by adding a userId to your
-              traces. See{" "}
+              {tSessions("page.usersHelpPrefix", {
+                defaultValue:
+                  "Attribute data in Melwatch to a user by adding a userId to your traces. See",
+              })}{" "}
               <a
                 href="https://langfuse.com/docs/observability/features/users"
                 target="_blank"
@@ -59,9 +64,9 @@ export default function UsersPage() {
                 className="decoration-primary/30 hover:decoration-primary underline"
                 onClick={(e) => e.stopPropagation()}
               >
-                docs
+                {tSessions("page.docs", { defaultValue: "docs" })}
               </a>{" "}
-              to learn more.
+              {tSessions("page.learnMore", { defaultValue: "to learn more." })}
             </>
           ),
           href: "https://langfuse.com/docs/observability/features/users",

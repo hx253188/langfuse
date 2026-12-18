@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { UpsertModelFormDialogController } from "@/src/features/models/components/UpsertModelFormDialog/UpsertModelFormDialogController";
 import {
   type ObservationType,
@@ -85,6 +86,7 @@ export const ObservationDetailViewHeader = memo(
     subtreeMetrics,
     treeNodeTotalCost,
   }: ObservationDetailViewHeaderProps) {
+    const { t } = useTranslation("traces");
     const { serverScores } = useTraceData();
     const { isEmbedded, preferredObservationId } = useTracePresentation();
     const { isAnnotationMode } = useViewPreferences();
@@ -142,7 +144,7 @@ export const ObservationDetailViewHeader = memo(
         metrics.push({
           id: "ttft",
           type: "value",
-          label: "ttft",
+          label: t("metrics.ttft", { defaultValue: "TTFT" }),
           text: formatIntervalSeconds(observation.timeToFirstToken),
           searchText: `ttft time to first token ${observation.timeToFirstToken}`,
         });
@@ -156,7 +158,7 @@ export const ObservationDetailViewHeader = memo(
           type: "link",
           href: `/project/${projectId}/evals/v2/${encodeURIComponent(evaluatorId)}`,
           newTab: true,
-          label: "evaluator",
+          label: t("metrics.evaluator", { defaultValue: "Evaluator" }),
           text: evaluator.data?.name ?? evaluatorId,
           searchText: `evaluator ${evaluator.data?.name ?? ""} ${evaluatorId}`,
         });
@@ -274,7 +276,7 @@ export const ObservationDetailViewHeader = memo(
           id: "prompt",
           type: "link",
           href: `/project/${projectId}/prompts/${encodeURIComponent(prompt.data.name)}?version=${prompt.data.version}`,
-          label: "prompt",
+          label: t("metrics.prompt", { defaultValue: "Prompt" }),
           text: `${prompt.data.name} - v${prompt.data.version}`,
           searchText: `prompt ${prompt.data.name} ${prompt.data.version}`,
         });
@@ -282,8 +284,11 @@ export const ObservationDetailViewHeader = memo(
 
     const commentLabel =
       commentCount && !commentDrawerControl.disabled
-        ? `Comments (${commentCount})`
-        : "Comment";
+        ? t("detail.commentsWithCount", {
+            defaultValue: "Comments ({{total}})",
+            total: commentCount,
+          })
+        : t("detail.comment", { defaultValue: "Comment" });
     const headerMetrics = (openModelDialog: () => void): HeaderMetric[] => {
       if (isEmbedded) return [];
       if (
@@ -378,7 +383,7 @@ export const ObservationDetailViewHeader = memo(
                       const addToAction: EntityDetailHeaderAction = {
                         id: "add-to",
                         type: "dropdown",
-                        label: "Add to",
+                        label: t("detail.addTo", { defaultValue: "Add to" }),
                         icon: PlusIcon,
                         disabled: !observationWithIO,
                         items: addToItems,
@@ -386,7 +391,9 @@ export const ObservationDetailViewHeader = memo(
                       const annotateAction: EntityDetailHeaderAction = {
                         id: "annotate",
                         type: "button",
-                        label: "Annotate",
+                        label: t("detail.annotate", {
+                          defaultValue: "Annotate",
+                        }),
                         icon: annotationDisabled ? LockIcon : SquarePen,
                         disabled: annotationDisabled,
                         onClick: annotate,
@@ -404,7 +411,7 @@ export const ObservationDetailViewHeader = memo(
                       const optionsAction: EntityDetailHeaderAction = {
                         id: "options",
                         type: "dropdown",
-                        label: "Options",
+                        label: t("detail.options", { defaultValue: "Options" }),
                         icon: EllipsisVertical,
                         iconOnly: true,
                         placement: "trailing",

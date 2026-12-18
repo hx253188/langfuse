@@ -19,8 +19,10 @@ import { useQueryOrganization } from "@/src/features/organizations/hooks";
 import { Card } from "@/src/components/ui/card";
 import { LockIcon } from "@langfuse/icons";
 import { useSession } from "next-auth/react";
+import { useTranslation } from "react-i18next";
 
 export default function RenameOrganization() {
+  const { t } = useTranslation("settings");
   const { update: updateSession } = useSession();
   const capture = usePostHogClientCapture();
   const organization = useQueryOrganization();
@@ -61,19 +63,25 @@ export default function RenameOrganization() {
 
   return (
     <div>
-      <Header title="Organization Name" />
+      <Header
+        title={t("Organization Name", { defaultValue: "Organization Name" })}
+      />
       <Card className="mb-4 p-3">
         {form.getValues().name !== "" ? (
           <p className="text-primary mb-4 text-sm">
-            Your Organization will be renamed from &quot;
-            {orgName}
-            &quot; to &quot;
-            <b>{form.watch().name}</b>&quot;.
+            {t("orgRenamePreview", {
+              defaultValue:
+                'Your Organization will be renamed from "{{current}}" to "{{next}}".',
+              current: orgName,
+              next: form.watch().name,
+            })}
           </p>
         ) : (
           <p className="mb-4 text-sm">
-            Your Organization is currently named &quot;<b>{orgName}</b>
-            &quot;.
+            {t("orgRenameCurrent", {
+              defaultValue: 'Your Organization is currently named "{{name}}".',
+              name: orgName,
+            })}
           </p>
         )}
         <Form {...form}>
@@ -96,7 +104,9 @@ export default function RenameOrganization() {
                         disabled={!hasAccess}
                       />
                       {!hasAccess && (
-                        <span title="No access">
+                        <span
+                          title={t("No access", { defaultValue: "No access" })}
+                        >
                           <LockIcon
                             size="base"
                             __rawClassName="text-muted absolute top-1/2 right-3 -translate-y-1/2 transform"
@@ -117,7 +127,7 @@ export default function RenameOrganization() {
                 disabled={form.getValues().name === "" || !hasAccess}
                 className="mt-4"
               >
-                Save
+                {t("Save", { defaultValue: "Save" })}
               </Button>
             )}
           </form>

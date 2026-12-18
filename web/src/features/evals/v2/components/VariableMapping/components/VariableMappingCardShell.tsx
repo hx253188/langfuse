@@ -1,4 +1,5 @@
 import { Pencil, TextCursorInput, Trash2, X } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/src/components/ui/button";
 import { CollapsibleCard } from "@/src/components/CollapsibleCard/CollapsibleCard";
@@ -46,17 +47,26 @@ function VariableMappingCardShell({
   rename?: VariableRenameControls;
   children?: React.ReactNode;
 }) {
+  const { t } = useTranslation("evals");
   const isRenaming = rename?.isRenaming ?? false;
   const canToggle = !isEditing && !isRenaming;
   const bodyVisible = isExpanded || isEditing;
   const triggerTitle = (() => {
     if (isEditing) {
-      return "Finish editing before collapsing this mapping";
+      return t("finishEditingMapping", {
+        defaultValue: "Finish editing before collapsing this mapping",
+      });
     }
     if (bodyVisible) {
-      return `Collapse {{${variable}}} mapping`;
+      return t("collapseMapping", {
+        defaultValue: `Collapse {{${variable}}} mapping`,
+        variable: `{${variable}}`,
+      });
     }
-    return `Expand {{${variable}}} mapping`;
+    return t("expandMapping", {
+      defaultValue: `Expand {{${variable}}} mapping`,
+      variable: `{${variable}}`,
+    });
   })();
 
   return (
@@ -92,7 +102,10 @@ function VariableMappingCardShell({
               type="button"
               variant="ghost"
               size="icon-xs"
-              title={`Rename ${variable}`}
+              title={t("renameVariable", {
+                defaultValue: `Rename ${variable}`,
+                variable,
+              })}
               onClick={() => rename.onRenamingChange(true)}
             >
               <TextCursorInput size="sm" color="default" />
@@ -104,8 +117,12 @@ function VariableMappingCardShell({
             size="icon-xs"
             title={
               isEditing
-                ? "Cancel — keep the current mapping"
-                : "Change the mapping"
+                ? t("cancelKeepMapping", {
+                    defaultValue: "Cancel — keep the current mapping",
+                  })
+                : t("changeMapping", {
+                    defaultValue: "Change the mapping",
+                  })
             }
             aria-expanded={isEditing}
             disabled={isRenaming}
@@ -125,8 +142,14 @@ function VariableMappingCardShell({
               className="hover:text-destructive"
               title={
                 variableDisplay === "stateKey"
-                  ? `Remove ${variable} from the state`
-                  : `Remove {{${variable}}} from the prompt`
+                  ? t("removeFromState", {
+                      defaultValue: `Remove ${variable} from the state`,
+                      variable,
+                    })
+                  : t("removeFromPrompt", {
+                      defaultValue: `Remove {{${variable}}} from the prompt`,
+                      variable: `{${variable}}`,
+                    })
               }
               onClick={onDelete}
             >

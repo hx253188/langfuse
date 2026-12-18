@@ -1,5 +1,6 @@
 /* eslint-disable @repo/component-file-structure */
 import { forwardRef, type ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
 import { SquareArrowOutUpRight, MoreVertical } from "@langfuse/icons";
 
 import { Button } from "@/src/components/ui/button";
@@ -32,6 +33,7 @@ export function TestResultTraceActionsDropdownMenu({
   executionTraceId: string | null;
   onOpenExecutionTrace: ((executionTraceId: string) => void) | null;
 }) {
+  const { t } = useTranslation("evals");
   const openExecutionTrace =
     executionTraceId && onOpenExecutionTrace
       ? () => onOpenExecutionTrace(executionTraceId)
@@ -46,7 +48,9 @@ export function TestResultTraceActionsDropdownMenu({
               {
                 type: "item",
                 id: "open-execution-trace",
-                title: "Open execution trace",
+                title: t("openExecutionTrace", {
+                  defaultValue: "Open execution trace",
+                }),
                 icon: SquareArrowOutUpRight,
                 onClick: openExecutionTrace,
               },

@@ -5,6 +5,7 @@ import {
   GatewaySecretKeyContext,
 } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/contexts/gatewaySecretKeyContext";
 import { useAgentSetupInstructions } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/SetupInstructions/hooks/useAgentSetupInstructions";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 type SetupInstructionsProps = {
   organizationId: string;
@@ -18,6 +19,7 @@ export function SetupInstructions({
   defaultExpanded,
   secretKey,
 }: SetupInstructionsProps) {
+  const { t } = useGatewayTranslation();
   const { instructions, isPending, isError } =
     useAgentSetupInstructions(organizationId);
 
@@ -26,8 +28,16 @@ export function SetupInstructions({
   }
   if (isError || !instructions) {
     return (
-      <Banner variant="error" title="Setup instructions could not be loaded">
-        Your key works. Follow the docs to connect your tools.
+      <Banner
+        variant="error"
+        title={t("setupInstructionsLoadErrorTitle", {
+          defaultValue: "Setup instructions could not be loaded",
+        })}
+      >
+        {t("setupInstructionsLoadErrorBody", {
+          defaultValue:
+            "Your key works. Follow the docs to connect your tools.",
+        })}
       </Banner>
     );
   }

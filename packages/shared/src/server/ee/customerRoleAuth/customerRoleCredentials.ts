@@ -52,7 +52,7 @@ function getCrossAccountRoleCredentials(crossAccountRoleArn: string) {
   ).catch((error: unknown) => {
     const reason = error instanceof Error ? error.name : "UnknownError";
     throw new CrossAccountRoleError(
-      `Langfuse could not assume its cross-account role (${reason})`,
+      `Melwatch could not assume its cross-account role (${reason})`,
     );
   });
 }
@@ -158,7 +158,7 @@ export function toCustomerRoleAssumeError(error: unknown): unknown {
     LANGFUSE_SIDE_DENIAL_REGEX.test(error.message)
   ) {
     return new CrossAccountRoleError(
-      "Langfuse's cross-account role is not allowed to assume customer roles (AccessDenied)",
+      "Melwatch's cross-account role is not allowed to assume customer roles (AccessDenied)",
     );
   }
   return error;

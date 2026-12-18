@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { MAX_TIME_SERIES_BREAKDOWN_VALUES } from "@langfuse/shared/query";
 
 import {
@@ -26,6 +27,7 @@ export function GatewayGuardrailsChart({
   onIntervalChange,
   table,
 }: GatewayGuardrailsChartProps) {
+  const { t } = useGatewayTranslation();
   const { selection, tags, removeTag } = useGatewayGuardrailSelection(
     organizationId,
     table,
@@ -84,14 +86,20 @@ export function GatewayGuardrailsChart({
     if (selection.status === "error") {
       return {
         type: "error" as const,
-        message: "The selected guardrails could not be loaded.",
+        message: t("selectedGuardrailsLoadError", {
+          defaultValue: "The selected guardrails could not be loaded.",
+        }),
         onRetry: selection.onRetry,
       };
     }
     if (query.isError) {
       return {
         type: "error" as const,
-        message: query.error.message || "Flagged requests could not be loaded.",
+        message:
+          query.error.message ||
+          t("flaggedRequestsLoadError", {
+            defaultValue: "Flagged requests could not be loaded.",
+          }),
         onRetry: handleRetryQuery,
       };
     }
@@ -107,15 +115,19 @@ export function GatewayGuardrailsChart({
   return (
     <div className="ph-no-capture h-96 min-w-0 shrink-0">
       <WidgetChartCard
-        title="Flagged requests"
-        description="Select rows below to see their flagged requests."
+        title={t("flaggedRequests", { defaultValue: "Flagged requests" })}
+        description={t("flaggedRequestsDescription", {
+          defaultValue: "Select rows below to see their flagged requests.",
+        })}
         chartType="BAR_TIME_SERIES"
         data={prepared.data}
         config={prepared.config}
         content={statusContent}
         zeroBaseline
         filter={{
-          label: "Selected guardrails",
+          label: t("selectedGuardrails", {
+            defaultValue: "Selected guardrails",
+          }),
           items: tags,
           onRemove: removeTag,
         }}

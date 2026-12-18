@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useRef } from "react";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import { CloneDashboardDialog } from "./CloneDashboardDialog";
@@ -94,6 +95,7 @@ function ConnectedCloneDashboardDialog({
   cancelDialog: () => boolean;
   onPendingChange: (isPending: boolean) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const router = useRouter();
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
@@ -143,10 +145,14 @@ function ConnectedCloneDashboardDialog({
       });
       showSuccessToast({
         operation: "dashboard.clone",
-        title: "Editable copy created",
+        title: t("copyCreatedTitle", { defaultValue: "Editable copy created" }),
         description: setAsHome
-          ? "The copy is now this project's Home dashboard"
-          : "You are now working on your own copy",
+          ? t("copyCreatedSetAsHome", {
+              defaultValue: "The copy is now this project's Home dashboard",
+            })
+          : t("copyCreatedOwnCopy", {
+              defaultValue: "You are now working on your own copy",
+            }),
         duration: 3000,
       });
       closeDialog();
@@ -155,7 +161,7 @@ function ConnectedCloneDashboardDialog({
     onError: (e) => {
       onPendingChange(false);
       showErrorToast(
-        "Failed to create copy",
+        t("copyCreateFailed", { defaultValue: "Failed to create copy" }),
         e.message,
         classifyTrpcToastError(e, "dashboard.clone"),
       );

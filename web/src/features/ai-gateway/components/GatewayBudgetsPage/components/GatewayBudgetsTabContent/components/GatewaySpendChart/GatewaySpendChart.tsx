@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useMemo } from "react";
 import type { FilterState } from "@langfuse/shared";
 import { MAX_TIME_SERIES_BREAKDOWN_VALUES } from "@langfuse/shared/query";
@@ -30,10 +31,9 @@ type GatewaySpendChartProps = {
   onRemoveTag: (value: string) => void;
 };
 
-const SPEND_WIDGET = {
+const SPEND_WIDGET_BASE = {
   ...GATEWAY_COST_OVER_TIME_WIDGET,
   name: "Spend",
-  description: "Select rows below to see their spend.",
 };
 
 const ALL_USER_SPEND_FILTERS: FilterState = [
@@ -44,12 +44,6 @@ const ALL_USER_SPEND_FILTERS: FilterState = [
     type: "null",
   },
 ];
-
-const filterLabels = {
-  users: "Selected users",
-  groups: "Selected groups",
-  apiKeys: "Selected keys",
-} as const satisfies Record<GatewaySpendTab, string>;
 
 export function GatewaySpendChart({
   fetchQuery,
@@ -62,10 +56,25 @@ export function GatewaySpendChart({
   tags,
   onRemoveTag,
 }: GatewaySpendChartProps) {
+  const { t } = useGatewayTranslation();
+  const spendWidget = useMemo(
+    () => ({
+      ...SPEND_WIDGET_BASE,
+      description: t("spendChartDescription", {
+        defaultValue: "Select rows below to see their spend.",
+      }),
+    }),
+    [t],
+  );
+  const filterLabels = {
+    users: t("spendChartSelectedUsers", { defaultValue: "Selected users" }),
+    groups: t("spendChartSelectedGroups", { defaultValue: "Selected groups" }),
+    apiKeys: t("spendChartSelectedKeys", { defaultValue: "Selected keys" }),
+  } as const satisfies Record<GatewaySpendTab, string>;
   const { widget, filters, labels, useGroupQuery } = useMemo(() => {
     if (selection.status === "none") {
       return {
-        widget: SPEND_WIDGET,
+        widget: spendWidget,
         filters: [],
         labels: undefined,
         useGroupQuery: false,
@@ -78,7 +87,7 @@ export function GatewaySpendChart({
     // executeAnalyticsQuery so group queries stay strictly bounded.
     if (tab === "groups" && exceedsBreakdownCap) {
       return {
-        widget: SPEND_WIDGET,
+        widget: spendWidget,
         filters: ALL_USER_SPEND_FILTERS,
         labels: undefined,
         useGroupQuery: false,
@@ -95,7 +104,7 @@ export function GatewaySpendChart({
       exceedsBreakdownCap
     ) {
       return {
-        widget: SPEND_WIDGET,
+        widget: spendWidget,
         filters,
         labels: undefined,
         useGroupQuery: tab === "groups",
@@ -105,15 +114,15 @@ export function GatewaySpendChart({
     return {
       // One series per selected key, user, or group, named like its row.
       widget: {
-        ...SPEND_WIDGET,
-        id: `${SPEND_WIDGET.id}-by-${tab}`,
+        ...spendWidget,
+        id: `${spendWidget.id}-by-${tab}`,
         dimensions: [{ field: column }],
       },
       filters,
       labels: new Map(subjects.map(({ value, label }) => [value, label])),
       useGroupQuery: tab === "groups",
     };
-  }, [selection, tab]);
+  }, [selection, tab, spendWidget]);
 
   const activeFetchQuery = useGroupQuery ? groupFetchQuery : fetchQuery;
 

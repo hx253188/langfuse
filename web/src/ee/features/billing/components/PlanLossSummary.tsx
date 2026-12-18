@@ -1,14 +1,11 @@
+import { useTranslation } from "react-i18next";
+
 import { Accordion } from "@/src/components/design-system/Accordion/Accordion";
 import { planLineIcons } from "@/src/ee/features/billing/constants/planLineIcons";
 import { type PlanLine } from "@/src/ee/features/billing/constants/pricingPlans";
 import { type OverLimitMarkers } from "@/src/ee/features/billing/fns/overLimitMarkers";
 import { type PlanLimitChange } from "@/src/ee/features/billing/fns/planLimitChanges";
 import { type PlanLineChanges } from "@/src/ee/features/billing/fns/planLineChanges";
-
-const planNames = new Intl.ListFormat("en", {
-  style: "long",
-  type: "conjunction",
-});
 
 function LineGrid({ lines }: { lines: ReadonlyArray<PlanLine> }) {
   return (
@@ -40,19 +37,29 @@ export function PlanLossSummary({
   /** The plan the organization moves to. */
   targetLabel: string;
 }) {
+  const { t, i18n } = useTranslation("settings");
+  const planNames = new Intl.ListFormat(i18n.language, {
+    style: "long",
+    type: "conjunction",
+  });
   const lower = limits.filter((limit) => limit.direction === "down");
 
   return (
     <>
       {lost.own.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="font-bold">You lose</h3>
+          <h3 className="font-bold">
+            {t("planLoss.youLose", { defaultValue: "You lose" })}
+          </h3>
           <LineGrid lines={lost.own} />
           {lost.inherited.length > 0 ? (
             <Accordion type="single" collapsible>
               <Accordion.Item value="inherited">
                 <Accordion.Trigger size="sm">
-                  Also from {planNames.format(lost.inheritedFrom)}
+                  {t("planLoss.alsoFrom", {
+                    defaultValue: "Also from {{plans}}",
+                    plans: planNames.format(lost.inheritedFrom),
+                  })}
                 </Accordion.Trigger>
                 <Accordion.Content>
                   <div className="pt-1 pb-3">
@@ -67,7 +74,12 @@ export function PlanLossSummary({
 
       {lower.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="font-bold">On {targetLabel}</h3>
+          <h3 className="font-bold">
+            {t("planLoss.onTarget", {
+              defaultValue: "On {{plan}}",
+              plan: targetLabel,
+            })}
+          </h3>
           {/* The tiles can carry the organization's member and usage counts, kept out of session replay. */}
           <ul className="ph-no-capture grid grid-cols-3 gap-2">
             {lower.map((limit) => (
@@ -79,7 +91,7 @@ export function PlanLossSummary({
                   {limit.now}
                 </span>
                 <span className="text-muted-foreground text-xs">
-                  {limit.label}
+                  {t(`planLimit.${limit.kind}`, { defaultValue: limit.label })}
                 </span>
                 {markers[limit.kind] ? (
                   <span className="text-xs font-bold">

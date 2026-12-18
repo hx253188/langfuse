@@ -4,6 +4,7 @@
  */
 
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { createElement, useMemo } from "react";
 import {
   V4MigrationNavItem,
@@ -98,6 +99,7 @@ export function useFilteredNavigation(
   organization: Organization,
 ) {
   const router = useRouter();
+  const { t } = useTranslation("nav");
   const migrationProject = useV4MigrationNavItemProject();
   const entitlements = useEntitlements();
   const uiCustomization = useUiCustomization();
@@ -197,6 +199,17 @@ export function useFilteredNavigation(
 
       return {
         ...route,
+        // Sidebar labels: `nav` catalog keyed by the English title; an
+        // untranslated title falls back to its original English value, and
+        // the raw `route.title` stays the stable identifier for matching.
+        // "Go to..." is special-cased: dots inside a key are parsed as
+        // keySeparator nesting, so it uses a dedicated flat key. Lookup goes
+        // through the ns-bound `t` WITHOUT a "nav:" prefix — i18next misses
+        // `ns:key-with-spaces` lookups, while fixedT on the same key hits.
+        title:
+          route.title === "Go to..."
+            ? t("goTo", { defaultValue: route.title })
+            : (t(route.title, { defaultValue: route.title }) as string),
         menuNode:
           route.id === "v4-migration" && migrationProject
             ? ({ isCollapsed }) =>
@@ -258,5 +271,6 @@ export function useFilteredNavigation(
     gatewaySetupRequiredReason,
     gatewayIngestionProjectId,
     gatewayEntryHref,
+    t,
   ]);
 }

@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "react-responsive";
 import {
   estimatedTopicCostDescription,
@@ -91,6 +92,7 @@ export function TopicsMapPicker({
   deleteMap?: ((target: TopicDeleteTarget) => FooterEntry) | null;
 }) {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation("nav");
   const [search, setSearch] = useState("");
   const [previewed, setPreviewed] = useState<Previewed | null>(null);
   const [popoverContainer, setPopoverContainer] =
@@ -192,7 +194,7 @@ export function TopicsMapPicker({
       items.push(
         menuItem({
           id: `edit-${rule.id}`,
-          title: "Edit map",
+          title: t("Edit map", { defaultValue: "Edit map" }),
           icon: Pencil,
           entry: editEntry,
         }),
@@ -218,7 +220,7 @@ export function TopicsMapPicker({
       items.push(
         menuItem({
           id: `delete-${rule.id}`,
-          title: "Delete live map",
+          title: t("Delete live map", { defaultValue: "Delete live map" }),
           icon: Trash2,
           variant: "destructive",
           entry: delEntry,
@@ -234,7 +236,7 @@ export function TopicsMapPicker({
       items.push(
         menuItem({
           id: `view-${analysis.id}`,
-          title: "View run",
+          title: t("View run", { defaultValue: "View run" }),
           icon: History,
           entry: { onSelect: () => viewAnalysis(analysis) },
         }),
@@ -249,7 +251,7 @@ export function TopicsMapPicker({
       items.push(
         menuItem({
           id: `delete-${analysis.id}`,
-          title: "Delete snapshot",
+          title: t("Delete snapshot", { defaultValue: "Delete snapshot" }),
           icon: Trash2,
           variant: "destructive",
           entry: delEntry,
@@ -269,7 +271,7 @@ export function TopicsMapPicker({
       renderContent={(floatingProps) => (
         <div
           {...floatingProps}
-          aria-label="Topic maps"
+          aria-label={t("Topic maps", { defaultValue: "Topic maps" })}
           className="ph-no-capture z-50 w-200 max-w-[calc(100vw-2rem)]"
         >
           <PopoverLayerProvider container={popoverContainer}>
@@ -279,15 +281,23 @@ export function TopicsMapPicker({
                   <Search size="base" color="tertiary" aria-hidden />
                   <input
                     type="search"
-                    aria-label="Search maps"
-                    placeholder="Search"
+                    aria-label={t("Search maps", {
+                      defaultValue: "Search maps",
+                    })}
+                    placeholder={t("Search", { defaultValue: "Search" })}
                     value={search}
                     onChange={(event) => setSearch(event.currentTarget.value)}
                     className="placeholder:text-muted-foreground h-9.5 w-full min-w-0 border-0 bg-transparent text-sm outline-hidden focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
                   />
                 </label>
                 <div className="flex min-h-0 flex-col overflow-y-auto p-1.5">
-                  <Section label={rules.length > 0 ? "Live maps" : undefined}>
+                  <Section
+                    label={
+                      rules.length > 0
+                        ? t("Live maps", { defaultValue: "Live maps" })
+                        : undefined
+                    }
+                  >
                     {rules.map((rule) => (
                       <MapRow
                         key={rule.id}
@@ -306,7 +316,10 @@ export function TopicsMapPicker({
                     ))}
                   </Section>
                   {analyses.length > 0 && (
-                    <Section label="Snapshots" divider>
+                    <Section
+                      label={t("Snapshots", { defaultValue: "Snapshots" })}
+                      divider
+                    >
                       {analyses.map((analysis) => (
                         <MapRow
                           key={analysis.id}
@@ -348,7 +361,9 @@ export function TopicsMapPicker({
                       <FooterButton
                         entry={create.map}
                         icon={Plus}
-                        label="New live map"
+                        label={t("New live map", {
+                          defaultValue: "New live map",
+                        })}
                         onPreview={() =>
                           setPreviewed({ kind: "create", entry: "map" })
                         }
@@ -359,7 +374,9 @@ export function TopicsMapPicker({
                       <FooterButton
                         entry={create.snapshot}
                         icon={CalendarRange}
-                        label="New snapshot"
+                        label={t("New snapshot", {
+                          defaultValue: "New snapshot",
+                        })}
                         onPreview={() =>
                           setPreviewed({ kind: "create", entry: "snapshot" })
                         }
@@ -419,7 +436,10 @@ export function TopicsMapPicker({
         <button
           {...getTriggerProps()}
           type="button"
-          aria-label={`Topic map: ${selectedName}`}
+          aria-label={t("Topic map: {{name}}", {
+            defaultValue: "Topic map: {{name}}",
+            name: selectedName,
+          })}
           className={cn(
             "ph-no-capture text-foreground hover:bg-accent focus-visible:ring-ring inline-flex h-8 max-w-72 min-w-0 items-center gap-1.5 rounded-md border pr-2 text-xs font-bold focus-visible:ring-2 focus-visible:outline-hidden md:h-7",
             // A leading badge sits closer to the border than plain text.
@@ -501,15 +521,31 @@ function FooterButton({
 
 /** A snapshot's badge: a fixed map that never updates. */
 function SnapshotBadge() {
-  return <Badge text="SNAPSHOT" size="sm" color="info" />;
+  const { t } = useTranslation("nav");
+  return (
+    <Badge
+      text={t("SNAPSHOT", { defaultValue: "SNAPSHOT" })}
+      size="sm"
+      color="info"
+    />
+  );
 }
 
 /** A map's state: LIVE, or PAUSED when stopped. */
 function LiveBadge({ paused }: { paused: boolean }) {
+  const { t } = useTranslation("nav");
   return paused ? (
-    <Badge text="PAUSED" size="sm" color="filled" />
+    <Badge
+      text={t("PAUSED", { defaultValue: "PAUSED" })}
+      size="sm"
+      color="filled"
+    />
   ) : (
-    <Badge text="LIVE" size="sm" color="success" />
+    <Badge
+      text={t("LIVE", { defaultValue: "LIVE" })}
+      size="sm"
+      color="success"
+    />
   );
 }
 
@@ -645,8 +681,10 @@ function PreviewRows({ rows }: { rows: [string, ReactNode][] }) {
 }
 
 function FilterValue({ filter }: { filter: TopicRuleMap["filter"] }) {
+  const { t } = useTranslation("nav");
   const parts = topicFilterParts(filter);
-  if (parts.length === 0) return <span>All traces</span>;
+  if (parts.length === 0)
+    return <span>{t("All traces", { defaultValue: "All traces" })}</span>;
   return (
     <span className="flex flex-wrap gap-1">
       {parts.map((part, index) => (
@@ -673,6 +711,7 @@ function RulePreview({
   processingOn: boolean;
   menuItems?: DropdownMenuItem[];
 }) {
+  const { t } = useTranslation("nav");
   const results = usePreviewTopics(projectId, { kind: "rule", id: rule.id });
   const top = topTopicsOf(results, facetId);
   const hasMenu = Boolean(menuItems && menuItems.length > 0);
@@ -692,7 +731,10 @@ function RulePreview({
       />
       <PreviewRows
         rows={[
-          ["Filter", <FilterValue key="filter" filter={rule.filter} />],
+          [
+            t("Filter", { defaultValue: "Filter" }),
+            <FilterValue key="filter" filter={rule.filter} />,
+          ],
           ["Sample", samplingLabel(rule.sampling)],
           ...(rule.createdAt
             ? [["Since", topicDayLabel(rule.createdAt)] as [string, ReactNode]]
@@ -720,6 +762,7 @@ function AnalysisPreview({
   facetId: string | undefined;
   menuItems?: DropdownMenuItem[];
 }) {
+  const { t } = useTranslation("nav");
   const results = usePreviewTopics(projectId, {
     kind: "analysis",
     id: analysis.id,
@@ -734,7 +777,10 @@ function AnalysisPreview({
         action={
           hasMenu ? (
             <MapActionMenu
-              ariaLabel={`Actions for ${analysis.label}`}
+              ariaLabel={t("Actions for {{name}}", {
+                defaultValue: "Actions for {{name}}",
+                name: analysis.label,
+              })}
               items={menuItems!}
             />
           ) : undefined
@@ -742,9 +788,18 @@ function AnalysisPreview({
       />
       <PreviewRows
         rows={[
-          ["Filter", <FilterValue key="filter" filter={analysis.filter} />],
-          ["Window", topicWindowLabel(analysis.timeRange)],
-          ["Traces", analysis.traceCount.toLocaleString("en-US")],
+          [
+            t("Filter", { defaultValue: "Filter" }),
+            <FilterValue key="filter" filter={analysis.filter} />,
+          ],
+          [
+            t("Window", { defaultValue: "Window" }),
+            topicWindowLabel(analysis.timeRange),
+          ],
+          [
+            t("Traces", { defaultValue: "Traces" }),
+            analysis.traceCount.toLocaleString("en-US"),
+          ],
           ...(costRow ? [costRow] : []),
         ]}
       />
@@ -814,16 +869,23 @@ function CreatePreview({
   disabledReason?: string;
   processingOn: boolean;
 }) {
+  const { t } = useTranslation("nav");
   const explanation = CREATE_EXPLANATIONS[entry];
   const notice =
     disabledReason ??
     (entry === "map" && !processingOn
-      ? "Automatic analysis is off, so a new map stays paused until it’s turned on."
+      ? t(
+          "Automatic analysis is off, so a new map stays paused until it’s turned on.",
+          {
+            defaultValue:
+              "Automatic analysis is off, so a new map stays paused until it’s turned on.",
+          },
+        )
       : undefined);
   return (
     <div className="flex flex-col gap-4">
       <PreviewHeader
-        name={explanation.title}
+        name={t(explanation.title, { defaultValue: explanation.title })}
         badge={
           entry === "map" ? (
             <LiveBadge paused={!processingOn} />
@@ -832,14 +894,19 @@ function CreatePreview({
           )
         }
       />
-      <p className="text-muted-foreground text-sm">{explanation.summary}</p>
+      <p className="text-muted-foreground text-sm">
+        {t(explanation.summary, { defaultValue: explanation.summary })}
+      </p>
       <ul className="flex flex-col gap-2 text-sm">
         {explanation.points.map(({ icon: Icon, text }) => (
           <li key={text} className="flex items-start gap-2">
             <span className="flex h-5 shrink-0 items-center">
               <Icon size="base" color="tertiary" aria-hidden />
             </span>
-            {text}
+            {t(text, {
+              defaultValue: text,
+              limit: TOPIC_SETUP_BACKFILL_LIMIT.toLocaleString("en-US"),
+            })}
           </li>
         ))}
       </ul>

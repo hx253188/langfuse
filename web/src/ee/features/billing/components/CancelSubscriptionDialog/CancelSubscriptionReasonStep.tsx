@@ -1,4 +1,5 @@
 import { type Control, Controller, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 import { FormField } from "@/src/components/design-system/FormField/FormField";
 import { RadioCardGroup } from "@/src/components/design-system/RadioCardGroup/RadioCardGroup";
@@ -27,22 +28,29 @@ export function CancelSubscriptionReasonStep({
 }) {
   const reason = useWatch({ control, name: "reason" });
   const picked = reasons.find((option) => option.id === reason);
+  const { t } = useTranslation("settings");
   const options = reasons.map((option) => ({
     value: option.id,
-    label: option.label,
+    label: t(`cancelReason.${option.id}.label`, {
+      defaultValue: option.label,
+    }),
   }));
 
   return (
     <>
       <p className="text-muted-foreground">
-        One click. It tells us what to fix.
+        {t("cancelReason.intro", {
+          defaultValue: "One click. It tells us what to fix.",
+        })}
       </p>
       <Controller
         control={control}
         name="reason"
         render={({ field }) => (
           <RadioCardGroup
-            aria-label="Main reason for cancelling"
+            aria-label={t("cancelReason.groupAria", {
+              defaultValue: "Main reason for cancelling",
+            })}
             orientation="vertical"
             options={options}
             value={field.value}
@@ -59,7 +67,9 @@ export function CancelSubscriptionReasonStep({
           <FormField
             control={control}
             name="note"
-            label="Anything to add? (optional)"
+            label={t("cancelReason.noteLabel", {
+              defaultValue: "Anything to add? (optional)",
+            })}
           >
             {({
               id,
@@ -78,7 +88,9 @@ export function CancelSubscriptionReasonStep({
                 value={value}
                 onChange={onChange}
                 onBlur={onBlur}
-                placeholder={picked.notePlaceholder}
+                placeholder={t(`cancelReason.${picked.id}.notePlaceholder`, {
+                  defaultValue: picked.notePlaceholder,
+                })}
                 maxLength={CANCELLATION_NOTE_MAX_LENGTH}
                 rows={3}
                 className="resize-none"

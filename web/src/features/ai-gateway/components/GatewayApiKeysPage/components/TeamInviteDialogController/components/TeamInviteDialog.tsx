@@ -1,3 +1,5 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -28,6 +30,7 @@ export function TeamInviteDialog({
   onInvite,
   onInvited,
 }: TeamInviteDialogProps) {
+  const { t } = useGatewayTranslation();
   const form = useTeamNotifyForm(useTeamRecipients(organizationId));
 
   async function handleSend() {
@@ -36,7 +39,7 @@ export function TeamInviteDialog({
 
   return (
     <Dialog
-      title={TEAM_NOTIFY_COPY.title}
+      title={t("teamNotifyTitle", { defaultValue: TEAM_NOTIFY_COPY.title })}
       actions={[
         {
           label: form.sendLabel,
@@ -48,17 +51,24 @@ export function TeamInviteDialog({
     >
       <Dialog.Body>
         <p className="text-muted-foreground">
-          {TEAM_NOTIFY_COPY.description}{" "}
+          {t("teamNotifyDescription", {
+            defaultValue: TEAM_NOTIFY_COPY.description,
+          })}{" "}
           <span className="inline-flex text-xs">
             <InlineButton
-              text="About roles"
+              text={t("aboutRoles", { defaultValue: "About roles" })}
               href={TEAM_NOTIFY_COPY.rolesDocsUrl}
             />
           </span>
         </p>
         <TeamInviteFields {...form.fieldsProps} />
         {errorMessage ? (
-          <Banner variant="error" title="Notifications could not be sent">
+          <Banner
+            variant="error"
+            title={t("notificationsNotSent", {
+              defaultValue: "Notifications could not be sent",
+            })}
+          >
             {errorMessage}
           </Banner>
         ) : null}

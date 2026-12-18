@@ -1,3 +1,4 @@
+import { type TFunction } from "i18next";
 import { Globe, KeyRound, User, Users } from "@langfuse/icons";
 
 import { createBadgeListTableColumn } from "@/src/components/design-system/table/columns/createBadgeListTableColumn";
@@ -17,14 +18,16 @@ export function createGatewayAppliesToColumn<
 >(options: {
   size: number;
   showUnassignedWhenEmpty?: boolean;
+  t: TFunction<"ai-gateway">;
 }): LangfuseColumnDef<TRow> {
+  const { t } = options;
   return createBadgeListTableColumn<TRow, GatewayAppliesToAssignment>({
     accessorFn: (row) =>
       row.assignments.length > 0 || !options.showUnassignedWhenEmpty
         ? [...row.assignments]
         : [{ id: "unassigned", scope: "UNASSIGNED" }],
     id: "appliesTo",
-    header: "Applies to",
+    header: t("appliesTo", { defaultValue: "Applies to" }),
     size: options.size,
     sensitive: true,
     enableResizing: false,
@@ -33,7 +36,7 @@ export function createGatewayAppliesToColumn<
         case "UNASSIGNED":
           return {
             key: assignment.id,
-            value: "Unassigned",
+            value: t("unassigned", { defaultValue: "Unassigned" }),
             variant: "secondary",
           };
         case "ORGANIZATION":
@@ -46,21 +49,21 @@ export function createGatewayAppliesToColumn<
         case "GROUP":
           return {
             key: assignment.id,
-            value: assignment.label ?? "Group",
+            value: assignment.label ?? t("group", { defaultValue: "Group" }),
             icon: Users,
             variant: "secondary",
           };
         case "USER":
           return {
             key: assignment.id,
-            value: assignment.label ?? "User",
+            value: assignment.label ?? t("user", { defaultValue: "User" }),
             icon: User,
             variant: "secondary",
           };
         case "API_KEY":
           return {
             key: assignment.id,
-            value: assignment.label ?? "API key",
+            value: assignment.label ?? t("apiKey", { defaultValue: "API key" }),
             icon: KeyRound,
             variant: "secondary",
           };

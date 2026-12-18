@@ -5,6 +5,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -86,6 +87,7 @@ export function SkillFileExplorer({
   onStateChange: Dispatch<SetStateAction<SkillFileExplorerState>>;
   onUpload: () => void;
 }) {
+  const { t } = useTranslation("nav");
   const filePaths = useStore(
     store,
     useShallow((state) => [
@@ -194,7 +196,9 @@ export function SkillFileExplorer({
       showErrorToast(
         `Invalid ${pendingEntry.kind} name`,
         pendingEntry.kind === "folder"
-          ? "Use a single normalized path segment."
+          ? t("Use a single normalized path segment.", {
+              defaultValue: "Use a single normalized path segment.",
+            })
           : validationMessage,
         {
           operation:
@@ -364,15 +368,17 @@ export function SkillFileExplorer({
         onDragEnd={handleDragEnd}
       >
         <aside
-          aria-label="Skill files"
+          aria-label={t("Skill files", { defaultValue: "Skill files" })}
           className="ph-no-capture bg-muted/20 relative flex h-full min-w-0 flex-col"
         >
           <div className="flex min-h-11 items-center justify-between gap-2 border-b px-3">
             <SkillFolderDropTarget path="" disabled={moveDisabled}>
               <button
                 type="button"
-                aria-label="Root folder"
-                title="Drop a file here to move it to the root"
+                aria-label={t("Root folder", { defaultValue: "Root folder" })}
+                title={t("Drop a file here to move it to the root", {
+                  defaultValue: "Drop a file here to move it to the root",
+                })}
                 onClick={() => setSelectedFolder("")}
                 className="flex items-center gap-2 rounded px-1 py-2 text-sm font-bold"
               >
@@ -384,7 +390,9 @@ export function SkillFileExplorer({
                 <IconButton
                   onClick={onUpload}
                   icon={Upload}
-                  label="Upload files or folders"
+                  label={t("Upload files or folders", {
+                    defaultValue: "Upload files or folders",
+                  })}
                   size="sm"
                   disabled={moveDisabled}
                 />
@@ -392,8 +400,10 @@ export function SkillFileExplorer({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  title="New file"
-                  aria-label="New file"
+                  title={t("New file", { defaultValue: "New file" })}
+                  aria-label={t("New file", {
+                    defaultValue: "New file",
+                  })}
                   disabled={moveDisabled}
                   onClick={() => startEntry("file")}
                 >
@@ -403,8 +413,10 @@ export function SkillFileExplorer({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  title="New folder"
-                  aria-label="New folder"
+                  title={t("New folder", { defaultValue: "New folder" })}
+                  aria-label={t("New folder", {
+                    defaultValue: "New folder",
+                  })}
                   disabled={moveDisabled}
                   onClick={() => startEntry("folder")}
                 >

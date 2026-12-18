@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { FilterState } from "@langfuse/shared";
 import { TopicTraceFilterSection } from "./TopicTraceFilterSection";
 import { TopicSliceFields } from "./TopicSliceFields";
@@ -202,14 +203,19 @@ export function TopicSetupFlowDialog({
         canStart,
         filterValid,
       });
+  const { t } = useTranslation("nav");
   const notice =
     pastCount.status === "ready" ? backfillNotice(pastCount.matched) : null;
 
   return (
     <Dialog
-      title={`${STEP_TITLES[step]} · ${STEP_NUMBERS[step]}`}
+      title={`${t(STEP_TITLES[step], {
+        defaultValue: STEP_TITLES[step],
+      })} · ${STEP_NUMBERS[step]}`}
       size="lg"
-      {...(viewerBlocked ? { closeLabel: "Close" } : {})}
+      {...(viewerBlocked
+        ? { closeLabel: t("Close", { defaultValue: "Close" }) }
+        : {})}
     >
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4">
@@ -363,7 +369,13 @@ export function TopicSetupFlowDialog({
                 filters={filter}
                 onFiltersChange={onFilterChange}
                 model={traceFilter}
-                description="Topics runs on trace-level. If this project traces several agents or AI applications, filter to one so the topic maps are specific to your use case. After first setup, you can add a map for each."
+                description={t(
+                  "Topics runs on trace-level. If this project traces several agents or AI applications, filter to one so the topic maps are specific to your use case. After first setup, you can add a map for each.",
+                  {
+                    defaultValue:
+                      "Topics runs on trace-level. If this project traces several agents or AI applications, filter to one so the topic maps are specific to your use case. After first setup, you can add a map for each.",
+                  },
+                )}
               />
               <TopicSliceFields.Sampling
                 value={samplePercent}
@@ -372,17 +384,28 @@ export function TopicSetupFlowDialog({
                   pastCount.status === "ready" ? pastCount.dailyTraces : null
                 }
                 disabled={!canWrite}
-                tooltip={`Share of new matching traces Topics analyzes once automatic processing is on. The first backfill runs on up to ${TOPIC_SETUP_BACKFILL_LIMIT.toLocaleString("en-US")} traces at any rate.`}
+                tooltip={t(
+                  "Share of new matching traces Topics analyzes once automatic processing is on. The first backfill runs on up to {{limit}} traces at any rate.",
+                  {
+                    defaultValue:
+                      "Share of new matching traces Topics analyzes once automatic processing is on. The first backfill runs on up to {{limit}} traces at any rate.",
+                    limit: TOPIC_SETUP_BACKFILL_LIMIT.toLocaleString("en-US"),
+                  },
+                )}
               />
             </div>
           ) : null}
           {step === "review" ? (
             <div className="flex flex-col gap-2.5">
               <div className="ph-no-capture mb-2.5">
-                <TopicSliceFields.Section label="Name">
+                <TopicSliceFields.Section
+                  label={t("Name", { defaultValue: "Name" })}
+                >
                   <Input
-                    aria-label="Map name"
-                    placeholder="e.g. Support agent"
+                    aria-label={t("Map name", { defaultValue: "Map name" })}
+                    placeholder={t("e.g. Support agent", {
+                      defaultValue: "e.g. Support agent",
+                    })}
                     value={name}
                     maxLength={100}
                     disabled={!canWrite}
@@ -391,7 +414,7 @@ export function TopicSetupFlowDialog({
                 </TopicSliceFields.Section>
               </div>
               <ReviewRow
-                label="Look for"
+                label={t("Look for", { defaultValue: "Look for" })}
                 onEdit={() => onEdit("questions")}
                 lines={[
                   {
@@ -403,7 +426,7 @@ export function TopicSetupFlowDialog({
                 ]}
               />
               <ReviewRow
-                label="Models"
+                label={t("Models", { defaultValue: "Models" })}
                 onEdit={() => onEdit("questions")}
                 lines={[
                   {
@@ -424,7 +447,7 @@ export function TopicSetupFlowDialog({
                 ]}
               />
               <ReviewRow
-                label="Traces"
+                label={t("Traces", { defaultValue: "Traces" })}
                 onEdit={() => onEdit("traces")}
                 lines={[
                   {
@@ -433,7 +456,7 @@ export function TopicSetupFlowDialog({
                         ? `${samplePercent}% sampling rate · ~${dailyEstimate(pastCount.dailyTraces, samplePercent)} new / day`
                         : `${samplePercent}% sampling rate`,
                   },
-                  { value: backfillLine(pastCount) },
+                  { value: backfillLine(pastCount, t) },
                 ]}
               />
               {notice ? <Banner variant="warning">{notice}</Banner> : null}
@@ -462,7 +485,7 @@ export function TopicSetupFlowDialog({
               <span />
             ) : (
               <Button
-                text="Back"
+                text={t("Back", { defaultValue: "Back" })}
                 variant="ghost"
                 disabled={busy}
                 onClick={onBack}
@@ -470,7 +493,11 @@ export function TopicSetupFlowDialog({
             )}
             <div className="flex items-center gap-3">
               <Button
-                text={step === "review" ? "Start analyzing" : "Next"}
+                text={
+                  step === "review"
+                    ? t("Start analyzing", { defaultValue: "Start analyzing" })
+                    : t("Next", { defaultValue: "Next" })
+                }
                 variant="primary"
                 loading={busy}
                 disabled={nextDisabled}
@@ -490,11 +517,27 @@ function dailyEstimate(dailyTraces: number, samplePercent: number) {
   return Math.round(perDay).toLocaleString("en-US");
 }
 
-function backfillLine(count: TopicSetupPastCount) {
-  if (count.status === "loading") return "Counting past traces…";
-  if (count.status === "error") return "Could not count past traces";
-  if (count.matched === 0) return "No matching traces in the last 30 days";
-  return `Runs on up to ${count.matched.toLocaleString("en-US")} recent traces that match your filters`;
+function backfillLine(
+  count: TopicSetupPastCount,
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
+) {
+  if (count.status === "loading")
+    return t("Counting past traces…", {
+      defaultValue: "Counting past traces…",
+    });
+  if (count.status === "error")
+    return t("Could not count past traces", {
+      defaultValue: "Could not count past traces",
+    });
+  if (count.matched === 0)
+    return t("No matching traces in the last 30 days", {
+      defaultValue: "No matching traces in the last 30 days",
+    });
+  return t("Runs on up to {{count}} recent traces that match your filters", {
+    defaultValue:
+      "Runs on up to {{count}} recent traces that match your filters",
+    count: count.matched.toLocaleString("en-US"),
+  });
 }
 
 function nextStepDisabled({
@@ -536,6 +579,7 @@ function ModelRow({
   providerGroups: Array<[string, string[]]>;
   recommended: boolean;
 }) {
+  const { t } = useTranslation("nav");
   const [open, setOpen] = useState(false);
   return (
     <div className="grid gap-1 px-3 py-2 sm:grid-cols-[112px_minmax(0,1fr)] sm:items-center sm:gap-2 sm:py-1.5 sm:pr-1.5">
@@ -547,7 +591,10 @@ function ModelRow({
               <button
                 type="button"
                 {...getTriggerProps()}
-                aria-label={`About ${label}`}
+                aria-label={t("About {{label}}", {
+                  defaultValue: "About {{label}}",
+                  label,
+                })}
               >
                 <Info aria-hidden size="sm" color="muted" />
               </button>
@@ -568,7 +615,10 @@ function ModelRow({
           <button
             type="button"
             disabled={disabled}
-            aria-label={`${label} model`}
+            aria-label={t("{{label}} model", {
+              defaultValue: "{{label}} model",
+              label,
+            })}
             title={model ? `${model.provider} / ${model.model}` : undefined}
             className="hover:bg-muted data-[state=open]:bg-muted flex h-8 min-w-0 items-center justify-between gap-2 rounded-md px-2.5 disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -581,10 +631,15 @@ function ModelRow({
                     : "text-muted-foreground truncate text-sm"
                 }
               >
-                {model?.model ?? "Select a model"}
+                {model?.model ??
+                  t("Select a model", { defaultValue: "Select a model" })}
               </span>
               {recommended ? (
-                <Badge text="Recommended" color="success" size="sm" />
+                <Badge
+                  text={t("Recommended", { defaultValue: "Recommended" })}
+                  color="success"
+                  size="sm"
+                />
               ) : null}
             </span>
             <ChevronDown
@@ -607,6 +662,7 @@ function ReviewRow({
   lines: Array<{ key?: string; value: string; mono?: boolean }>;
   onEdit: () => void;
 }) {
+  const { t } = useTranslation("nav");
   return (
     <div className="flex flex-col items-start gap-2 rounded-md border px-3.5 py-3 sm:grid sm:grid-cols-[120px_minmax(0,1fr)_auto] sm:items-center sm:gap-3">
       <span className="text-sm font-bold">{label}</span>
@@ -634,32 +690,54 @@ function ReviewRow({
           </div>
         ))}
       </div>
-      <Button text="Edit" variant="ghost" size="sm" onClick={onEdit} />
+      <Button
+        text={t("Edit", { defaultValue: "Edit" })}
+        variant="ghost"
+        size="sm"
+        onClick={onEdit}
+      />
     </div>
   );
 }
 
 function AddConnectionCallout({ onAdd }: { onAdd: () => void }) {
+  const { t } = useTranslation("nav");
   return (
     <Banner
       variant="warning"
-      actions={[{ text: "Add connection", onClick: onAdd }]}
+      actions={[
+        {
+          text: t("Add connection", { defaultValue: "Add connection" }),
+          onClick: onAdd,
+        },
+      ]}
     >
-      No AI connection in this project yet. Add one to choose models for
-      analysis.
+      {t(
+        "No AI connection in this project yet. Add one to choose models for analysis.",
+        {
+          defaultValue:
+            "No AI connection in this project yet. Add one to choose models for analysis.",
+        },
+      )}
     </Banner>
   );
 }
 
 function AskAdminForConnection({ url }: { url: string }) {
+  const { t } = useTranslation("nav");
   return (
     <Banner
       variant="info"
       icon={Lock}
-      title="An admin needs to add an AI connection"
+      title={t("An admin needs to add an AI connection", {
+        defaultValue: "An admin needs to add an AI connection",
+      })}
     >
       <p>
-        You don&apos;t have permission to add one. Share this with an admin:
+        {t("You don't have permission to add one. Share this with an admin:", {
+          defaultValue:
+            "You don't have permission to add one. Share this with an admin:",
+        })}
       </p>
       <div className="bg-background/60 mt-2 flex items-center gap-2 rounded-md py-1 pr-1 pl-3">
         <span className="min-w-0 flex-1 truncate font-mono text-xs" title={url}>
@@ -667,7 +745,7 @@ function AskAdminForConnection({ url }: { url: string }) {
         </span>
         <IconButton
           icon={Copy}
-          label="Copy link"
+          label={t("Copy link", { defaultValue: "Copy link" })}
           size="sm"
           onClick={() => copyTextToClipboard(url)}
         />

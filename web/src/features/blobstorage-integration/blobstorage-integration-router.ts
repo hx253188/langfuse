@@ -507,7 +507,7 @@ export const blobStorageIntegrationRouter = createTRPCRouter({
         // Create a test file
         const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
         const testFileName = `${prefix || ""}langfuse-validation-test-${timestamp}.txt`;
-        const testContent = `Langfuse blob storage validation test
+        const testContent = `Melwatch blob storage validation test
 Project ID: ${input.projectId}
 Timestamp: ${new Date().toISOString()}
 Configuration: ${type} storage
@@ -601,7 +601,7 @@ This file can be safely deleted.`;
         if (e instanceof CrossAccountRoleError) {
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "Langfuse could not reach the storage. Try again later.",
+            message: "Melwatch could not reach the storage. Try again later.",
           });
         }
 

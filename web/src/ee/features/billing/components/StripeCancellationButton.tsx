@@ -26,6 +26,7 @@ import { showSuccessToast } from "@/src/features/notifications/showSuccessToast"
 import { showToast } from "@/src/features/notifications/showToast";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 import { nanoid } from "nanoid";
+import { useTranslation } from "react-i18next";
 
 export const StripeCancellationButton = ({
   orgId,
@@ -36,6 +37,7 @@ export const StripeCancellationButton = ({
   variant: "secondary" | "default" | "quiet-link";
 }) => {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("settings");
   const { cancellation, organization, billingProvider } =
     useBillingInformation();
   const eventContext = { plan: organization?.plan ?? null, billingProvider };
@@ -46,7 +48,9 @@ export const StripeCancellationButton = ({
     onSuccess: () => {
       showSuccessToast({
         operation: "subscription.cancel",
-        title: "Subscription will be cancelled at period end",
+        title: t("stripe.cancelScheduled", {
+          defaultValue: "Subscription will be cancelled at period end",
+        }),
         description: "",
       });
       setLoading(false);
@@ -58,7 +62,9 @@ export const StripeCancellationButton = ({
       setOpId(null);
       showToast({
         type: "ERROR",
-        title: "Failed to cancel subscription",
+        title: t("stripe.cancelFailed", {
+          defaultValue: "Failed to cancel subscription",
+        }),
         analytics: classifyTrpcToastError(error, "subscription.cancel"),
       });
     },
@@ -69,7 +75,9 @@ export const StripeCancellationButton = ({
       onSuccess: () => {
         showSuccessToast({
           operation: "subscription.reactivate",
-          title: "Subscription reactivated",
+          title: t("stripe.reactivated", {
+            defaultValue: "Subscription reactivated",
+          }),
           description: "",
         });
         setLoading(false);
@@ -83,7 +91,9 @@ export const StripeCancellationButton = ({
         setOpId(null);
         showToast({
           type: "ERROR",
-          title: "Failed to reactivate subscription",
+          title: t("stripe.reactivateFailed", {
+            defaultValue: "Failed to reactivate subscription",
+          }),
           analytics: classifyTrpcToastError(error, "subscription.reactivate"),
         });
       },
@@ -102,7 +112,9 @@ export const StripeCancellationButton = ({
     } catch (error) {
       showToast({
         type: "ERROR",
-        title: "Failed to reactivate subscription",
+        title: t("stripe.reactivateFailed", {
+          defaultValue: "Failed to reactivate subscription",
+        }),
         analytics: classifyTrpcToastError(error, "subscription.reactivate"),
       });
     }
@@ -129,7 +141,9 @@ export const StripeCancellationButton = ({
     } catch (error) {
       showToast({
         type: "ERROR",
-        title: "Failed to cancel subscription",
+        title: t("stripe.cancelFailed", {
+          defaultValue: "Failed to cancel subscription",
+        }),
         analytics: classifyTrpcToastError(error, "subscription.cancel"),
       });
       return;
@@ -151,7 +165,13 @@ export const StripeCancellationButton = ({
           <span className="inline-flex text-xs">
             <DialogTrigger asChild>
               <InlineButton
-                text={loading ? "Working…" : "Reactivate Subscription"}
+                text={
+                  loading
+                    ? t("stripe.working", { defaultValue: "Working…" })
+                    : t("stripe.reactivate", {
+                        defaultValue: "Reactivate Subscription",
+                      })
+                }
                 disabled={loading}
               />
             </DialogTrigger>
@@ -161,35 +181,52 @@ export const StripeCancellationButton = ({
             <Button
               variant={variant}
               disabled={loading}
-              title="Reactivate Subscription"
+              title={t("stripe.reactivate", {
+                defaultValue: "Reactivate Subscription",
+              })}
             >
-              {loading ? "Working…" : "Reactivate Subscription"}
+              {loading
+                ? t("stripe.working", { defaultValue: "Working…" })
+                : t("stripe.reactivate", {
+                    defaultValue: "Reactivate Subscription",
+                  })}
             </Button>
           </DialogTrigger>
         )}
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-lg">
-              Confirm Reactivation: Keep Your Subscription
+              {t("stripe.reactivateConfirmTitle", {
+                defaultValue: "Confirm Reactivation: Keep Your Subscription",
+              })}
             </DialogTitle>
           </DialogHeader>
           <DialogBody className="text-sm">
             <p>
-              Reactivating removes the scheduled cancellation. Your subscription
-              will continue beyond the current billing period and renew until
-              you cancel again.
+              {t("stripe.reactivateBody1", {
+                defaultValue:
+                  "Reactivating removes the scheduled cancellation. Your subscription will continue beyond the current billing period and renew until you cancel again.",
+              })}
             </p>
             <p>
-              Your features and usage billing remain unchanged. By confirming,
-              you agree to future renewals and charges.
+              {t("stripe.reactivateBody2", {
+                defaultValue:
+                  "Your features and usage billing remain unchanged. By confirming, you agree to future renewals and charges.",
+              })}
             </p>
           </DialogBody>
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="secondary">Cancel</Button>
+              <Button variant="secondary">
+                {t("commonCancel", { defaultValue: "Cancel" })}
+              </Button>
             </DialogClose>
             <Button variant="default" onClick={onReactivate} disabled={loading}>
-              {loading ? "Reactivating…" : "Confirm Reactivation"}
+              {loading
+                ? t("stripe.reactivating", { defaultValue: "Reactivating…" })
+                : t("stripe.reactivateConfirm", {
+                    defaultValue: "Confirm Reactivation",
+                  })}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -215,7 +252,9 @@ export const StripeCancellationButton = ({
         if (variant === "quiet-link") {
           return (
             <BillingQuietLink
-              label="Cancel Subscription"
+              label={t("stripe.cancelSubscription", {
+                defaultValue: "Cancel Subscription",
+              })}
               disabled={loading}
               onClick={open}
             />
@@ -225,10 +264,14 @@ export const StripeCancellationButton = ({
           <Button
             variant={variant}
             disabled={loading}
-            title="Cancel Subscription"
+            title={t("stripe.cancelSubscription", {
+              defaultValue: "Cancel Subscription",
+            })}
             onClick={open}
           >
-            Cancel Subscription
+            {t("stripe.cancelSubscription", {
+              defaultValue: "Cancel Subscription",
+            })}
           </Button>
         );
       }}

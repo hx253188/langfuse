@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Form } from "@/src/components/design-system/Form/Form";
 import { areDestinationUrlsEquivalent } from "@/src/features/automations/destinationUrl";
 import { type UseFormReturn } from "react-hook-form";
@@ -10,6 +11,7 @@ export function GitHubDispatchActionForm({
   form: UseFormReturn<GitHubDispatchActionFormData>;
   disabled: boolean;
 }) {
+  const { t } = useTranslation("monitors");
   const displayGitHubToken = form.watch("githubDispatch.displayGitHubToken");
   const currentUrl = form.watch("githubDispatch.url");
   const originalUrl = form.watch("githubDispatch.originalUrl");
@@ -32,18 +34,22 @@ export function GitHubDispatchActionForm({
       <Form.InputField
         control={form.control}
         name="githubDispatch.url"
-        label="Repository dispatch URL"
+        label={t("repoDispatchUrl", {
+          defaultValue: "Repository dispatch URL",
+        })}
         required
         placeholder="https://api.github.com/repos/owner/repo/dispatches"
         disabled={disabled}
         description={[
           {
             type: "text",
-            text: "GitHub API endpoint for repository dispatch. ",
+            text: t("githubApiEndpointText", {
+              defaultValue: "GitHub API endpoint for repository dispatch. ",
+            }),
           },
           {
             type: "link",
-            text: "Learn more",
+            text: t("learnMore", { defaultValue: "Learn more" }),
             href: "https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event",
           },
         ]}
@@ -51,14 +57,17 @@ export function GitHubDispatchActionForm({
       <Form.InputField
         control={form.control}
         name="githubDispatch.eventType"
-        label="Event type"
+        label={t("eventType", { defaultValue: "Event type" })}
         required
         placeholder="prompt-update"
         disabled={disabled}
         description={[
           {
             type: "text",
-            text: "Event type for GitHub Actions workflow triggers. This will be used in the ",
+            text: t("githubEventTypeText", {
+              defaultValue:
+                "Event type for GitHub Actions workflow triggers. This will be used in the ",
+            }),
           },
           { type: "code", text: "on.repository_dispatch.types" },
           { type: "text", text: " filter in your workflow file." },
@@ -67,12 +76,15 @@ export function GitHubDispatchActionForm({
       <Form.PasswordInputField
         control={form.control}
         name="githubDispatch.githubToken"
-        label="GitHub Personal Access Token"
+        label={t("githubPat", { defaultValue: "GitHub Personal Access Token" })}
         required={!displayGitHubToken || isUrlChanged}
         placeholder={displayGitHubToken || "ghp_..."}
         disabled={disabled}
         description={[
-          { type: "text", text: "GitHub PAT with " },
+          {
+            type: "text",
+            text: t("githubPatPrefix", { defaultValue: "GitHub PAT with " }),
+          },
           { type: "code", text: "repo" },
           {
             type: "text",
@@ -80,8 +92,8 @@ export function GitHubDispatchActionForm({
           },
           {
             type: "link",
-            text: "Create token",
-            href: "https://github.com/settings/tokens/new?scopes=repo&description=Langfuse%20Automation",
+            text: t("createToken", { defaultValue: "Create token" }),
+            href: "https://github.com/settings/tokens/new?scopes=repo&description=Melwatch%20Automation",
           },
         ]}
       />

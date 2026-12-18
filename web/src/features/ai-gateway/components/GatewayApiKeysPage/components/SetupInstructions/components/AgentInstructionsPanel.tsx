@@ -1,5 +1,6 @@
 import { ExpandableContentPeek } from "@/src/components/design-system/ExpandableContentPeek/ExpandableContentPeek";
 import type { AgentSetupInstructions } from "@/src/features/ai-gateway/types/agentSetupInstructions";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { AgentSetupSteps } from "./AgentSetupSteps";
 import { CopyForAgentButton } from "./CopyForAgentButton";
@@ -15,6 +16,7 @@ export function AgentInstructionsPanel({
   instructions,
   defaultExpanded,
 }: AgentInstructionsPanelProps) {
+  const { t } = useGatewayTranslation();
   const capture = usePostHogClientCapture();
   const agent = { orgId: organizationId, agentId: instructions.id };
 
@@ -32,7 +34,7 @@ export function AgentInstructionsPanel({
       {/* Inactive tabs unmount, so switching tabs collapses the peek again. */}
       <div className="w-full">
         <ExpandableContentPeek
-          expandLabel="Show all steps"
+          expandLabel={t("showAllSteps", { defaultValue: "Show all steps" })}
           defaultExpanded={defaultExpanded}
           onAfterExpand={() =>
             capture("ai_gateway:agent_setup_instructions_viewed", {

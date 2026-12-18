@@ -1,4 +1,5 @@
 import { useId, useMemo } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -54,6 +55,7 @@ export function GatewayBulkTargetsDialog({
   errorMessage,
   onSubmit,
 }: GatewayBulkTargetsDialogProps) {
+  const { t } = useGatewayTranslation();
   const formId = useId();
   const resolver = useMemo(
     () => zodResolver(createBulkTargetsFormSchema(subjectPlural)),
@@ -71,17 +73,24 @@ export function GatewayBulkTargetsDialog({
 
   const countLabel =
     selectedCount === 1
-      ? `1 selected ${subjectSingular}`
-      : `${selectedCount} selected ${subjectPlural}`;
+      ? t("oneSelectedSubject", {
+          defaultValue: "1 selected {{subject}}",
+          subject: subjectSingular,
+        })
+      : t("nSelectedSubjects", {
+          defaultValue: "{{count}} selected {{subject}}",
+          count: selectedCount,
+          subject: subjectPlural,
+        });
 
   return (
     <Dialog
-      title="Set applies to"
+      title={t("setAppliesTo", { defaultValue: "Set applies to" })}
       size="md"
       noCapture
       actions={[
         {
-          label: "Save changes",
+          label: t("saveChanges", { defaultValue: "Save changes" }),
           type: "submit",
           form: formId,
           loading: isSubmitting,
@@ -97,9 +106,16 @@ export function GatewayBulkTargetsDialog({
           onSubmit={form.handleSubmit(handleValidSubmit)}
         >
           <p className="text-muted-foreground text-sm">
-            Replaces who {countLabel} apply to.
+            {t("bulkTargetsDescription", {
+              defaultValue: "Replaces who {{countLabel}} apply to.",
+              countLabel,
+            })}
           </p>
-          <FormField control={form.control} name="targets" label="Applies to">
+          <FormField
+            control={form.control}
+            name="targets"
+            label={t("appliesTo", { defaultValue: "Applies to" })}
+          >
             {({ id, inputDescribedById, error, value, onChange }) => (
               <GatewayTargetsInput
                 id={id}
@@ -113,7 +129,12 @@ export function GatewayBulkTargetsDialog({
             )}
           </FormField>
           {errorMessage !== null ? (
-            <Banner variant="error" title="Targets could not be updated">
+            <Banner
+              variant="error"
+              title={t("targetsUpdateError", {
+                defaultValue: "Targets could not be updated",
+              })}
+            >
               {errorMessage}
             </Banner>
           ) : null}

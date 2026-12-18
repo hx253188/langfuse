@@ -554,7 +554,7 @@ describe("dashboard widget minVersion", () => {
         create: {
           id: LANGFUSE_HOME_DASHBOARD_ID,
           projectId: null,
-          name: "Langfuse Home",
+          name: "Melwatch Home",
           description: "Curated home dashboard",
           definition: LANGFUSE_HOME_DASHBOARD_DEFINITION,
         },

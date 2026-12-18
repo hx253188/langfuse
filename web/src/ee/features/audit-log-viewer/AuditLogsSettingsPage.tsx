@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Header from "@/src/components/layouts/header";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { ConnectedAuditLogsTable } from "@/src/ee/features/audit-log-viewer/AuditLogsTable/ConnectedAuditLogsTable";
@@ -5,6 +6,7 @@ import { useHasEntitlement } from "@/src/features/entitlements/hooks";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 
 export function AuditLogsSettingsPage(props: { projectId: string }) {
+  const { t } = useTranslation("settings");
   const hasAccess = useHasProjectAccess({
     projectId: props.projectId,
     scope: "projectAuditLogs:read",
@@ -22,7 +24,7 @@ export function AuditLogsSettingsPage(props: { projectId: string }) {
     }
     if (!hasAccess) {
       return (
-        <Banner title="Access denied">
+        <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
           Contact your project administrator to request access.
         </Banner>
       );
@@ -35,7 +37,7 @@ export function AuditLogsSettingsPage(props: { projectId: string }) {
       <Header title="Audit Logs" />
       <p className="text-muted-foreground mb-2 text-sm">
         Track who changed what in your project and when. Monitor settings,
-        configurations, and data changes over time. Reach out to the Langfuse
+        configurations, and data changes over time. Reach out to the Melwatch
         team if you require more detailed/filtered audit logs.
       </p>
       {body}

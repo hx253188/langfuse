@@ -7,6 +7,7 @@ import {
 import { type ViewVersion } from "@langfuse/shared/query";
 import { createTracesTimeFilter } from "@/src/features/dashboard/lib/dashboard-utils";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useHistogramChart } from "@/src/features/widgets/chart-library/useHistogramChart";
 import { DataCard } from "@/src/components/design-system/DataCard/DataCard";
 import {
@@ -23,6 +24,7 @@ export function NumericScoreHistogramCard(props: {
   globalFilterState: FilterState;
   metricsVersion: ViewVersion;
 }) {
+  const { t } = useTranslation("dashboards");
   const version = props.metricsVersion;
   const histogram = api.dashboard.scoreHistogram.useQuery(
     {
@@ -75,9 +77,15 @@ export function NumericScoreHistogramCard(props: {
         : [],
   });
   const card = {
-    title: "Total aggregate scores",
+    title: t("totalAggregateScores", {
+      defaultValue: "Total aggregate scores",
+    }),
     description:
-      version === "v1" ? "Aggregate of up to 10,000 scores" : undefined,
+      version === "v1"
+        ? t("aggregateOfUpToTenThousandScores", {
+            defaultValue: "Aggregate of up to 10,000 scores",
+          })
+        : undefined,
   };
 
   if (histogram.isLoading)

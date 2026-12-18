@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import {
   getEvaluatorBlockMetadata,
@@ -51,36 +52,62 @@ export function EvaluatorStatusBadge({
   blockMessage?: string | null;
   executionsHref: string | null;
 }) {
+  const { t } = useTranslation("evals");
   const status = getStatus({ ruleCount, summary, blocked });
+  const statusLabel = {
+    Blocked: t("statusBlocked", { defaultValue: "Blocked" }),
+    Inactive: t("statusInactive", { defaultValue: "Inactive" }),
+    Healthy: t("statusHealthy", { defaultValue: "Healthy" }),
+    Degraded: t("statusDegraded", { defaultValue: "Degraded" }),
+    Failing: t("statusFailing", { defaultValue: "Failing" }),
+    Unknown: "—",
+  }[status];
   const explanation = useMemo(() => {
     if (status === "Blocked") {
       return (
         blockMessage ??
         (blockReason
           ? getEvaluatorBlockMetadata(blockReason).message
-          : "This evaluator is blocked.")
+          : t("statusBlockedExplanation", {
+              defaultValue: "This evaluator is blocked.",
+            }))
       );
     }
     if (ruleCount === 0) {
-      return "No rule is attached to this evaluator.";
+      return t("statusNoRuleExplanation", {
+        defaultValue: "No rule is attached to this evaluator.",
+      });
     }
     if (status === "Unknown") {
-      return "Execution status is unavailable.";
+      return t("statusUnknownExplanation", {
+        defaultValue: "Execution status is unavailable.",
+      });
     }
     if (status === "Inactive") {
-      return "No execution traces in the last 7 days.";
+      return t("statusInactiveExplanation", {
+        defaultValue: "No execution traces in the last 7 days.",
+      });
     }
     if (status === "Healthy") {
       return summary?.total === 1
-        ? "The only run in the last 7 days passed."
-        : `The ${summary?.total} most recent runs in the last 7 days passed.`;
+        ? t("statusHealthySingleExplanation", {
+            defaultValue: "The only run in the last 7 days passed.",
+          })
+        : t("statusHealthyPluralExplanation", {
+            defaultValue: `The ${summary?.total} most recent runs in the last 7 days passed.`,
+            total: summary?.total,
+          });
     }
-    return `${summary?.failed} of the ${summary?.total} most recent execution traces in the last 7 days failed.`;
-  }, [status, blockMessage, blockReason, ruleCount, summary]);
+    return t("statusFailingExplanation", {
+      defaultValue: `${summary?.failed} of the ${summary?.total} most recent execution traces in the last 7 days failed.`,
+      failed: summary?.failed,
+      total: summary?.total,
+    });
+  }, [status, blockMessage, blockReason, ruleCount, summary, t]);
 
   const badge = (
     <BadgeShell color={colors[status]}>
-      <span className="uppercase">{status === "Unknown" ? "—" : status}</span>
+      <span className="uppercase">{statusLabel}</span>
     </BadgeShell>
   );
 
@@ -97,7 +124,7 @@ export function EvaluatorStatusBadge({
               onClick={(event) => event.stopPropagation()}
               className="text-primary mt-2 inline-block underline"
             >
-              View executions
+              {t("viewExecutions", { defaultValue: "View executions" })}
             </Link>
           )}
         </div>
@@ -110,7 +137,10 @@ export function EvaluatorStatusBadge({
               onClick: (event) => event.stopPropagation(),
             })}
             href={executionsHref}
-            aria-label={`View executions: ${status}`}
+            aria-label={t("viewExecutionsForStatus", {
+              defaultValue: `View executions: ${statusLabel}`,
+              status: statusLabel,
+            })}
             className="focus-visible:ring-ring inline-flex rounded-sm focus-visible:ring-2 focus-visible:outline-none"
           >
             {badge}

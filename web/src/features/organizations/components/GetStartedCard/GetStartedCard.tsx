@@ -25,7 +25,7 @@ export const GetStartedCard = ({
       <CardDescription>
         {canCreateOrganizations
           ? "Create an organization to get started. Alternatively, ask your organization admin to invite you."
-          : "You need to get invited to an organization to get started with Langfuse."}
+          : "You need to get invited to an organization to get started with Melwatch."}
       </CardDescription>
     </CardContent>
     <CardFooter className="flex gap-4">

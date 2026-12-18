@@ -10,9 +10,9 @@ export function buildClaudeDesktopInstructions(
   return {
     id: "claude-desktop",
     label: "Claude Desktop",
-    heading: "Route Claude Desktop through the Langfuse AI Gateway",
+    heading: "Route Claude Desktop through the Melwatch AI Gateway",
     summary:
-      "Configure third-party inference in the Claude Desktop app so every model call is recorded in Langfuse.",
+      "Configure third-party inference in the Claude Desktop app so every model call is recorded in Melwatch.",
     docsUrl: AGENT_SETUP_DOCS_URLS["claude-desktop"],
     warning: context.providers.includes("ANTHROPIC")
       ? undefined

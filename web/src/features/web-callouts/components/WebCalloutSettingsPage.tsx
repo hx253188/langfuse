@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated, @typescript-eslint/no-use-before-define -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,63 +44,75 @@ import { ConnectedWebCalloutSettingsTable } from "./WebCalloutSettingsTable/Conn
 
 type WebCalloutEndpoint = RouterOutputs["webCallouts"]["all"][number];
 
-const webCalloutFormSchema = z
-  .object({
-    id: z.string().optional(),
-    name: z.string().trim().min(1).max(100),
-    url: z.url(),
-    enabled: z.boolean(),
-    toastMessage: z.string().trim().min(1).max(200),
-    headers: z.array(
-      z.object({
-        name: z.string(),
-        value: z.string(),
-      }),
-    ),
-  })
-  .superRefine((data, ctx) => {
-    const seenHeaderNames = new Set<string>();
+const getWebCalloutFormSchema = (t: TFunction<"settings">) =>
+  z
+    .object({
+      id: z.string().optional(),
+      name: z.string().trim().min(1).max(100),
+      url: z.url(),
+      enabled: z.boolean(),
+      toastMessage: z.string().trim().min(1).max(200),
+      headers: z.array(
+        z.object({
+          name: z.string(),
+          value: z.string(),
+        }),
+      ),
+    })
+    .superRefine((data, ctx) => {
+      const seenHeaderNames = new Set<string>();
 
-    data.headers.forEach((header, index) => {
-      const name = header.name.trim();
+      data.headers.forEach((header, index) => {
+        const name = header.name.trim();
 
-      if (!name) {
-        return;
-      }
+        if (!name) {
+          return;
+        }
 
-      const lowerName = name.toLowerCase();
+        const lowerName = name.toLowerCase();
 
-      if (!WEB_CALLOUT_HEADER_NAME_PATTERN.test(name)) {
-        ctx.addIssue({
-          code: "custom",
-          message: "Invalid header name.",
-          path: ["headers", index, "name"],
-        });
-      }
+        if (!WEB_CALLOUT_HEADER_NAME_PATTERN.test(name)) {
+          ctx.addIssue({
+            code: "custom",
+            message: t("Invalid header name.", {
+              defaultValue: "Invalid header name.",
+            }),
+            path: ["headers", index, "name"],
+          });
+        }
 
-      if (WEB_CALLOUT_BLOCKED_HEADER_NAMES.has(lowerName)) {
-        ctx.addIssue({
-          code: "custom",
-          message: "This header is set by Langfuse and cannot be customized.",
-          path: ["headers", index, "name"],
-        });
-      }
+        if (WEB_CALLOUT_BLOCKED_HEADER_NAMES.has(lowerName)) {
+          ctx.addIssue({
+            code: "custom",
+            message: t(
+              "This header is set by Melwatch and cannot be customized.",
+              {
+                defaultValue:
+                  "This header is set by Melwatch and cannot be customized.",
+              },
+            ),
+            path: ["headers", index, "name"],
+          });
+        }
 
-      if (seenHeaderNames.has(lowerName)) {
-        ctx.addIssue({
-          code: "custom",
-          message: "Header names must be unique.",
-          path: ["headers", index, "name"],
-        });
-      }
+        if (seenHeaderNames.has(lowerName)) {
+          ctx.addIssue({
+            code: "custom",
+            message: t("Header names must be unique.", {
+              defaultValue: "Header names must be unique.",
+            }),
+            path: ["headers", index, "name"],
+          });
+        }
 
-      seenHeaderNames.add(lowerName);
+        seenHeaderNames.add(lowerName);
+      });
     });
-  });
 
-type WebCalloutFormValues = z.infer<typeof webCalloutFormSchema>;
+type WebCalloutFormValues = z.infer<ReturnType<typeof getWebCalloutFormSchema>>;
 
 export function WebCalloutSettingsPage(props: { projectId: string }) {
+  const { t } = useTranslation("settings");
   const [formKey, setFormKey] = useState(0);
 
   const hasAccess = useHasProjectAccess({
@@ -109,7 +123,7 @@ export function WebCalloutSettingsPage(props: { projectId: string }) {
   if (!hasAccess) {
     return (
       <div>
-        <Banner title="Access denied">
+        <Banner title={t("Access denied", { defaultValue: "Access denied" })}>
           You do not have permission to manage integrations for this project.
         </Banner>
       </div>
@@ -166,6 +180,7 @@ function WebCalloutEndpointDialog(props: {
   endpoint: WebCalloutEndpoint | null;
   closeDialog: () => void;
 }) {
+  const { t } = useTranslation("settings");
   const utils = api.useUtils();
   const upsertMutation = api.webCallouts.upsert.useMutation({
     onSuccess: async () => {
@@ -175,9 +190,15 @@ function WebCalloutEndpointDialog(props: {
           ? "web_callout_endpoint.update"
           : "web_callout_endpoint.create",
         title: props.endpoint
-          ? "Callout endpoint updated"
-          : "Callout endpoint created",
-        description: "Web callout configuration was saved.",
+          ? t("Callout endpoint updated", {
+              defaultValue: "Callout endpoint updated",
+            })
+          : t("Callout endpoint created", {
+              defaultValue: "Callout endpoint created",
+            }),
+        description: t("Web callout configuration was saved.", {
+          defaultValue: "Web callout configuration was saved.",
+        }),
       });
       props.closeDialog();
     },
@@ -196,7 +217,7 @@ function WebCalloutEndpointDialog(props: {
   });
 
   const form = useForm<WebCalloutFormValues>({
-    resolver: zodResolver(webCalloutFormSchema),
+    resolver: zodResolver(getWebCalloutFormSchema(t)),
     defaultValues: endpointToFormValues(props.endpoint),
   });
 
@@ -226,10 +247,16 @@ function WebCalloutEndpointDialog(props: {
     <DialogContent size="lg">
       <DialogHeader>
         <DialogTitle>
-          {props.endpoint ? "Edit Callout Endpoint" : "Add Callout Endpoint"}
+          {props.endpoint
+            ? t("Edit Callout Endpoint", {
+                defaultValue: "Edit Callout Endpoint",
+              })
+            : t("Add Callout Endpoint", {
+                defaultValue: "Add Callout Endpoint",
+              })}
         </DialogTitle>
         <DialogDescription>
-          Langfuse sends a backend JSON POST when a user clicks a web callout
+          Melwatch sends a backend JSON POST when a user clicks a web callout
           action.{" "}
           <a
             href="https://langfuse.com/docs/observability/features/web-callouts"
@@ -277,7 +304,7 @@ function WebCalloutEndpointDialog(props: {
                   </FormControl>
                   <FormDescription>
                     HTTP or HTTPS URL. Custom ports are allowed. The endpoint is
-                    called from the Langfuse backend.
+                    called from the Melwatch backend.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -311,7 +338,9 @@ function WebCalloutEndpointDialog(props: {
               name="toastMessage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Toast message</FormLabel>
+                  <FormLabel>
+                    {t("Toast message", { defaultValue: "Toast message" })}
+                  </FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -355,7 +384,12 @@ function WebCalloutEndpointDialog(props: {
                         render={({ field }) => (
                           <FormItem>
                             <FormControl>
-                              <Input placeholder="Header name" {...field} />
+                              <Input
+                                placeholder={t("Header name", {
+                                  defaultValue: "Header name",
+                                })}
+                                {...field}
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -377,7 +411,11 @@ function WebCalloutEndpointDialog(props: {
                           </FormItem>
                         )}
                       />
-                      <Tooltip label="Remove header">
+                      <Tooltip
+                        label={t("Remove header", {
+                          defaultValue: "Remove header",
+                        })}
+                      >
                         {({ getTriggerProps }) => (
                           <Button
                             {...getTriggerProps()}

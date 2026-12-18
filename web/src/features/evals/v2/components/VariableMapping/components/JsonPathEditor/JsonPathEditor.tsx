@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Check, X } from "@langfuse/icons";
 
 import { Button } from "@/src/components/ui/button";
@@ -25,6 +26,7 @@ export function JsonPathEditor({
   onApply: (jsonSelector: string | null) => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const [query, setQuery] = useState(initialPath);
   const trimmed = query.trim();
   const filtered = useMemo(() => {
@@ -58,7 +60,7 @@ export function JsonPathEditor({
           type="button"
           variant="ghost"
           size="icon-xs"
-          title="Apply JSONPath"
+          title={t("applyJsonPath", { defaultValue: "Apply JSONPath" })}
           onClick={() => apply(query)}
         >
           <Check size="sm" color="default" />
@@ -67,7 +69,7 @@ export function JsonPathEditor({
           type="button"
           variant="ghost"
           size="icon-xs"
-          title="Cancel"
+          title={t("cancel", { defaultValue: "Cancel" })}
           onClick={onCancel}
         >
           <X size="sm" color="default" />
@@ -75,7 +77,7 @@ export function JsonPathEditor({
       </div>
       <CommandList>
         <CommandItem value="__full__" onSelect={() => apply("$")}>
-          Full value (no path)
+          {t("fullValueNoPath", { defaultValue: "Full value (no path)" })}
         </CommandItem>
         {trimmed.length > 0 &&
           trimmed !== "$" &&
@@ -84,10 +86,19 @@ export function JsonPathEditor({
               value={trimmed}
               className="font-mono text-xs"
               onSelect={() => apply(trimmed)}
-            >{`Use "${trimmed}"`}</CommandItem>
+            >
+              {t("usePath", {
+                defaultValue: `Use "${trimmed}"`,
+                path: trimmed,
+              })}
+            </CommandItem>
           )}
         {filtered.length > 0 && (
-          <CommandGroup heading="From sample observation">
+          <CommandGroup
+            heading={t("fromSampleObservation", {
+              defaultValue: "From sample observation",
+            })}
+          >
             {filtered.slice(0, MAX_VISIBLE_SUGGESTIONS).map((path) => (
               <CommandItem
                 key={path}

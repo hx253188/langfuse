@@ -21,11 +21,13 @@ import { VersionUpdateBanner } from "@/src/features/version-update/VersionUpdate
 import { useVersionUpdatePrompt } from "@/src/features/version-update/useVersionUpdatePrompt";
 import { AppContentWithRightDrawer } from "../right-drawer/AppContentWithRightDrawer";
 import { ThemeToggle } from "@/src/features/theming/ThemeToggle";
+import { LanguageToggle } from "@/src/features/app-shell/components/LanguageToggle";
 import {
   getAvailableCloudRegionOptions,
   getCloudRegionAuthUrl,
 } from "@/src/features/organizations/cloudRegions";
 import { useLangfuseCloudRegion } from "@/src/features/organizations/hooks";
+import { useTranslation } from "react-i18next";
 import type { Session } from "next-auth";
 import type { NavigationItem } from "@/src/components/layouts/utilities/routes";
 import type { RouteGroup } from "@/src/components/layouts/routes";
@@ -117,6 +119,7 @@ export function AuthenticatedLayout({
   onSignOut,
 }: AuthenticatedLayoutProps) {
   const { isLangfuseCloud, region: currentRegion } = useLangfuseCloudRegion();
+  const { t } = useTranslation("nav");
   const [featurePreviewOpen, setFeaturePreviewOpen] = useState(false);
   const [internalViewModeOpen, setInternalViewModeOpen] = useState(false);
   const internalViewMode = useInternalViewMode();
@@ -179,7 +182,7 @@ export function AuthenticatedLayout({
       ? [
           {
             type: "action" as const,
-            name: "View mode",
+            name: t("View mode", { defaultValue: "View mode" }),
             handoff: "dialog" as const,
             onClick: () => setInternalViewModeOpen(true),
           },
@@ -187,14 +190,14 @@ export function AuthenticatedLayout({
       : []),
     {
       type: "link" as const,
-      name: "Settings",
+      name: t("Settings", { defaultValue: "Settings" }),
       href: accountSettingsPath(currentOrganization?.id),
     },
     ...(showV4Migration
       ? [
           {
             type: "link" as const,
-            name: "V4 migration",
+            name: t("V4 migration", { defaultValue: "V4 migration" }),
             href: "/v4-migration",
           },
         ]
@@ -205,11 +208,17 @@ export function AuthenticatedLayout({
       onClick: () => {},
       content: <ThemeToggle />,
     },
+    {
+      type: "action" as const,
+      name: "Language",
+      onClick: () => {},
+      content: <LanguageToggle />,
+    },
     ...(hasFeaturePreviews
       ? [
           {
             type: "action" as const,
-            name: "Feature preview",
+            name: t("Feature preview", { defaultValue: "Feature preview" }),
             handoff: "dialog" as const,
             onClick: () => setFeaturePreviewOpen(true),
           },
@@ -249,7 +258,11 @@ export function AuthenticatedLayout({
           },
         ]
       : []),
-    { type: "action" as const, name: "Sign out", onClick: onSignOut },
+    {
+      type: "action" as const,
+      name: t("Sign out", { defaultValue: "Sign out" }),
+      onClick: onSignOut,
+    },
   ];
 
   const content = (

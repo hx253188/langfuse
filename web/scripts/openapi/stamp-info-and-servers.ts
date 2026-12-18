@@ -1,5 +1,5 @@
 /**
- * Give the served spec a name, a version and the Langfuse Cloud regions.
+ * Give the served spec a name, a version and the Melwatch Cloud regions.
  * `fern export` writes `title: server`, `version: ''` and no `servers`, so
  * agents and API clients that read the spec learn neither which API it
  * describes nor which hosts to call.
@@ -7,28 +7,28 @@
  * Self-hosted instances serve this same file at /api/openapi.yaml, so the
  * first server is relative: it resolves to whichever instance serves the spec.
  */
-export const API_TITLE = "Langfuse API";
+export const API_TITLE = "Melwatch API";
 
 export const API_SERVERS = [
   {
     url: "/",
-    description: "The Langfuse instance that serves this spec",
+    description: "The Melwatch instance that serves this spec",
   },
   {
     url: "https://cloud.langfuse.com",
-    description: "Langfuse Cloud, EU data region",
+    description: "Melwatch Cloud, EU data region",
   },
   {
     url: "https://us.cloud.langfuse.com",
-    description: "Langfuse Cloud, US data region",
+    description: "Melwatch Cloud, US data region",
   },
   {
     url: "https://jp.cloud.langfuse.com",
-    description: "Langfuse Cloud, Japan data region",
+    description: "Melwatch Cloud, Japan data region",
   },
   {
     url: "https://hipaa.cloud.langfuse.com",
-    description: "Langfuse Cloud, HIPAA data region",
+    description: "Melwatch Cloud, HIPAA data region",
   },
 ] as const;
 

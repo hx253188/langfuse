@@ -146,7 +146,12 @@ async fn decide(
     if content_length > MAX_DECISION_MODEL_REQUEST_BYTES {
         return Err(ExternalCallFailure::RequestTooLarge);
     }
-    let destination = if config.provider.has_custom_base_url(&config.base_url) {
+    // Decision models only ever reach this path for providers that support the
+    // Decisions format (checked above), so the format-specific official origin
+    // of a provider like TeamoRouter cannot apply here.
+    let destination = if config
+        .provider
+        .has_custom_base_url(ApiFormat::OpenAiDecisions, &config.base_url) {
         DestinationKind::Custom
     } else {
         DestinationKind::Official

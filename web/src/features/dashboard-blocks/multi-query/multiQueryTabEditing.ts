@@ -2,6 +2,7 @@ import {
   compileMultiQueryFormula,
   type MultiQueryTab,
 } from "@langfuse/shared/dashboards";
+import { type TFunction } from "i18next";
 import { type ResolvedReadPath } from "@/src/features/events/hooks/useReadPath";
 import { multiQueryTabUnits } from "./multiQueryFormulas";
 
@@ -11,15 +12,18 @@ export function nextEditorId(prefix: string, existing: { id: string }[]) {
   return prefix + index;
 }
 
-export function unitName(unit: string) {
+export function unitName(unit: string, t?: TFunction<"dashboards">) {
   return (
     {
-      USD: "US dollars",
-      milliseconds: "Duration",
-      integer: "Count",
-      number: "Number",
-      percent: "Percentage",
-      "tokens/s": "Tokens per second",
+      USD: t?.("unitUsd", { defaultValue: "US dollars" }) ?? "US dollars",
+      milliseconds:
+        t?.("unitDuration", { defaultValue: "Duration" }) ?? "Duration",
+      integer: t?.("unitCount", { defaultValue: "Count" }) ?? "Count",
+      number: t?.("unitNumber", { defaultValue: "Number" }) ?? "Number",
+      percent: t?.("unitPercent", { defaultValue: "Percent" }) ?? "Percent",
+      "tokens/s":
+        t?.("unitTokensPerSecond", { defaultValue: "Tokens per second" }) ??
+        "Tokens per second",
     }[unit] ?? unit.charAt(0).toUpperCase() + unit.slice(1)
   );
 }

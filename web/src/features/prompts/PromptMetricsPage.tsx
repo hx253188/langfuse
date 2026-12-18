@@ -37,6 +37,7 @@ import { useTableDateRange } from "@/src/hooks/useTableDateRange";
 import { toAbsoluteTimeRange } from "@/src/utils/date-range-utils";
 import { useMemo } from "react";
 import { TableHeaderControls } from "@/src/components/table/TableHeaderControls";
+import { useTranslation } from "react-i18next";
 
 export type PromptVersionTableRow = {
   version: number;
@@ -93,6 +94,7 @@ function joinPromptCoreAndMetricData(
 export default function PromptMetricsPage({
   promptName: promptNameProp,
 }: { promptName?: string } = {}) {
+  const { t } = useTranslation("prompts");
   const router = useRouter();
   const projectId = useProjectIdFromURL() ?? "";
   const promptNameFromQuery = router.query.promptName;
@@ -211,7 +213,7 @@ export default function PromptMetricsPage({
     },
     createNumberTableColumn<PromptVersionTableRow>({
       accessorKey: "medianLatency",
-      header: "Median latency",
+      header: t("medianLatency", { defaultValue: "Median latency" }),
       size: 140,
       formatter: (value) => formatIntervalSeconds(value / 1000, 3),
       getValue: (value) => {
@@ -224,7 +226,7 @@ export default function PromptMetricsPage({
     }),
     createNumberTableColumn<PromptVersionTableRow>({
       accessorKey: "medianInputTokens",
-      header: "Median input tokens",
+      header: t("medianInputTokens", { defaultValue: "Median input tokens" }),
       size: 160,
       enableHiding: true,
       formatter: (value) => String(value),
@@ -237,7 +239,7 @@ export default function PromptMetricsPage({
     }),
     createNumberTableColumn<PromptVersionTableRow>({
       accessorKey: "medianOutputTokens",
-      header: "Median output tokens",
+      header: t("medianOutputTokens", { defaultValue: "Median output tokens" }),
       size: 170,
       enableHiding: true,
       formatter: (value) => String(value),
@@ -250,7 +252,7 @@ export default function PromptMetricsPage({
     }),
     createNumberTableColumn<PromptVersionTableRow>({
       accessorKey: "medianCost",
-      header: "Median cost",
+      header: t("medianCost", { defaultValue: "Median cost" }),
       size: 120,
       formatter: (value) => usdFormatter(value),
       getValue: (value) => {
@@ -263,7 +265,7 @@ export default function PromptMetricsPage({
     }),
     createNumberTableColumn<PromptVersionTableRow, bigint>({
       accessorKey: "generationCount",
-      header: "Generations count",
+      header: t("generationsCount", { defaultValue: "Generations count" }),
       size: 150,
       enableHiding: true,
       formatter: (value) => numberFormatter(value, 0),
@@ -296,7 +298,7 @@ export default function PromptMetricsPage({
     },
     createTextTableColumn<PromptVersionTableRow>({
       accessorKey: "lastUsed",
-      header: "Last used",
+      header: t("lastUsed", { defaultValue: "Last used" }),
       enableHiding: true,
       size: 150,
       headerTooltip: {
@@ -372,7 +374,7 @@ export default function PromptMetricsPage({
         itemType: "PROMPT",
         help: {
           description:
-            "You can use this prompt within your application through the Langfuse SDKs and integrations. Refer to the documentation for more information.",
+            "You can use this prompt within your application through the Melwatch SDKs and integrations. Refer to the documentation for more information.",
           href: "https://langfuse.com/docs/prompt-management/get-started",
         },
         breadcrumb: [

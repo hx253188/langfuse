@@ -301,7 +301,7 @@ export const slackRouter = createTRPCRouter({
             type: "header",
             text: {
               type: "plain_text",
-              text: "🎉 Test Message from Langfuse",
+              text: "🎉 Test Message from Melwatch",
               emoji: true,
             },
           },
@@ -309,7 +309,7 @@ export const slackRouter = createTRPCRouter({
             type: "section",
             text: {
               type: "mrkdwn",
-              text: "Hello from Langfuse! This is a test message to verify your Slack integration is working properly.",
+              text: "Hello from Melwatch! This is a test message to verify your Slack integration is working properly.",
             },
           },
           {
@@ -334,7 +334,7 @@ export const slackRouter = createTRPCRouter({
             ],
           },
           buildSlackLinkSection([
-            { label: "Open Langfuse", url: projectUrl.toString() },
+            { label: "Open Melwatch", url: projectUrl.toString() },
           ]),
         ];
 
@@ -345,7 +345,7 @@ export const slackRouter = createTRPCRouter({
               ? privateChannelAccess.channel.id
               : input.channelId,
           blocks: testBlocks,
-          text: "Test message from Langfuse",
+          text: "Test message from Melwatch",
         });
 
         // For manually-typed channel names (id starts with #), resolve

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { EvalTemplateType } from "@langfuse/shared";
 
 import {
@@ -38,6 +39,7 @@ export function EvaluatorGalleryDialog({
   onSelectTemplate: (template: GalleryTemplate) => void;
   onCreateFromScratch: (type: EvalTemplateType) => void;
 }) {
+  const { t } = useTranslation("evals");
   const capture = useEvalCapture();
   const traceEvalsAvailable = useCanViewTraceTranscriptsEvals(projectId);
   const [search, setSearch] = useState("");
@@ -202,10 +204,12 @@ export function EvaluatorGalleryDialog({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <DialogTitle className="text-lg sm:text-xl">
-                Add an evaluator
+                {t("addAnEvaluator", { defaultValue: "Add an evaluator" })}
               </DialogTitle>
               <DialogDescription>
-                Pick a template or start from scratch.
+                {t("pickTemplateOrScratch", {
+                  defaultValue: "Pick a template or start from scratch.",
+                })}
               </DialogDescription>
             </div>
           </div>

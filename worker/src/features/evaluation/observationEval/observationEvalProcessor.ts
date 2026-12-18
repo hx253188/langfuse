@@ -331,7 +331,7 @@ async function cancelInternalTarget(params: {
   // lives in an internal Langfuse environment, regardless of which scheduling
   // path created the job. See isEvalTargetEnvironmentAllowed.
   logger.warn(
-    "Cancelling eval job targeting an internal Langfuse environment",
+    "Cancelling eval job targeting an internal Melwatch environment",
     params,
   );
   recordIncrement("langfuse.evaluation-execution.internal_target_blocked", 1, {

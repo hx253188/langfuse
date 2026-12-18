@@ -55,7 +55,7 @@ type ParsedDashboards = z.infer<typeof DashboardDomainSchema>[];
 export const upsertLangfuseDashboards = async (force = false) => {
   const startTime = Date.now();
   try {
-    logger.debug(`Starting upsert of Langfuse dashboards (force = ${force})`);
+    logger.debug(`Starting upsert of Melwatch dashboards (force = ${force})`);
 
     const parsed = FileSchema.parse(langfuseDashboardCatalog);
     // The curated Home dashboard lives in @langfuse/shared (the web app falls
@@ -73,11 +73,11 @@ export const upsertLangfuseDashboards = async (force = false) => {
     await upsertDashboards([...parsed.dashboards, homeDashboard], force);
 
     logger.info(
-      `Finished upserting Langfuse dashboards and widgets in ${Date.now() - startTime}ms`,
+      `Finished upserting Melwatch dashboards and widgets in ${Date.now() - startTime}ms`,
     );
   } catch (error) {
     logger.error(
-      `Error upserting Langfuse dashboards after ${Date.now() - startTime}ms: ${
+      `Error upserting Melwatch dashboards after ${Date.now() - startTime}ms: ${
         error instanceof Error ? error.message : ""
       }`,
       { error },

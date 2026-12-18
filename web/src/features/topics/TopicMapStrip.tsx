@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ReactNode } from "react";
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
@@ -24,6 +25,7 @@ function Strip({
   controls?: ReactNode;
   options?: ReactNode;
 }) {
+  const { t } = useTranslation("nav");
   return (
     <div
       className={cn(
@@ -43,7 +45,10 @@ function Strip({
         {status && <StripStatus status={status} detail={statusDetail} />}
         {onViewRun && (
           <span className="inline-flex text-xs">
-            <InlineButton text="View run" onClick={onViewRun} />
+            <InlineButton
+              text={t("View run", { defaultValue: "View run" })}
+              onClick={onViewRun}
+            />
           </span>
         )}
         {options && <span className="hidden md:flex">{options}</span>}

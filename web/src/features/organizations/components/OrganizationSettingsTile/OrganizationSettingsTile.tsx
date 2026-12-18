@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { KeyRound, PlusIcon, Settings, Waypoints } from "@langfuse/icons";
 
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -32,7 +33,8 @@ export function OrganizationSettingsTile({
   orgName,
   state,
 }: OrganizationSettingsTileProps) {
-  const actions = tileActions(state, orgId);
+  const { t } = useTranslation("settings");
+  const actions = tileActions(state, orgId, t);
   return (
     <Card>
       <CardHeader>
@@ -40,13 +42,15 @@ export function OrganizationSettingsTile({
           {isGatewayState(state) && (
             <Waypoints size="base" color="default" aria-hidden="true" />
           )}
-          {isGatewayState(state) ? "AI Gateway" : "No projects"}
+          {isGatewayState(state)
+            ? t("AI Gateway tile title", { defaultValue: "AI Gateway" })
+            : t("No projects", { defaultValue: "No projects" })}
         </CardTitle>
         <CardDescription>
           {state === "gatewayLoading" ? (
             <div className="bg-skeleton h-5 w-2/3 rounded-md" />
           ) : (
-            tileDescription(state, orgName)
+            tileDescription(state, orgName, t)
           )}
         </CardDescription>
       </CardHeader>
@@ -62,28 +66,61 @@ function isGatewayState(state: OrganizationSettingsTileState) {
 function tileDescription(
   state: Exclude<OrganizationSettingsTileState, "gatewayLoading">,
   orgName: string,
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
 ) {
   switch (state) {
     case "noProjects":
-      return "This organization has no projects yet.";
+      return t("This organization has no projects yet.", {
+        defaultValue: "This organization has no projects yet.",
+      });
     case "noProjectAccess":
-      return "You don't have access to any projects in this organization.";
+      return t("You don't have access to any projects in this organization.", {
+        defaultValue:
+          "You don't have access to any projects in this organization.",
+      });
     case "gatewaySetupPending":
-      return `The AI Gateway of ${orgName} isn't ready yet. Your admin is still setting it up, so check back soon.`;
+      return t(
+        "The AI Gateway of {{orgName}} isn't ready yet. Your admin is still setting it up, so check back soon.",
+        {
+          defaultValue:
+            "The AI Gateway of {{orgName}} isn't ready yet. Your admin is still setting it up, so check back soon.",
+          orgName,
+        },
+      );
     case "gatewayNoKey":
-      return `You've been invited to use the AI Gateway of ${orgName}. Create your personal gateway key to start using your team's AI models.`;
+      return t(
+        "You've been invited to use the AI Gateway of {{orgName}}. Create your personal gateway key to start using your team's AI models.",
+        {
+          defaultValue:
+            "You've been invited to use the AI Gateway of {{orgName}}. Create your personal gateway key to start using your team's AI models.",
+          orgName,
+        },
+      );
     case "gatewayHasKey":
-      return `You're set up with the AI Gateway of ${orgName}. Manage your gateway keys or see which AI models you can use.`;
+      return t(
+        "You're set up with the AI Gateway of {{orgName}}. Manage your gateway keys or see which AI models you can use.",
+        {
+          defaultValue:
+            "You're set up with the AI Gateway of {{orgName}}. Manage your gateway keys or see which AI models you can use.",
+          orgName,
+        },
+      );
   }
 }
 
-function tileActions(state: OrganizationSettingsTileState, orgId: string) {
+function tileActions(
+  state: OrganizationSettingsTileState,
+  orgId: string,
+  t: ReturnType<typeof useTranslation<"settings">>["t"],
+) {
   const settingsButton = (
     <Button
       variant="secondary"
       href={`/organization/${orgId}/settings`}
       icon={Settings}
-      text="Organization settings"
+      text={t("Organization settings", {
+        defaultValue: "Organization settings",
+      })}
     />
   );
   const keysHref = buildGatewayPagePath(orgId, "api-keys");
@@ -91,7 +128,9 @@ function tileActions(state: OrganizationSettingsTileState, orgId: string) {
     <Button
       variant="secondary"
       href={GATEWAY_OVERVIEW_DOCS_URL}
-      text="What's the AI Gateway?"
+      text={t("What's the AI Gateway?", {
+        defaultValue: "What's the AI Gateway?",
+      })}
     />
   );
 
@@ -102,7 +141,7 @@ function tileActions(state: OrganizationSettingsTileState, orgId: string) {
           <Button
             href={createProjectRoute(orgId)}
             icon={PlusIcon}
-            text="New project"
+            text={t("New project", { defaultValue: "New project" })}
           />
           {settingsButton}
         </>
@@ -116,7 +155,13 @@ function tileActions(state: OrganizationSettingsTileState, orgId: string) {
     case "gatewayNoKey":
       return (
         <>
-          <Button href={keysHref} icon={KeyRound} text="Create gateway key" />
+          <Button
+            href={keysHref}
+            icon={KeyRound}
+            text={t("Create gateway key", {
+              defaultValue: "Create gateway key",
+            })}
+          />
           {docsButton}
         </>
       );
@@ -127,12 +172,14 @@ function tileActions(state: OrganizationSettingsTileState, orgId: string) {
             variant="secondary"
             href={keysHref}
             icon={KeyRound}
-            text="Manage gateway keys"
+            text={t("Manage gateway keys", {
+              defaultValue: "Manage gateway keys",
+            })}
           />
           <Button
             variant="secondary"
             href={buildGatewayPagePath(orgId, "models")}
-            text="View models"
+            text={t("View models", { defaultValue: "View models" })}
           />
         </>
       );

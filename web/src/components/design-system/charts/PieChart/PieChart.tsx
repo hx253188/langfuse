@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { scaleOrdinal } from "d3-scale";
 import { arc, pie, type PieArcDatum } from "d3-shape";
@@ -83,10 +84,15 @@ export function PieChart(
 function PieChartContent({
   data,
   valueFormatter = (value) => value.toLocaleString(),
-  centerLabel = "Total",
-  ariaLabel = "Pie chart",
+  centerLabel,
+  ariaLabel,
   availableSize,
 }: PieChartProps & { availableSize: number }) {
+  const { t } = useTranslation("common");
+  const resolvedCenterLabel =
+    centerLabel ?? t("chart.total", { defaultValue: "Total" });
+  const resolvedAriaLabel =
+    ariaLabel ?? t("chart.pieChartAriaLabel", { defaultValue: "Pie chart" });
   const totalValue = useMemo(
     () =>
       data.reduce(
@@ -184,7 +190,7 @@ function PieChartContent({
   } | null>(null);
   const fittedCenterLabelSize =
     centerTextFit?.availableSize === availableSize &&
-    centerTextFit.centerLabel === centerLabel &&
+    centerTextFit.centerLabel === resolvedCenterLabel &&
     centerTextFit.formattedTotal === formattedTotal
       ? centerTextFit.size
       : centerLabelSize;
@@ -208,18 +214,23 @@ function PieChartContent({
     setCenterTextFit((current) => {
       if (
         current?.availableSize === availableSize &&
-        current.centerLabel === centerLabel &&
+        current.centerLabel === resolvedCenterLabel &&
         current.formattedTotal === formattedTotal &&
         current.size === nextSize
       ) {
         return current;
       }
-      return { availableSize, centerLabel, formattedTotal, size: nextSize };
+      return {
+        availableSize,
+        centerLabel: resolvedCenterLabel,
+        formattedTotal,
+        size: nextSize,
+      };
     });
   }, [
     availableSize,
     fittedCenterLabelSize,
-    centerLabel,
+    resolvedCenterLabel,
     formattedTotal,
     centerTextRef,
     centerTextSize?.width,
@@ -235,7 +246,7 @@ function PieChartContent({
             className="absolute inset-0 h-full min-h-0 w-full min-w-0 overflow-visible"
             preserveAspectRatio="xMidYMid meet"
             role="group"
-            aria-label={ariaLabel}
+            aria-label={resolvedAriaLabel}
           >
             <g transform={`translate(${CENTER}, ${CENTER})`}>
               {chartSlices.length === 0 ? (
@@ -276,7 +287,9 @@ function PieChartContent({
                       label: slice.data.label,
                       value: `${valueFormatter(slice.data.value)} (${percentageFormatter.format(slice.data.value / totalValue)})`,
                       color,
-                      hint: "Click to copy",
+                      hint: t("chart.clickToCopy", {
+                        defaultValue: "Click to copy",
+                      }),
                       copyLabel: slice.data.label,
                       details: slice.data.details?.map((datum) => ({
                         label: datum.label,
@@ -330,7 +343,7 @@ function PieChartContent({
                   fittedCenterLabelSize === "small" && "text-[8px]",
                 )}
               >
-                {centerLabel}
+                {resolvedCenterLabel}
               </span>
             </div>
           </div>

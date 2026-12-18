@@ -5,6 +5,7 @@ import { clsx } from "clsx";
 import { cva } from "class-variance-authority";
 import { PaperclipIcon, UploadIcon } from "@langfuse/icons";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { DropzoneController } from "../DropzoneController/DropzoneController.pure";
 
 const renderBytes = (bytes: number) => {
@@ -63,16 +64,27 @@ export const Dropzone = ({
   src,
   variant,
 }: DropzoneProps) => {
+  const { t, i18n } = useTranslation("common");
   const contentText = useMemo(() => {
     if (variant === "compact") {
       if (!src?.length) {
-        return "Attach files";
+        return t("dropzoneAttachFiles", { defaultValue: "Attach files" });
       }
 
-      return `${src.length} file${src.length > 1 ? "s" : ""} • ${(
+      const sizeMb = (
         src.reduce((total, file) => total + file.size, 0) /
         (1024 * 1024)
-      ).toFixed(2)} MB`;
+      ).toFixed(2);
+      return src.length === 1
+        ? t("dropzoneOneFileAttached", {
+            defaultValue: "1 file • {{size}} MB",
+            size: sizeMb,
+          })
+        : t("dropzoneFilesAttached", {
+            defaultValue: "{{count}} files • {{size}} MB",
+            count: src.length,
+            size: sizeMb,
+          });
     }
 
     if (!src) {
@@ -80,39 +92,70 @@ export const Dropzone = ({
     }
 
     if (src.length > MAX_LABEL_ITEMS) {
-      return `${new Intl.ListFormat("en").format(
-        src.slice(0, MAX_LABEL_ITEMS).map((file) => file.name),
-      )} and ${src.length - MAX_LABEL_ITEMS} more`;
+      return t("dropzoneFileListMore", {
+        defaultValue: "{{list}} and {{count}} more",
+        list: new Intl.ListFormat(i18n.language ?? "en").format(
+          src.slice(0, MAX_LABEL_ITEMS).map((file) => file.name),
+        ),
+        count: src.length - MAX_LABEL_ITEMS,
+      });
     }
 
-    return new Intl.ListFormat("en").format(src.map((file) => file.name));
-  }, [src, variant]);
+    return new Intl.ListFormat(i18n.language ?? "en").format(
+      src.map((file) => file.name),
+    );
+  }, [src, variant, t, i18n]);
 
   const caption = useMemo(() => {
     const acceptedTypes = accept
-      ? `Accepts ${new Intl.ListFormat("en").format(Object.keys(accept))}`
+      ? t("dropzoneAccepts", {
+          defaultValue: "Accepts {{types}}",
+          types: new Intl.ListFormat(i18n.language ?? "en").format(
+            Object.keys(accept),
+          ),
+        })
       : "";
 
     if (minSize && maxSize) {
-      return `${acceptedTypes} between ${renderBytes(minSize)} and ${renderBytes(maxSize)}`;
+      return t("dropzoneAcceptsRange", {
+        defaultValue: "Accepts {{types}} between {{min}} and {{max}}.",
+        types: acceptedTypes,
+        min: renderBytes(minSize),
+        max: renderBytes(maxSize),
+      });
     }
 
     if (minSize) {
-      return `${acceptedTypes} at least ${renderBytes(minSize)}`;
+      return t("dropzoneAcceptsMin", {
+        defaultValue: "Accepts {{types}} at least {{min}}.",
+        types: acceptedTypes,
+        min: renderBytes(minSize),
+      });
     }
 
     if (maxSize) {
-      return `${acceptedTypes} less than ${renderBytes(maxSize)}`;
+      return t("dropzoneAcceptsMax", {
+        defaultValue: "Accepts {{types}} less than {{max}}.",
+        types: acceptedTypes,
+        max: renderBytes(maxSize),
+      });
     }
 
     return acceptedTypes;
-  }, [accept, maxSize, minSize]);
+  }, [accept, maxSize, minSize, t, i18n]);
 
-  const emptyStateTitle = `Upload ${maxFiles === 1 ? "a file" : "files"}`;
-  const emptyStateDescription = "Drag and drop or click to upload";
+  const emptyStateTitle =
+    maxFiles === 1
+      ? t("dropzoneUploadOneFile", { defaultValue: "Upload a file" })
+      : t("dropzoneUploadFiles", { defaultValue: "Upload files" });
+  const emptyStateDescription = t("dropzoneDragUpload", {
+    defaultValue: "Drag and drop or click to upload",
+  });
   const panelTitle = src?.length ? contentText : emptyStateTitle;
   const panelDescription = src?.length
-    ? "Drag and drop or click to replace"
+    ? t("dropzoneDragReplace", {
+        defaultValue: "Drag and drop or click to replace",
+      })
     : emptyStateDescription;
 
   return (
@@ -167,7 +210,7 @@ export const Dropzone = ({
               </p>
               {!src?.length && caption && (
                 <p className="text-muted-foreground text-xs text-wrap">
-                  {caption}.
+                  {caption}
                 </p>
               )}
             </div>

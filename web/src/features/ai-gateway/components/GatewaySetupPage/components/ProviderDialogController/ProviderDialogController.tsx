@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import { useState, type ReactNode } from "react";
+import { type TFunction } from "i18next";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { type MutationStatus } from "@tanstack/react-query";
 import {
   AZURE_TENANT_ID_PATTERN,
@@ -145,6 +147,7 @@ export function ProviderDialogController({
     openEditDialog: (connection: GatewayConnection) => void;
   }) => ReactNode;
 }) {
+  const { t } = useGatewayTranslation();
   const [provider, setProvider] = useState<GatewayProvider>("OPENAI");
   /** `null` until the user types, so the name follows the provider's suggestion. */
   const [nameDraft, setNameDraft] = useState<string | null>(null);
@@ -202,7 +205,7 @@ export function ProviderDialogController({
   const serverBaseURLError = saveError
     ? getInvalidLlmBaseUrlReason(saveError.message)
     : null;
-  const testOutcome = getTestOutcome(test);
+  const testOutcome = getTestOutcome(test, t);
 
   /** Skips the live check after saving, as the refetched list already holds the saved name. */
   const getNameError = (selectedConnection: GatewayConnection | null) =>
@@ -595,15 +598,21 @@ export function ProviderDialogController({
           <>
             <DialogHeader>
               <DialogTitle>
-                {selectedConnection ? "Edit connection" : "Add connection"}
+                {selectedConnection
+                  ? t("editConnection", { defaultValue: "Edit connection" })
+                  : t("addConnection", { defaultValue: "Add connection" })}
               </DialogTitle>
             </DialogHeader>
             <DialogBody className="gap-6">
               {isGatewayHipaaNoticeVisible(region) ? (
-                <Banner variant="info" title="HIPAA region">
-                  Requests are forwarded to the provider you configure, using
-                  your provider connection and on your instruction. Make sure
-                  you have a BAA with that provider before sending PHI.
+                <Banner
+                  variant="info"
+                  title={t("hipaaRegion", { defaultValue: "HIPAA region" })}
+                >
+                  {t("hipaaRegionDescription", {
+                    defaultValue:
+                      "Requests are forwarded to the provider you configure, using your provider connection and on your instruction. Make sure you have a BAA with that provider before sending PHI.",
+                  })}
                 </Banner>
               ) : null}
               {selectedConnection ? (
@@ -611,7 +620,9 @@ export function ProviderDialogController({
                   <FieldHeader
                     htmlFor="gateway-provider"
                     label="Provider"
-                    description="Fixed once the connection is saved."
+                    description={t("providerFieldFixedOnceSaved", {
+                      defaultValue: "Fixed once the connection is saved.",
+                    })}
                   />
                   <Input
                     id="gateway-provider"
@@ -636,7 +647,9 @@ export function ProviderDialogController({
                   <FieldHeader
                     htmlFor={field.id}
                     label={field.label}
-                    description="Fixed once the connection is saved."
+                    description={t("providerFieldFixedOnceSaved", {
+                      defaultValue: "Fixed once the connection is saved.",
+                    })}
                   />
                   <Input id={field.id} value={field.value} disabled />
                 </div>
@@ -766,13 +779,25 @@ export function ProviderDialogController({
                 />
               ) : null}
               {selectedConnection && name.trim() !== selectedConnection.name ? (
-                <Banner variant="warning" title="Renaming changes model slugs">
-                  Requests using model slugs with the old connection name will
-                  stop resolving.
+                <Banner
+                  variant="warning"
+                  title={t("renamingChangesModelSlugs", {
+                    defaultValue: "Renaming changes model slugs",
+                  })}
+                >
+                  {t("renamingChangesModelSlugsDescription", {
+                    defaultValue:
+                      "Requests using model slugs with the old connection name will stop resolving.",
+                  })}
                 </Banner>
               ) : null}
               {isSaveError ? (
-                <Banner variant="error" title="Connection could not be saved">
+                <Banner
+                  variant="error"
+                  title={t("connectionSaveError", {
+                    defaultValue: "Connection could not be saved",
+                  })}
+                >
                   {/* Base URL validation and provider errors can echo the configured host. */}
                   <span className="ph-no-capture">{saveError?.message}</span>
                 </Banner>
@@ -803,7 +828,9 @@ export function ProviderDialogController({
                 loading={test.isPending}
                 onClick={() => testCredential(selectedConnection)}
               >
-                {test.isSuccess || test.isError ? "Test again" : "Test"}
+                {test.isSuccess || test.isError
+                  ? t("testAgain", { defaultValue: "Test again" })
+                  : t("test", { defaultValue: "Test" })}
               </Button>
               <Button
                 disabled={
@@ -820,7 +847,7 @@ export function ProviderDialogController({
                 loading={isSaving}
                 onClick={() => submit(selectedConnection, closeDialog)}
               >
-                Test and save
+                {t("testAndSave", { defaultValue: "Test and save" })}
               </Button>
             </DialogFooter>
           </>
@@ -866,7 +893,7 @@ export function ProviderDialogController({
 }
 
 const BEDROCK_CONNECTION_ROLE_DESCRIPTION =
-  "Let the Langfuse cross-account role assume your role with this external ID, then allow the role to invoke Bedrock models. The external ID belongs to this connection and stays the same when you change the role.";
+  "Let the Melwatch cross-account role assume your role with this external ID, then allow the role to invoke Bedrock models. The external ID belongs to this connection and stays the same when you change the role.";
 
 function BedrockConnectionCredentialField({
   organizationId,
@@ -1200,22 +1227,27 @@ function isValidAzureResource({ name, project }: AzureResourceFieldValue) {
 }
 
 /** A provider refusing the credential resolves the test; other failures reject it. */
-function getTestOutcome({
-  status,
-  data,
-  error,
-}: {
-  status: MutationStatus;
-  data?: TestConnectionResult;
-  error: { message: string } | null;
-}): TestOutcome | null {
+function getTestOutcome(
+  {
+    status,
+    data,
+    error,
+  }: {
+    status: MutationStatus;
+    data?: TestConnectionResult;
+    error: { message: string } | null;
+  },
+  t: TFunction<"ai-gateway">,
+): TestOutcome | null {
   if (status === "idle") return null;
   if (status === "pending") return { status };
   if (error) {
     return {
       status: "error",
       failure: {
-        title: "Error",
+        title: t("providerRequestFailedTitle", {
+          defaultValue: "Error",
+        }),
         status: null,
         statusText: null,
         body: error.message,
@@ -1225,7 +1257,12 @@ function getTestOutcome({
   if (data && !data.success) {
     return {
       status: "error",
-      failure: { title: "Provider response", ...data.providerResponse },
+      failure: {
+        title: t("providerResponseTitle", {
+          defaultValue: "Provider response",
+        }),
+        ...data.providerResponse,
+      },
     };
   }
   return { status: "success" };

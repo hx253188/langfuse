@@ -19,6 +19,7 @@ import { WidgetChartCard } from "@/src/features/widgets/components/WidgetChartCa
 import { timeSeriesToDataPoints } from "@/src/features/dashboard/lib/chart-data-adapters";
 import { useScheduledDashboardExecuteQuery } from "@/src/features/dashboard/hooks/DashboardQuerySchedulerProvider";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
 export const GenerationLatencyCard = ({
   actions,
@@ -52,6 +53,7 @@ export const GenerationLatencyCard = ({
     onActiveKeyChange: (key: string | undefined) => void;
   };
 }) => {
+  const { t } = useTranslation("dashboards");
   const {
     allModels,
     selectedModels,
@@ -145,13 +147,28 @@ export const GenerationLatencyCard = ({
           )
         : [];
     return [
-      { tabTitle: "50th Percentile", data: getData("p50_latency") },
-      { tabTitle: "75th Percentile", data: getData("p75_latency") },
-      { tabTitle: "90th Percentile", data: getData("p90_latency") },
-      { tabTitle: "95th Percentile", data: getData("p95_latency") },
-      { tabTitle: "99th Percentile", data: getData("p99_latency") },
+      {
+        tabTitle: t("percentileP50", { defaultValue: "50th Percentile" }),
+        data: getData("p50_latency"),
+      },
+      {
+        tabTitle: t("percentileP75", { defaultValue: "75th Percentile" }),
+        data: getData("p75_latency"),
+      },
+      {
+        tabTitle: t("percentileP90", { defaultValue: "90th Percentile" }),
+        data: getData("p90_latency"),
+      },
+      {
+        tabTitle: t("percentileP95", { defaultValue: "95th Percentile" }),
+        data: getData("p95_latency"),
+      },
+      {
+        tabTitle: t("percentileP99", { defaultValue: "99th Percentile" }),
+        data: getData("p99_latency"),
+      },
     ] as const;
-  }, [latencies.data, selectedModels]);
+  }, [latencies.data, selectedModels, t]);
 
   const { selectedItem: item, tabs } = useDashboardCardTabs(data);
   const chartData = useMemo(
@@ -169,8 +186,10 @@ export const GenerationLatencyCard = ({
             activeTab: tabs.value,
           }) ?? actions
         }
-        title="Model latencies"
-        description="Latencies (seconds) per LLM generation"
+        title={t("modelLatenciesTitle", { defaultValue: "Model latencies" })}
+        description={t("modelLatenciesDescription", {
+          defaultValue: "Latencies (seconds) per LLM generation",
+        })}
         tabs={tabs}
         content={
           isLoading ||
@@ -183,21 +202,25 @@ export const GenerationLatencyCard = ({
           {
             type: "multiselect",
             id: "models",
-            label: "Models",
+            label: t("modelsLabel", { defaultValue: "Models" }),
             value: selectedModels,
             options: allModels.map(({ model }) => ({
               value: model,
-              label: model || "none",
+              label: model || t("noModelLabel", { defaultValue: "none" }),
             })),
             onValueChange: setSelectedModels,
-            placeholder: "Select models",
-            searchPlaceholder: "Search models...",
-            emptyMessage: "No model found.",
-            selectAllLabel: "Select All",
+            placeholder: t("selectModels", { defaultValue: "Select models" }),
+            searchPlaceholder: t("searchModels", {
+              defaultValue: "Search models...",
+            }),
+            emptyMessage: t("noModelFound", {
+              defaultValue: "No model found.",
+            }),
+            selectAllLabel: t("selectAll", { defaultValue: "Select All" }),
           },
         ]}
         data={chartData}
-        label="Latency"
+        label={t("latencyLabel", { defaultValue: "Latency" })}
         unit="milliseconds"
         syncId={syncId}
         sync={sync}

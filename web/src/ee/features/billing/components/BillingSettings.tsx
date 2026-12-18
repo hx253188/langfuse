@@ -23,8 +23,10 @@ import { api } from "@/src/utils/api";
 import { OrganizationUsageBreakdown } from "@/src/features/organization-usage/components/OrganizationUsageBreakdown";
 import { MAX_EVENTS_FREE_PLAN } from "@/src/ee/features/billing/constants";
 import { ENTERPRISE_TRIAL_UNIT_LIMIT } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 
 export const BillingSettings = () => {
+  const { t } = useTranslation("settings");
   const router = useRouter();
   const orgId = router.query.organizationId as string | undefined;
   const hasAccess = useHasOrganizationAccess({
@@ -68,9 +70,11 @@ export const BillingSettings = () => {
 
   if (!hasAccess) {
     return (
-      <Banner title="Access denied">
-        You do not have permission to view the billing settings of this
-        organization.
+      <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+        {t("billingAccessDeniedDescription", {
+          defaultValue:
+            "You do not have permission to view the billing settings of this organization.",
+        })}
       </Banner>
     );
   }
@@ -91,7 +95,9 @@ export const BillingSettings = () => {
         />
       ) : null}
 
-      <Header title="Usage & Billing" />
+      <Header
+        title={t("Usage & Billing", { defaultValue: "Usage & Billing" })}
+      />
       <div className="space-y-6">
         {chbCheckoutActivation && (
           <ChbCheckoutActivationBanner activation={chbCheckoutActivation} />
@@ -106,14 +112,21 @@ export const BillingSettings = () => {
         />
         {organization?.plan === "cloud:enterprise-trial" &&
           organization.cloudConfig?.enterpriseTrial && (
-            <Banner variant="info" title="Enterprise trial">
-              {`Your enterprise trial ends on ${new Date(
-                organization.cloudConfig.enterpriseTrial.endsAt,
-              ).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}. Upgrade to a paid plan to keep Enterprise features and ingest without the trial limit.`}
+            <Banner
+              variant="info"
+              title={t("enterpriseTrial", { defaultValue: "Enterprise trial" })}
+            >
+              {t("enterpriseTrialBannerText", {
+                defaultValue:
+                  "Your enterprise trial ends on {{date}}. Upgrade to a paid plan to keep Enterprise features and ingest without the trial limit.",
+                date: new Date(
+                  organization.cloudConfig.enterpriseTrial.endsAt,
+                ).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                }),
+              })}
             </Banner>
           )}
         {usage.data !== null && (

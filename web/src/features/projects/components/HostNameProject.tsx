@@ -13,7 +13,7 @@ export function HostNameProject() {
       <Card className="mb-4 p-3">
         <div className="">
           <div className="mb-2 text-sm">
-            When connecting to Langfuse, use this hostname / baseurl.
+            When connecting to Melwatch, use this hostname / baseurl.
           </div>
           <CodeSection variant="outline" content={hostName} />
         </div>

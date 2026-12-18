@@ -18,7 +18,7 @@ export const WIDGET_APP_RESOURCE_URI = "ui://langfuse/widget.html";
  */
 const WIDGET_PAGE = "mcp-apps/widget";
 
-const UNAVAILABLE = `<!doctype html><html><body><p style="font-family:sans-serif;color:#888">The Langfuse widget could not be loaded.</p></body></html>`;
+const UNAVAILABLE = `<!doctype html><html><body><p style="font-family:sans-serif;color:#888">The Melwatch widget could not be loaded.</p></body></html>`;
 
 const isDev = env.NODE_ENV === "development";
 
@@ -155,7 +155,7 @@ const resourceMeta = (): { ui: McpUiResourceMeta } => {
 export const registerWidgetAppResource = (server: McpServer) =>
   registerAppResource(
     server,
-    "Langfuse widget",
+    "Melwatch widget",
     WIDGET_APP_RESOURCE_URI,
     {
       description:

@@ -1,4 +1,5 @@
 /* eslint-disable @repo/no-length-as-boolean */
+import { useTranslation } from "react-i18next";
 import {
   cloneElement,
   useCallback,
@@ -118,6 +119,7 @@ export function SessionConversationSidebar(
     };
   },
 ) {
+  const { t } = useTranslation("sessions");
   const allTraces = props.state === "loaded" ? props.traces : EMPTY_TRACES;
   const activePeek = props.state === "loaded" ? props.activePeek : undefined;
   const activeTraceId =
@@ -277,7 +279,9 @@ export function SessionConversationSidebar(
   if (props.state === "loading") {
     return (
       <SessionSidebar
-        label="Session messages and tools"
+        label={t("sessionMessagesAndTools", {
+          defaultValue: "Session messages and tools",
+        })}
         sidebarToggle={props.sidebarToggle}
         isLoading
         search={
@@ -296,14 +300,20 @@ export function SessionConversationSidebar(
   const searchQuery = props.search.trim();
   const emptyLabel = (() => {
     if (props.isLoadingTranscripts) return "Loading messages...";
-    if (props.transcriptLoadError) return "Failed to load messages";
-    if (props.search) return "No matching turns";
-    return "No turns";
+    if (props.transcriptLoadError)
+      return t("failedToLoadMessages", {
+        defaultValue: "Failed to load messages",
+      });
+    if (props.search)
+      return t("noMatchingTurns", { defaultValue: "No matching turns" });
+    return t("noTurns", { defaultValue: "No turns" });
   })();
 
   return (
     <SessionSidebar
-      label="Session messages and tools"
+      label={t("sessionMessagesAndTools", {
+        defaultValue: "Session messages and tools",
+      })}
       sidebarToggle={props.sidebarToggle}
       isListScrolled={isListScrolled}
       search={
@@ -321,7 +331,7 @@ export function SessionConversationSidebar(
       <div
         ref={listRef}
         role="region"
-        aria-label="Session turns"
+        aria-label={t("sessionTurns", { defaultValue: "Session turns" })}
         className="min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]"
         onScroll={handleListScroll}
         onWheel={cancelPendingFollow}
@@ -378,10 +388,15 @@ export function SessionConversationSidebar(
                 !sidebarTrace.itemId &&
                 (sidebarTrace.threadCount ?? threads.size) > 1;
               const emptyTranscriptLabel = (() => {
-                if (props.search.trim()) return "No matching messages or tools";
+                if (props.search.trim())
+                  return t("noMatchingMessagesOrTools", {
+                    defaultValue: "No matching messages or tools",
+                  });
                 if (sidebarTrace.emptyTranscriptReason === "reasoning-only")
-                  return "Reasoning only";
-                return "No messages or tools";
+                  return t("reasoningOnly", { defaultValue: "Reasoning only" });
+                return t("noMessagesOrTools", {
+                  defaultValue: "No messages or tools",
+                });
               })();
               return (
                 <div
@@ -414,7 +429,11 @@ export function SessionConversationSidebar(
                       onSelect={() => props.onSelect(targetIndex)}
                       collapse={{
                         isCollapsed,
-                        label: isCollapsed ? "Expand turn" : "Collapse turn",
+                        label: isCollapsed
+                          ? t("expandTurn", { defaultValue: "Expand turn" })
+                          : t("collapseTurn", {
+                              defaultValue: "Collapse turn",
+                            }),
                         onToggle: () => props.onToggleTraceExpanded(itemId),
                       }}
                       highlightQuery={searchQuery}
@@ -575,9 +594,15 @@ export function SessionConversationSidebar(
                                     }
                                   }
                                   const messageLabel = {
-                                    user: "User message",
-                                    assistant: "Assistant message",
-                                    system: "System message",
+                                    user: t("userMessage", {
+                                      defaultValue: "User message",
+                                    }),
+                                    assistant: t("assistantMessage", {
+                                      defaultValue: "Assistant message",
+                                    }),
+                                    system: t("systemMessage", {
+                                      defaultValue: "System message",
+                                    }),
                                     tool: `Tool: ${row.label}`,
                                   }[row.role];
                                   const label =
@@ -709,8 +734,13 @@ export function SessionConversationSidebar(
                                           message:
                                             row.statusMessage ||
                                             (hasError
-                                              ? "Tool failed"
-                                              : "Tool reported a warning"),
+                                              ? t("toolFailed", {
+                                                  defaultValue: "Tool failed",
+                                                })
+                                              : t("toolReportedWarning", {
+                                                  defaultValue:
+                                                    "Tool reported a warning",
+                                                })),
                                         }}
                                       >
                                         {({ getTriggerProps }) =>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { default as useIsFeatureEnabled } from "@/src/features/feature-flags/hooks/useIsFeatureEnabled";
 import { GroupMembersSection } from "@/src/features/groups/components/GroupMembersSection";
@@ -24,6 +25,7 @@ export function GroupDialog({
   canEdit: boolean;
   onDone: () => void;
 }) {
+  const { t } = useTranslation("settings");
   // Read from the list query so the dialog reflects adds, removals and role changes.
   const groups = useOrgGroups(orgId);
   const group = groups.data?.find((g) => g.id === groupId);
@@ -32,23 +34,40 @@ export function GroupDialog({
     organizationId: orgId,
   });
   const orgMembers = useGroupOrgMembers(orgId, canManageMembers);
-  const addMembers = useAddGroupMembers(group?.displayName ?? "Group");
-  const removeMember = useRemoveGroupMember(group?.displayName ?? "Group");
-  const setOrgRole = useSetGroupOrgRole(group?.displayName ?? "Group");
+  const addMembers = useAddGroupMembers(
+    group?.displayName ?? t("groupFallback", { defaultValue: "Group" }),
+  );
+  const removeMember = useRemoveGroupMember(
+    group?.displayName ?? t("groupFallback", { defaultValue: "Group" }),
+  );
+  const setOrgRole = useSetGroupOrgRole(
+    group?.displayName ?? t("groupFallback", { defaultValue: "Group" }),
+  );
 
   if (!group) {
     if (groups.error)
       return (
-        <Dialog title="Group" text={groups.error.message} closeLabel="Close" />
+        <Dialog
+          title={t("groupTitle", { defaultValue: "Group" })}
+          text={groups.error.message}
+          closeLabel={t("closeAction", { defaultValue: "Close" })}
+        />
       );
     return groups.data ? (
       <Dialog
-        title="Group not found"
-        text="This group no longer exists, or the link to it is wrong."
-        closeLabel="Close"
+        title={t("groupNotFound", { defaultValue: "Group not found" })}
+        text={t("groupNotFoundText", {
+          defaultValue:
+            "This group no longer exists, or the link to it is wrong.",
+        })}
+        closeLabel={t("closeAction", { defaultValue: "Close" })}
       />
     ) : (
-      <Dialog title="Group" text="Loading…" closeLabel="Close" />
+      <Dialog
+        title={t("groupTitle", { defaultValue: "Group" })}
+        text={t("loadingEllipsis", { defaultValue: "Loading…" })}
+        closeLabel={t("closeAction", { defaultValue: "Close" })}
+      />
     );
   }
 

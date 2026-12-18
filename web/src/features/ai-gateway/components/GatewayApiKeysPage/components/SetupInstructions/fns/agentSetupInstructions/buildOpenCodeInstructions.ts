@@ -40,9 +40,9 @@ export function buildOpenCodeInstructions(
   return {
     id: "opencode",
     label: "OpenCode",
-    heading: "Route OpenCode through the Langfuse AI Gateway",
+    heading: "Route OpenCode through the Melwatch AI Gateway",
     summary:
-      "Override OpenCode's built-in providers so every model call is recorded in Langfuse.",
+      "Override OpenCode's built-in providers so every model call is recorded in Melwatch.",
     docsUrl: AGENT_SETUP_DOCS_URLS.opencode,
     warning:
       context.providers.length === 0
@@ -64,7 +64,7 @@ export function buildOpenCodeInstructions(
       },
       {
         title: "Start OpenCode",
-        description: "Your sessions appear in Langfuse under Sessions.",
+        description: "Your sessions appear in Melwatch under Sessions.",
         language: "sh",
         code: "opencode",
       },

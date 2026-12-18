@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, type ComponentProps } from "react";
 import { type FilterState, type HomeDashboardPresetId } from "@langfuse/shared";
 import { type ViewVersion } from "@langfuse/shared/query";
@@ -31,6 +32,7 @@ export function CopyHomeWidgetDialogController({
     typeof DialogController<CopyHomeWidgetRequest>
   >["children"];
 }) {
+  const { t } = useTranslation("dashboards");
   const utils = api.useUtils();
   const create = api.dashboardWidgets.saveDefinition.useMutation();
   const remove = api.dashboardWidgets.delete.useMutation();
@@ -49,7 +51,9 @@ export function CopyHomeWidgetDialogController({
     } catch (error) {
       showErrorToast(
         "Failed to copy Home card",
-        error instanceof Error ? error.message : "Unknown error",
+        error instanceof Error
+          ? error.message
+          : t("unknownError", { defaultValue: "Unknown error" }),
         classifyTrpcToastError(error, "widget.clone"),
       );
     }
@@ -90,6 +94,7 @@ function HomeCopyPicker({
   filterState: FilterState;
   onChoose: (config: MultiQueryConfig) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const [recipe, setRecipe] = useState(() =>
     buildHomeWidgetRecipe(request.presetId, { ...request.selection, version }),
   );
@@ -104,7 +109,7 @@ function HomeCopyPicker({
   if (!dateRange)
     return (
       <Dialog
-        title="Choose a date range"
+        title={t("chooseDateRange", { defaultValue: "Choose a date range" })}
         closeLabel="Close"
         text="Choose a dashboard date range before copying this card."
       />
@@ -120,7 +125,7 @@ function HomeCopyPicker({
       version={version}
       dateRange={dateRange}
       filterState={filterState}
-      actionLabel="Choose chart"
+      actionLabel={t("chooseChart", { defaultValue: "Choose chart" })}
       onContinue={setRecipe}
     />
   );

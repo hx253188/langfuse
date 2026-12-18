@@ -14,6 +14,7 @@ import {
 } from "@langfuse/icons";
 import Link from "next/link";
 import type { ExtraProps } from "react-markdown";
+import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
 import { Button } from "@/src/components/ui/button";
 import textShimmerStyles from "@/src/components/ui/text-shimmer.module.css";
@@ -362,6 +363,7 @@ function TextMessageWithActions({
     comment?: string | null;
   }) => Promise<void>;
 }) {
+  const { t } = useTranslation("in-app-agent");
   const messageCardRef = useRef<HTMLDivElement>(null);
   const { copyRich, isCopied } = useCopyToClipboard({
     successDuration: 1_500,
@@ -399,8 +401,16 @@ function TextMessageWithActions({
       <button
         type="button"
         className="text-muted-foreground/50 hover:text-muted-foreground focus-visible:ring-ring rounded-md p-1 outline-none focus-visible:ring-2"
-        aria-label={isCopied ? "Message copied" : "Copy message"}
-        title={isCopied ? "Copied" : "Copy message"}
+        aria-label={
+          isCopied
+            ? t("messageCopied", { defaultValue: "Message copied" })
+            : t("copyMessage", { defaultValue: "Copy message" })
+        }
+        title={
+          isCopied
+            ? t("copied", { defaultValue: "Copied" })
+            : t("copyMessage", { defaultValue: "Copy message" })
+        }
         onClick={handleCopy}
       >
         {isCopied ? (
@@ -486,6 +496,7 @@ function InAppAgentReasoningBlock({
   content: Extract<InAppAgentMessageContent, { type: "reasoning" }>;
   isCompact: boolean;
 }) {
+  const { t } = useTranslation("in-app-agent");
   // null until the user toggles manually; until then the disclosure follows
   // the streaming state (open while streaming, collapsed when done).
   const [userToggled, setUserToggled] = useState<boolean | null>(null);
@@ -529,7 +540,7 @@ function InAppAgentReasoningBlock({
         // the drawer's auto-follow keeps the newest text visible while
         // streaming, and the block collapses when streaming ends.
         <div
-          aria-label="Halo reasoning"
+          aria-label={t("haloReasoning", { defaultValue: "Halo reasoning" })}
           data-testid="in-app-agent-reasoning-content"
           className={cn(
             // Vertical spacing is margin, not padding, so the left border
@@ -559,6 +570,7 @@ function MessageFeedbackControls({
     comment?: string | null;
   }) => Promise<void>;
 }) {
+  const { t } = useTranslation("in-app-agent");
   const [committedComment, setCommittedComment] = useState(
     feedback?.comment?.trim() ?? "",
   );
@@ -653,7 +665,7 @@ function MessageFeedbackControls({
     >
       <PopoverAnchor className="inline-flex">
         <FeedbackButton
-          label="Good response"
+          label={t("goodResponse", { defaultValue: "Good response" })}
           isSelected={selectedValue === "thumbs_up"}
           disabled={isDisabled}
           onClick={() => {
@@ -667,7 +679,7 @@ function MessageFeedbackControls({
         </FeedbackButton>
       </PopoverAnchor>
       <FeedbackButton
-        label="Bad response"
+        label={t("badResponse", { defaultValue: "Bad response" })}
         isSelected={selectedValue === "thumbs_down"}
         disabled={isDisabled}
         onClick={() => {
@@ -705,7 +717,9 @@ function MessageFeedbackControls({
                 setComment(event.target.value);
               }}
               disabled={isDisabled}
-              placeholder="Optional feedback comment"
+              placeholder={t("optionalFeedbackComment", {
+                defaultValue: "Optional feedback comment",
+              })}
               rows={3}
               maxLength={500}
               className={cn(
@@ -720,7 +734,9 @@ function MessageFeedbackControls({
                 handleSubmitComment().catch(() => undefined);
               }}
             >
-              {isSubmittingComment ? "Saving..." : "Save comment"}
+              {isSubmittingComment
+                ? t("saving", { defaultValue: "Saving..." })
+                : t("saveComment", { defaultValue: "Save comment" })}
             </CommentButton>
           </div>
         </PopoverContent>
@@ -1176,6 +1192,7 @@ const tableCopyHitTargetClass =
   "pointer-events-none group-hover/table:pointer-events-auto group-focus-within/table:pointer-events-auto focus-visible:pointer-events-auto [@media(hover:none)]:pointer-events-auto";
 
 function CodeBlock({ children }: { children: ReactNode }) {
+  const { t } = useTranslation("in-app-agent");
   const { copy, isCopied } = useCopyToClipboard({ successDuration: 1_500 });
 
   // This is ugly but streamdown doesn't provide an easy way to get the raw text content of a code block
@@ -1199,8 +1216,16 @@ function CodeBlock({ children }: { children: ReactNode }) {
         type="button"
         data-in-app-agent-block-copy-button="true"
         data-state={isCopied ? "copied" : undefined}
-        aria-label={isCopied ? "Copied code" : "Copy code"}
-        title={isCopied ? "Copied" : "Copy code"}
+        aria-label={
+          isCopied
+            ? t("copiedCode", { defaultValue: "Copied code" })
+            : t("copyCode", { defaultValue: "Copy code" })
+        }
+        title={
+          isCopied
+            ? t("copied", { defaultValue: "Copied" })
+            : t("copyCode", { defaultValue: "Copy code" })
+        }
         contentEditable={false}
         disabled={!code}
         onClick={() => {

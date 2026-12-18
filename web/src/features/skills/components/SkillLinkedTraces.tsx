@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { type FilterState } from "@langfuse/shared";
 import { X } from "@langfuse/icons";
@@ -25,6 +26,7 @@ export function SkillLinkedTraces({
     onClear: () => void;
   };
 }) {
+  const { t } = useTranslation("nav");
   const [usage, setUsage] = useState<SkillUsage>("both");
   const selectedUsage = fileFilter ? "loaded" : usage;
   const { timeRange: localTimeRange, setTimeRange } =
@@ -82,18 +84,25 @@ export function SkillLinkedTraces({
             >
               <Tabs.Trigger
                 value="both"
-                label="Any"
-                tooltip="Observations where this skill was available or loaded"
+                label={t("Any", { defaultValue: "Any" })}
+                tooltip={t("observationsAvailableOrLoaded", {
+                  defaultValue:
+                    "Observations where this skill was available or loaded",
+                })}
               />
               <Tabs.Trigger
                 value="available"
-                label="Available"
-                tooltip="Observations offering this skill"
+                label={t("Available", { defaultValue: "Available" })}
+                tooltip={t("observationsOfferingSkill", {
+                  defaultValue: "Observations offering this skill",
+                })}
               />
               <Tabs.Trigger
                 value="loaded"
-                label="Loaded"
-                tooltip="Observations loading one or more skill files"
+                label={t("Loaded", { defaultValue: "Loaded" })}
+                tooltip={t("observationsLoadingSkillFiles", {
+                  defaultValue: "Observations loading one or more skill files",
+                })}
               />
             </Tabs.List>
           </div>

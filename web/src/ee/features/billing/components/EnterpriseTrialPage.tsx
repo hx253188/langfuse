@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { useSession } from "next-auth/react";
+import { useTranslation } from "react-i18next";
 import { ENTERPRISE_TRIAL_UNIT_LIMIT, planLabels } from "@langfuse/shared";
 
 import ContainerPage from "@/src/components/layouts/ContainerPage";
@@ -32,15 +33,27 @@ type SessionOrganization = NonNullable<ReturnType<typeof useQueryOrganization>>;
  * by a link that sales shares, so it is not part of the navigation.
  */
 export function EnterpriseTrialPage() {
+  const { t } = useTranslation("settings");
   const organization = useQueryOrganization();
   const isCloudBillingAvailable = useIsCloudBillingAvailable();
 
   return (
-    <ContainerPage headerProps={{ title: "Enterprise trial" }}>
+    <ContainerPage
+      headerProps={{
+        title: t("enterpriseTrial.title", { defaultValue: "Enterprise trial" }),
+      }}
+    >
       <div className="max-w-xl">
         {!isCloudBillingAvailable && (
-          <Banner title="Not available">
-            Enterprise trials are only available on Langfuse Cloud.
+          <Banner
+            title={t("couponPage.notAvailableTitle", {
+              defaultValue: "Not available",
+            })}
+          >
+            {t("enterpriseTrial.notAvailableBody", {
+              defaultValue:
+                "Enterprise trials are only available on Melwatch Cloud.",
+            })}
           </Banner>
         )}
         {isCloudBillingAvailable && organization && (
@@ -56,6 +69,7 @@ function EnterpriseTrialContent({
 }: {
   organization: SessionOrganization;
 }) {
+  const { t } = useTranslation("settings");
   const hasAccess = useHasOrganizationAccess({
     organizationId: organization.id,
     scope: "langfuseCloudBilling:CRUD",
@@ -63,8 +77,11 @@ function EnterpriseTrialContent({
 
   if (!hasAccess) {
     return (
-      <Banner title="Access denied">
-        Only organization owners can start an enterprise trial.
+      <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
+        {t("enterpriseTrial.accessDeniedBody", {
+          defaultValue:
+            "Only organization owners can start an enterprise trial.",
+        })}
       </Banner>
     );
   }
@@ -73,11 +90,23 @@ function EnterpriseTrialContent({
   if (organization.plan === "cloud:enterprise-trial" && trialEndsAt) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <Banner variant="info" title="Your enterprise trial is active">
-          {`All Enterprise features are available until ${formatDate(trialEndsAt)}. After that, the organization returns to the Hobby plan. Ingestion pauses at ${numberFormatter(ENTERPRISE_TRIAL_UNIT_LIMIT, 0)} units per billing period.`}
+        <Banner
+          variant="info"
+          title={t("enterpriseTrial.activeTitle", {
+            defaultValue: "Your enterprise trial is active",
+          })}
+        >
+          {t("enterpriseTrial.activeBody", {
+            defaultValue:
+              "All Enterprise features are available until {{date}}. After that, the organization returns to the Hobby plan. Ingestion pauses at {{limit}} units per billing period.",
+            date: formatDate(trialEndsAt),
+            limit: numberFormatter(ENTERPRISE_TRIAL_UNIT_LIMIT, 0),
+          })}
         </Banner>
         <Button
-          text="View usage and billing"
+          text={t("enterpriseTrial.viewUsageBilling", {
+            defaultValue: "View usage and billing",
+          })}
           variant="secondary"
           href={`/organization/${organization.id}/settings/billing`}
         />
@@ -86,15 +115,31 @@ function EnterpriseTrialContent({
   }
   if (organization.plan !== "cloud:hobby") {
     return (
-      <Banner title="Already on a paid plan">
-        {`This organization is on the ${planLabels[organization.plan]} plan. Enterprise trials are only available to organizations on the Hobby plan; reach out to your Langfuse contact to try Enterprise features.`}
+      <Banner
+        title={t("enterpriseTrial.alreadyPaidTitle", {
+          defaultValue: "Already on a paid plan",
+        })}
+      >
+        {t("enterpriseTrial.alreadyPaidBody", {
+          defaultValue:
+            "This organization is on the {{plan}} plan. Enterprise trials are only available to organizations on the Hobby plan; reach out to your Melwatch contact to try Enterprise features.",
+          plan: planLabels[organization.plan],
+        })}
       </Banner>
     );
   }
   if (trialEndsAt) {
     return (
-      <Banner title="Trial already used">
-        {`This organization's enterprise trial ended on ${formatDate(trialEndsAt)}. Upgrade to a paid plan in the billing settings to keep using Enterprise features.`}
+      <Banner
+        title={t("enterpriseTrial.alreadyUsedTitle", {
+          defaultValue: "Trial already used",
+        })}
+      >
+        {t("enterpriseTrial.alreadyUsedBody", {
+          defaultValue:
+            "This organization's enterprise trial ended on {{date}}. Upgrade to a paid plan in the billing settings to keep using Enterprise features.",
+          date: formatDate(trialEndsAt),
+        })}
       </Banner>
     );
   }
@@ -102,14 +147,17 @@ function EnterpriseTrialContent({
   return <RedeemEnterpriseTrialForm orgId={organization.id} />;
 }
 
+const trialSchemaMessage = "Enter your coupon code";
+
 const redeemTrialFormSchema = z.object({
-  code: z.string().trim().min(1, "Enter your coupon code").max(256),
+  code: z.string().trim().min(1, trialSchemaMessage).max(256),
 });
 
 type RedeemTrialFormInput = z.input<typeof redeemTrialFormSchema>;
 type RedeemTrialFormOutput = z.output<typeof redeemTrialFormSchema>;
 
 function RedeemEnterpriseTrialForm({ orgId }: { orgId: string }) {
+  const { t } = useTranslation("settings");
   const session = useSession();
   const capture = usePostHogClientCapture();
   const form = useForm<RedeemTrialFormInput, undefined, RedeemTrialFormOutput>({
@@ -126,8 +174,13 @@ function RedeemEnterpriseTrialForm({ orgId }: { orgId: string }) {
       capture("organization_settings:enterprise_trial_redeemed");
       showSuccessToast({
         operation: "cloudBilling.redeemEnterpriseTrial",
-        title: "Enterprise trial started",
-        description: `All Enterprise features are available until ${formatDate(trial.endsAt)}.`,
+        title: t("enterpriseTrial.startedTitle", {
+          defaultValue: "Enterprise trial started",
+        }),
+        description: t("enterpriseTrial.startedDescription", {
+          defaultValue: "All Enterprise features are available until {{date}}.",
+          date: formatDate(trial.endsAt),
+        }),
       });
       // Reloads the org's plan into the session, which switches this page to
       // the active-trial view.
@@ -138,7 +191,11 @@ function RedeemEnterpriseTrialForm({ orgId }: { orgId: string }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm">
-        {`Try every Enterprise feature, such as SSO, SCIM, audit logs and unlimited members, with no payment method needed. Your coupon code sets how long the trial lasts; when it ends, the organization returns to the Hobby plan. Ingestion pauses at ${numberFormatter(ENTERPRISE_TRIAL_UNIT_LIMIT, 0)} units per billing period.`}
+        {t("enterpriseTrial.introBody", {
+          defaultValue:
+            "Try every Enterprise feature, such as SSO, SCIM, audit logs and unlimited members, with no payment method needed. Your coupon code sets how long the trial lasts; when it ends, the organization returns to the Hobby plan. Ingestion pauses at {{limit}} units per billing period.",
+          limit: numberFormatter(ENTERPRISE_TRIAL_UNIT_LIMIT, 0),
+        })}
       </p>
       <Form
         onSubmit={form.handleSubmit(({ code }) =>
@@ -148,7 +205,9 @@ function RedeemEnterpriseTrialForm({ orgId }: { orgId: string }) {
           {
             id: "start-trial",
             type: "submit",
-            text: "Start trial",
+            text: t("enterpriseTrial.startTrial", {
+              defaultValue: "Start trial",
+            }),
             loading: redeem.isPending,
           },
         ]}
@@ -156,8 +215,12 @@ function RedeemEnterpriseTrialForm({ orgId }: { orgId: string }) {
         <Form.InputField
           control={form.control}
           name="code"
-          label="Coupon code"
-          description="Your Langfuse contact shares this code with you."
+          label={t("enterpriseTrial.couponCodeLabel", {
+            defaultValue: "Coupon code",
+          })}
+          description={t("enterpriseTrial.couponCodeDescription", {
+            defaultValue: "Your Melwatch contact shares this code with you.",
+          })}
           required
           maxLength={256}
           autoComplete="off"

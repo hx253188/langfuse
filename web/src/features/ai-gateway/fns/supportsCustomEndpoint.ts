@@ -6,10 +6,14 @@ import { isGatewayApiFamily } from "@/src/features/ai-gateway/fns/isGatewayApiFa
 
 /**
  * OpenAI and Anthropic connections may point at a compatible proxy, and
- * OpenRouter connections at another OpenRouter endpoint such as its EU one.
+ * OpenRouter and TeamoRouter connections at another of their endpoints.
  */
 export function supportsCustomEndpoint(
   provider: GatewayProvider,
 ): provider is GatewayCustomEndpointProvider {
-  return isGatewayApiFamily(provider) || provider === "OPENROUTER";
+  return (
+    isGatewayApiFamily(provider) ||
+    provider === "OPENROUTER" ||
+    provider === "TEAMOROUTER"
+  );
 }

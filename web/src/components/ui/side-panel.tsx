@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable @repo/no-style-props, @repo/no-abstracted-overlay-trigger, @repo/no-null-render, @repo/component-file-structure */
 import { default as React, useState, useCallback, type ReactNode } from "react";
 import { Button } from "@/src/components/ui/button";
@@ -73,6 +74,7 @@ const SidePanel = ({
     onOpenChange: (open: boolean) => void;
   };
 }) => {
+  const { t } = useTranslation("common");
   const isControlled = openState !== undefined;
   const controlledOpen = openState?.open;
   const onOpenChange = openState?.onOpenChange;
@@ -118,9 +120,10 @@ const SidePanel = ({
       isMobile,
       isControlled,
       variant,
-      label: mobileTitle?.toLowerCase() ?? "details",
+      label:
+        mobileTitle?.toLowerCase() ?? t("details", { defaultValue: "details" }),
     }),
-    [showPanel, setShowPanel, isMobile, isControlled, variant, mobileTitle],
+    [showPanel, setShowPanel, isMobile, isControlled, variant, mobileTitle, t],
   );
 
   if (isMobile) {
@@ -140,8 +143,13 @@ const SidePanel = ({
                 className="h-8 w-8"
                 title={
                   variant === "sidebar"
-                    ? `Show ${mobileTitle?.toLowerCase() ?? "details"}`
-                    : "Show details"
+                    ? t("showPanelLabel", {
+                        defaultValue: "Show {{label}}",
+                        label:
+                          mobileTitle?.toLowerCase() ??
+                          t("details", { defaultValue: "details" }),
+                      })
+                    : t("showDetails", { defaultValue: "Show details" })
                 }
               >
                 {variant === "sidebar" ? (
@@ -197,6 +205,7 @@ const SidePanel = ({
 };
 
 const SidePanelHeader = ({ children }: { children: ReactNode }) => {
+  const { t } = useTranslation("common");
   const context = React.useContext(SidePanelContext);
 
   if (!context) return null;
@@ -204,7 +213,13 @@ const SidePanelHeader = ({ children }: { children: ReactNode }) => {
   const { showPanel, setShowPanel, isControlled, variant, label } = context;
 
   if (variant === "sidebar" && !isControlled) {
-    const toggleLabel = `${showPanel ? "Hide" : "Show"} ${label}`;
+    const toggleLabel = t(showPanel ? "hidePanelLabel" : "showPanelLabel", {
+      defaultValue: "{{action}} {{label}}",
+      action: showPanel
+        ? t("hide", { defaultValue: "Hide" })
+        : t("show", { defaultValue: "Show" }),
+      label,
+    });
     return (
       <div
         className={cn(
@@ -246,7 +261,7 @@ const SidePanelHeader = ({ children }: { children: ReactNode }) => {
         variant="ghost"
         size="icon"
         onClick={() => setShowPanel(true)}
-        title="Show details"
+        title={t("showDetails", { defaultValue: "Show details" })}
       >
         <ChevronLeft size="base" color="default" />
       </Button>
@@ -261,7 +276,7 @@ const SidePanelHeader = ({ children }: { children: ReactNode }) => {
           variant="outline"
           size="icon"
           onClick={() => setShowPanel(false)}
-          title="Hide details"
+          title={t("hideDetails", { defaultValue: "Hide details" })}
         >
           <ChevronRight size="base" color="default" />
         </Button>

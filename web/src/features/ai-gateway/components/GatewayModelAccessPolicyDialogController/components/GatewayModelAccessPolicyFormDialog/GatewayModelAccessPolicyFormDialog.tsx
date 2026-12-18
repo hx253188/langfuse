@@ -1,7 +1,10 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useId, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
+
+import type { TFunction } from "i18next";
 
 import type { AsyncAutocompleteOption } from "@/src/components/AsyncAutocompleteInput/AsyncAutocompleteInput";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
@@ -39,43 +42,62 @@ import {
 } from "@/src/features/ai-gateway/types/gatewayModelAccessPolicy";
 import type { GatewayEnabledModels } from "@/src/features/ai-gateway/types/gatewayEnabledModels";
 
-const formSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Policies need a name")
-    .max(GATEWAY_MODEL_ACCESS_POLICY_MAX_NAME_LENGTH),
-  allowedModels: z
-    .array(
-      z
-        .string()
-        .trim()
-        .min(1)
-        .max(GATEWAY_MODEL_ACCESS_POLICY_PATTERN_MAX_LENGTH),
-    )
-    .min(1, "Add at least one model pattern")
-    .max(
-      GATEWAY_MODEL_ACCESS_POLICY_MAX_PATTERNS,
-      `Add at most ${GATEWAY_MODEL_ACCESS_POLICY_MAX_PATTERNS} model patterns`,
-    )
-    .refine(
-      (patterns) =>
-        patterns.some((pattern) => !isGatewayModelExcludePattern(pattern)),
-      GATEWAY_POLICY_INCLUDE_REQUIRED_MESSAGE,
-    ),
-  onlyPricedModels: z.boolean(),
-  allowFastMode: z.boolean(),
-  maxReasoningLevel: z.enum(GATEWAY_REASONING_LEVELS).nullable(),
-  targets: z
-    .array(z.custom<AsyncAutocompleteOption>())
-    .min(1, "Select who this policy applies to")
-    .max(
-      GATEWAY_MODEL_ACCESS_POLICY_MAX_TARGETS,
-      `Select at most ${GATEWAY_MODEL_ACCESS_POLICY_MAX_TARGETS} targets`,
-    ),
-});
+const createFormSchema = (t: TFunction<"ai-gateway">) =>
+  z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1, t("policyNameRequired", { defaultValue: "Policies need a name" }))
+      .max(GATEWAY_MODEL_ACCESS_POLICY_MAX_NAME_LENGTH),
+    allowedModels: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(GATEWAY_MODEL_ACCESS_POLICY_PATTERN_MAX_LENGTH),
+      )
+      .min(
+        1,
+        t("policyPatternMin", {
+          defaultValue: "Add at least one model pattern",
+        }),
+      )
+      .max(
+        GATEWAY_MODEL_ACCESS_POLICY_MAX_PATTERNS,
+        t("policyPatternMax", {
+          defaultValue: "Add at most {{max}} model patterns",
+          max: GATEWAY_MODEL_ACCESS_POLICY_MAX_PATTERNS,
+        }),
+      )
+      .refine(
+        (patterns) =>
+          patterns.some((pattern) => !isGatewayModelExcludePattern(pattern)),
+        GATEWAY_POLICY_INCLUDE_REQUIRED_MESSAGE,
+      ),
+    onlyPricedModels: z.boolean(),
+    allowFastMode: z.boolean(),
+    maxReasoningLevel: z.enum(GATEWAY_REASONING_LEVELS).nullable(),
+    targets: z
+      .array(z.custom<AsyncAutocompleteOption>())
+      .min(
+        1,
+        t("policyTargetMin", {
+          defaultValue: "Select who this policy applies to",
+        }),
+      )
+      .max(
+        GATEWAY_MODEL_ACCESS_POLICY_MAX_TARGETS,
+        t("policyTargetMax", {
+          defaultValue: "Select at most {{max}} targets",
+          max: GATEWAY_MODEL_ACCESS_POLICY_MAX_TARGETS,
+        }),
+      ),
+  });
 
-export type GatewayModelAccessPolicyFormValues = z.infer<typeof formSchema>;
+export type GatewayModelAccessPolicyFormValues = z.infer<
+  ReturnType<typeof createFormSchema>
+>;
 
 export type GatewayModelAccessPolicyFormDialogProps = {
   mode: "create" | "edit";
@@ -101,7 +123,9 @@ export function GatewayModelAccessPolicyFormDialog({
   errorMessage,
   onSubmit,
 }: GatewayModelAccessPolicyFormDialogProps) {
+  const { t } = useGatewayTranslation();
   const formId = useId();
+  const formSchema = createFormSchema(t);
   const form = useForm<GatewayModelAccessPolicyFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: initialValues,
@@ -171,12 +195,19 @@ export function GatewayModelAccessPolicyFormDialog({
 
   return (
     <Dialog
-      title={mode === "create" ? "Add access policy" : "Edit access policy"}
+      title={
+        mode === "create"
+          ? t("policyAddTitle", { defaultValue: "Add access policy" })
+          : t("policyEditTitle", { defaultValue: "Edit access policy" })
+      }
       size="md"
       noCapture
       actions={[
         {
-          label: mode === "create" ? "Add policy" : "Save changes",
+          label:
+            mode === "create"
+              ? t("policyAddAction", { defaultValue: "Add policy" })
+              : t("policySaveChanges", { defaultValue: "Save changes" }),
           type: "submit",
           form: formId,
           loading: isSubmitting,
@@ -192,17 +223,25 @@ export function GatewayModelAccessPolicyFormDialog({
           onSubmit={form.handleSubmit(handleValidSubmit)}
         >
           <p className="text-muted-foreground text-sm">
-            Policies targeting a group, user, or API key replace the{" "}
-            {GATEWAY_MODEL_ACCESS_POLICY_EVERYONE_LABEL} policy. If a caller
-            matches multiple policies, their allowed models are combined.
+            {t("policyScopeExplanation", {
+              defaultValue:
+                "Policies targeting a group, user, or API key replace the {{everyone}} policy. If a caller matches multiple policies, their allowed models are combined.",
+              everyone: GATEWAY_MODEL_ACCESS_POLICY_EVERYONE_LABEL,
+            })}
           </p>
 
-          <FormField control={form.control} name="name" label="Name">
+          <FormField
+            control={form.control}
+            name="name"
+            label={t("name", { defaultValue: "Name" })}
+          >
             {({ id, inputDescribedById, error, value, onChange, onBlur }) => (
               <Input
                 id={id}
                 aria-describedby={inputDescribedById}
-                placeholder="e.g. Frontier models"
+                placeholder={t("policyNamePlaceholder", {
+                  defaultValue: "e.g. Frontier models",
+                })}
                 value={value}
                 onChange={onChange}
                 onBlur={onBlur}
@@ -215,12 +254,12 @@ export function GatewayModelAccessPolicyFormDialog({
             <FormField
               control={form.control}
               name="allowedModels"
-              label="Models"
+              label={t("models", { defaultValue: "Models" })}
               description={GATEWAY_MODEL_PATTERN_HELP}
             >
               {({ inputDescribedById, value, onChange, onBlur, ref }) => (
                 <ModelPatternsInput
-                  label="Models"
+                  label={t("models", { defaultValue: "Models" })}
                   describedById={inputDescribedById}
                   name="allowedModels"
                   patterns={value}
@@ -239,7 +278,9 @@ export function GatewayModelAccessPolicyFormDialog({
                 models={enabledModels.models}
                 allowedSlugs={allowedModelSlugs}
                 unknownCatalogConnectionNames={unknownCatalogConnectionNames}
-                subjectLabel="Assigned callers"
+                subjectLabel={t("policyAssignedCallers", {
+                  defaultValue: "Assigned callers",
+                })}
               />
             ) : null}
           </div>
@@ -249,9 +290,16 @@ export function GatewayModelAccessPolicyFormDialog({
             name="onlyPricedModels"
             render={({ field, fieldState }) => (
               <PolicyToggleRow
-                label="Only allow models with a price"
-                description="Require configured pricing to call a model."
-                tooltip="Blocks models without an organization or Langfuse price. Providers that report billed cost directly (OpenRouter, Vercel, xAI) are always allowed."
+                label={t("policyOnlyPricedLabel", {
+                  defaultValue: "Only allow models with a price",
+                })}
+                description={t("policyOnlyPricedDescription", {
+                  defaultValue: "Require configured pricing to call a model.",
+                })}
+                tooltip={t("policyOnlyPricedTooltip", {
+                  defaultValue:
+                    "Blocks models without an organization or Melwatch price. Providers that report billed cost directly (OpenRouter, Vercel, xAI) are always allowed.",
+                })}
                 name={field.name}
                 checked={field.value}
                 onBlur={field.onBlur}
@@ -270,7 +318,11 @@ export function GatewayModelAccessPolicyFormDialog({
             onMaxReasoningLevelChange={handleMaxReasoningLevelChange}
           />
 
-          <FormField control={form.control} name="targets" label="Applies to">
+          <FormField
+            control={form.control}
+            name="targets"
+            label={t("appliesTo", { defaultValue: "Applies to" })}
+          >
             {({ id, inputDescribedById, error, value, onChange }) => (
               <GatewayTargetsInput
                 id={id}
@@ -285,7 +337,12 @@ export function GatewayModelAccessPolicyFormDialog({
           </FormField>
 
           {errorMessage !== null ? (
-            <Banner variant="error" title="Policy could not be saved">
+            <Banner
+              variant="error"
+              title={t("policyCouldNotBeSaved", {
+                defaultValue: "Policy could not be saved",
+              })}
+            >
               {errorMessage}
             </Banner>
           ) : null}
@@ -309,6 +366,7 @@ function RequestOptionsSection({
   onMaxReasoningLevelChange: (level: GatewayReasoningLevel) => void;
 }) {
   const panelId = useId();
+  const { t } = useGatewayTranslation();
   const [isExpanded, setIsExpanded] = useState(
     () => !allowFastMode || maxReasoningLevel !== null,
   );
@@ -325,8 +383,10 @@ function RequestOptionsSection({
         <ExpandToggle
           expanded={isExpanded}
           onExpandedChange={setIsExpanded}
-          label="Request options"
-          expandedLabel="Request options"
+          label={t("policyRequestOptions", { defaultValue: "Request options" })}
+          expandedLabel={t("policyRequestOptions", {
+            defaultValue: "Request options",
+          })}
           variant="icon"
           iconPosition="right"
           size="sm"
@@ -338,15 +398,25 @@ function RequestOptionsSection({
       {isExpanded ? (
         <div id={panelId} className="flex flex-col gap-3">
           <PolicyToggleRow
-            label="Allow fast mode"
-            description="Lets eligible callers request provider fast modes."
+            label={t("policyAllowFastModeLabel", {
+              defaultValue: "Allow fast mode",
+            })}
+            description={t("policyAllowFastModeDescription", {
+              defaultValue:
+                "Lets eligible callers request provider fast modes.",
+            })}
             checked={allowFastMode}
             onCheckedChange={onAllowFastModeChange}
           />
 
           <PolicyToggleRow
-            label="Limit reasoning level"
-            description="Blocks requests above the selected reasoning level."
+            label={t("policyLimitReasoningLabel", {
+              defaultValue: "Limit reasoning level",
+            })}
+            description={t("policyLimitReasoningDescription", {
+              defaultValue:
+                "Blocks requests above the selected reasoning level.",
+            })}
             checked={hasReasoningCap}
             onCheckedChange={onLimitReasoningChange}
           >
@@ -360,7 +430,9 @@ function RequestOptionsSection({
                   variant="inset"
                   size="md"
                   layout="full"
-                  aria-label="Maximum reasoning level"
+                  aria-label={t("policyMaxReasoningLevelAria", {
+                    defaultValue: "Maximum reasoning level",
+                  })}
                 >
                   {GATEWAY_REASONING_LEVELS.map((level) => (
                     <Tabs.Trigger

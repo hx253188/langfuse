@@ -10,9 +10,9 @@ export function buildCopilotDesktopInstructions(
   return {
     id: "copilot-desktop",
     label: "GitHub Copilot app",
-    heading: "Route the GitHub Copilot app through the Langfuse AI Gateway",
+    heading: "Route the GitHub Copilot app through the Melwatch AI Gateway",
     summary:
-      "Add the gateway as a custom model provider in the GitHub Copilot app so every model call is recorded in Langfuse.",
+      "Add the gateway as a custom model provider in the GitHub Copilot app so every model call is recorded in Melwatch.",
     docsUrl: AGENT_SETUP_DOCS_URLS["copilot-desktop"],
     warning: context.providers.includes("OPENAI")
       ? undefined
@@ -21,7 +21,7 @@ export function buildCopilotDesktopInstructions(
       {
         title: "Add a custom endpoint",
         description:
-          "Open Settings → Model providers, select Add provider, then choose Custom endpoint. Set Display name to Langfuse.",
+          "Open Settings → Model providers, select Add provider, then choose Custom endpoint. Set Display name to Melwatch.",
       },
       {
         title: "Set the gateway base URL",

@@ -24,7 +24,7 @@ export const UsageThresholdUpgradeSection = ({
   plan === "enterprise-trial" ? (
     <Section className="mt-8">
       <Heading className="text-black text-[18px] font-semibold">
-        Continue with Langfuse Enterprise
+        Continue with Melwatch Enterprise
       </Heading>
       <Text className="text-gray-700 text-sm leading-6">
         Upgrade to a paid plan in your billing settings to keep ingesting

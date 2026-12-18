@@ -8,11 +8,13 @@ import {
   FormMessage,
 } from "@/src/components/ui/form";
 import { Input } from "@/src/components/ui/input";
-import { signupSchema } from "@/src/features/auth/lib/signupSchema";
+import { getSignupSchema } from "@/src/features/auth/lib/signupSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import * as z from "zod";
 import { env } from "@/src/env.mjs";
 import { type SyntheticEvent, useRef, useState } from "react";
@@ -51,11 +53,6 @@ import {
 type NextAuthProvider = NonNullable<Parameters<typeof signIn>[0]>;
 
 const LOGIN_CAPTCHA_WAIT_MS = 20_000;
-const ACCOUNT_CREATED_MESSAGE =
-  "Your account was created. Complete the captcha, then sign in.";
-const VERIFICATION_CODE_PENDING_MESSAGE =
-  "Your account was created. Complete the captcha to receive the verification code.";
-
 function waitForLoginToken(
   pending: Promise<string | undefined> | undefined,
 ): Promise<string | undefined> {
@@ -107,14 +104,19 @@ async function fetchSsoProviderIdForEmail(
 }
 
 // Schema for the verified signup flow (email + name only, no password)
-const signupVerifyFormSchema = z.object({
-  name: StringNoHTMLNonEmpty.refine((value) => noUrlCheck(value), {
-    message: "Input should not contain a URL",
-  }).refine((value) => /^[a-zA-Z0-9\s]+$/.test(value), {
-    message: "Name can only contain letters, numbers, and spaces",
-  }),
-  email: z.email(),
-});
+const getSignupVerifyFormSchema = (t: TFunction<"auth">) =>
+  z.object({
+    name: StringNoHTMLNonEmpty.refine((value) => noUrlCheck(value), {
+      message: t("noUrlInName", {
+        defaultValue: "Input should not contain a URL",
+      }),
+    }).refine((value) => /^[a-zA-Z0-9\s]+$/.test(value), {
+      message: t("nameLettersOnly", {
+        defaultValue: "Name can only contain letters, numbers, and spaces",
+      }),
+    }),
+    email: z.email(),
+  });
 
 export default function SignUpPage({
   authProviders = FALLBACK_AUTH_PROVIDERS,
@@ -157,6 +159,7 @@ function StandardSignupFlow({
     : undefined;
 
   const [formError, setFormError] = useState<string | null>(null);
+  const { t } = useTranslation("auth");
 
   // Two-step login flow: ask for email first, detect SSO, then either redirect to SSO or reveal password field.
   // Skip this flow when no SSO is configured - show password field immediately
@@ -181,7 +184,7 @@ function StandardSignupFlow({
     );
 
   const form = useForm({
-    resolver: showPasswordStep ? zodResolver(signupSchema) : undefined,
+    resolver: showPasswordStep ? zodResolver(getSignupSchema(t)) : undefined,
     defaultValues: {
       name: "",
       email: emailParam ?? "",
@@ -211,7 +214,7 @@ function StandardSignupFlow({
 
     if (!emailResult.success) {
       form.setError("email", {
-        message: "Invalid email address",
+        message: t("invalidEmail", { defaultValue: "Invalid email address" }),
       });
       setContinueLoading(false);
       return;
@@ -262,7 +265,7 @@ function StandardSignupFlow({
   }
 
   async function signInAfterSignup(
-    values: z.infer<typeof signupSchema>,
+    values: z.infer<ReturnType<typeof getSignupSchema>>,
     loginTurnstileToken: string | undefined,
   ) {
     await signIn<"credentials">("credentials", {
@@ -273,7 +276,7 @@ function StandardSignupFlow({
     });
   }
 
-  async function onSubmit(values: z.infer<typeof signupSchema>) {
+  async function onSubmit(values: z.infer<ReturnType<typeof getSignupSchema>>) {
     // Once the account exists, later submits must not call signup again.
     // The widget is on the login action, so a signup retry would send a
     // token the signup endpoint rejects.
@@ -315,7 +318,12 @@ function StandardSignupFlow({
         loginTurnstileToken = await waitForLoginToken(nextToken);
       }
       if (turnstileSiteKey && !loginTurnstileToken) {
-        setFormError(ACCOUNT_CREATED_MESSAGE);
+        setFormError(
+          t("accountCreatedCaptcha", {
+            defaultValue:
+              "Your account was created. Complete the captcha, then sign in.",
+          }),
+        );
         return;
       }
 
@@ -324,13 +332,20 @@ function StandardSignupFlow({
       turnstileRef.current?.reset();
       setFormError(
         created
-          ? ACCOUNT_CREATED_MESSAGE
-          : "An error occurred. Please try again.",
+          ? t("accountCreatedCaptcha", {
+              defaultValue:
+                "Your account was created. Complete the captcha, then sign in.",
+            })
+          : t("errorOccurredRetry", {
+              defaultValue: "An error occurred. Please try again.",
+            }),
       );
     }
   }
 
-  const passwordSubmitLabel = accountCreated ? "Sign in" : "Sign up";
+  const passwordSubmitLabel = accountCreated
+    ? t("signIn", "Sign in")
+    : t("signUp", "Sign up");
 
   return (
     <SignupPageShell>
@@ -460,6 +475,7 @@ function VerifiedSignupFlow({
     : "/auth/setup-password";
 
   const [formError, setFormError] = useState<string | null>(null);
+  const { t } = useTranslation("auth");
   const turnstileSiteKey = env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const [turnstileToken, setTurnstileToken] = useState<string>();
   // Account creation spends a `signup_verify` token. The setup-code email
@@ -479,7 +495,7 @@ function VerifiedSignupFlow({
     );
 
   const form = useForm({
-    resolver: zodResolver(signupVerifyFormSchema),
+    resolver: zodResolver(getSignupVerifyFormSchema(t)),
     defaultValues: {
       name: "",
       email: emailParam ?? "",
@@ -487,7 +503,7 @@ function VerifiedSignupFlow({
   });
 
   async function sendSetupCode(
-    values: z.infer<typeof signupVerifyFormSchema>,
+    values: z.infer<ReturnType<typeof getSignupVerifyFormSchema>>,
     passwordResetToken: string | undefined,
   ) {
     const signInRes = await signIn("email", {
@@ -550,7 +566,7 @@ function VerifiedSignupFlow({
   }
 
   async function onVerifiedSubmit(
-    values: z.infer<typeof signupVerifyFormSchema>,
+    values: z.infer<ReturnType<typeof getSignupVerifyFormSchema>>,
   ) {
     let created = accountCreated;
     try {
@@ -594,7 +610,12 @@ function VerifiedSignupFlow({
         passwordResetToken = await waitForLoginToken(pendingToken);
       }
       if (turnstileSiteKey && !passwordResetToken) {
-        setFormError(VERIFICATION_CODE_PENDING_MESSAGE);
+        setFormError(
+          t("accountCreatedCaptchaCode", {
+            defaultValue:
+              "Your account was created. Complete the captcha to receive the verification code.",
+          }),
+        );
         return;
       }
 
@@ -603,8 +624,13 @@ function VerifiedSignupFlow({
       turnstileRef.current?.reset();
       setFormError(
         created
-          ? VERIFICATION_CODE_PENDING_MESSAGE
-          : "An error occurred. Please try again.",
+          ? t("accountCreatedCaptchaCode", {
+              defaultValue:
+                "Your account was created. Complete the captcha to receive the verification code.",
+            })
+          : t("errorOccurredRetry", {
+              defaultValue: "An error occurred. Please try again.",
+            }),
       );
     }
   }
@@ -659,7 +685,11 @@ function VerifiedSignupFlow({
             disabled={Boolean(turnstileSiteKey) && !turnstileToken}
             data-testid="submit-email-password-sign-up-form"
           >
-            {accountCreated ? "Send verification code" : "Continue"}
+            {accountCreated
+              ? t("sendVerificationCode", {
+                  defaultValue: "Send verification code",
+                })
+              : t("continue", "Continue")}
           </Button>
           {formError ? (
             <div className="text-destructive text-center text-sm font-bold">

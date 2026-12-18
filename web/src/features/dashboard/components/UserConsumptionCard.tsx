@@ -2,6 +2,7 @@
 import { type FilterState, getGenerationLikeTypes } from "@langfuse/shared";
 import type { PresetSelectionActions } from "./home-preset-registry";
 import { type DataCardActions } from "@/src/components/design-system/DataCard/DataCard";
+import { useTranslation } from "react-i18next";
 import { compactNumberFormatter, costFormatter } from "@/src/utils/numbers";
 import { useDashboardCardTabs } from "@/src/features/dashboard/hooks/useDashboardCardTabs";
 import { type DataPoint } from "@/src/features/widgets/chart-library/chart-props";
@@ -40,6 +41,7 @@ export const UserConsumptionCard = ({
   metricsVersion: ViewVersion;
   schedulerId?: string;
 }) => {
+  const { t } = useTranslation("dashboards");
   const userCostQuery = dashboardQuery(metricsVersion, "observations", {
     dimensions: [{ field: "userId" }],
     metrics: [
@@ -154,20 +156,20 @@ export const UserConsumptionCard = ({
 
   const data = [
     {
-      tabTitle: "Token cost",
+      tabTitle: t("tokenCostTab", { defaultValue: "Token cost" }),
       data: transformedCost,
       totalMetric: costFormatter(totalCost),
-      metricDescription: "Total cost",
+      metricDescription: t("totalCost", { defaultValue: "Total cost" }),
       chartMetricLabel: "USD",
       chartUnit: "USD",
     },
     {
-      tabTitle: "Count of Traces",
+      tabTitle: t("countOfTraces", { defaultValue: "Count of Traces" }),
       data: transformedNumberOfTraces,
       totalMetric: totalTraces
         ? compactNumberFormatter(totalTraces)
         : compactNumberFormatter(0),
-      metricDescription: "Total traces",
+      metricDescription: t("totalTraces", { defaultValue: "Total traces" }),
       chartMetricLabel: "Traces",
       chartUnit: "traces",
     },
@@ -185,7 +187,7 @@ export const UserConsumptionCard = ({
       <WidgetChartCard
         chartType="HORIZONTAL_BAR"
         actions={actionsForSelection?.({ activeTab: tabs.value }) ?? actions}
-        title="User consumption"
+        title={t("userConsumptionTitle", { defaultValue: "User consumption" })}
         tabs={tabs}
         content={(() => {
           if (
@@ -196,8 +198,10 @@ export const UserConsumptionCard = ({
           if (isChartDataEmpty(chartData))
             return {
               type: "empty",
-              description:
-                "Consumption per user is tracked by passing their ids on traces.",
+              description: t("userConsumptionEmptyDescription", {
+                defaultValue:
+                  "Consumption per user is tracked by passing their ids on traces.",
+              }),
               href: "https://langfuse.com/docs/observability/features/users",
             };
           return undefined;

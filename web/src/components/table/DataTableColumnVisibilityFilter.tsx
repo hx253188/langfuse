@@ -1,4 +1,5 @@
 /* eslint-disable @repo/no-length-as-boolean */
+import { useTranslation } from "react-i18next";
 import React, {
   useCallback,
   useMemo,
@@ -143,6 +144,7 @@ function ColumnVisibilityListItem<TData, TValue>({
   columnVisibility: VisibilityState;
   isOrderable?: boolean;
 }) {
+  const { t } = useTranslation("nav");
   const isFixedPosition = column.isFixedPosition ?? false;
   const { attributes, isDragging, listeners, setNodeRef, transform } =
     useSortable({
@@ -154,7 +156,10 @@ function ColumnVisibilityListItem<TData, TValue>({
   const isLocked = !column.enableHiding || isFixedPosition;
   const checkboxId = `col-${column.accessorKey}`;
   const lockReason = (() => {
-    if (!column.enableHiding) return "This column may not be hidden";
+    if (!column.enableHiding)
+      return t("This column may not be hidden", {
+        defaultValue: "This column may not be hidden",
+      });
     if (isFixedPosition)
       return "This column is fixed in position and cannot be hidden";
     return undefined;
@@ -214,7 +219,9 @@ function ColumnVisibilityListItem<TData, TValue>({
           {...listeners}
           variant="ghost"
           size="xs"
-          title="Drag and drop to reorder columns"
+          title={t("Drag and drop to reorder columns", {
+            defaultValue: "Drag and drop to reorder columns",
+          })}
           className="invisible shrink-0 group-focus-within:visible group-hover:visible"
         >
           <Menu size="sm" color="default" />
@@ -244,6 +251,7 @@ function GroupVisibilityHeader<TData, TValue>({
   /** A search shows only part of the list: whole-group actions are off. */
   isFiltered?: boolean;
 }) {
+  const { t } = useTranslation("nav");
   const { attributes, isDragging, listeners, setNodeRef, transform } =
     useSortable({
       id: column.accessorKey,
@@ -316,7 +324,9 @@ function GroupVisibilityHeader<TData, TValue>({
               {...listeners}
               variant="ghost"
               size="xs"
-              title="Drag and drop to reorder columns"
+              title={t("Drag and drop to reorder columns", {
+                defaultValue: "Drag and drop to reorder columns",
+              })}
               className="invisible group-focus-within:visible group-hover:visible"
             >
               <Menu size="sm" color="default" />
@@ -370,6 +380,7 @@ export function DataTableColumnVisibilityFilter<TData, TValue>({
   onColumnGroupToggle,
 }: ColumnVisibilityProps<TData, TValue>) {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("nav");
   const [openGroups, setOpenGroups] = React.useState<Record<string, boolean>>(
     {},
   );
@@ -550,7 +561,9 @@ export function DataTableColumnVisibilityFilter<TData, TValue>({
                 value={search}
                 onChange={setSearch}
                 onSubmit={setSearch}
-                placeholder="Search columns"
+                placeholder={t("Search columns", {
+                  defaultValue: "Search columns",
+                })}
                 autoFocus
               />
             </div>
@@ -674,8 +687,12 @@ export function DataTableColumnVisibilityFilter<TData, TValue>({
     >
       {({ Trigger }) => (
         <Trigger asChild>
-          <Button variant="ghost" size={triggerSize} title="Show/hide columns">
-            <span>Columns</span>
+          <Button
+            variant="ghost"
+            size={triggerSize}
+            title={t("showHideColumns", { defaultValue: "Show/hide columns" })}
+          >
+            <span>{t("Columns", { defaultValue: "Columns" })}</span>
             <div className="bg-input ml-1 rounded-sm px-1 text-xs">{`${count}/${total}`}</div>
           </Button>
         </Trigger>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FilterInput } from "@/src/components/design-system/fields/FilterInput/FilterInput";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 import { ObservabilityEntityDetailHeader } from "@/src/components/ObservabilityEntityDetailHeader/ObservabilityEntityDetailHeader";
@@ -213,6 +214,7 @@ const LoadedSessionPage: React.FC<{
   projectId: string;
   openShareDialog: OpenPublicShareDialog;
 }> = ({ sessionId, projectId, openShareDialog }) => {
+  const { t } = useTranslation("sessions");
   const router = useRouter();
   const { setDetailPageList, detailPagelists } = useDetailPageLists();
   const userSession = useSession();
@@ -358,15 +360,24 @@ const LoadedSessionPage: React.FC<{
   const virtualItems = virtualizer.getVirtualItems();
 
   if (session.error?.data?.code === "UNAUTHORIZED")
-    return <ErrorPage message="You do not have access to this session." />;
+    return (
+      <ErrorPage
+        message={t("noAccessToSession", {
+          defaultValue: "You do not have access to this session.",
+        })}
+      />
+    );
 
   if (session.error?.data?.code === "NOT_FOUND")
     return (
       <ErrorPage
-        title="Session not found"
-        message="The session is either still being processed or has been deleted."
+        title={t("sessionNotFound", { defaultValue: "Session not found" })}
+        message={t("sessionNotFoundMessage", {
+          defaultValue:
+            "The session is either still being processed or has been deleted.",
+        })}
         additionalButton={{
-          label: "Retry",
+          label: t("retry", { defaultValue: "Retry" }),
           onClick: () => window.location.reload(),
         }}
       />
@@ -388,7 +399,10 @@ const LoadedSessionPage: React.FC<{
             title: sessionId,
             hideTitleRow: true,
             breadcrumb: [
-              { name: "Sessions", href: `/project/${projectId}/sessions` },
+              {
+                name: t("breadcrumb.sessions", { defaultValue: "Sessions" }),
+                href: `/project/${projectId}/sessions`,
+              },
             ],
           }}
         >
@@ -431,7 +445,9 @@ const LoadedSessionPage: React.FC<{
                 {
                   id: "session-options",
                   type: "dropdown",
-                  label: "Session actions",
+                  label: t("detailHeader.sessionActions", {
+                    defaultValue: "Session actions",
+                  }),
                   icon: MoreVertical,
                   iconOnly: true,
                   placement: "trailing",
@@ -442,7 +458,10 @@ const LoadedSessionPage: React.FC<{
                       {
                         id: "web-callout",
                         type: "button" as const,
-                        label: `Call ${webCalloutAction.endpointName}`,
+                        label: t("detailHeader.callEndpoint", {
+                          defaultValue: "Call {{name}}",
+                          name: webCalloutAction.endpointName,
+                        }),
                         icon: Webhook,
                         iconOnly: true,
                         disabled: webCalloutAction.isLoading,
@@ -458,7 +477,9 @@ const LoadedSessionPage: React.FC<{
                 {
                   id: "download",
                   type: "button",
-                  label: "Download JSON",
+                  label: t("detailHeader.downloadJson", {
+                    defaultValue: "Download JSON",
+                  }),
                   icon: Download,
                   iconOnly: true,
                   onClick: onDownloadSessionAsJson,
@@ -482,7 +503,9 @@ const LoadedSessionPage: React.FC<{
                 {
                   id: "corrections",
                   type: "checkbox",
-                  label: "Show corrections",
+                  label: t("detailHeader.showCorrections", {
+                    defaultValue: "Show corrections",
+                  }),
                   checked: showCorrections,
                   onCheckedChange: setShowCorrectionsForSession,
                 },
@@ -617,18 +640,28 @@ export const SessionEventsWorkspace: React.FC<
       retry: shouldRetryResourceQuery,
     },
   );
+  const { t } = useTranslation("sessions");
 
   function renderWorkspace() {
     if (session.error?.data?.code === "UNAUTHORIZED")
-      return <ErrorPage message="You do not have access to this session." />;
+      return (
+        <ErrorPage
+          message={t("noAccessToSession", {
+            defaultValue: "You do not have access to this session.",
+          })}
+        />
+      );
 
     if (session.error?.data?.code === "NOT_FOUND")
       return (
         <ErrorPage
-          title="Session not found"
-          message="The session is either still being processed or has been deleted."
+          title={t("sessionNotFound", { defaultValue: "Session not found" })}
+          message={t("sessionNotFoundMessage", {
+            defaultValue:
+              "The session is either still being processed or has been deleted.",
+          })}
           additionalButton={{
-            label: "Retry",
+            label: t("retry", { defaultValue: "Retry" }),
             onClick: () => window.location.reload(),
           }}
         />
@@ -637,10 +670,14 @@ export const SessionEventsWorkspace: React.FC<
     if (session.error && !session.data && !session.isFetching) {
       return (
         <ErrorPage
-          title="Failed to load session"
-          message="The session could not be loaded. Please try again."
+          title={t("failedToLoadSession", {
+            defaultValue: "Failed to load session",
+          })}
+          message={t("failedToLoadSessionMessage", {
+            defaultValue: "The session could not be loaded. Please try again.",
+          })}
           additionalButton={{
-            label: "Retry",
+            label: t("retry", { defaultValue: "Retry" }),
             onClick: () => {
               session.refetch();
             },
@@ -736,6 +773,7 @@ function SessionEventsLoadingPage({
   sessionId: string;
   pageLayout?: SessionEventsLayout;
 }) {
+  const { t } = useTranslation("sessions");
   return (
     <SessionEventsPageLayout
       pageLayout={pageLayout}
@@ -743,7 +781,10 @@ function SessionEventsLoadingPage({
         title: sessionId,
         hideTitleRow: true,
         breadcrumb: [
-          { name: "Sessions", href: `/project/${projectId}/sessions` },
+          {
+            name: t("breadcrumb.sessions", { defaultValue: "Sessions" }),
+            href: `/project/${projectId}/sessions`,
+          },
         ],
       }}
     >
@@ -822,6 +863,7 @@ const SessionEventsPageContent: React.FC<{
   pageLayout,
   openShareDialog,
 }) => {
+  const { t } = useTranslation("sessions");
   const parentReviewPanel = useTraceReviewPanelOptional();
   const router = useRouter();
   const { setDetailPageList, detailPagelists } = useDetailPageLists();
@@ -1622,15 +1664,22 @@ const SessionEventsPageContent: React.FC<{
         if (state.action === "promote-and-pin") {
           return (
             <Dialog
-              title="Convert to a project view and pin by default?"
+              title={t("detailHeader.convertTitle", {
+                defaultValue: "Convert to a project view and pin by default?",
+              })}
               text={
                 setDefaultPin.error?.message
                   ? `Could not convert and pin this view: ${setDefaultPin.error.message}`
-                  : "This view will become visible to everyone with project-view access and pinned by default for the project. Personal pin choices are kept. It cannot be made private again."
+                  : t("detailHeader.convertDescription", {
+                      defaultValue:
+                        "This view will become visible to everyone with project-view access and pinned by default for the project. Personal pin choices are kept. It cannot be made private again.",
+                    })
               }
               actions={[
                 {
-                  label: "Convert and pin by default",
+                  label: t("detailHeader.convertAndPin", {
+                    defaultValue: "Convert and pin by default",
+                  }),
                   loading: setDefaultPin.isPending,
                   disabled: !canSetDefaultPin || !state.view.canEdit,
                   onClick: async () => {
@@ -1944,7 +1993,9 @@ const SessionEventsPageContent: React.FC<{
                   {
                     id: "session-options",
                     type: "dropdown",
-                    label: "Session actions",
+                    label: t("detailHeader.sessionActions", {
+                      defaultValue: "Session actions",
+                    }),
                     icon: MoreVertical,
                     iconOnly: true,
                     placement: "trailing",
@@ -1971,7 +2022,10 @@ const SessionEventsPageContent: React.FC<{
                         {
                           id: "web-callout",
                           type: "button" as const,
-                          label: `Call ${webCalloutAction.endpointName}`,
+                          label: t("detailHeader.callEndpoint", {
+                            defaultValue: "Call {{name}}",
+                            name: webCalloutAction.endpointName,
+                          }),
                           icon: Webhook,
                           iconOnly: true,
                           disabled: webCalloutAction.isLoading,
@@ -1989,7 +2043,9 @@ const SessionEventsPageContent: React.FC<{
                         {
                           id: "corrections",
                           type: "checkbox" as const,
-                          label: "Show corrections",
+                          label: t("detailHeader.showCorrections", {
+                            defaultValue: "Show corrections",
+                          }),
                           checked: showCorrections,
                           onCheckedChange: setShowCorrectionsForSession,
                         },
@@ -2007,7 +2063,9 @@ const SessionEventsPageContent: React.FC<{
                     hideTitleRow: true,
                     breadcrumb: [
                       {
-                        name: "Sessions",
+                        name: t("breadcrumb.sessions", {
+                          defaultValue: "Sessions",
+                        }),
                         href: `/project/${projectId}/sessions`,
                       },
                     ],
@@ -2085,7 +2143,9 @@ const SessionEventsPageContent: React.FC<{
                           summary={
                             <>
                               <span className="text-sm font-bold">
-                                Session controls
+                                {t("detailHeader.sessionControls", {
+                                  defaultValue: "Session controls",
+                                })}
                               </span>
                               <span
                                 className="text-muted-foreground min-w-0 truncate text-xs"
@@ -2140,7 +2200,9 @@ const SessionEventsPageContent: React.FC<{
                               onChange={queryFilter.setFilterState}
                               onAnalyticsEvent={onFilterAnalyticsEvent}
 
-                              label="Filter observations"
+                              label={t("detailHeader.filterObservations", {
+                                defaultValue: "Filter observations",
+                              })}
                             />
                           ) : null}
                         </SessionControlsBar>
@@ -2400,6 +2462,7 @@ export const SessionIO = ({
   environment?: string | null;
   showCorrections: boolean;
 }) => {
+  const { t } = useTranslation("sessions");
   const trace = api.traces.byId.useQuery(
     { traceId, projectId, timestamp },
     {
@@ -2446,7 +2509,9 @@ export const SessionIO = ({
         />
       ) : (
         <div className="text-muted-foreground p-2 text-xs">
-          This trace has no input or output.
+          {t("detailHeader.noTraceIo", {
+            defaultValue: "This trace has no input or output.",
+          })}
         </div>
       )}
     </div>

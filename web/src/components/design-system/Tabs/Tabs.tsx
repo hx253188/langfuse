@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
+
 import { clsx } from "clsx";
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
@@ -512,6 +514,7 @@ function TabsOverflowList({
   "aria-label": ariaLabel,
   children,
 }: Pick<TabsListProps, "aria-label" | "children">) {
+  const { t } = useTranslation("common");
   const root = React.use(TabsRootContext);
   const triggers =
     React.Children.toArray(children).filter(isTabsTriggerElement);
@@ -555,7 +558,7 @@ function TabsOverflowList({
         <div className="w-full sm:hidden">
           <SelectInput
             aria-label={ariaLabel ?? "Tabs"}
-            placeholder="Select tab"
+            placeholder={t("selectTab", { defaultValue: "Select tab" })}
             value={root?.value ?? ""}
             onValueChange={(value) => root?.onValueChange?.(value)}
             options={triggers.map(({ props }) => ({
@@ -574,7 +577,7 @@ function TabsOverflowList({
                     disabledReason:
                       getDisabledReason(props.disabled) ??
                       props.tooltip ??
-                      "Not available",
+                      t("notAvailable", { defaultValue: "Not available" }),
                   }
                 : { disabled: false as const }),
             }))}
@@ -623,7 +626,7 @@ function TabsOverflowList({
             {hiddenTriggers.length > 0 ? (
               <span className="flex shrink-0">
                 <DropdownMenu
-                  ariaLabel={overflowTriggerLabel}
+                  ariaLabel={t("moreTabs", { defaultValue: "More tabs" })}
                   items={hiddenTriggers.map((trigger) => ({
                     badge: trigger.props.releaseStatus ? (
                       <FeatureReleaseStatus
@@ -635,7 +638,9 @@ function TabsOverflowList({
                           reason:
                             getDisabledReason(trigger.props.disabled) ??
                             trigger.props.tooltip ??
-                            "Not available",
+                            t("notAvailable", {
+                              defaultValue: "Not available",
+                            }),
                         }
                       : undefined,
                     id: trigger.props.value,

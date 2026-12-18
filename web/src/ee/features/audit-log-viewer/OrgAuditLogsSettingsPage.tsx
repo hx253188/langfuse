@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Header from "@/src/components/layouts/header";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { AccessLoggingSwitch } from "@/src/ee/features/access-audit-log/components/AccessLoggingSwitch";
@@ -7,6 +8,7 @@ import { useHasEntitlement } from "@/src/features/entitlements/hooks";
 import { useHasOrganizationAccess } from "@/src/features/rbac/utils/checkOrganizationAccess";
 
 export function OrgAuditLogsSettingsPage(props: { orgId: string }) {
+  const { t } = useTranslation("settings");
   const hasAccess = useHasOrganizationAccess({
     organizationId: props.orgId,
     scope: "orgAuditLogs:read",
@@ -25,7 +27,7 @@ export function OrgAuditLogsSettingsPage(props: { orgId: string }) {
     }
     if (!hasAccess) {
       return (
-        <Banner title="Access denied">
+        <Banner title={t("accessDenied", { defaultValue: "Access denied" })}>
           Contact your organization administrator to request access.
         </Banner>
       );

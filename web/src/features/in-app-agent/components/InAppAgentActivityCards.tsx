@@ -2,6 +2,7 @@ import { X } from "@langfuse/icons";
 
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
 import type { InAppAgentActivityState } from "@/src/features/in-app-agent/lib/inAppAgentActivity";
+import { useTranslation } from "react-i18next";
 import { HaloIcon } from "@/src/features/in-app-agent/components/HaloIcon";
 
 export type InAppAgentActivityCard = {
@@ -12,21 +13,32 @@ export type InAppAgentActivityCard = {
   state: Exclude<InAppAgentActivityState, "running">;
 };
 
-function getCardCopy(state: InAppAgentActivityCard["state"]) {
+function getCardCopy(
+  state: InAppAgentActivityCard["state"],
+  t: ReturnType<typeof useTranslation<"in-app-agent">>["t"],
+) {
   // Lead with "Halo" so the toast reads as the same product as the
   // launcher icon, not a generic system alert.
   if (state === "approval") {
     return {
-      label: "Halo needs your approval",
+      label: t("haloNeedsYourApproval", {
+        defaultValue: "Halo needs your approval",
+      }),
       tone: "accent" as const,
     };
   }
 
   if (state === "failed-unread") {
-    return { label: "Halo run failed", tone: "destructive" as const };
+    return {
+      label: t("haloRunFailed", { defaultValue: "Halo run failed" }),
+      tone: "destructive" as const,
+    };
   }
 
-  return { label: "Halo finished", tone: "accent" as const };
+  return {
+    label: t("haloFinished", { defaultValue: "Halo finished" }),
+    tone: "accent" as const,
+  };
 }
 
 /** Pure floating stack: ordering/cap live here; callers own delivery lifecycle. */
@@ -39,11 +51,14 @@ export function InAppAgentActivityCards({
   onOpen: (card: InAppAgentActivityCard) => void;
   onDismiss: (card: InAppAgentActivityCard) => void;
 }) {
+  const { t } = useTranslation("in-app-agent");
   return (
     <div className="top-banner-offset pointer-events-none fixed right-4 flex w-80 flex-col gap-2 pt-4">
       {cards.map((card) => {
-        const { label, tone } = getCardCopy(card.state);
-        const conversationTitle = card.title?.trim() || "Untitled conversation";
+        const { label, tone } = getCardCopy(card.state, t);
+        const conversationTitle =
+          card.title?.trim() ||
+          t("untitledConversation", { defaultValue: "Untitled conversation" });
 
         return (
           <div

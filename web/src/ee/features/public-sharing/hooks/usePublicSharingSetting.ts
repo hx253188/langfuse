@@ -5,9 +5,11 @@ import { useHasOrganizationAccess } from "@/src/features/rbac/utils/checkOrganiz
 import { api } from "@/src/utils/api";
 import { isCloudPlan } from "@langfuse/shared";
 import { useSession } from "next-auth/react";
+import { useTranslation } from "react-i18next";
 
 /** The org's public sharing setting, including a change still in flight. */
 export function usePublicSharingSetting(orgId: string) {
+  const { t } = useTranslation("settings");
   const { data: session, update: updateSession } = useSession();
   const organization = useQueryOrganization();
   const plan = usePlan();
@@ -35,14 +37,26 @@ export function usePublicSharingSetting(orgId: string) {
 
   const description = (() => {
     if (disabledByInstance) {
-      return "Your instance administrator has turned off public sharing for all organizations.";
+      return t("publicSharingDescriptionDisabledByInstance", {
+        defaultValue:
+          "Your instance administrator has turned off public sharing for all organizations.",
+      });
     }
     if (!canDisable) {
       return isCloudPlan(plan)
-        ? "Members can share traces and sessions with anyone who has the link. Turning this off is available on the Team and Enterprise plans."
-        : "Members can share traces and sessions with anyone who has the link. Turning this off requires an Enterprise license.";
+        ? t("publicSharingDescriptionNoEntitlementCloud", {
+            defaultValue:
+              "Members can share traces and sessions with anyone who has the link. Turning this off is available on the Team and Enterprise plans.",
+          })
+        : t("publicSharingDescriptionNoEntitlementSelfHosted", {
+            defaultValue:
+              "Members can share traces and sessions with anyone who has the link. Turning this off requires an Enterprise license.",
+          });
     }
-    return "Members can share traces and sessions with anyone who has the link. Turning this off also stops all existing share links from working.";
+    return t("publicSharingDescriptionDefault", {
+      defaultValue:
+        "Members can share traces and sessions with anyone who has the link. Turning this off also stops all existing share links from working.",
+    });
   })();
 
   return {

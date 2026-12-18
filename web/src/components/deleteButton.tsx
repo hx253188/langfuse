@@ -10,6 +10,7 @@ import { api } from "@/src/utils/api";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
+import { useTranslation } from "react-i18next";
 
 export type DeleteButtonProps = {
   itemId: string;
@@ -24,6 +25,11 @@ export type DeleteButtonProps = {
   size?: ButtonProps["size"];
   title?: string;
   className?: string;
+  /** Overrides the entity-name based dialog copy for entities with translated labels. */
+  deleteDialogTitle?: string;
+  deleteConfirmLabel?: string;
+  deleteButtonLabel?: string;
+  deletePermissionMessage?: string;
   // forwarded explicitly because the base component does not spread unknown
   // props onto the rendered button
   "aria-label"?: string;
@@ -65,6 +71,10 @@ export function DeleteButton({
   executeDeleteMutation,
   isDeleteMutationLoading,
   customDeletePrompt,
+  deleteDialogTitle,
+  deleteConfirmLabel,
+  deleteButtonLabel,
+  deletePermissionMessage,
   "aria-label": ariaLabel,
 }: BaseDeleteButtonProps) {
   const [isDeleted, setIsDeleted] = useState(false);
@@ -92,13 +102,13 @@ export function DeleteButton({
 
   return (
     <ConfirmationDialogController
-      title={`Delete ${entityToDeleteName}?`}
+      title={deleteDialogTitle ?? `Delete ${entityToDeleteName}?`}
       text={
         customDeletePrompt ??
         `This action cannot be undone. It removes all the data associated with this ${entityToDeleteName}. If this is the project default, it will be deleted for all users.`
       }
       confirmationText={deleteConfirmation}
-      confirmLabel={`Delete ${entityToDeleteName}`}
+      confirmLabel={deleteConfirmLabel ?? `Delete ${entityToDeleteName}`}
       variant="destructive"
       loading={isDeleteMutationLoading || isDeleted}
       onConfirm={() => executeDeleteMutation(onDeleteSuccess)}
@@ -107,12 +117,13 @@ export function DeleteButton({
         icon ? (
           <IconOnlyButton
             icon={<TrashIcon size="base" />}
-            label={title ?? "Delete"}
+            label={title ?? deleteButtonLabel ?? "Delete"}
             aria-label={ariaLabel ?? "delete"}
             disabledReason={
               hasAccess
                 ? undefined
-                : `You don't have permission to delete this ${entityToDeleteName}.`
+                : (deletePermissionMessage ??
+                  `You don't have permission to delete this ${entityToDeleteName}.`)
             }
             variant={variant ?? "outline"}
             size={size ?? "icon"}
@@ -142,7 +153,7 @@ export function DeleteButton({
             ) : (
               <LockIcon size="base" color="default" __rawClassName="mr-2" />
             )}
-            Delete
+            {deleteButtonLabel ?? "Delete"}
           </Button>
         )
       }
@@ -163,14 +174,17 @@ export function DeleteMonitorButton(
     | "className"
   >,
 ) {
+  const { t } = useTranslation("monitors");
   const utils = api.useUtils();
   const { itemId, projectId } = props;
   const monitorMutation = api.monitors.delete.useMutation({
     onSuccess: () => {
       showSuccessToast({
         operation: "monitor.delete",
-        title: "Alert deleted",
-        description: "The alert has been deleted successfully",
+        title: t("alertDeleted", { defaultValue: "Alert deleted" }),
+        description: t("alertDeletedDescription", {
+          defaultValue: "The alert has been deleted successfully",
+        }),
       });
       utils.monitors.invalidate();
     },
@@ -201,7 +215,18 @@ export function DeleteMonitorButton(
         })
       }
       entityToDeleteName="alert"
-      customDeletePrompt="This action cannot be undone. It stops all evaluations and removes its alert history."
+      customDeletePrompt={t("deleteAlertPrompt", {
+        defaultValue:
+          "This action cannot be undone. It stops all evaluations and removes its alert history.",
+      })}
+      deleteDialogTitle={t("deleteAlertQuestion", {
+        defaultValue: "Delete alert?",
+      })}
+      deleteConfirmLabel={t("deleteAlert", { defaultValue: "Delete alert" })}
+      deleteButtonLabel={t("delete", { defaultValue: "Delete" })}
+      deletePermissionMessage={t("deleteAlertPermission", {
+        defaultValue: "You don't have permission to delete this alert.",
+      })}
       executeDeleteMutation={executeDeleteMutation}
       isDeleteMutationLoading={monitorMutation.isPending}
     />
@@ -223,6 +248,7 @@ export function DeleteEvalConfigButton(
     | "aria-label"
   >,
 ) {
+  const { t } = useTranslation("monitors");
   const utils = api.useUtils();
   const { itemId, projectId } = props;
 
@@ -230,8 +256,12 @@ export function DeleteEvalConfigButton(
     onSuccess: () => {
       showSuccessToast({
         operation: "evaluator.delete",
-        title: "Running evaluator deleted",
-        description: "The running evaluator has been deleted successfully",
+        title: t("Running evaluator deleted", {
+          defaultValue: "Running evaluator deleted",
+        }),
+        description: t("The running evaluator has been deleted successfully", {
+          defaultValue: "The running evaluator has been deleted successfully",
+        }),
       });
       utils.evals.invalidate();
     },
@@ -275,6 +305,7 @@ export function DeleteEvalConfigButton(
 export function DeleteEvaluationModelButton(
   props: Pick<DeleteButtonProps, "projectId" | "scope">,
 ) {
+  const { t } = useTranslation("monitors");
   const utils = api.useUtils();
   const { projectId, scope = "evalDefaultModel:CUD" } = props;
 
@@ -283,9 +314,16 @@ export function DeleteEvaluationModelButton(
       onSuccess: () => {
         showSuccessToast({
           operation: "evaluation_model.delete",
-          title: "Default evaluation model deleted",
-          description:
+          title: t("Default evaluation model deleted", {
+            defaultValue: "Default evaluation model deleted",
+          }),
+          description: t(
             "The default evaluation model has been deleted. Any running evaluations relying on the default model will be inactivated. Queued jobs will fail.",
+            {
+              defaultValue:
+                "The default evaluation model has been deleted. Any running evaluations relying on the default model will be inactivated. Queued jobs will fail.",
+            },
+          ),
         });
         utils.defaultLlmModel.fetchDefaultModel.invalidate({ projectId });
       },

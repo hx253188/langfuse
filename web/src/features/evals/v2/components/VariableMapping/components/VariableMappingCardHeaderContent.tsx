@@ -1,4 +1,5 @@
 import { TriangleAlert } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 
 /**
  * How the mapped name is rendered: as a prompt template `{{variable}}`, or as
@@ -19,18 +20,21 @@ function VariableMappingCardHeaderContent({
   isUnmapped: boolean;
   warningMessage?: string | null;
 }) {
+  const { t } = useTranslation("evals");
   return (
     <>
       <span className="text-primary-accent shrink-0 font-bold">
         {variableDisplay === "stateKey" ? variable : `{{${variable}}}`}
       </span>
       <span className="text-muted-foreground shrink-0">
-        {variableDisplay === "stateKey" ? "from" : "maps to"}
+        {variableDisplay === "stateKey"
+          ? t("fromLabel", { defaultValue: "from" })
+          : t("mapsTo", { defaultValue: "maps to" })}
       </span>
       {isUnmapped ? (
         <span className="text-dark-yellow flex min-w-0 items-center gap-1.5 font-bold">
           <TriangleAlert size="base" />
-          <span>nothing yet</span>
+          <span>{t("nothingYet", { defaultValue: "nothing yet" })}</span>
         </span>
       ) : (
         <span className="@container flex min-w-0 flex-1 items-center gap-1.5">
@@ -38,7 +42,10 @@ function VariableMappingCardHeaderContent({
           {warningMessage ? (
             <span
               className="text-dark-yellow flex shrink-0 items-center"
-              aria-label={`Warning: ${warningMessage}`}
+              aria-label={t("warningLabel", {
+                defaultValue: `Warning: ${warningMessage}`,
+                message: warningMessage,
+              })}
               title={warningMessage}
             >
               <TriangleAlert size="base" aria-hidden="true" />

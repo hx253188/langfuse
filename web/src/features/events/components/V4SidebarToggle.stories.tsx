@@ -166,7 +166,7 @@ export const LayoutAndIntro = meta.story({
       await userEvent.unhover(trigger);
       await userEvent.click(trigger);
       const intro = await body.findByRole("dialog", {
-        name: "Welcome to a faster Langfuse",
+        name: "Welcome to a faster Melwatch",
       });
       await waitFor(() => expect(intro).toBeVisible());
 
@@ -196,7 +196,7 @@ export const LayoutAndIntro = meta.story({
       );
       await userEvent.click(trigger);
       const mobileIntro = await body.findByRole("dialog", {
-        name: "Welcome to a faster Langfuse",
+        name: "Welcome to a faster Melwatch",
       });
       await expect(
         mobileIntro.closest("[inert], [aria-hidden='true']"),

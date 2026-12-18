@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Check, Loader2, Wrench } from "@langfuse/icons";
 import { Button } from "@/src/components/ui/button";
@@ -25,6 +26,7 @@ export function InAppAgentToolCallCard({
   onAlwaysAllowToolCall?: (approvalId: string) => Promise<void>;
   onRejectToolCall?: (approvalId: string) => Promise<void>;
 }) {
+  const { t } = useTranslation("in-app-agent");
   const [activeDecision, setActiveDecision] = useState<
     "once" | "conversation" | "reject" | null
   >(null);
@@ -102,7 +104,9 @@ export function InAppAgentToolCallCard({
                   variant="outline"
                   className="h-7"
                   title={`Always approve ${displayName} for this conversation`}
-                  aria-label="Always approve for this conversation"
+                  aria-label={t("alwaysApproveForThisConversation", {
+                    defaultValue: "Always approve for this conversation",
+                  })}
                   disabled={isDisabled || isDecisionSubmitting}
                   aria-busy={activeDecision === "conversation"}
                   onClick={() => {

@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { DataTable } from "@/src/components/table/data-table";
 import { DataTableToolbar } from "@/src/components/table/data-table-toolbar";
 import { FilteredRunPills } from "@/src/components/table/FilteredRunPills";
@@ -43,6 +44,7 @@ function DatasetCompareRunsTableInternal(props: {
   datasetId: string;
   runIds: string[];
 }) {
+  const { t } = useTranslation("datasets");
   const { toggleField, isFieldSelected, setSelectedFields } =
     useDatasetCompareFields();
   const {
@@ -147,7 +149,7 @@ function DatasetCompareRunsTableInternal(props: {
   const columns: LangfuseColumnDef<DatasetCompareRunRowData>[] = [
     createLinkTableColumn<DatasetCompareRunRowData>({
       accessorKey: "id",
-      header: "Item id",
+      header: t("itemId", { defaultValue: "Item id" }),
       size: 90,
       enableHiding: true,
       defaultHidden: true,
@@ -164,20 +166,20 @@ function DatasetCompareRunsTableInternal(props: {
     }),
     createIOTableColumn<DatasetCompareRunRowData>({
       accessorKey: "input",
-      header: "Input",
+      header: t("input", { defaultValue: "Input" }),
       size: 200,
       enableHiding: true,
     }),
     createIOTableColumn<DatasetCompareRunRowData>({
       accessorKey: "expectedOutput",
-      header: "Expected Output",
+      header: t("expectedOutput", { defaultValue: "Expected Output" }),
       size: 200,
       enableHiding: true,
       variant: "output",
     }),
     createIOTableColumn<DatasetCompareRunRowData>({
       accessorKey: "metadata",
-      header: "Metadata",
+      header: t("metadata", { defaultValue: "Metadata" }),
       size: 200,
       enableHiding: true,
       defaultHidden: true,
@@ -218,13 +220,18 @@ function DatasetCompareRunsTableInternal(props: {
           content: (
             <div className="px-3 py-2">
               <p className="text-muted-foreground px-2 pb-1 text-xs">
-                Within each experiment
+                {t("withinEachExperiment", {
+                  defaultValue: "Within each experiment",
+                })}
               </p>
               {(
                 [
-                  ["output", "Output"],
-                  ["scores", "Scores"],
-                  ["resourceMetrics", "Latency and cost"],
+                  ["output", t("output", { defaultValue: "Output" })],
+                  ["scores", t("scores", { defaultValue: "Scores" })],
+                  [
+                    "resourceMetrics",
+                    t("latencyAndCost", { defaultValue: "Latency and cost" }),
+                  ],
                 ] as const
               ).map(([field, label]) => (
                 <label
@@ -290,9 +297,17 @@ function DatasetCompareRunsTableInternal(props: {
         noResultsMessage={
           hasActiveRunFilters ? (
             <div className="text-muted-foreground flex flex-col items-center gap-1 text-sm">
-              <span>No dataset run items match the current filters.</span>
+              <span>
+                {t("noRunItemsMatchFilters", {
+                  defaultValue:
+                    "No dataset run items match the current filters.",
+                })}
+              </span>
               <span className="text-xs">
-                Adjust or clear filters to compare items again.
+                {t("noRunItemsMatchFiltersHint", {
+                  defaultValue:
+                    "Adjust or clear filters to compare items again.",
+                })}
               </span>
             </div>
           ) : undefined

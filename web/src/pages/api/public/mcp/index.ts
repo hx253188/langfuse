@@ -192,7 +192,7 @@ export default async function handler(
       // The MCP server has no OAuth discovery, so the challenge header is how
       // a client learns that it must send Basic auth.
       if (status === 401) {
-        res.setHeader("WWW-Authenticate", 'Basic realm="Langfuse MCP"');
+        res.setHeader("WWW-Authenticate", 'Basic realm="Melwatch MCP"');
       }
 
       res.status(status).json({

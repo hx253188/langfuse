@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import DiffViewer from "@/src/components/DiffViewer";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
@@ -53,10 +54,16 @@ export function AuditLogsTable({
   onRowHeightChange: (height: RowHeight) => void;
   toolbarActions?: TableCardToolbarAction[];
 }) {
+  const { t } = useTranslation("settings");
   return (
     <DialogController<AuditLogRow>
       renderDialog={({ state }) => (
-        <Dialog title="Audit log changes" size="xxl">
+        <Dialog
+          title={t("auditLogs.changesDialogTitle", {
+            defaultValue: "Audit log changes",
+          })}
+          size="xxl"
+        >
           <Dialog.Body>
             <p>
               {state.action} · {state.resourceType} · {state.resourceId}
@@ -64,8 +71,8 @@ export function AuditLogsTable({
             <DiffViewer
               oldString={formatAuditLogValue(state.before)}
               newString={formatAuditLogValue(state.after)}
-              oldLabel="Before"
-              newLabel="After"
+              oldLabel={t("auditLogs.before", { defaultValue: "Before" })}
+              newLabel={t("auditLogs.after", { defaultValue: "After" })}
             />
           </Dialog.Body>
         </Dialog>
@@ -84,7 +91,7 @@ export function AuditLogsTable({
             emptyValue: "",
             headerTooltip: {
               description:
-                "The actor within Langfuse who performed the action.",
+                "The actor within Melwatch who performed the action.",
             },
           }),
           createBadgeTableColumn<AuditLogRow>({

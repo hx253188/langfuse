@@ -1,5 +1,7 @@
 import { type ChangeEvent, useState } from "react";
 
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
+
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -50,6 +52,7 @@ export function AddCustomModelDialog({
   onAdded,
   onTest,
 }: AddCustomModelDialogProps) {
+  const { t } = useGatewayTranslation();
   const [test, setTest] = useState<{
     connectionId: string;
     model: string;
@@ -61,20 +64,29 @@ export function AddCustomModelDialog({
     model.length > 0 && !isDuplicate && modelPriceStatus === "missing";
   const shouldSetPriceAfterAdd = showNoPriceWarning && canSetPrice;
   const noPriceHint = canSetPrice
-    ? "You can set one in the next step, or later from the model list."
-    : "Cost won't be tracked until an organization price is configured.";
+    ? t("customModelNoPriceHintSettable", {
+        defaultValue:
+          "You can set one in the next step, or later from the model list.",
+      })
+    : t("customModelNoPriceHintUntracked", {
+        defaultValue:
+          "Cost won't be tracked until an organization price is configured.",
+      });
   // A result only applies to the connection and model ID it was sent for.
   const testResult =
     test?.connectionId === connectionId && test.model === model
       ? test.result
       : undefined;
-  const addDisabledReason = getAddDisabledReason({
-    model,
-    existingModelsLoaded: existingModels !== undefined,
-    existingModelsFailed,
-    isDuplicate,
-    testSucceeded: testResult?.success === true,
-  });
+  const addDisabledReason = getAddDisabledReason(
+    {
+      model,
+      existingModelsLoaded: existingModels !== undefined,
+      existingModelsFailed,
+      isDuplicate,
+      testSucceeded: testResult?.success === true,
+    },
+    t,
+  );
 
   async function handleAdd() {
     if (await onAdd(model)) {
@@ -93,11 +105,15 @@ export function AddCustomModelDialog({
 
   return (
     <Dialog
-      title="Add custom model"
+      title={t("customModelAddTitle", { defaultValue: "Add custom model" })}
       size="md"
       actions={[
         {
-          label: shouldSetPriceAfterAdd ? "Add and set price" : "Add model",
+          label: shouldSetPriceAfterAdd
+            ? t("customModelAddAndSetPrice", {
+                defaultValue: "Add and set price",
+              })
+            : t("customModelAddAction", { defaultValue: "Add model" }),
           onClick: handleAdd,
           loading: isAdding,
           disabled: addDisabledReason !== undefined,
@@ -107,15 +123,19 @@ export function AddCustomModelDialog({
     >
       <Dialog.Body>
         <p className="text-muted-foreground">
-          Add a model the provider does not list, such as a fine-tuned model or
-          an inference profile. Gateway keys can call it once it is enabled.
+          {t("customModelAddExplanation", {
+            defaultValue:
+              "Add a model the provider does not list, such as a fine-tuned model or an inference profile. Gateway keys can call it once it is enabled.",
+          })}
         </p>
-        <FormField label="Connection">
+        <FormField label={t("connection", { defaultValue: "Connection" })}>
           {({ id, inputDescribedById }) => (
             <ConnectionSelect
               id={id}
               aria-describedby={inputDescribedById}
-              placeholder="Select a connection"
+              placeholder={t("customModelSelectConnection", {
+                defaultValue: "Select a connection",
+              })}
               connections={connections}
               value={connectionId}
               // The add mutation's cache updates follow the selected connection.
@@ -125,9 +145,13 @@ export function AddCustomModelDialog({
           )}
         </FormField>
         <FormField
-          label="Model ID"
+          label={t("customModelModelIdLabel", { defaultValue: "Model ID" })}
           description={
-            isDuplicate ? "This model is already listed." : undefined
+            isDuplicate
+              ? t("customModelAlreadyListed", {
+                  defaultValue: "This model is already listed.",
+                })
+              : undefined
           }
         >
           {({ id, inputDescribedById }) => (
@@ -150,13 +174,24 @@ export function AddCustomModelDialog({
               }
             >
               {testResult
-                ? "Test this model with this connection"
-                : "This model hasn't been tested with this connection yet."}
+                ? t("customModelTestedHere", {
+                    defaultValue: "Test this model with this connection",
+                  })
+                : t("customModelNotTestedYet", {
+                    defaultValue:
+                      "This model hasn't been tested with this connection yet.",
+                  })}
             </p>
             <Button
               variant="outline"
               size="sm"
-              text={testResult ? "Test again" : "Send test request"}
+              text={
+                testResult
+                  ? t("testAgain", { defaultValue: "Test again" })
+                  : t("customModelSendTestRequest", {
+                      defaultValue: "Send test request",
+                    })
+              }
               loading={isTesting}
               disabled={model.length === 0}
               onClick={handleTest}
@@ -166,7 +201,11 @@ export function AddCustomModelDialog({
         </div>
         {showNoPriceWarning ? (
           <Banner variant="warning">
-            <span className="font-bold">No price found for this model.</span>{" "}
+            <span className="font-bold">
+              {t("customModelNoPriceFound", {
+                defaultValue: "No price found for this model.",
+              })}
+            </span>{" "}
             {noPriceHint}
           </Banner>
         ) : null}
@@ -175,35 +214,66 @@ export function AddCustomModelDialog({
   );
 }
 
-function getAddDisabledReason(params: {
-  model: string;
-  existingModelsLoaded: boolean;
-  existingModelsFailed: boolean;
-  isDuplicate: boolean;
-  testSucceeded: boolean;
-}) {
-  if (params.model.length === 0) return "Enter a model ID.";
-  if (params.existingModelsFailed) {
-    return "This connection's models could not be loaded.";
+function getAddDisabledReason(
+  params: {
+    model: string;
+    existingModelsLoaded: boolean;
+    existingModelsFailed: boolean;
+    isDuplicate: boolean;
+    testSucceeded: boolean;
+  },
+  t: ReturnType<typeof useGatewayTranslation>["t"],
+) {
+  if (params.model.length === 0) {
+    return t("customModelEnterId", { defaultValue: "Enter a model ID." });
   }
-  if (!params.existingModelsLoaded) return "Loading this connection's models.";
-  if (params.isDuplicate) return "This model is already listed.";
-  if (!params.testSucceeded) return "Send a successful test request first.";
+  if (params.existingModelsFailed) {
+    return t("customModelsLoadFailed", {
+      defaultValue: "This connection's models could not be loaded.",
+    });
+  }
+  if (!params.existingModelsLoaded) {
+    return t("customModelsLoading", {
+      defaultValue: "Loading this connection's models.",
+    });
+  }
+  if (params.isDuplicate) {
+    return t("customModelAlreadyListed", {
+      defaultValue: "This model is already listed.",
+    });
+  }
+  if (!params.testSucceeded) {
+    return t("customModelTestFirst", {
+      defaultValue: "Send a successful test request first.",
+    });
+  }
   return undefined;
 }
 
 function CustomModelTestOutcome({ result }: { result: CustomModelTestResult }) {
+  const { t } = useGatewayTranslation();
   if (result.success) {
     return (
-      <Banner variant="success" title="Request accepted">
-        The provider responded in {result.durationMs}ms. This model is ready to
-        add.
+      <Banner
+        variant="success"
+        title={t("customModelRequestAccepted", {
+          defaultValue: "Request accepted",
+        })}
+      >
+        {t("customModelRequestAcceptedBody", {
+          defaultValue:
+            "The provider responded in {{durationMs}}ms. This model is ready to add.",
+          durationMs: result.durationMs,
+        })}
       </Banner>
     );
   }
   const title = result.status
-    ? `Request failed — ${result.status}`
-    : "Request failed";
+    ? t("customModelRequestFailedStatus", {
+        defaultValue: "Request failed — {{status}}",
+        status: result.status,
+      })
+    : t("customModelRequestFailed", { defaultValue: "Request failed" });
   return (
     <Banner variant="error" title={title}>
       <p className="ph-no-capture break-words">{result.error}</p>

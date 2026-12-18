@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronRight } from "@langfuse/icons";
 import {
@@ -29,6 +30,7 @@ export function TopicMobileTraceList({
   onOpenTrace,
 }: TopicMobileTraceListProps) {
   const { rows } = traces;
+  const { t } = useTranslation("nav");
   const scrollRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
   const selectedRowIndex = rows.findIndex(
@@ -151,7 +153,10 @@ export function TopicMobileTraceList({
                   </time>
                 </span>
                 <span className="[overflow-wrap:anywhere] whitespace-pre-wrap">
-                  {row.summary || "No applicable summary."}
+                  {row.summary ||
+                    t("No applicable summary.", {
+                      defaultValue: "No applicable summary.",
+                    })}
                 </span>
                 <span className="text-muted-foreground flex w-full min-w-0 items-center justify-between gap-2 text-xs">
                   <span className="truncate font-mono" title={row.traceId}>

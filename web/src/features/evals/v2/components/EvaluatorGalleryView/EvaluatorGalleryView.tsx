@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import { useCallback, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import type { EvalTemplateType } from "@langfuse/shared";
 
 import { EvaluatorGalleryStartRow } from "./components/EvaluatorGalleryStartRow/EvaluatorGalleryStartRow";
@@ -67,6 +68,7 @@ export function EvaluatorGalleryView({
   showTarget?: boolean;
   errorMessage?: string;
 }) {
+  const { t } = useTranslation("evals");
   const sidebarItems = gallerySidebarItems(navigationItems, sections);
   const resolvedSection =
     activeSection === EVALUATOR_GALLERY_ALL_SECTION_KEY ||
@@ -145,7 +147,10 @@ export function EvaluatorGalleryView({
               {isLoading ? <GallerySkeleton /> : null}
               {errorMessage ? (
                 <div className="text-destructive py-8 text-center text-sm">
-                  Error: {errorMessage}
+                  {t("galleryErrorPrefix", {
+                    defaultValue: `Error: ${errorMessage}`,
+                    message: errorMessage,
+                  })}
                 </div>
               ) : null}
               {!isLoading && !errorMessage ? (
@@ -153,7 +158,16 @@ export function EvaluatorGalleryView({
                   displayedSections.map((section) => (
                     <EvaluatorGallerySection
                       key={section.key}
-                      section={section}
+                      section={
+                        section.key === EVALUATOR_GALLERY_PROJECT_SECTION_KEY
+                          ? {
+                              ...section,
+                              label: t("yourTemplates", {
+                                defaultValue: section.label,
+                              }),
+                            }
+                          : section
+                      }
                       expanded={
                         isSingleSection || expandedSections.has(section.key)
                       }
@@ -178,7 +192,9 @@ export function EvaluatorGalleryView({
                   ))
                 ) : (
                   <div className="text-muted-foreground py-8 text-center text-sm">
-                    No templates match your search.
+                    {t("noTemplatesMatch", {
+                      defaultValue: "No templates match your search.",
+                    })}
                   </div>
                 )
               ) : null}
@@ -191,7 +207,9 @@ export function EvaluatorGalleryView({
                   role={isLoadingMoreProjectTemplates ? "status" : undefined}
                 >
                   {isLoadingMoreProjectTemplates
-                    ? "Loading more templates…"
+                    ? t("loadingMoreTemplates", {
+                        defaultValue: "Loading more templates…",
+                      })
                     : null}
                 </div>
               ) : null}

@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-length-as-boolean */
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { cva } from "class-variance-authority";
 import {
   ActionButton,
@@ -138,6 +139,7 @@ export function TableCard<TData extends object>({
   height = "capped",
   ...tableProps
 }: TableCardProps<TData>) {
+  const { t } = useTranslation("table");
   const capture = usePostHogClientCapture();
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(
     columnVisibilityKey ?? `${tableProps.tableName}ColumnVisibility`,
@@ -203,7 +205,7 @@ export function TableCard<TData extends object>({
               </div>
             )}
             {filters?.map((filter) => (
-              <TableCardFilterInput key={filter.id} filter={filter} />
+              <TableCardFilterInput key={filter.id} filter={filter} t={t} />
             ))}
           </div>
 
@@ -221,12 +223,21 @@ export function TableCard<TData extends object>({
             )}
             {rowHeightControl && (
               <DropdownMenu
-                title="Row height"
+                title={t("rowHeight", { defaultValue: "Row height" })}
                 items={(
                   [
-                    { id: "s", title: "Small" },
-                    { id: "m", title: "Medium" },
-                    { id: "l", title: "Large" },
+                    {
+                      id: "s",
+                      title: t("rowHeightSmall", { defaultValue: "Small" }),
+                    },
+                    {
+                      id: "m",
+                      title: t("rowHeightMedium", { defaultValue: "Medium" }),
+                    },
+                    {
+                      id: "l",
+                      title: t("rowHeightLarge", { defaultValue: "Large" }),
+                    },
                   ] as const
                 ).map(({ id, title }) => ({
                   type: "checkbox" as const,
@@ -249,8 +260,8 @@ export function TableCard<TData extends object>({
                     {...getTriggerProps()}
                     variant="outline"
                     size="icon"
-                    title="Row height"
-                    aria-label="Row height"
+                    title={t("rowHeight", { defaultValue: "Row height" })}
+                    aria-label={t("rowHeight", { defaultValue: "Row height" })}
                   >
                     <Rows3 size="base" color="default" />
                   </Button>
@@ -316,12 +327,21 @@ export function TableCard<TData extends object>({
   );
 }
 
-function TableCardFilterInput({ filter }: { filter: TableCardFilter }) {
+function TableCardFilterInput({
+  filter,
+  t,
+}: {
+  filter: TableCardFilter;
+  t: ReturnType<typeof useTranslation<"table">>["t"];
+}) {
   if (filter.type === "custom") {
     return filter.content;
   }
 
-  const ariaLabel = `Filter by ${filter.label.toLowerCase()}`;
+  const ariaLabel = t("filterByLabel", {
+    defaultValue: "Filter by {{label}}",
+    label: filter.label.toLowerCase(),
+  });
 
   if (filter.type === "select") {
     return (
@@ -368,8 +388,10 @@ function TableCardFilterInput({ filter }: { filter: TableCardFilter }) {
           .filter((option) => filter.value.includes(option.value))
           .map((option) => option.label)
           .join(", ")}
-        searchPlaceholder="Search..."
-        emptyMessage="No options found."
+        searchPlaceholder={t("search", { defaultValue: "Search..." })}
+        emptyMessage={t("noOptionsFound", {
+          defaultValue: "No options found.",
+        })}
       />
     </div>
   );

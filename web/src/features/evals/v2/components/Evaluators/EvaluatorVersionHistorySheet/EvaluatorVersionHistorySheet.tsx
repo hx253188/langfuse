@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Sheet,
   SheetContent,
@@ -41,6 +42,7 @@ export function EvaluatorVersionHistorySheet({
   isLoadingMore: boolean;
   onLoadMore: () => void;
 }) {
+  const { t } = useTranslation("evals");
   const [expandedVersionId, setExpandedVersionId] = useState<string | null>(
     defaultExpandedVersionId,
   );
@@ -68,11 +70,21 @@ export function EvaluatorVersionHistorySheet({
 
   return (
     <ConfirmationDialogController<EvaluatorVersion>
-      title={(version) => `Restore version ${version.version}?`}
-      text={(version) =>
-        `This will replace the current evaluator definition with version ${version.version}. It won't be saved until you click "Save changes".`
+      title={(version) =>
+        t("restoreVersionTitle", {
+          defaultValue: `Restore version ${version.version}?`,
+          version: version.version,
+        })
       }
-      confirmLabel="Restore version"
+      text={(version) =>
+        t("restoreVersionText", {
+          defaultValue: `This will replace the current evaluator definition with version ${version.version}. It won't be saved until you click "Save changes".`,
+          version: version.version,
+        })
+      }
+      confirmLabel={t("restoreVersionConfirm", {
+        defaultValue: "Restore version",
+      })}
       variant="default"
       onConfirm={(version) => {
         onRestoreVersion(version);
@@ -90,9 +102,16 @@ export function EvaluatorVersionHistorySheet({
         >
           <SheetContent className="flex flex-col gap-5 overflow-y-auto sm:max-w-2xl">
             <SheetHeader>
-              <SheetTitle>Evaluator versions</SheetTitle>
+              <SheetTitle>
+                {t("evaluatorVersionsTitle", {
+                  defaultValue: "Evaluator versions",
+                })}
+              </SheetTitle>
               <SheetDescription>
-                Review or restore saved definition versions for {evaluatorName}.
+                {t("evaluatorVersionsDescription", {
+                  defaultValue: `Review or restore saved definition versions for ${evaluatorName}.`,
+                  evaluatorName,
+                })}
               </SheetDescription>
             </SheetHeader>
             <EvaluatorVersionHistoryList
@@ -115,7 +134,11 @@ export function EvaluatorVersionHistorySheet({
                 {isLoadingMore ? (
                   <>
                     <Spinner size="sm" variant="muted" />
-                    <span className="sr-only">Loading more versions</span>
+                    <span className="sr-only">
+                      {t("loadingMoreVersions", {
+                        defaultValue: "Loading more versions",
+                      })}
+                    </span>
                   </>
                 ) : null}
               </div>

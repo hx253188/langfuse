@@ -43,7 +43,7 @@ describe("layoutHaloJobs", () => {
 
   it("names what Halo did in its label, from the content", () => {
     expect(layoutOf().ariaLabel).toBe(
-      'Halo, Langfuse\'s agent, takes your message "Set up an evaluator for helpfulness" and does it for you: Find your traces, Make an LLM judge, Run on 24 traces, ending with helpfulness 0.92',
+      'Halo, Melwatch\'s agent, takes your message "Set up an evaluator for helpfulness" and does it for you: Find your traces, Make an LLM judge, Run on 24 traces, ending with helpfulness 0.92',
     );
   });
 

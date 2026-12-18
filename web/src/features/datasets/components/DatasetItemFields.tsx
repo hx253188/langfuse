@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   DatasetItemField,
   type DatasetItemRenderMode,
@@ -94,6 +95,7 @@ export const DatasetItemFields = ({
   onUploadMedia,
   pendingUploads,
 }: DatasetItemFieldsProps) => {
+  const { t } = useTranslation("datasets");
   const inputValue = values?.input ?? "";
   const expectedOutputValue = values?.expectedOutput ?? "";
   const metadataValue = values?.metadata ?? "";
@@ -169,7 +171,9 @@ export const DatasetItemFields = ({
             name={"expectedOutput" as FieldPath<DatasetItemFormValues>}
             render={({ field }) => (
               <DatasetItemField
-                label="Expected output"
+                label={t("expectedOutputLabel", {
+                  defaultValue: "Expected output",
+                })}
                 value={field.value}
                 schema={dataset?.expectedOutputSchema}
                 schemaType="expectedOutput"
@@ -189,7 +193,9 @@ export const DatasetItemFields = ({
           />
         ) : (
           <DatasetItemField
-            label="Expected output"
+            label={t("expectedOutputLabel", {
+              defaultValue: "Expected output",
+            })}
             value={expectedOutputValue}
             schema={dataset?.expectedOutputSchema}
             schemaType="expectedOutput"

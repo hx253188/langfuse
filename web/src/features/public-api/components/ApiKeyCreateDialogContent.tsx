@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "@langfuse/icons";
 import { useSession } from "next-auth/react";
 
@@ -100,6 +101,7 @@ function ApiKeyCreateForm({
   onSubmit,
   isPending,
 }: Extract<ApiKeyCreateDialogContentProps, { type: "form" }>) {
+  const { t } = useTranslation("settings");
   const roles = sortApiKeyRoles(withoutGatewayRole(apiKeyRolesForScope(scope)));
   const { data: session } = useSession();
   const roleSelectionEnabled =
@@ -206,9 +208,9 @@ function ApiKeyCreateForm({
                 }}
                 className="text-muted-foreground hover:text-foreground ml-1 w-fit text-xs"
               >
-                View{" "}
+                {t("rbacViewPermissions", { defaultValue: "View permissions" })}{" "}
                 <span className="inline-flex items-center gap-0.5 underline">
-                  {rolePermissionCountLabel(role)}
+                  {rolePermissionCountLabel(role, t)}
                   <ArrowUpRight size="sm" />
                 </span>
               </button>

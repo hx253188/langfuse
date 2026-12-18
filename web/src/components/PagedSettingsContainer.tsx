@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/src/utils/tailwind";
 import { ArrowUpRight } from "@langfuse/icons";
 import Link from "next/link";
@@ -46,6 +47,7 @@ export const PagedSettingsContainer = ({
   activeSlug,
   sectionHeaders = {},
 }: SettingsProps) => {
+  const { t } = useTranslation("common");
   const router = useRouter();
   const availablePages = pages.filter(isSettingsPageShown);
 
@@ -88,7 +90,9 @@ export const PagedSettingsContainer = ({
             value={currentPage ? pageKey(currentPage) : undefined}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select a page" />
+              <SelectValue
+                placeholder={t("selectPage", { defaultValue: "Select a page" })}
+              />
             </SelectTrigger>
             <SelectContent>
               {groups.map((group) => (
@@ -202,9 +206,12 @@ function NavEntry({
 }
 
 function NavIndicator() {
+  const { t } = useTranslation("common");
   return (
     <span
-      aria-label="Needs your attention"
+      aria-label={t("needsYourAttention", {
+        defaultValue: "Needs your attention",
+      })}
       className="size-1.75 shrink-0 rounded-full bg-orange-400"
     />
   );

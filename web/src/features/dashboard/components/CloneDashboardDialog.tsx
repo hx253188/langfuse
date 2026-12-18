@@ -1,5 +1,6 @@
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
+import { useTranslation } from "react-i18next";
 
 export function CloneDashboardDialog({
   dashboardName,
@@ -20,12 +21,13 @@ export function CloneDashboardDialog({
   onConfirm: () => void;
   onOpenExisting: () => void;
 }) {
+  const { t } = useTranslation("dashboards");
   return (
     <Dialog
-      title="Clone dashboard"
+      title={t("clone.title", { defaultValue: "Clone dashboard" })}
       actions={[
         {
-          label: "Clone",
+          label: t("clone.action", { defaultValue: "Clone" }),
           loading: isPending,
           onClick: onConfirm,
         },
@@ -37,7 +39,7 @@ export function CloneDashboardDialog({
           <span className="text-foreground font-bold">
             &ldquo;{dashboardName}&rdquo;
           </span>{" "}
-          is maintained by Langfuse and can&rsquo;t be edited directly. Clone it
+          is maintained by Melwatch and can&rsquo;t be edited directly. Clone it
           to create an editable version in this project.
           {hasPendingChange && " Your change will be applied to the clone."}
           {setAsHome && " The clone will become your Home dashboard."}
@@ -51,7 +53,9 @@ export function CloneDashboardDialog({
           <Banner
             actions={[
               {
-                text: "Open existing clone",
+                text: t("clone.openExisting", {
+                  defaultValue: "Open existing clone",
+                }),
                 disabled: isPending,
                 onClick: onOpenExisting,
               },

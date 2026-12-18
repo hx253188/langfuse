@@ -532,7 +532,7 @@ function V4MigrationCustomInstrumentationSection({
     >
       {allMigrated ? null : (
         <p className="text-muted-foreground text-sm leading-relaxed">
-          Data is arriving through the ingestion API without a Langfuse SDK
+          Data is arriving through the ingestion API without a Melwatch SDK
           header, so this looks like custom instrumentation or a very old SDK
           version. Please upgrade to the latest version of{" "}
           <V4MigrationExternalLink
@@ -542,7 +542,7 @@ function V4MigrationCustomInstrumentationSection({
               link: "sdk_overview_docs",
             }}
           >
-            any Langfuse SDK
+            any Melwatch SDK
           </V4MigrationExternalLink>
           , or use the{" "}
           <V4MigrationExternalLink
@@ -921,7 +921,7 @@ function V4MigrationApisSection({
                             return "Unknown callers";
                           }
                           if (caller.sdkName) {
-                            return `Langfuse ${caller.sdkName === "python" ? "Python" : "JavaScript"} SDK${caller.sdkVersion ? ` ${caller.sdkVersion}` : ""}`;
+                            return `Melwatch ${caller.sdkName === "python" ? "Python" : "JavaScript"} SDK${caller.sdkVersion ? ` ${caller.sdkVersion}` : ""}`;
                           }
                           if (codingAgent) {
                             return codingAgent;

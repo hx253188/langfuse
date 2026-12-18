@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { BookOpen, Plus, UserPlus } from "@langfuse/icons";
 
 import { Button } from "@/src/components/ui/button";
@@ -16,6 +17,7 @@ export function GatewayApiKeysHeaderActions({
   organizationId,
   canInvite,
 }: GatewayApiKeysHeaderActionsProps) {
+  const { t } = useGatewayTranslation();
   return (
     <div className="flex items-center gap-2">
       {canInvite ? (
@@ -23,7 +25,7 @@ export function GatewayApiKeysHeaderActions({
           {({ openDialog }) => (
             <Button variant="outline" onClick={openDialog}>
               <UserPlus size="base" __rawClassName="mr-1.5" />
-              Notify team
+              {t("notifyTeam", { defaultValue: "Notify team" })}
             </Button>
           )}
         </TeamInviteDialogController>
@@ -32,7 +34,7 @@ export function GatewayApiKeysHeaderActions({
         {({ openDialog }) => (
           <Button variant="outline" onClick={openDialog}>
             <BookOpen size="base" __rawClassName="mr-1.5" />
-            Usage instructions
+            {t("usageInstructions", { defaultValue: "Usage instructions" })}
           </Button>
         )}
       </UsageInstructionsDialogController>
@@ -40,7 +42,7 @@ export function GatewayApiKeysHeaderActions({
         {({ openDialog }) => (
           <Button onClick={openDialog}>
             <Plus size="base" __rawClassName="mr-1.5" />
-            Create key
+            {t("createKey", { defaultValue: "Create key" })}
           </Button>
         )}
       </CreateGatewayApiKeyDialogController>

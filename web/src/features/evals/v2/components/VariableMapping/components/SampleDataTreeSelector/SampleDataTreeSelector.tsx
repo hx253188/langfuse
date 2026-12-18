@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronDown } from "@langfuse/icons";
 
 import {
@@ -139,6 +140,7 @@ function TreeRow({
   onSelect: (columnId: string, segments: PathSegment[]) => void;
   currentKey: string | null;
 }) {
+  const { t } = useTranslation("evals");
   const key = pathKey(columnId, segments);
   const isOpen = expanded.has(key);
   const isCurrent = currentKey === key;
@@ -188,7 +190,10 @@ function TreeRow({
               ? undefined
               : expandable
                 ? preview
-                : `Pull ${variableLabel} from here`
+                : t("pullVariableFromHere", {
+                    defaultValue: `Pull ${variableLabel} from here`,
+                    variable: variableLabel,
+                  })
           }
         >
           {expandable ? (
@@ -222,9 +227,11 @@ function TreeRow({
         {partial ? (
           <span
             className="text-dark-yellow shrink-0 self-center rounded border px-1 py-px text-[10px]"
-            title="Not present in every entry of this list"
+            title={t("notInEveryEntryTitle", {
+              defaultValue: "Not present in every entry of this list",
+            })}
           >
-            not in every entry
+            {t("notInEveryEntry", { defaultValue: "not in every entry" })}
           </span>
         ) : null}
         <span className="text-muted-foreground shrink-0 self-center rounded border px-1 py-px text-[10px] group-focus-within/row:hidden group-hover/row:hidden">
@@ -233,19 +240,25 @@ function TreeRow({
         {isCurrent ? (
           <span
             className="text-primary-accent bg-primary-accent/10 shrink-0 self-center rounded border border-transparent px-1.5 py-px text-[10px] font-bold"
-            title={`${variableLabel} currently maps to here`}
+            title={t("currentlyMapsToHere", {
+              defaultValue: `${variableLabel} currently maps to here`,
+              variable: variableLabel,
+            })}
           >
-            current
+            {t("currentLabel", { defaultValue: "current" })}
           </span>
         ) : null}
         <button
           type="button"
           data-tree-row-action=""
           className="bg-primary text-primary-foreground hover:bg-primary/90 hidden shrink-0 self-center rounded px-2 py-0.5 text-xs font-bold shadow-sm group-focus-within/row:inline-flex group-hover/row:inline-flex"
-          title={`Pull ${variableLabel} from here`}
+          title={t("pullVariableFromHere", {
+            defaultValue: `Pull ${variableLabel} from here`,
+            variable: variableLabel,
+          })}
           onClick={() => onSelect(columnId, segments)}
         >
-          Use
+          {t("useLabel", { defaultValue: "Use" })}
         </button>
       </div>
 
@@ -261,7 +274,7 @@ function TreeRow({
                     segments={[...segments, WILDCARD]}
                     label="[*]"
                     value={representative.value}
-                    badge="every entry"
+                    badge={t("everyEntry", { defaultValue: "every entry" })}
                     partialChildKeys={representative.partialKeys}
                     depth={depth + 1}
                     expanded={expanded}
@@ -275,7 +288,7 @@ function TreeRow({
                     segments={[...segments, LAST]}
                     label="last"
                     value={value[value.length - 1]}
-                    badge="last entry"
+                    badge={t("lastEntry", { defaultValue: "last entry" })}
                     depth={depth + 1}
                     expanded={expanded}
                     onToggleExpand={onToggleExpand}
@@ -302,7 +315,10 @@ function TreeRow({
                       className="text-muted-foreground px-2 py-1 text-xs"
                       style={{ paddingLeft: `${(depth + 1) * 16 + 8}px` }}
                     >
-                      {`+${value.length - MAX_CONCRETE_ENTRIES} more entries — [*] covers all of them; use the path editor for a specific one.`}
+                      {t("moreEntriesHint", {
+                        defaultValue: `+${value.length - MAX_CONCRETE_ENTRIES} more entries — [*] covers all of them; use the path editor for a specific one.`,
+                        count: value.length - MAX_CONCRETE_ENTRIES,
+                      })}
                     </p>
                   ) : null}
                 </>
@@ -335,7 +351,10 @@ function TreeRow({
                       className="text-muted-foreground px-2 py-1 text-xs"
                       style={{ paddingLeft: `${(depth + 1) * 16 + 8}px` }}
                     >
-                      +{remaining} more properties
+                      {t("moreProperties", {
+                        defaultValue: `+${remaining} more properties`,
+                        count: remaining,
+                      })}
                     </p>
                   ) : null}
                 </>

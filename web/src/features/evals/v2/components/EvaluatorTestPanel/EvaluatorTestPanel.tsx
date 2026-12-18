@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { FlaskConical, PanelRightClose, PanelRightOpen } from "@langfuse/icons";
 
 import { Button } from "@/src/components/ui/button";
@@ -18,6 +19,7 @@ export function EvaluatorTestPanel({
   /** Lets the sample fill the panel and keeps the test row at the bottom. */
   pinTestSection?: boolean;
 }) {
+  const { t } = useTranslation("evals");
   const open = useEvaluatorSetupStore((state) => state.testPanelOpen);
   const setTestPanelOpen = useEvaluatorSetupStore(
     (state) => state.actions.setTestPanelOpen,
@@ -29,7 +31,11 @@ export function EvaluatorTestPanel({
   const title = heading ?? (
     <div className="flex items-center gap-2">
       <FlaskConical size="base" />
-      <h2 className="font-bold">Test with sample observations</h2>
+      <h2 className="font-bold">
+        {t("testWithSampleObservations", {
+          defaultValue: "Test with sample observations",
+        })}
+      </h2>
     </div>
   );
 
@@ -51,8 +57,16 @@ export function EvaluatorTestPanel({
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={open ? "Collapse test panel" : "Expand test panel"}
-          title={open ? "Collapse test panel" : "Expand test panel"}
+          aria-label={
+            open
+              ? t("collapseTestPanel", { defaultValue: "Collapse test panel" })
+              : t("expandTestPanel", { defaultValue: "Expand test panel" })
+          }
+          title={
+            open
+              ? t("collapseTestPanel", { defaultValue: "Collapse test panel" })
+              : t("expandTestPanel", { defaultValue: "Expand test panel" })
+          }
           onClick={() => setTestPanelOpen(!open)}
         >
           {open ? (

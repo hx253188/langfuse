@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import { ConnectedGatewayApiKeyDialog } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/ConnectedGatewayApiKeyDialog/ConnectedGatewayApiKeyDialog";
@@ -56,6 +57,7 @@ export function EditGatewayApiKeyDialogController({
   organizationId,
   children,
 }: EditGatewayApiKeyDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   const canIssueServiceAccountKeys = useHasOrganizationAccess({
     organizationId,
     scope: "gateway:manage",
@@ -133,8 +135,8 @@ export function EditGatewayApiKeyDialogController({
         <ConnectedGatewayApiKeyDialog
           organizationId={organizationId}
           isOpen={isOpen}
-          title="Edit gateway key"
-          submitLabel="Save changes"
+          title={t("editGatewayKey", { defaultValue: "Edit gateway key" })}
+          submitLabel={t("saveChanges", { defaultValue: "Save changes" })}
           canIssueServiceAccountKeys={canIssueServiceAccountKeys}
           disabledFields={
             state.hasSeveralSpendLimits ||
@@ -146,7 +148,10 @@ export function EditGatewayApiKeyDialogController({
           defaultValues={toEditableGatewayApiKeyFields(state)}
           errorMessage={
             update.isError
-              ? (update.error?.message ?? "Check the metadata and try again.")
+              ? (update.error?.message ??
+                t("checkMetadataAndTryAgain", {
+                  defaultValue: "Check the metadata and try again.",
+                }))
               : null
           }
           isSubmitting={update.isPending}

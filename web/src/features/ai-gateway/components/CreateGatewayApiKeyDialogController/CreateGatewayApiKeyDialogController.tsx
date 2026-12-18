@@ -1,4 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { DialogController } from "@/src/components/design-system/DialogController/DialogController";
 import { ConnectedGatewayApiKeyDialog } from "@/src/features/ai-gateway/components/GatewayApiKeysPage/components/ConnectedGatewayApiKeyDialog/ConnectedGatewayApiKeyDialog";
@@ -25,6 +26,7 @@ export function CreateGatewayApiKeyDialogController({
   onAfterCreatedKeyDismiss?: () => void;
   children: (control: { openDialog: () => void }) => ReactNode;
 }) {
+  const { t } = useGatewayTranslation();
   const canIssueServiceAccountKeys = useHasOrganizationAccess({
     organizationId,
     scope: "gateway:manage",
@@ -102,14 +104,19 @@ export function CreateGatewayApiKeyDialogController({
           <ConnectedGatewayApiKeyDialog
             organizationId={organizationId}
             isOpen={isOpen}
-            title="Create gateway key"
-            submitLabel="Create key"
+            title={t("createGatewayKey", {
+              defaultValue: "Create gateway key",
+            })}
+            submitLabel={t("createKey", { defaultValue: "Create key" })}
             canIssueServiceAccountKeys={canIssueServiceAccountKeys}
             disabledFields={isSpendBudgetLocked ? ["spendBudget"] : undefined}
             spendBudgetLockedReason={GATEWAY_DEFAULT_BUDGET_CHANGE_REASON}
             errorMessage={
               create.isError
-                ? (create.error?.message ?? "Check the metadata and try again.")
+                ? (create.error?.message ??
+                  t("checkMetadataAndTryAgain", {
+                    defaultValue: "Check the metadata and try again.",
+                  }))
                 : null
             }
             isSubmitting={create.isPending}

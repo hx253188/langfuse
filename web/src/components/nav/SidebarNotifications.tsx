@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { X } from "@langfuse/icons";
 import { Button } from "@/src/components/ui/button";
 import {
@@ -41,6 +42,7 @@ export function SidebarNotifications({
   state: SidebarNotificationState;
   activeNotifications: SidebarNotification[];
 }) {
+  const { t } = useTranslation("nav");
   const visibleNotifications = activeNotifications.slice(0, 3);
   const frontNotification = visibleNotifications[0];
   const backCount = visibleNotifications.length - 1;
@@ -115,7 +117,12 @@ export function SidebarNotifications({
                     target="_blank"
                     onClick={() => state.onLinkClick(frontNotification.id)}
                   >
-                    {frontNotification.linkTitle ?? "Learn more"} &rarr;
+                    {frontNotification.linkTitle
+                      ? t(frontNotification.linkTitle, {
+                          defaultValue: frontNotification.linkTitle,
+                        })
+                      : t("Learn more", { defaultValue: "Learn more" })}{" "}
+                    &rarr;
                   </Link>
                 </Button>
               ))}

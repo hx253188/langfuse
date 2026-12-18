@@ -1,4 +1,6 @@
 import { useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Trash } from "@langfuse/icons";
 import { type Role } from "@langfuse/shared";
 import { systemRoleAccessRights } from "@langfuse/shared/rbac";
@@ -40,8 +42,6 @@ const allRoles = (Object.keys(orderedRoles) as Role[]).toSorted(
 );
 
 const allProjectRoles = allRoles.filter((role) => role !== "AI_GATEWAY");
-
-const ownerLockedLabel = "Requires owner access";
 
 const roleFilterOptions = allRoles.map((role) => ({
   value: role,
@@ -126,27 +126,41 @@ type DirectRoleEditorContext = Pick<
 function projectRoleBlockedReason(
   member: MembersSettingsTableRow,
   ctx: DirectRoleEditorContext,
+  t: TFunction<"settings">,
 ) {
   if (!ctx.projectRolesEntitlement)
-    return "Project roles are not available on your plan.";
+    return t("rbacProjectRolesUnavailableOnPlan", {
+      defaultValue: "Project roles are not available on your plan.",
+    });
   if (!ctx.hasOrgCudAccess && !ctx.hasProjectCudAccess)
-    return "You do not have permission to change roles on this project.";
+    return t("rbacNoPermissionChangeProjectRoles", {
+      defaultValue:
+        "You do not have permission to change roles on this project.",
+    });
   if (
     (member.projectRole === "OWNER" && !ctx.canManageProjectOwnership) ||
     (member.orgRole === "OWNER" && !ctx.canManageOrgOwnership)
   )
-    return ownerLockedLabel;
+    return t("rbacRequiresOwnerAccess", {
+      defaultValue: "Requires owner access",
+    });
   return undefined;
 }
 
 function orgRoleBlockedReason(
   member: MembersSettingsTableRow,
   ctx: DirectRoleEditorContext,
+  t: TFunction<"settings">,
 ) {
   if (!ctx.hasOrgCudAccess)
-    return "You do not have permission to change roles in this organization.";
+    return t("rbacNoPermissionChangeOrgRoles", {
+      defaultValue:
+        "You do not have permission to change roles in this organization.",
+    });
   if (member.orgRole === "OWNER" && !ctx.canManageOrgOwnership)
-    return ownerLockedLabel;
+    return t("rbacRequiresOwnerAccess", {
+      defaultValue: "Requires owner access",
+    });
   return undefined;
 }
 
@@ -154,6 +168,7 @@ function directRoleEditor(
   member: MembersSettingsTableRow,
   effective: EffectiveRole,
   ctx: DirectRoleEditorContext,
+  t: TFunction<"settings">,
 ): DirectRoleEditor {
   const onProject = Boolean(ctx.project);
   const updating = (
@@ -164,10 +179,13 @@ function directRoleEditor(
   const canManageOwnership = onProject
     ? ctx.canManageProjectOwnership
     : ctx.canManageOrgOwnership;
-  const belowFloor = belowGroupFloor(effective, { allowNone: onProject });
+  const belowFloor = belowGroupFloor(effective, { allowNone: onProject }, t);
   const optionDisabledReason = (role: Role) => {
-    if (updating) return "Saving…";
-    if (role === "OWNER" && !canManageOwnership) return ownerLockedLabel;
+    if (updating) return t("rbacSaving", { defaultValue: "Saving…" });
+    if (role === "OWNER" && !canManageOwnership)
+      return t("rbacRequiresOwnerAccess", {
+        defaultValue: "Requires owner access",
+      });
     return belowFloor(role);
   };
 
@@ -176,7 +194,7 @@ function directRoleEditor(
       roles: allProjectRoles,
       value: member.projectRole ?? "NONE",
       isProjectRole: true,
-      disabledReason: projectRoleBlockedReason(member, ctx),
+      disabledReason: projectRoleBlockedReason(member, ctx, t),
       optionDisabledReason,
       onChange: (role) => ctx.onUpdateProjectRole(member, role),
     };
@@ -187,7 +205,7 @@ function directRoleEditor(
     ),
     value: member.orgRole,
     isProjectRole: false,
-    disabledReason: orgRoleBlockedReason(member, ctx),
+    disabledReason: orgRoleBlockedReason(member, ctx, t),
     optionDisabledReason,
     onChange: (role) => ctx.onUpdateOrgRole(member, role),
   };
@@ -201,16 +219,25 @@ type GroupEffectiveRoleColumnContext = DirectRoleEditorContext &
 
 function groupEffectiveRoleColumn(
   ctx: GroupEffectiveRoleColumnContext,
+  t: TFunction<"settings">,
 ): LangfuseColumnDef<MembersSettingsTableRow> {
   const { orgId, project, canSeeOrgGroups, canSeeProjectGroups } = ctx;
   const onProjectView = Boolean(project);
   return {
     accessorKey: onProjectView ? "projectRole" : "orgRole",
-    header: onProjectView ? "Project role" : "Organization role",
+    header: onProjectView
+      ? t("projectRoleColumn", { defaultValue: "Project role" })
+      : t("orgRoleColumn", { defaultValue: "Organization role" }),
     headerTooltip: {
       description: onProjectView
-        ? "The roles this member has on this project, from their direct role and their groups. Click it to see where each role comes from and change the direct project role."
-        : "The roles this member has in the organization, from their direct role and their groups. Click it to see where each role comes from and change the direct role.",
+        ? t("rbacGroupRoleColumnProjectTooltip", {
+            defaultValue:
+              "The roles this member has on this project, from their direct role and their groups. Click it to see where each role comes from and change the direct project role.",
+          })
+        : t("rbacGroupRoleColumnOrgTooltip", {
+            defaultValue:
+              "The roles this member has in the organization, from their direct role and their groups. Click it to see where each role comes from and change the direct role.",
+          }),
       href: "https://langfuse.com/docs/administration/rbac",
     },
     size: 280,
@@ -233,11 +260,11 @@ function groupEffectiveRoleColumn(
           canSeeOrgGroups={canSeeOrgGroups}
           canSeeProjectGroups={canSeeProjectGroups}
           member={{ name: member.user.name, email: member.email }}
-          editor={directRoleEditor(member, effective, ctx)}
+          editor={directRoleEditor(member, effective, ctx, t)}
         >
           {(openDialog) => (
             <RoleCellTrigger
-              {...describeRoleCell(effective, onProject)}
+              {...describeRoleCell(effective, onProject, t)}
               onClick={openDialog}
             />
           )}
@@ -249,10 +276,11 @@ function groupEffectiveRoleColumn(
 
 function memberFeaturePreviewsColumn(
   orgId: string,
+  t: TFunction<"settings">,
 ): LangfuseColumnDef<MembersSettingsTableRow> {
   return {
     accessorKey: "featurePreviews",
-    header: "Feature Previews",
+    header: t("featurePreviews", { defaultValue: "Feature Previews" }),
     enableHiding: true,
     size: 140,
     cell: ({ row }) => {
@@ -270,7 +298,11 @@ function memberFeaturePreviewsColumn(
               <>
                 <PopoverTrigger asChild>
                   <Button variant="outline" size="sm">
-                    {enabledCount}/{totalCount} enabled
+                    {t("rbacFeaturePreviewsEnabled", {
+                      defaultValue: "{{enabled}}/{{total}} enabled",
+                      enabled: enabledCount,
+                      total: totalCount,
+                    })}
                   </Button>
                 </PopoverTrigger>
                 {content}
@@ -308,64 +340,73 @@ export function MembersSettingsTable({
   pagination,
   ...tableProps
 }: MembersSettingsTableProps) {
+  const { t } = useTranslation("settings");
   const columns = useMemo<LangfuseColumnDef<MembersSettingsTableRow>[]>(
     () => [
       createUserTableColumn<MembersSettingsTableRow>({
         accessorKey: "user",
-        header: "Name",
+        header: t("rbacColumnName", { defaultValue: "Name" }),
         variant: "avatar",
       }),
       createTextTableColumn<MembersSettingsTableRow>({
         accessorKey: "email",
-        header: "Email",
+        header: t("rbacColumnEmail", { defaultValue: "Email" }),
         nullValue: "-",
       }),
       createBadgeListTableColumn<MembersSettingsTableRow>({
         accessorKey: "providers",
-        header: "SSO Provider",
+        header: t("rbacColumnSsoProvider", { defaultValue: "SSO Provider" }),
         enableHiding: true,
       }),
       ...(isGroupsEnabled
         ? [
-            groupEffectiveRoleColumn({
+            groupEffectiveRoleColumn(
+              {
+                orgId,
+                project,
+                canSeeOrgGroups,
+                canSeeProjectGroups,
+                projectRolesEntitlement,
+                hasOrgCudAccess,
+                hasProjectCudAccess,
+                canManageOrgOwnership,
+                canManageProjectOwnership,
+                isAiGatewayEnabled,
+                updatingOrgRoleMembershipIds,
+                updatingProjectRoleMembershipIds,
+                onUpdateOrgRole,
+                onUpdateProjectRole,
+              },
+              t,
+            ),
+          ]
+        : directRoleColumns(
+            {
               orgId,
               project,
-              canSeeOrgGroups,
-              canSeeProjectGroups,
-              projectRolesEntitlement,
+              orgRoles: allRoles.filter(
+                (role) => isAiGatewayEnabled || role !== "AI_GATEWAY",
+              ),
+              projectRoles: allProjectRoles,
+              ownerLockedLabel: t("rbacRequiresOwnerAccess", {
+                defaultValue: "Requires owner access",
+              }),
               hasOrgCudAccess,
               hasProjectCudAccess,
               canManageOrgOwnership,
               canManageProjectOwnership,
-              isAiGatewayEnabled,
+              projectRolesEntitlement,
               updatingOrgRoleMembershipIds,
               updatingProjectRoleMembershipIds,
               onUpdateOrgRole,
               onUpdateProjectRole,
-            }),
-          ]
-        : directRoleColumns({
-            orgId,
-            project,
-            orgRoles: allRoles.filter(
-              (role) => isAiGatewayEnabled || role !== "AI_GATEWAY",
-            ),
-            projectRoles: allProjectRoles,
-            ownerLockedLabel,
-            hasOrgCudAccess,
-            hasProjectCudAccess,
-            canManageOrgOwnership,
-            canManageProjectOwnership,
-            projectRolesEntitlement,
-            updatingOrgRoleMembershipIds,
-            updatingProjectRoleMembershipIds,
-            onUpdateOrgRole,
-            onUpdateProjectRole,
-          })),
-      ...(showFeaturePreviews ? [memberFeaturePreviewsColumn(orgId)] : []),
+            },
+            t,
+          )),
+      ...(showFeaturePreviews ? [memberFeaturePreviewsColumn(orgId, t)] : []),
       createDateTableColumn<MembersSettingsTableRow>({
         accessorKey: "createdAt",
-        header: "Member Since",
+        header: t("rbacColumnMemberSince", { defaultValue: "Member Since" }),
         enableHiding: true,
         defaultHidden: true,
         mode: "relative",
@@ -388,6 +429,7 @@ export function MembersSettingsTable({
       showFeaturePreviews,
       updatingOrgRoleMembershipIds,
       updatingProjectRoleMembershipIds,
+      t,
     ],
   );
   const actions = useCallback<
@@ -399,24 +441,33 @@ export function MembersSettingsTable({
         type: "item",
         title:
           member.meta.userId === currentUserId
-            ? "Leave organization"
-            : "Remove member",
+            ? t("rbacLeaveOrganization", {
+                defaultValue: "Leave organization",
+              })
+            : t("rbacRemoveMember", { defaultValue: "Remove member" }),
         icon: Trash,
         variant: "destructive",
         disabled:
           hasOrgCudAccess || member.meta.userId === currentUserId
             ? undefined
-            : { reason: "You do not have permission to remove this member" },
+            : {
+                reason: t("rbacNoPermissionRemoveMember", {
+                  defaultValue:
+                    "You do not have permission to remove this member",
+                }),
+              },
         onClick: () => onDelete(member),
       },
     ],
-    [currentUserId, hasOrgCudAccess, onDelete],
+    [currentUserId, hasOrgCudAccess, onDelete, t],
   );
 
   const projectRoleFilterLabel = isGroupsEnabled
-    ? "Direct project role"
-    : "Project role";
-  const orgRoleFilterLabel = isGroupsEnabled ? "Direct role" : "Role";
+    ? t("rbacDirectProjectRole", { defaultValue: "Direct project role" })
+    : t("projectRoleColumn", { defaultValue: "Project role" });
+  const orgRoleFilterLabel = isGroupsEnabled
+    ? t("rbacDirectRole", { defaultValue: "Direct role" })
+    : t("rbacRole", { defaultValue: "Role" });
   const roleFilterLabel = project ? projectRoleFilterLabel : orgRoleFilterLabel;
 
   return (
@@ -434,14 +485,16 @@ export function MembersSettingsTable({
       }
       search={{
         value: search.value,
-        placeholder: "Search name or email",
+        placeholder: t("rbacSearchNameOrEmail", {
+          defaultValue: "Search name or email",
+        }),
         onChange: search.onChange,
       }}
       filters={[
         {
           id: "roles",
           label: roleFilterLabel,
-          placeholder: "All roles",
+          placeholder: t("rbacAllRoles", { defaultValue: "All roles" }),
           options: roleFilterOptions,
           value: roleFilter.value,
           onChange: (values) =>

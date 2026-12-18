@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-abstracted-overlay-trigger -- Legacy UI usage retained during migration to design-system components. */
-import { type EvalTemplate } from "@langfuse/shared";
+import type { EvalTemplate } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 
 import {
   CheckIcon,
@@ -53,6 +54,7 @@ export const TemplateSelector = ({
   onSelectEvaluator,
   disabled = false,
 }: TemplateSelectorProps) => {
+  const { t } = useTranslation("evals");
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [search, setSearch] = useState("");
   const codeEvalCapabilities = useIsCodeEvalEnabled();
@@ -144,8 +146,11 @@ export const TemplateSelector = ({
 
   const triggerLabel =
     activeEvaluators.length > 0
-      ? `${activeEvaluators.length} active evaluators`
-      : "Select evaluators";
+      ? t("activeEvaluatorsCount", {
+          defaultValue: "{{count}} active evaluators",
+          count: activeEvaluators.length,
+        })
+      : t("selectEvaluators", { defaultValue: "Select evaluators" });
 
   return (
     <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
@@ -187,7 +192,9 @@ export const TemplateSelector = ({
               {filteredTemplates.custom.length > 0 && (
                 <>
                   <InputCommandGroup
-                    heading="Custom evaluators"
+                    heading={t("customEvaluatorsHeading", {
+                      defaultValue: "Custom evaluators",
+                    })}
                     className="max-h-full"
                   >
                     {filteredTemplates.custom.map(([familyKey, template]) => {
@@ -267,8 +274,13 @@ export const TemplateSelector = ({
                               className="ml-auto"
                               title={
                                 isInvalid
-                                  ? "Configure default model first"
-                                  : "Configure evaluator"
+                                  ? t("configureDefaultModelFirst", {
+                                      defaultValue:
+                                        "Configure default model first",
+                                    })
+                                  : t("configureEvaluator", {
+                                      defaultValue: "Configure evaluator",
+                                    })
                               }
                               disabled={isInvalid || disabled}
                             >
@@ -287,7 +299,9 @@ export const TemplateSelector = ({
 
               {filteredTemplates.langfuse.length > 0 && (
                 <InputCommandGroup
-                  heading="Langfuse managed evaluators"
+                  heading={t("langfuseManagedEvaluatorsHeading", {
+                    defaultValue: "Melwatch managed evaluators",
+                  })}
                   className="max-h-full min-h-0"
                 >
                   {filteredTemplates.langfuse.map(([familyKey, template]) => {
@@ -369,8 +383,13 @@ export const TemplateSelector = ({
                             }
                             title={
                               isInvalid
-                                ? "Configure default model first"
-                                : "Configure evaluator"
+                                ? t("configureDefaultModelFirst", {
+                                    defaultValue:
+                                      "Configure default model first",
+                                  })
+                                : t("configureEvaluator", {
+                                    defaultValue: "Configure evaluator",
+                                  })
                             }
                             disabled={isInvalid || disabled}
                           >

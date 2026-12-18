@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { signIn } from "next-auth/react";
 import Head from "next/head";
 import { useEffect, useState } from "react";
@@ -6,6 +7,7 @@ import { ErrorPageWithSentry } from "@/src/components/ErrorPageWithSentry";
 import { Spinner } from "@/src/components/layouts/Spinner";
 
 export default function SsoInitiatePage() {
+  const { t } = useTranslation("auth");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
@@ -34,17 +36,20 @@ export default function SsoInitiatePage() {
         setError(
           error instanceof Error
             ? error.message
-            : "Failed to initiate SSO sign-in. Please try again or contact support.",
+            : t("authSsoInitiateFailed", {
+                defaultValue:
+                  "Failed to initiate SSO sign-in. Please try again or contact support.",
+              }),
         );
       });
-  }, [router.isReady, router.query.provider]);
+  }, [router.isReady, router.query.provider, t]);
 
   // Show error page if sign-in failed
   if (error) {
     return (
       <>
         <Head>
-          <title>Sign-in Error | Langfuse</title>
+          <title>Sign-in Error | Melwatch</title>
         </Head>
         <ErrorPageWithSentry title="SSO Sign-in Failed" message={error} />
       </>
@@ -55,7 +60,7 @@ export default function SsoInitiatePage() {
   return (
     <>
       <Head>
-        <title>Signing in | Langfuse</title>
+        <title>Signing in | Melwatch</title>
       </Head>
       <Spinner message="Redirecting to your identity provider..." />
     </>

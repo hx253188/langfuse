@@ -1,11 +1,18 @@
+import { type TFunction } from "i18next";
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { type ComponentProps } from "react";
 import preview from "../../../.storybook/preview";
 import { TopicsHeaderActions } from "./TopicsHeaderActions";
 import { prepareTopicsActions } from "./prepare-topics-actions";
 
+// Story assertions pin English; the module-level actions constant resolves
+// labels at load time, before the test setup's language pin runs.
+getBrowserI18nInstance().changeLanguage("en");
+
 const defaultArgs: ComponentProps<typeof TopicsHeaderActions> = {
   actions: prepareTopicsActions({
+    t: getBrowserI18nInstance().getFixedT(null, "nav") as TFunction<"nav">,
     automaticProcessing: { state: { status: "off" }, saving: false },
     configureAvailable: true,
     canWrite: true,

@@ -2,6 +2,7 @@ import { type ScoreAggregate } from "@langfuse/shared";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 import { showToast } from "@/src/features/notifications/showToast";
 
 type ActiveCell = {
@@ -38,9 +39,15 @@ function createActiveCellStore() {
         const { activeCell, hasCommentDraft } = get();
         const sameTarget = isSameTarget(activeCell, cell);
         if (!sameTarget && hasCommentDraft) {
+          // Resolved lazily: the store action runs on user interaction, so
+          // the fixed-t always reflects the current language.
+          const t = getBrowserI18nInstance().getFixedT(null, "datasets");
           showToast({
             type: "ERROR",
-            title: "Please save or discard your comment before proceeding",
+            title: t("saveOrDiscardComment", {
+              defaultValue:
+                "Please save or discard your comment before proceeding",
+            }),
             analytics: {
               operation: "dataset_annotation.navigate",
               errorOrigin: "frontend",

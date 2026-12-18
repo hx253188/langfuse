@@ -44,7 +44,7 @@ const BatchCreateScoresInputSchema = z.object({
 export const [batchCreateScoresTool, handleBatchCreateScores] = defineTool({
   name: "batchCreateScores",
   description: [
-    `Create up to ${MAX_BATCH_CREATE_SCORES} scores in the current Langfuse project in one call. Each score accepts the same fields as createScore.`,
+    `Create up to ${MAX_BATCH_CREATE_SCORES} scores in the current Melwatch project in one call. Each score accepts the same fields as createScore.`,
     "All scores are validated before any is created; an invalid score rejects the whole call. Scores that fail during creation are listed in errors by index while the others are still created.",
     "Score reads are eventually consistent: after creation, getScore and listScores may not return the new scores immediately. Wait briefly and retry reads when confirming creation.",
   ].join("\n"),

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { CircleAlert, Loader2 } from "@langfuse/icons";
 import { type ReactNode } from "react";
 
@@ -13,9 +14,12 @@ export function ConversationActivityIndicator({
 }: {
   state: InAppAgentActivityState;
 }) {
+  const { t } = useTranslation("in-app-agent");
   if (state === "approval") {
     return (
-      <ConversationActivityIndicatorSlot label="Needs your approval">
+      <ConversationActivityIndicatorSlot
+        label={t("needsYourApproval", { defaultValue: "Needs your approval" })}
+      >
         <CircleAlert size="sm" __rawClassName="text-primary-accent " />
       </ConversationActivityIndicatorSlot>
     );

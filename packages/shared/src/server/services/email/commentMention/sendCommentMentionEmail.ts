@@ -3,11 +3,18 @@ import { createMailTransport } from "../transport";
 
 import { CommentMentionEmailTemplate } from "./CommentMentionEmailTemplate";
 import { logger } from "../../../logger";
+import { getEmailLogoUrl } from "../getEmailAppBaseUrl";
 import { sanitizeEmailSubject } from "../../../../utils/zod";
 
 type SendCommentMentionEmailParams = {
   env: Partial<
-    Record<"EMAIL_FROM_ADDRESS" | "SMTP_CONNECTION_URL", string | undefined>
+    Record<
+      | "EMAIL_FROM_ADDRESS"
+      | "SMTP_CONNECTION_URL"
+      | "NEXT_PUBLIC_LANGFUSE_CLOUD_REGION"
+      | "NEXTAUTH_URL",
+      string | undefined
+    >
   >;
   mentionedUserName: string;
   mentionedUserEmail: string;
@@ -46,6 +53,7 @@ export const sendCommentMentionEmail = async ({
         commentPreview: safeCommentPreview,
         commentLink,
         settingsLink,
+        logoUrl: getEmailLogoUrl(env),
       }),
     );
 
@@ -63,7 +71,7 @@ export const sendCommentMentionEmail = async ({
       to: mentionedUserEmail,
       from: {
         address: env.EMAIL_FROM_ADDRESS,
-        name: "Langfuse",
+        name: "Melwatch",
       },
       subject,
       html: htmlTemplate,

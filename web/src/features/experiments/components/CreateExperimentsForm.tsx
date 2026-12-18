@@ -41,6 +41,7 @@ import { RemoteExperimentUpsertForm } from "@/src/features/experiments/component
 import { RemoteExperimentTriggerModal } from "@/src/features/experiments/components/RemoteExperimentTriggerModal";
 import { useExperimentAccess } from "@/src/features/experiments/hooks/useExperimentAccess";
 import { cn } from "@/src/utils/tailwind";
+import { useTranslation } from "react-i18next";
 
 export const CreateExperimentsForm = ({
   projectId,
@@ -72,6 +73,7 @@ export const CreateExperimentsForm = ({
   }) => Promise<void>;
   showSDKRunInfoPage?: boolean;
 }) => {
+  const { t } = useTranslation("experiments");
   const capture = usePostHogClientCapture();
   const { isExperimentsBetaActive, isInitializing } = useExperimentAccess();
   const [showPromptForm, setShowPromptForm] = useState(false);
@@ -133,12 +135,12 @@ export const CreateExperimentsForm = ({
     existingRemoteExperiment.data?.enabled !== false;
   const webhookActionLabel = (() => {
     if (isRemoteExperimentLoading) {
-      return "Loading...";
+      return t("create.loading", { defaultValue: "Loading..." });
     }
     if (hasRemoteExperiment) {
-      return "Run";
+      return t("create.run", { defaultValue: "Run" });
     }
-    return "Configure";
+    return t("create.configure", { defaultValue: "Configure" });
   })();
 
   if (!hasExperimentWriteAccess) {
@@ -162,18 +164,23 @@ export const CreateExperimentsForm = ({
     return (
       <>
         <DialogHeader>
-          <DialogTitle>Run Experiment</DialogTitle>
+          <DialogTitle>
+            {t("create.title", { defaultValue: "Run Experiment" })}
+          </DialogTitle>
           <DialogDescription>
-            Experiments allow you to test iterations of your application or
-            prompt on a dataset. Learn more about experiments{" "}
+            {t("create.description", {
+              defaultValue:
+                "Experiments allow you to test iterations of your application or prompt on a dataset.",
+            })}{" "}
             <Link
               href="https://langfuse.com/docs/evaluation/dataset-runs/datasets"
               target="_blank"
               className="underline"
             >
-              here
+              {t("create.learnMore", {
+                defaultValue: "Learn more about experiments.",
+              })}
             </Link>
-            .
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="pb-8">
@@ -182,17 +189,32 @@ export const CreateExperimentsForm = ({
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Wand2 size="base" />
-                  via User Interface
+                  {t("create.viaUi", { defaultValue: "via User Interface" })}
                 </CardTitle>
                 <CardDescription>
-                  Test single prompts and model configurations via Langfuse UI.
+                  {t("create.viaUiDescription", {
+                    defaultValue:
+                      "Test single prompts and model configurations via Melwatch UI.",
+                  })}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="text-muted-foreground list-disc space-y-2 pl-4 text-sm">
-                  <li>Compare prompt versions</li>
-                  <li>Compare model configurations</li>
-                  <li>No code required</li>
+                  <li>
+                    {t("create.comparePromptVersions", {
+                      defaultValue: "Compare prompt versions",
+                    })}
+                  </li>
+                  <li>
+                    {t("create.compareModelConfigs", {
+                      defaultValue: "Compare model configurations",
+                    })}
+                  </li>
+                  <li>
+                    {t("create.noCodeRequired", {
+                      defaultValue: "No code required",
+                    })}
+                  </li>
                 </ul>
               </CardContent>
               <CardFooter className="mt-auto flex flex-row gap-2">
@@ -204,7 +226,7 @@ export const CreateExperimentsForm = ({
                     setShowRemoteExperimentTriggerModal(false);
                   }}
                 >
-                  Configure
+                  {t("create.configure", { defaultValue: "Configure" })}
                 </Button>
                 <Button
                   variant="outline"
@@ -215,7 +237,7 @@ export const CreateExperimentsForm = ({
                   }
                 >
                   <Link href="https://langfuse.com/docs/evaluation/dataset-runs/native-run">
-                    View Docs
+                    {t("create.viewDocs", { defaultValue: "View Docs" })}
                   </Link>
                 </Button>
               </CardFooter>
@@ -225,22 +247,34 @@ export const CreateExperimentsForm = ({
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Code2 size="base" />
-                  via Webhook
+                  {t("create.viaWebhook", { defaultValue: "via Webhook" })}
                 </CardTitle>
                 <CardDescription>
-                  Set up an experiment webhook to start remote experiments from
-                  Langfuse. Your service receives the selected dataset and run
-                  config, executes the experiment, and posts results back.
+                  {t("create.viaWebhookDescription", {
+                    defaultValue:
+                      "Set up an experiment webhook to start remote experiments from Melwatch. Your service receives the selected dataset and run config, executes the experiment, and posts results back.",
+                  })}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="text-muted-foreground list-disc space-y-2 pl-4 text-sm">
-                  <li>Run custom evaluation logic in your service</li>
-                  <li>Keep experiment results in Langfuse</li>
+                  <li>
+                    {t("create.customLogicInService", {
+                      defaultValue:
+                        "Run custom evaluation logic in your service",
+                    })}
+                  </li>
+                  <li>
+                    {t("create.keepResultsInLangfuse", {
+                      defaultValue: "Keep experiment results in Melwatch",
+                    })}
+                  </li>
                 </ul>
                 {!fixedDatasetId ? (
                   <div className="mt-4 space-y-2">
-                    <div className="text-sm font-bold">Dataset</div>
+                    <div className="text-sm font-bold">
+                      {t("create.dataset", { defaultValue: "Dataset" })}
+                    </div>
                     <Popover
                       open={datasetPopoverOpen}
                       onOpenChange={setDatasetPopoverOpen}
@@ -258,10 +292,14 @@ export const CreateExperimentsForm = ({
                           className="w-full justify-between gap-2 px-2 font-normal"
                         >
                           {remoteExperimentDatasets.isPending
-                            ? "Loading datasets"
+                            ? t("create.loadingDatasets", {
+                                defaultValue: "Loading datasets",
+                              })
                             : (selectedRemoteExperimentDataset?.name ??
                               remoteExperimentDataset?.name ??
-                              "Select a dataset")}
+                              t("create.selectDataset", {
+                                defaultValue: "Select a dataset",
+                              }))}
                           <DropdownIndicator />
                         </Button>
                       </PopoverTrigger>
@@ -271,13 +309,17 @@ export const CreateExperimentsForm = ({
                       >
                         <InputCommand>
                           <InputCommandInput
-                            placeholder="Search datasets..."
+                            placeholder={t("create.searchDatasets", {
+                              defaultValue: "Search datasets...",
+                            })}
                             className="h-9"
                             variant="bottom"
                           />
                           <InputCommandList>
                             <InputCommandEmpty>
-                              No dataset found.
+                              {t("create.noDatasetFound", {
+                                defaultValue: "No dataset found.",
+                              })}
                             </InputCommandEmpty>
                             <InputCommandGroup>
                               {remoteExperimentDatasets.data?.map((dataset) => (
@@ -324,10 +366,15 @@ export const CreateExperimentsForm = ({
                       }
                       title={
                         !hasDatasetAccess
-                          ? "You do not have permission to run remote experiments"
+                          ? t("create.noRunPermission", {
+                              defaultValue:
+                                "You do not have permission to run remote experiments",
+                            })
                           : isRemoteExperimentEnabled
                             ? undefined
-                            : "please edit and enable webhook"
+                            : t("create.enableWebhookHint", {
+                                defaultValue: "please edit and enable webhook",
+                              })
                       }
                       onClick={() => {
                         if (
@@ -339,15 +386,22 @@ export const CreateExperimentsForm = ({
                         setShowRemoteExperimentTriggerModal(true);
                       }}
                     >
-                      Run
+                      {t("create.run", { defaultValue: "Run" })}
                     </Button>
                     <Button
-                      aria-label="Edit remote trigger settings"
+                      aria-label={t("create.editRemoteTriggerSettings", {
+                        defaultValue: "Edit remote trigger settings",
+                      })}
                       className="rounded-l-none rounded-r-md border-l-2 px-2"
                       title={
                         !hasDatasetAccess
-                          ? "You do not have permission to configure remote experiments"
-                          : "Edit remote trigger settings"
+                          ? t("create.noConfigurePermission", {
+                              defaultValue:
+                                "You do not have permission to configure remote experiments",
+                            })
+                          : t("create.editRemoteTriggerSettings", {
+                              defaultValue: "Edit remote trigger settings",
+                            })
                       }
                       disabled={!hasDatasetAccess}
                       onClick={() => {
@@ -368,7 +422,10 @@ export const CreateExperimentsForm = ({
                     }
                     title={
                       !hasDatasetAccess
-                        ? "You do not have permission to configure remote experiments"
+                        ? t("create.noConfigurePermission", {
+                            defaultValue:
+                              "You do not have permission to configure remote experiments",
+                          })
                         : undefined
                     }
                     onClick={() => {
@@ -396,7 +453,7 @@ export const CreateExperimentsForm = ({
                     href="https://langfuse.com/docs/evaluation/dataset-runs/remote-run"
                     target="_blank"
                   >
-                    View Docs
+                    {t("create.viewDocs", { defaultValue: "View Docs" })}
                   </Link>
                 </Button>
               </CardFooter>

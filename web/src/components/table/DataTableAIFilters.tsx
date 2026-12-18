@@ -1,4 +1,5 @@
 import { Banner } from "@/src/components/design-system/Banner/Banner";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Button } from "@/src/components/ui/button";
 import { Textarea } from "@/src/components/ui/textarea";
@@ -17,6 +18,7 @@ interface DataTableAIFiltersProps {
 export function DataTableAIFilters({
   onFiltersGenerated,
 }: DataTableAIFiltersProps) {
+  const { t } = useTranslation("table");
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiError, setAiError] = useState<string | null>(null);
   const projectId = useProjectIdFromURL();
@@ -36,7 +38,11 @@ export function DataTableAIFilters({
 
         if (result && Array.isArray(result.filters)) {
           if (result.filters.length === 0) {
-            setAiError("Failed to generate filters, try again");
+            setAiError(
+              t("failedToGenerateFiltersRetry", {
+                defaultValue: "Failed to generate filters, try again",
+              }),
+            );
             return;
           }
 
@@ -48,12 +54,20 @@ export function DataTableAIFilters({
             "dataTable.aiFilters: invalid response format",
             JSON.stringify(result),
           );
-          setAiError("Invalid response format from API");
+          setAiError(
+            t("invalidResponseFormat", {
+              defaultValue: "Invalid response format from API",
+            }),
+          );
         }
       } catch (error) {
         reportNonTrpcError(error, "ai-filters");
         setAiError(
-          error instanceof Error ? error.message : "Failed to generate filters",
+          error instanceof Error
+            ? error.message
+            : t("failedToGenerateFilters", {
+                defaultValue: "Failed to generate filters",
+              }),
         );
       }
     }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type FilterState } from "@langfuse/shared";
 import { type MultiQueryTab } from "@langfuse/shared/dashboards";
 import { applyMultiQueryFormulas } from "./multiQueryFormulas";
@@ -29,14 +30,19 @@ export function useMultiQueryWidget(
   const [hiddenByTab, setHiddenByTab] = useState<
     Map<string, ReadonlySet<string>>
   >(() => new Map());
+  const { t } = useTranslation("dashboards");
   const config = tab;
   let plan: MultiQueryPlan | undefined;
   let validationError: string | null = null;
   try {
-    plan = buildMultiQueryPlan(config, { ...context, dateRange });
+    plan = buildMultiQueryPlan(config, { ...context, dateRange }, undefined, t);
   } catch (error) {
     validationError =
-      error instanceof Error ? error.message : "Check the chart configuration";
+      error instanceof Error
+        ? error.message
+        : t("checkChartConfiguration", {
+            defaultValue: "Check the chart configuration",
+          });
   }
   const rawResult = useMultiQueryResults(plan, {
     projectId: context.projectId,
@@ -44,7 +50,7 @@ export function useMultiQueryWidget(
     refreshKey,
     enabled: enabled && !validationError,
   });
-  const result = applyMultiQueryFormulas(tab, rawResult, context.readPath);
+  const result = applyMultiQueryFormulas(tab, rawResult, context.readPath, t);
   const hasVisibleMetrics =
     tab.queries.some(
       (source) =>

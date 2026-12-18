@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { Form } from "@/src/components/design-system/Form/Form";
 
@@ -9,25 +11,37 @@ export function WebhookSecretDialog({
   automationName: string;
   webhookSecret: string;
 }) {
+  const { t } = useTranslation("monitors");
   return (
     <Dialog
-      title={`Automation "${automationName}" was created`}
-      closeLabel="Done"
+      title={t("automationCreatedTitle", {
+        defaultValue: `Automation "${automationName}" was created`,
+        name: automationName,
+      })}
+      closeLabel={t("done", { defaultValue: "Done" })}
     >
       <Dialog.Body separators="both">
         <Form.CopyInputField
-          label="Webhook secret"
+          label={t("webhookSecret", { defaultValue: "Webhook secret" })}
           description={[
             {
               type: "text",
-              text: "Use this secret to verify webhook signatures. It is included in the ",
+              text: t("webhookSecretDescriptionPrefix", {
+                defaultValue:
+                  "Use this secret to verify webhook signatures. It is included in the ",
+              }),
             },
             { type: "code", text: "x-langfuse-signature" },
             { type: "text", text: " header. " },
-            { type: "strong", text: "This will not be shown again." },
+            {
+              type: "strong",
+              text: t("webhookSecretNotShownAgain", {
+                defaultValue: "This will not be shown again.",
+              }),
+            },
           ]}
           value={webhookSecret}
-          copyLabel="Copy secret"
+          copyLabel={t("copySecret", { defaultValue: "Copy secret" })}
           noCapture
         />
       </Dialog.Body>

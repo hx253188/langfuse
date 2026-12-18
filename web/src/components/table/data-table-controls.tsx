@@ -24,6 +24,7 @@ import {
   EMPTY_FACET_ORDER,
 } from "@/src/features/filters/lib/facet-order";
 import { useMediaQuery } from "react-responsive";
+import { useTranslation } from "react-i18next";
 import useLocalStorage from "@/src/components/useLocalStorage";
 import { cn } from "@/src/utils/tailwind";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
@@ -189,6 +190,7 @@ export function DataTableControls({
   const { setOpen, tableName, isMobile } = useDataTableControls();
   const { isLangfuseCloud } = useLangfuseCloudRegion();
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("table");
   const [aiPopoverOpen, setAiPopoverOpen] = useState(false);
   const activeFilterCount = queryFilter.filters.filter(
     (filter) => filter.isActive,
@@ -247,9 +249,18 @@ export function DataTableControls({
   }, []);
 
   const orderedFilters = orderFacets(queryFilter.filters, facetOrder);
+  // Facet labels: `column` stays the grammar id; the displayed label resolves
+  // through the nav catalog (`facet.*` keys), falling back to the config
+  // label for columns without a zh entry.
+  const translatedFilters = orderedFilters.map((filter) => ({
+    ...filter,
+    label: t(`facet.${filter.column}`, {
+      defaultValue: filter.label as string,
+    }) as string,
+  }));
   const displayedFilters = showOnlyActive
-    ? orderedFilters.filter(isPromoted)
-    : orderedFilters;
+    ? translatedFilters.filter(isPromoted)
+    : translatedFilters;
 
   // Facet-NAME search over a long catalog. Two surfaces search the same names:
   // this list, and the active-only "Add filter" picker below.
@@ -298,7 +309,7 @@ export function DataTableControls({
   ).length;
 
   const addableFilters = showOnlyActive
-    ? orderedFilters
+    ? translatedFilters
         .filter(
           (filter) =>
             !filter.isActive && !revealedColumns.includes(filter.column),
@@ -809,7 +820,9 @@ export function DataTableControls({
             <PopoverContent align="start" className="w-56 p-0">
               <InputCommand shouldFilter={false}>
                 <InputCommandInput
-                  placeholder="Search filters"
+                  placeholder={t("searchFilters", {
+                    defaultValue: "Search filters",
+                  })}
                   variant="bottom"
                   value={addFilterSearch}
                   onValueChange={(query) => {
@@ -867,7 +880,10 @@ export function DataTableControls({
         {/* Mirror the expanded header's metrics (h-10 row, border-b, 24px
             button) so the toggle icon doesn't shift when collapsing. */}
         <div className="flex h-10 w-full shrink-0 items-center justify-center border-b">
-          <Tooltip label="Show filters" placement="right">
+          <Tooltip
+            label={t("showFilters", { defaultValue: "Show filters" })}
+            placement="right"
+          >
             {({ getTriggerProps }) => (
               <Button
                 {...getTriggerProps()}
@@ -877,7 +893,7 @@ export function DataTableControls({
                   setOpen(true);
                   emitSidebarToggled(true, "rail");
                 }}
-                aria-label="Show filters"
+                aria-label={t("showFilters", { defaultValue: "Show filters" })}
                 className="h-6 w-6"
               >
                 <PanelLeftOpen size="base" color="default" />
@@ -962,14 +978,18 @@ export function DataTableControls({
                   setOpen(false);
                   emitSidebarToggled(false, "header");
                 }}
-                aria-label="Close filters"
+                aria-label={t("closeFilters", {
+                  defaultValue: "Close filters",
+                })}
                 className="-ml-1 h-6 w-6"
               >
                 <X size="base" color="default" />
               </Button>
             )}
             {layout !== "inline" && !isMobile && (
-              <Tooltip label="Hide filters">
+              <Tooltip
+                label={t("hideFilters", { defaultValue: "Hide filters" })}
+              >
                 {({ getTriggerProps }) => (
                   <Button
                     {...getTriggerProps()}
@@ -979,7 +999,9 @@ export function DataTableControls({
                       setOpen(false);
                       emitSidebarToggled(false, "header");
                     }}
-                    aria-label="Hide filters"
+                    aria-label={t("hideFilters", {
+                      defaultValue: "Hide filters",
+                    })}
                     className="-ml-1 h-6 w-6"
                   >
                     <PanelLeftClose size="base" color="default" />
@@ -988,7 +1010,9 @@ export function DataTableControls({
               </Tooltip>
             )}
             {layout !== "inline" && (
-              <span className="text-sm font-bold">Filters</span>
+              <span className="text-sm font-bold">
+                {t("filters", "Filters")}
+              </span>
             )}
             {/* Inline: the count already shows on the sheet's Filters trigger
                 and footer, so a bare number here (title hidden) is just noise. */}

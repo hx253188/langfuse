@@ -1,4 +1,5 @@
 import motion from "./sidebarMotion.module.css";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/src/utils/tailwind";
 import { useId } from "react";
 import { useSidebarSurface } from "@/src/features/app-shell/contexts/SidebarSurfaceProvider";
@@ -107,6 +108,7 @@ function NavigationGroup({
   isCollapsed: boolean;
 }) {
   const headingId = useId();
+  const { t } = useTranslation("nav");
   return (
     <div role="group" aria-labelledby={headingId} className="py-1">
       <div id={headingId} className={motion.groupHeading}>
@@ -117,7 +119,9 @@ function NavigationGroup({
             motion.label,
           )}
         >
-          {title}
+          {/* RouteGroup values contain spaces; look them up without the
+              `ns:` prefix (i18next misses `ns:key-with-spaces`). */}
+          {t(title, { defaultValue: title })}
           {ROUTE_GROUP_BADGES[title as RouteGroup]}
         </span>
       </div>

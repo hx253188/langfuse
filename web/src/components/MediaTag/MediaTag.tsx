@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable no-nested-ternary */
 import * as React from "react";
 import {
@@ -247,6 +248,7 @@ export const MediaTag = React.forwardRef<HTMLButtonElement, MediaTagProps>(
     },
     ref,
   ) => {
+    const { t } = useTranslation("table");
     const kind = getMediaKind(contentType);
     const chipLabel = label ?? getDefaultLabel(contentType);
     const hasGeneratedLabel = label === undefined;
@@ -302,7 +304,7 @@ export const MediaTag = React.forwardRef<HTMLButtonElement, MediaTagProps>(
                   variant="outline"
                   size={openActionLabel ? "sm" : "icon-xs"}
                   className={openActionLabel ? "gap-1.5" : undefined}
-                  title="Open in new tab"
+                  title={t("openInNewTab", { defaultValue: "Open in new tab" })}
                 >
                   <a href={url} target="_blank" rel="noopener noreferrer">
                     {openActionLabel ? <span>{openActionLabel}</span> : null}
@@ -315,7 +317,7 @@ export const MediaTag = React.forwardRef<HTMLButtonElement, MediaTagProps>(
                   size={openActionLabel ? "sm" : "icon-xs"}
                   className={openActionLabel ? "gap-1.5" : undefined}
                   disabled
-                  title="Open in new tab"
+                  title={t("openInNewTab", { defaultValue: "Open in new tab" })}
                 >
                   {openActionLabel ? <span>{openActionLabel}</span> : null}
                   <SquareArrowOutUpRight size="base" color="default" />

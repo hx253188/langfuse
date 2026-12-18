@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { StringParam, useQueryParam, useQueryParams } from "use-query-params";
 import { z } from "zod";
 import { LLMAdapter } from "@langfuse/shared";
@@ -32,6 +33,7 @@ export function ConnectedLLMApiKeySettingsTable({
 }) {
   const capture = usePostHogClientCapture();
   const utils = api.useUtils();
+  const { t } = useTranslation("settings");
 
   const hasDeleteAccess = useHasProjectAccess({
     projectId: owner.scope === "project" ? owner.projectId : undefined,
@@ -191,9 +193,16 @@ export function ConnectedLLMApiKeySettingsTable({
         >
           {({ openDialog: openUpdateDialog }) => (
             <ConfirmationDialogController<{ id: string }>
-              title="Delete LLM Connection"
-              text="Are you sure you want to delete this connection? This action cannot be undone."
-              confirmLabel="Permanently delete"
+              title={t("deleteLlmConnectionTitle", {
+                defaultValue: "Delete LLM Connection",
+              })}
+              text={t("deleteLlmConnectionText", {
+                defaultValue:
+                  "Are you sure you want to delete this connection? This action cannot be undone.",
+              })}
+              confirmLabel={t("permanentlyDelete", {
+                defaultValue: "Permanently delete",
+              })}
               variant="destructive"
               loading={
                 deleteProjectApiKey.isPending ||
@@ -210,15 +219,22 @@ export function ConnectedLLMApiKeySettingsTable({
                 <LLMApiKeySettingsTable
                   actionsDisabledReason={
                     owner.scope === "organization" && !canUpdate && !canDelete
-                      ? "Only organization owners and admins can modify organization connections."
+                      ? t("onlyOrgAdminsModifyConnections", {
+                          defaultValue:
+                            "Only organization owners and admins can modify organization connections.",
+                        })
                       : undefined
                   }
                   createAction={{
                     hasAccess: hasCreateAccess,
                     label:
                       owner.scope === "project"
-                        ? "Project Connection"
-                        : "Organization Connection",
+                        ? t("projectConnectionButton", {
+                            defaultValue: "Project Connection",
+                          })
+                        : t("organizationConnectionButton", {
+                            defaultValue: "Organization Connection",
+                          }),
                     onClick: openCreateDialog,
                   }}
                   deleteAction={{

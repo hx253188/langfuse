@@ -1,4 +1,5 @@
 import { Info, Pencil, Plus, X } from "@langfuse/icons";
+import { useTranslation } from "react-i18next";
 import { arrayMove } from "@dnd-kit/sortable";
 import { type ScoreConfigDomain } from "@langfuse/shared";
 import { formatScoreRange } from "@/src/features/scores/lib/helpers";
@@ -26,6 +27,7 @@ export function AnnotationQueueScoreConfigEditor({
   warnOnRemoval,
   disabled,
 }: AnnotationQueueScoreConfigEditorProps) {
+  const { t } = useTranslation("nav");
   const configsById = new Map(
     scoreConfigs.map((config) => [config.id, config]),
   );
@@ -36,9 +38,19 @@ export function AnnotationQueueScoreConfigEditor({
 
   return (
     <ConfirmationDialogController<string[]>
-      title="Remove score configs from queue?"
-      text="After saving, reopened items, including completed items, will no longer show these fields. Historical scores and completion status stay unchanged. The project-wide score configs are kept."
-      confirmLabel="Remove from queue"
+      title={t("Remove score configs from queue?", {
+        defaultValue: "Remove score configs from queue?",
+      })}
+      text={t(
+        "After saving, reopened items, including completed items, will no longer show these fields. Historical scores and completion status stay unchanged. The project-wide score configs are kept.",
+        {
+          defaultValue:
+            "After saving, reopened items, including completed items, will no longer show these fields. Historical scores and completion status stay unchanged. The project-wide score configs are kept.",
+        },
+      )}
+      confirmLabel={t("Remove from queue", {
+        defaultValue: "Remove from queue",
+      })}
       variant="default"
       onConfirm={onChange}
     >
@@ -58,7 +70,11 @@ export function AnnotationQueueScoreConfigEditor({
                 disabled={disabled}
                 maxHeight="18rem"
                 placement="bottom-start"
-                search={{ placeholder: "Search scores..." }}
+                search={{
+                  placeholder: t("Search scores...", {
+                    defaultValue: "Search scores...",
+                  }),
+                }}
                 items={[
                   ...availableConfigs.map((config) => ({
                     type: "item" as const,
@@ -73,7 +89,9 @@ export function AnnotationQueueScoreConfigEditor({
                   {
                     type: "item",
                     id: "create-score-config",
-                    title: "Add score config",
+                    title: t("Add score config", {
+                      defaultValue: "Add score config",
+                    }),
                     icon: Plus,
                     disabled: createAction.disabled,
                     searchBehavior: "show-when-no-results",
@@ -95,12 +113,22 @@ export function AnnotationQueueScoreConfigEditor({
                   </Button>
                 )}
               </DropdownMenu>
-              <Tooltip label="Score configs define the fields annotators see. Adding or removing fields applies when items are reopened, including completed items. Historical scores and completion status stay unchanged. Editing a score config changes its project-wide definition for future scoring wherever it is used.">
+              <Tooltip
+                label={t(
+                  "Score configs define the fields annotators see. Adding or removing fields applies when items are reopened, including completed items. Historical scores and completion status stay unchanged. Editing a score config changes its project-wide definition for future scoring wherever it is used.",
+                  {
+                    defaultValue:
+                      "Score configs define the fields annotators see. Adding or removing fields applies when items are reopened, including completed items. Historical scores and completion status stay unchanged. Editing a score config changes its project-wide definition for future scoring wherever it is used.",
+                  },
+                )}
+              >
                 {({ getTriggerProps }) => (
                   <IconButton
                     {...getTriggerProps()}
                     icon={Info}
-                    label="About queue score configs"
+                    label={t("About queue score configs", {
+                      defaultValue: "About queue score configs",
+                    })}
                     size="sm"
                   />
                 )}
@@ -146,8 +174,13 @@ export function AnnotationQueueScoreConfigEditor({
                             />
                             <IconButton
                               icon={X}
-                              label={`Remove ${name} from queue`}
-                              title="Remove from queue"
+                              label={t("removeNamedFromQueue", {
+                                defaultValue: "Remove {{name}} from queue",
+                                name,
+                              })}
+                              title={t("Remove from queue", {
+                                defaultValue: "Remove from queue",
+                              })}
                               size="sm"
                               disabled={disabled}
                               onClick={() =>
@@ -203,6 +236,7 @@ function ScoreConfigFieldPreview({
 }: {
   config: AnnotationQueueScoreConfigEditorProps["scoreConfigs"][number];
 }) {
+  const { t } = useTranslation("nav");
   const categories = config.categories ?? [];
   const rangeLabel = formatScoreRange(config.minValue, config.maxValue);
   const categorical =
@@ -225,7 +259,9 @@ function ScoreConfigFieldPreview({
             readOnly
             rows={2}
             className="min-h-16 resize-none text-xs"
-            placeholder="Enter free form text..."
+            placeholder={t("Enter free form text...", {
+              defaultValue: "Enter free form text...",
+            })}
           />
         )}
         {config.dataType === "NUMERIC" && (
@@ -235,7 +271,9 @@ function ScoreConfigFieldPreview({
           <SelectInput
             value=""
             onValueChange={() => {}}
-            placeholder="Select category"
+            placeholder={t("Select category", {
+              defaultValue: "Select category",
+            })}
             options={categories.map((category) => ({
               value: category.label,
               label: category.label,

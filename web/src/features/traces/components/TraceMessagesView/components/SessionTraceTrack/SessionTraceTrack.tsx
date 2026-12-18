@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CustomTooltip } from "@/src/components/design-system/CustomTooltip/CustomTooltip";
 import { cn } from "@/src/utils/tailwind";
 import { layoutSessionTracePieces } from "./fns/layoutSessionTracePieces";
@@ -34,6 +35,7 @@ export function SessionTraceTrack({
   activeIndex: number;
   onSelect?: (index: number) => void;
 }) {
+  const { t } = useTranslation("traces");
   const trackRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(trackRef);
   const layout = layoutSessionTracePieces(traces, activeIndex);
@@ -51,7 +53,9 @@ export function SessionTraceTrack({
     <div
       ref={trackRef}
       role="group"
-      aria-label="Session timeline"
+      aria-label={t("messages.sessionTimeline", {
+        defaultValue: "Session timeline",
+      })}
       className="bg-muted relative flex h-[22px] min-w-0 flex-1 overflow-hidden rounded-md p-0.5"
     >
       {pieces.map((piece, index) => {
@@ -296,6 +300,7 @@ function TraceSegmentButton({
   onSelect: () => void;
   edge?: "start" | "end";
 }) {
+  const { t } = useTranslation("traces");
   const trace = piece.trace;
   const label = `Go to trace ${trace?.position} of ${total}, ${trace?.clock}`;
   return (
@@ -303,7 +308,11 @@ function TraceSegmentButton({
       content={
         <TooltipLines
           title={trace?.name ?? ""}
-          subtitle={`Trace ${trace?.position} of ${total}`}
+          subtitle={t("messages.tracePosition", {
+            defaultValue: "Trace {{position}} of {{total}}",
+            position: trace?.position,
+            total,
+          })}
           rows={[
             ["Started", trace?.clock],
             ["Duration", trace?.durationLabel],
@@ -338,13 +347,14 @@ function IdleGap({
   piece: SessionTracePiece;
   edge?: "start" | "end";
 }) {
+  const { t } = useTranslation("traces");
   const idle = piece.idle;
   const label = `Idle from ${idle?.fromClock} to ${idle?.toClock}, ${idle?.durationLabel}, between trace ${idle?.fromPosition} and ${idle?.toPosition}`;
   return (
     <CustomTooltip
       content={
         <TooltipLines
-          title="Idle"
+          title={t("messages.idle", { defaultValue: "Idle" })}
           rows={[
             ["From", `${idle?.fromClock} to ${idle?.toClock}`],
             ["Duration", idle?.durationLabel],

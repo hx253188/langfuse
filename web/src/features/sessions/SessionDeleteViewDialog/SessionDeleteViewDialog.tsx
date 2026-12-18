@@ -1,6 +1,8 @@
 import { type TableViewPresetDomain } from "@langfuse/shared";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 
+import { useTranslation } from "react-i18next";
+
 export function SessionDeleteViewDialog({
   view,
   canEdit,
@@ -14,14 +16,18 @@ export function SessionDeleteViewDialog({
   error: string | undefined;
   onDelete: () => Promise<void>;
 }) {
+  const { t } = useTranslation("sessions");
   const disabled = !canEdit || view.id === "messages" || isPending;
   return (
     <Dialog
-      title={`Delete ${view.name}?`}
+      title={t("deleteViewNamed", {
+        defaultValue: "Delete {{name}}?",
+        name: view.name,
+      })}
       noCapture
       actions={[
         {
-          label: "Delete view",
+          label: t("deleteView", { defaultValue: "Delete view" }),
           variant: "destructive",
           loading: isPending,
           disabled,

@@ -12,6 +12,6 @@ describe("MCP App widget page", () => {
 
     expect(response.status).toBe(200);
     // The page itself, not a sign-in page rendered or rewritten in its place.
-    expect(await response.text()).toContain("<title>Langfuse widget</title>");
+    expect(await response.text()).toContain("<title>Melwatch widget</title>");
   });
 });

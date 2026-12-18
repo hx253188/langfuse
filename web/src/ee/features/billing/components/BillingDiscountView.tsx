@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BillingDiscountCodeButton } from "@/src/ee/features/billing/components/BillingDiscountCodeButton";
 import { formatDiscount } from "@/src/ee/features/billing/utils/formatDiscount";
 import { api } from "@/src/utils/api";
@@ -10,6 +11,7 @@ export const BillingDiscountView = ({
   orgId: string;
   hasStripeCustomer: boolean;
 }) => {
+  const { t } = useTranslation("settings");
   const { data } = api.cloudBilling.getSubscriptionInfo.useQuery(
     { orgId },
     { enabled: hasStripeCustomer },
@@ -29,7 +31,15 @@ export const BillingDiscountView = ({
       ))}
       <BillingDiscountCodeButton
         orgId={orgId}
-        label={discounts.length > 0 ? "Add another code" : "Add promotion code"}
+        label={
+          discounts.length > 0
+            ? t("billingDiscount.addAnother", {
+                defaultValue: "Add another code",
+              })
+            : t("billingDiscount.addPromotion", {
+                defaultValue: "Add promotion code",
+              })
+        }
       />
     </div>
   );

@@ -64,7 +64,7 @@ export const [
 ] = defineTool({
   name: "listManagedEvaluatorTemplates",
   description: [
-    "List the evaluator templates maintained by Langfuse and partners.",
+    "List the evaluator templates maintained by Melwatch and partners.",
     "LLM-as-a-judge and code definitions can be copied into createEvaluator.",
     `For decision-model templates, copy questions, convert each state entry into a variableMapping entry, and provide a modelConfig for ${DECISION_MODEL_CONNECTIONS_HINT}.`,
     "Call listLlmConnections to find valid modelConfig provider names and models.",

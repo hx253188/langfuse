@@ -21,14 +21,24 @@ import {
 } from "@langfuse/shared/query";
 import { mapLegacyUiTableFilterToView } from "@/src/features/dashboard/lib/dashboardUiTableToViewMapping";
 import { useScheduledDashboardExecuteQuery } from "@/src/features/dashboard/hooks/DashboardQuerySchedulerProvider";
+import { useTranslation } from "react-i18next";
 
 export type LatencyTableKind = "traces" | "generations" | "observations";
 
 const LATENCY_TABLE_KINDS: Record<
   LatencyTableKind,
   {
-    title: (metricsVersion: ViewVersion) => string;
-    nameHeader: string;
+    titleKey: (
+      metricsVersion: ViewVersion,
+    ) =>
+      | "traceLatencyPercentiles"
+      | "rootObservationLatencyPercentiles"
+      | "generationLatencyPercentiles"
+      | "observationLatencyPercentiles";
+    nameHeaderKey:
+      | "traceNameHeader"
+      | "generationNameHeader"
+      | "observationNameHeader";
     /** Result field that carries the row label. */
     nameField: (metricsVersion: ViewVersion) => string;
     buildQuery: (
@@ -40,11 +50,11 @@ const LATENCY_TABLE_KINDS: Record<
   }
 > = {
   traces: {
-    title: (metricsVersion) =>
+    titleKey: (metricsVersion) =>
       metricsVersion === "v2"
-        ? "Root observation latency percentiles"
-        : "Trace latency percentiles",
-    nameHeader: "Trace Name",
+        ? "rootObservationLatencyPercentiles"
+        : "traceLatencyPercentiles",
+    nameHeaderKey: "traceNameHeader",
     nameField: (metricsVersion) =>
       metricsVersion === "v2" ? "traceName" : "name",
     buildQuery: (
@@ -98,8 +108,8 @@ const LATENCY_TABLE_KINDS: Record<
     },
   },
   generations: {
-    title: () => "Generation latency percentiles",
-    nameHeader: "Generation Name",
+    titleKey: () => "generationLatencyPercentiles",
+    nameHeaderKey: "generationNameHeader",
     nameField: () => "name",
     buildQuery: (
       globalFilterState,
@@ -132,8 +142,8 @@ const LATENCY_TABLE_KINDS: Record<
       }),
   },
   observations: {
-    title: () => "Observation latency percentiles",
-    nameHeader: "Observation",
+    titleKey: () => "observationLatencyPercentiles",
+    nameHeaderKey: "observationNameHeader",
     nameField: () => "name",
     buildQuery: (
       globalFilterState,
@@ -238,7 +248,8 @@ export const LatencyTableCard = ({
   metricsVersion: ViewVersion;
   schedulerId?: string;
 }) => {
-  const { title, nameHeader, nameField, buildQuery } =
+  const { t } = useTranslation("dashboards");
+  const { titleKey, nameHeaderKey, nameField, buildQuery } =
     LATENCY_TABLE_KINDS[kind];
 
   const latencies = useScheduledDashboardExecuteQuery(
@@ -269,7 +280,7 @@ export const LatencyTableCard = ({
     <div className={cn(className, "h-full")}>
       <DataCard
         actions={actions}
-        title={title(metricsVersion)}
+        title={t(titleKey(metricsVersion))}
         content={(() => {
           if (isLoading || latencies.isPending)
             return { type: "loading", progress: { type: "spinner" } };
@@ -277,7 +288,7 @@ export const LatencyTableCard = ({
           return {
             type: "table",
             columns: [
-              { id: "name", label: nameHeader },
+              { id: "name", label: t(nameHeaderKey) },
               { id: "p50", label: "p50", align: "right" },
               { id: "p90", label: "p90", align: "right" },
               { id: "p95", label: "p95", align: "right", sort: "desc" },

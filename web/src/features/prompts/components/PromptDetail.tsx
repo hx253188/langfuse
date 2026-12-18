@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary, @typescript-eslint/no-deprecated -- Legacy UI usage retained during migration to design-system components. */
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import {
   NumberParam,
@@ -131,6 +132,7 @@ export const PromptDetail = ({
   promptName: promptNameProp,
 }: { promptName?: string } = {}) => {
   const projectId = useProjectIdFromURL();
+  const { t } = useTranslation("prompts");
   const capture = usePostHogClientCapture();
   const router = useRouter();
   const { isV4 } = useReadPath();
@@ -242,10 +244,12 @@ export const PromptDetail = ({
     utils.datasets.runsByDatasetId.invalidate();
     showSuccessToast({
       operation: "experiment.trigger",
-      title: "Experiment triggered successfully",
+      title: t("experimentTriggeredToast", {
+        defaultValue: "Experiment triggered successfully",
+      }),
       description: "Waiting for experiment to complete...",
       link: {
-        text: "View experiment",
+        text: t("viewExperiment", { defaultValue: "View experiment" }),
         href: `/project/${projectId}/datasets/${data.datasetId}/compare?runs=${data.runId}`,
       },
     });
@@ -419,7 +423,7 @@ export const PromptDetail = ({
         itemType: "PROMPT",
         help: {
           description:
-            "You can use this prompt within your application through the Langfuse SDKs and integrations. Refer to the documentation for more information.",
+            "You can use this prompt within your application through the Melwatch SDKs and integrations. Refer to the documentation for more information.",
           href: "https://langfuse.com/docs/prompts",
         },
         breadcrumb: [
@@ -652,13 +656,17 @@ export const PromptDetail = ({
                         {
                           type: "item",
                           id: "delete-version",
-                          title: "Delete version",
+                          title: t("deleteVersion", {
+                            defaultValue: "Delete version",
+                          }),
                           icon: Trash,
                           variant: "destructive",
                           disabled: disabled
                             ? {
-                                reason:
-                                  "Prompt version deletion is not available.",
+                                reason: t("versionDeletionUnavailable", {
+                                  defaultValue:
+                                    "Prompt version deletion is not available.",
+                                }),
                               }
                             : undefined,
                           onClick,
@@ -669,7 +677,9 @@ export const PromptDetail = ({
                         <IconButton
                           {...getTriggerProps()}
                           icon={MoreVertical}
-                          label="More actions"
+                          label={t("moreActions", {
+                            defaultValue: "More actions",
+                          })}
                           size="sm"
                         />
                       )}
@@ -728,7 +738,9 @@ export const PromptDetail = ({
                       <Tabs.List variant="inset" gap="sm" size="md">
                         <Tabs.Trigger
                           value="resolved"
-                          label="Resolved prompt"
+                          label={t("resolvedPrompt", {
+                            defaultValue: "Resolved prompt",
+                          })}
                         />
                         <Tabs.Trigger value="tagged" label="Tagged prompt" />
                       </Tabs.List>

@@ -65,7 +65,7 @@ async function findEditableGroupOrThrow(
   throwIfGroupNotFound(group);
   if (group.source === GroupSource.SCIM) {
     throw new ForbiddenError(
-      "This group is managed in your identity provider and read-only in Langfuse.",
+      "This group is managed in your identity provider and read-only in Melwatch.",
     );
   }
   return group;

@@ -269,7 +269,7 @@ export const [deleteDashboardWidgetTool, handleDeleteDashboardWidget] =
 export const [listDashboardsTool, handleListDashboards] = defineTool({
   name: "listDashboards",
   description:
-    "List project dashboards. Includes read-only Langfuse-managed examples. Inspect owner/readOnly before changing a dashboard.",
+    "List project dashboards. Includes read-only Melwatch-managed examples. Inspect owner/readOnly before changing a dashboard.",
   action: "dashboards:read",
   baseSchema: GetUnstableDashboardsQuery,
   inputSchema: GetUnstableDashboardsQuery,
@@ -334,7 +334,7 @@ export const [getDashboardTool, handleGetDashboard] = defineTool({
   name: "getDashboard",
   action: "dashboards:read",
   description:
-    "Get a project dashboard by ID, or a read-only Langfuse-managed example. External MCP exposes new-format curated examples for the deployment’s supported data version. Its definition.widgets array places widgets on a 12-column grid. Existing legacy preset cards are preserved; use convertDashboardPlacement to convert them before editing their charts. To copy a managed example, first getDashboardWidget for each unique widgetId, save each definition with saveDashboardWidget without widgetId or expectedRevision, then createDashboard with the returned project widget IDs and original placement coordinates. Do not reuse managed widget IDs for an editable copy. See getDashboardWidgetGuide.",
+    "Get a project dashboard by ID, or a read-only Melwatch-managed example. External MCP exposes new-format curated examples for the deployment’s supported data version. Its definition.widgets array places widgets on a 12-column grid. Existing legacy preset cards are preserved; use convertDashboardPlacement to convert them before editing their charts. To copy a managed example, first getDashboardWidget for each unique widgetId, save each definition with saveDashboardWidget without widgetId or expectedRevision, then createDashboard with the returned project widget IDs and original placement coordinates. Do not reuse managed widget IDs for an editable copy. See getDashboardWidgetGuide.",
   baseSchema: DashboardIdQuery,
   inputSchema: DashboardIdQuery,
   annotations: { readOnlyHint: true },

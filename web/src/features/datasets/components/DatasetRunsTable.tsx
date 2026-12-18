@@ -68,6 +68,7 @@ import useSessionStorage from "@/src/components/useSessionStorage";
 import { VisualizationFrame } from "@/src/components/design-system/charts/VisualizationFrame/VisualizationFrame";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
+import { useTranslation } from "react-i18next";
 
 type DatasetRunRowData = {
   id: string;
@@ -95,6 +96,7 @@ const DatasetRunTableMultiSelectAction = ({
   datasetId: string;
   setRowSelection: (value: Record<string, boolean>) => void;
 }) => {
+  const { t } = useTranslation("datasets");
   const capture = usePostHogClientCapture();
   const utils = api.useUtils();
   const mutDelete = api.datasets.deleteDatasetRuns.useMutation({
@@ -106,9 +108,16 @@ const DatasetRunTableMultiSelectAction = ({
 
   return (
     <ConfirmationDialogController
-      title="Please confirm"
-      text={`This action cannot be undone and removes all the data associated with ${selectedRunIds.length} dataset run${selectedRunIds.length > 1 ? "s" : ""}.`}
-      confirmLabel="Delete Experiments"
+      title={t("runs.confirmTitle", { defaultValue: "Please confirm" })}
+      text={t("runs.deleteSelectedText", {
+        defaultValue:
+          "This action cannot be undone and removes all the data associated with {{runCount}} dataset run{{suffix}}.",
+        runCount: selectedRunIds.length,
+        suffix: selectedRunIds.length > 1 ? "s" : "",
+      })}
+      confirmLabel={t("runs.deleteExperiments", {
+        defaultValue: "Delete Experiments",
+      })}
       variant="destructive"
       loading={mutDelete.isPending}
       onConfirm={async () => {
@@ -127,7 +136,7 @@ const DatasetRunTableMultiSelectAction = ({
             {
               type: "item",
               id: "compare",
-              title: "Compare",
+              title: t("runs.compare", { defaultValue: "Compare" }),
               icon: Columns3,
               href: `/project/${projectId}/datasets/${datasetId}/compare?${new URLSearchParams(
                 selectedRunIds.map((id) => ["runs", id]),
@@ -136,7 +145,7 @@ const DatasetRunTableMultiSelectAction = ({
             {
               type: "item",
               id: "delete",
-              title: "Delete",
+              title: t("runs.delete", { defaultValue: "Delete" }),
               icon: Trash,
               variant: "destructive",
               onClick: openDialog,
@@ -150,7 +159,10 @@ const DatasetRunTableMultiSelectAction = ({
               })}
               disabled={selectedRunIds.length < 1}
             >
-              Actions ({selectedRunIds.length} selected)
+              {t("runs.actionsSelected", {
+                defaultValue: "Actions ({{selectedCount}} selected)",
+                selectedCount: selectedRunIds.length,
+              })}
               <DropdownIndicator nudge />
             </Button>
           )}
@@ -172,6 +184,7 @@ function DatasetRunsTableInternal(
     openDeleteDatasetRunDialog: (datasetRunId: string) => void;
   },
 ) {
+  const { t } = useTranslation("datasets");
   const [paginationState, setPaginationState] = useQueryParams({
     pageIndex: withDefault(NumberParam, 0),
     pageSize: withDefault(NumberParam, 50),
@@ -361,7 +374,7 @@ function DatasetRunsTableInternal(
                   setSelectedRows({});
                 }
               }}
-              aria-label="Select all"
+              aria-label={t("selectAll", { defaultValue: "Select all" })}
               variant="muted"
             />
           </div>
@@ -372,7 +385,7 @@ function DatasetRunsTableInternal(
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
+            aria-label={t("selectRow", { defaultValue: "Select row" })}
             variant="muted"
           />
         );
@@ -510,13 +523,15 @@ function DatasetRunsTableInternal(
       renderMenu: (id) =>
         id ? (
           <>
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              {t("runs.dropdownActions", { defaultValue: "Actions" })}
+            </DropdownMenuLabel>
             <DropdownMenuItem
               disabled={!hasDeleteAccess}
               onSelect={() => props.openDeleteDatasetRunDialog(id)}
             >
               <Trash size="base" color="default" __rawClassName="mr-2" />
-              Delete
+              {t("runs.delete", { defaultValue: "Delete" })}
             </DropdownMenuItem>
           </>
         ) : null,
@@ -627,8 +642,10 @@ function DatasetRunsTableInternal(
                             ? { type: "loading", progress: { type: "spinner" } }
                             : {
                                 type: "empty",
-                                description:
-                                  "No chart data available for the selected runs.",
+                                description: t("runs.chartNoData", {
+                                  defaultValue:
+                                    "No chart data available for the selected runs.",
+                                }),
                               }
                         }
                       />
@@ -798,6 +815,7 @@ function DatasetRunsTableInternal(
 }
 
 export function DatasetRunsTable(props: DatasetRunsTableProps) {
+  const { t } = useTranslation("datasets");
   const [datasetRunIdToDelete, setDatasetRunIdToDelete] = useState<
     string | null
   >(null);
@@ -809,9 +827,14 @@ export function DatasetRunsTable(props: DatasetRunsTableProps) {
 
   return (
     <ConfirmationDialogController
-      title="Please confirm"
-      text="This action cannot be undone. Traces linked to this run must be deleted manually."
-      confirmLabel="Delete Dataset Run"
+      title={t("runs.deleteRunTitle", { defaultValue: "Please confirm" })}
+      text={t("runs.deleteRunText", {
+        defaultValue:
+          "This action cannot be undone. Traces linked to this run must be deleted manually.",
+      })}
+      confirmLabel={t("runs.deleteRunConfirm", {
+        defaultValue: "Delete Dataset Run",
+      })}
       variant="destructive"
       loading={deleteDatasetRun.isPending}
       onConfirm={async () => {

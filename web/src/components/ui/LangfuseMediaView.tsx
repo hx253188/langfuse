@@ -77,7 +77,7 @@ export const LangfuseMediaView = ({
   const projectId = useProjectIdFromURL();
 
   if (!mediaData) {
-    return <MediaFallback text="Invalid Langfuse Media Tag" />;
+    return <MediaFallback text="Invalid Melwatch Media Tag" />;
   }
 
   const isOversizedField =

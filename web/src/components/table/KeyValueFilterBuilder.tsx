@@ -2,6 +2,7 @@ import { operatorSelectValue } from "@/src/utils/filterOperators/operatorSelectV
 import { parseOperatorSelectValue } from "@/src/utils/filterOperators/parseOperatorSelectValue";
 import { textAndNumericOperatorOptions } from "@/src/utils/filterOperators/textAndNumericOperatorOptions";
 import { useId, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import { FormError } from "@/src/components/design-system/FormError/FormError";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
@@ -135,11 +136,12 @@ export const stringRowOperatorOptions = (numericValues: boolean) =>
 const numericRowError = (
   filter: StringKeyValueFilterEntry,
   text: string,
+  t: ReturnType<typeof useTranslation<"table">>["t"],
 ): string | undefined =>
   filter.valueType === "number" &&
   text.trim() !== "" &&
   parseNumericEntryValue(text) === null
-    ? "Expects a number"
+    ? t("expectsNumber", { defaultValue: "Expects a number" })
     : undefined;
 
 const stringRowOperatorValue = (filter: StringKeyValueFilterEntry): string =>
@@ -414,13 +416,10 @@ function SuggestingInput({
  * a numeric value that is not a number) stay local drafts.
  */
 export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
-  const {
-    mode,
-    keyOptions,
-    keyLevels,
-    activeFilters,
-    keyPlaceholder = "Key",
-  } = props;
+  const { mode, keyOptions, keyLevels, activeFilters, keyPlaceholder } = props;
+  const { t } = useTranslation("table");
+  const resolvedKeyPlaceholder =
+    keyPlaceholder ?? t("keyPlaceholder", { defaultValue: "Key" });
   const availableValues = mode === "categorical" ? props.availableValues : {};
   const displayByKeyValue =
     mode === "categorical" ? props.displayByKeyValue : undefined;
@@ -560,9 +559,15 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                 <div className="min-w-0 flex-1">
                   <SelectInput
                     value={filter.key}
-                    placeholder={keyPlaceholder}
-                    search={{ placeholder: "Search keys..." }}
-                    emptyMessage="No keys found."
+                    placeholder={resolvedKeyPlaceholder}
+                    search={{
+                      placeholder: t("searchKeys", {
+                        defaultValue: "Search keys...",
+                      }),
+                    }}
+                    emptyMessage={t("noKeysFound", {
+                      defaultValue: "No keys found.",
+                    })}
                     options={mergedKeyOptions.map((option) => ({
                       value: option,
                       label: option,
@@ -575,7 +580,10 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                             : ("blue" as const);
                         return {
                           text: label,
-                          title: `${label}-level score`,
+                          title: t("scoreLevelTitle", {
+                            defaultValue: "{{label}}-level score",
+                            label,
+                          }),
                           color,
                         };
                       }),
@@ -592,7 +600,7 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                     onChange={(key) => handleFilterChange(index, { key })}
                     suggestions={suggestKeys ? (keyOptions ?? []) : []}
                     details={keyDetails}
-                    placeholder={keyPlaceholder}
+                    placeholder={resolvedKeyPlaceholder}
                   />
                 </div>
               )}
@@ -617,7 +625,9 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                 <SelectInput
                   value={filter.operator}
                   options={CATEGORICAL_OPERATOR_OPTIONS}
-                  placeholder="Operator"
+                  placeholder={t("operatorPlaceholder", {
+                    defaultValue: "Operator",
+                  })}
                   onValueChange={(value) =>
                     handleFilterChange(index, {
                       operator: value as "any of" | "none of",
@@ -627,11 +637,22 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
 
                 {/* Values multi-select */}
                 <MultiSelectInput
-                  placeholder="Select"
-                  selectedLabel={`${(filter.value as string[]).length} selected`}
-                  searchPlaceholder="Values"
-                  emptyMessage="No results found."
-                  selectAllLabel="Select All"
+                  placeholder={t("selectPlaceholder", {
+                    defaultValue: "Select",
+                  })}
+                  selectedLabel={t("selectedCount", {
+                    defaultValue: "{{count}} selected",
+                    count: (filter.value as string[]).length,
+                  })}
+                  searchPlaceholder={t("valuesLabel", {
+                    defaultValue: "Values",
+                  })}
+                  emptyMessage={t("noResultsFound", {
+                    defaultValue: "No results found.",
+                  })}
+                  selectAllLabel={t("selectAll", {
+                    defaultValue: "Select All",
+                  })}
                   options={Array.from(
                     new Set([
                       ...availableValuesForKey,
@@ -657,7 +678,9 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                 <SelectInput
                   value={filter.operator}
                   options={NUMERIC_OPERATOR_OPTIONS}
-                  placeholder="Operator"
+                  placeholder={t("operatorPlaceholder", {
+                    defaultValue: "Operator",
+                  })}
                   onValueChange={(value) =>
                     handleFilterChange(index, {
                       operator: value as "=" | ">" | "<" | ">=" | "<=",
@@ -668,7 +691,7 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                 {/* Numeric value input */}
                 <Input
                   type="number"
-                  placeholder="Value"
+                  placeholder={t("valuePlaceholder", { defaultValue: "Value" })}
                   value={(filter as NumericKeyValueFilterEntry).value}
                   onChange={(e) =>
                     handleFilterChange(index, {
@@ -685,7 +708,9 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                 <SelectInput
                   value={filter.operator}
                   options={BOOLEAN_OPERATOR_OPTIONS}
-                  placeholder="Operator"
+                  placeholder={t("operatorPlaceholder", {
+                    defaultValue: "Operator",
+                  })}
                   onValueChange={(value) =>
                     handleFilterChange(index, {
                       operator: value as "=" | "<>",
@@ -700,7 +725,7 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                       : ""
                   }
                   options={BOOLEAN_VALUE_OPTIONS}
-                  placeholder="Value"
+                  placeholder={t("valuePlaceholder", { defaultValue: "Value" })}
                   onValueChange={(value) =>
                     handleFilterChange(index, {
                       value: value === "true",
@@ -718,7 +743,9 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                     filter as StringKeyValueFilterEntry,
                   )}
                   options={stringRowOperatorOptions(numericValues)}
-                  placeholder="Operator"
+                  placeholder={t("operatorPlaceholder", {
+                    defaultValue: "Operator",
+                  })}
                   onValueChange={(value) =>
                     handleFilterChange(index, stringRowOperatorUpdate(value))
                   }
@@ -731,6 +758,7 @@ export function KeyValueFilterBuilder(props: KeyValueFilterBuilderProps) {
                     error={numericRowError(
                       filter as StringKeyValueFilterEntry,
                       valueText,
+                      t,
                     )}
                     onChange={(value) => {
                       if (isNumericRow) {

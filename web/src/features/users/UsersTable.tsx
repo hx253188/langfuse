@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
@@ -74,6 +75,7 @@ export function UsersTable({
   isV4: boolean;
   showControlsInPageHeader?: boolean;
 }) {
+  const { t } = useTranslation("sessions");
   const router = useRouter();
   const projectId = router.query.projectId as string;
 
@@ -394,10 +396,12 @@ export function UsersTable({
     createLinkTableColumn<RowData>({
       accessorKey: "userId",
       enableColumnFilter: true,
-      header: "User ID",
+      header: t("column.userId", { defaultValue: "User ID" }),
       headerTooltip: {
-        description:
-          "The unique identifier for the user that was logged in Langfuse. See docs for more details on how to set this up.",
+        description: t("tooltip.userId", {
+          defaultValue:
+            "The unique identifier for the user that was logged in Melwatch. See docs for more details on how to set this up.",
+        }),
         href: "https://langfuse.com/docs/observability/features/users",
       },
       size: 150,
@@ -415,15 +419,17 @@ export function UsersTable({
     }),
     createTagTableColumn<RowData>({
       accessorKey: "environment",
-      header: "Environment",
+      header: t("column.environment", { defaultValue: "Environment" }),
       size: 150,
       enableHiding: true,
     }),
     createTextTableColumn<RowData>({
       accessorKey: "firstEvent",
-      header: "First Event",
+      header: t("column.firstEvent", { defaultValue: "First Event" }),
       headerTooltip: {
-        description: "The earliest trace recorded for this user.",
+        description: t("tooltip.firstEvent", {
+          defaultValue: "The earliest trace recorded for this user.",
+        }),
       },
       size: 160,
       mapValue: (value) =>
@@ -431,9 +437,11 @@ export function UsersTable({
     }),
     createTextTableColumn<RowData>({
       accessorKey: "lastEvent",
-      header: "Last Event",
+      header: t("column.lastEvent", { defaultValue: "Last Event" }),
       headerTooltip: {
-        description: "The latest trace recorded for this user.",
+        description: t("tooltip.lastEvent", {
+          defaultValue: "The latest trace recorded for this user.",
+        }),
       },
       size: 160,
       mapValue: (value) =>
@@ -441,17 +449,19 @@ export function UsersTable({
     }),
     createTextTableColumn<RowData>({
       accessorKey: "totalTraces",
-      header: "Trace Count",
+      header: t("column.traceCount", { defaultValue: "Trace Count" }),
       size: 120,
       mapValue: (value) =>
         users.isSuccess ? (value ?? undefined) : { type: "loading" },
     }),
     createTextTableColumn<RowData>({
       accessorKey: "totalEvents",
-      header: "Total Events",
+      header: t("column.totalEvents", { defaultValue: "Total Events" }),
       headerTooltip: {
-        description:
-          "Total number of events for the user, includes traces and observations. See data model for more details.",
+        description: t("tooltip.totalEvents", {
+          defaultValue:
+            "Total number of events for the user, includes traces and observations. See data model for more details.",
+        }),
         href: "https://langfuse.com/docs/observability/data-model",
       },
       size: 120,
@@ -460,10 +470,12 @@ export function UsersTable({
     }),
     createTextTableColumn<RowData>({
       accessorKey: "totalTokens",
-      header: "Total Tokens",
+      header: t("column.totalTokens", { defaultValue: "Total Tokens" }),
       headerTooltip: {
-        description:
-          "Total number of tokens used for the user across all generations.",
+        description: t("tooltip.totalTokens", {
+          defaultValue:
+            "Total number of tokens used for the user across all generations.",
+        }),
         href: "https://langfuse.com/docs/model-usage-and-cost",
       },
       size: 120,
@@ -472,9 +484,11 @@ export function UsersTable({
     }),
     createTextTableColumn<RowData>({
       accessorKey: "totalCost",
-      header: "Total Cost",
+      header: t("column.totalCost", { defaultValue: "Total Cost" }),
       headerTooltip: {
-        description: "Total cost for the user across all generations.",
+        description: t("tooltip.totalCost", {
+          defaultValue: "Total cost for the user across all generations.",
+        }),
         href: "https://langfuse.com/docs/model-usage-and-cost",
       },
       size: 120,
@@ -549,19 +563,23 @@ export function UsersTable({
     return {
       isLoading: false,
       isError: false,
-      data: userRowData.rows?.map((t) => ({
-        userId: t.id,
-        environment: t.environment ?? undefined,
-        totalTraces: compactNumberFormatter(Number(t.traceCount)),
-        firstEvent: t.firstTrace?.toLocaleString() ?? "No event yet",
-        lastEvent: t.lastTrace?.toLocaleString() ?? "No event yet",
+      data: userRowData.rows?.map((row) => ({
+        userId: row.id,
+        environment: row.environment ?? undefined,
+        totalTraces: compactNumberFormatter(Number(row.traceCount)),
+        firstEvent:
+          row.firstTrace?.toLocaleString() ??
+          t("table.noEventYet", { defaultValue: "No event yet" }),
+        lastEvent:
+          row.lastTrace?.toLocaleString() ??
+          t("table.noEventYet", { defaultValue: "No event yet" }),
         totalEvents: compactNumberFormatter(
           isV4
-            ? Number(t.totalObservations ?? 0)
-            : Number(t.totalTraces ?? 0) + Number(t.totalObservations ?? 0),
+            ? Number(row.totalObservations ?? 0)
+            : Number(row.totalTraces ?? 0) + Number(row.totalObservations ?? 0),
         ),
-        totalTokens: compactNumberFormatter(t.totalTokens ?? 0),
-        totalCost: usdFormatter(t.sumCalculatedTotalCost ?? 0, 2, 2),
+        totalTokens: compactNumberFormatter(row.totalTokens ?? 0),
+        totalCost: usdFormatter(row.sumCalculatedTotalCost ?? 0, 2, 2),
       })),
     } as const;
   })();

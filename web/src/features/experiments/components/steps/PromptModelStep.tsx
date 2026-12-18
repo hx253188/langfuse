@@ -1,5 +1,6 @@
 /* eslint-disable no-nested-ternary */
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/ui/button";
 import {
   FormField,
@@ -45,6 +46,7 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
   modelState,
   structuredOutputState,
 }) => {
+  const { t } = useTranslation("experiments");
   const { form } = formState;
   const {
     promptsByName,
@@ -124,8 +126,13 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
   return (
     <div className="space-y-6">
       <StepHeader
-        title="Prompt & Model Configuration"
-        description="Select the prompt version and configure the model parameters for your experiment."
+        title={t("form.promptModelTitle", {
+          defaultValue: "Prompt & Model Configuration",
+        })}
+        description={t("form.promptModelDescription", {
+          defaultValue:
+            "Select the prompt version and configure the model parameters for your experiment.",
+        })}
       />
 
       <FormField
@@ -133,7 +140,9 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
         name="promptId"
         render={() => (
           <FormItem>
-            <FormLabel>Prompt</FormLabel>
+            <FormLabel>
+              {t("form.promptLabel", { defaultValue: "Prompt" })}
+            </FormLabel>
             <div className="mb-2 flex gap-2">
               <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
@@ -144,7 +153,10 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                     aria-expanded={open}
                     className="w-2/3 justify-between gap-2 px-2 font-normal"
                   >
-                    {selectedPromptName || "Select a prompt"}
+                    {selectedPromptName ||
+                      t("form.selectPrompt", {
+                        defaultValue: "Select a prompt",
+                      })}
                     <DropdownIndicator />
                   </Button>
                 </PopoverTrigger>
@@ -154,12 +166,18 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                 >
                   <InputCommand>
                     <InputCommandInput
-                      placeholder="Search prompts..."
+                      placeholder={t("form.searchPrompts", {
+                        defaultValue: "Search prompts...",
+                      })}
                       className="h-9"
                       variant="bottom"
                     />
                     <InputCommandList>
-                      <InputCommandEmpty>No prompt found.</InputCommandEmpty>
+                      <InputCommandEmpty>
+                        {t("form.noPromptFound", {
+                          defaultValue: "No prompt found.",
+                        })}
+                      </InputCommandEmpty>
                       <InputCommandGroup>
                         {promptsByName &&
                           Object.entries(promptsByName).map(
@@ -205,8 +223,11 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                     className="w-1/3 justify-between gap-2 px-2 font-normal"
                   >
                     {selectedPromptVersion
-                      ? `Version ${selectedPromptVersion}`
-                      : "Version"}
+                      ? t("form.versionLabel", {
+                          defaultValue: `Version ${selectedPromptVersion}`,
+                          version: selectedPromptVersion,
+                        })
+                      : t("form.version", { defaultValue: "Version" })}
                     <DropdownIndicator />
                   </Button>
                 </PopoverTrigger>
@@ -216,11 +237,17 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                 >
                   <InputCommand>
                     <InputCommandInput
-                      placeholder="Search versions..."
+                      placeholder={t("form.searchVersions", {
+                        defaultValue: "Search versions...",
+                      })}
                       className="h-9"
                     />
                     <InputCommandList>
-                      <InputCommandEmpty>No version found.</InputCommandEmpty>
+                      <InputCommandEmpty>
+                        {t("form.noVersionFound", {
+                          defaultValue: "No version found.",
+                        })}
+                      </InputCommandEmpty>
                       <InputCommandGroup className="overflow-y-auto">
                         {promptsByName &&
                         selectedPromptName &&
@@ -236,7 +263,10 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                             >
                               <div className="flex min-w-0 flex-1 items-center gap-2">
                                 <span className="shrink-0">
-                                  Version {prompt.version}
+                                  {t("form.versionLabel", {
+                                    defaultValue: `Version ${prompt.version}`,
+                                    version: prompt.version,
+                                  })}
                                 </span>
                                 {prompt.labels.length > 0 && (
                                   <div className="min-w-0">
@@ -262,7 +292,9 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                           ))
                         ) : (
                           <InputCommandItem disabled>
-                            No versions available
+                            {t("form.noVersionsAvailable", {
+                              defaultValue: "No versions available",
+                            })}
                           </InputCommandItem>
                         )}
                       </InputCommandGroup>
@@ -274,8 +306,10 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
             {selectedPromptToolConfig.status === "invalid" && (
               <p className="text-dark-yellow flex items-center gap-1.5 text-sm">
                 <TriangleAlert size="base" />
-                Invalid tool config detected on this prompt version. Its tools
-                will be ignored when running the experiment.
+                {t("form.invalidToolConfig", {
+                  defaultValue:
+                    "Invalid tool config detected on this prompt version. Its tools will be ignored when running the experiment.",
+                })}
               </p>
             )}
             <FormMessage />
@@ -289,7 +323,11 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
         render={() => (
           <FormItem>
             <ModelParameters
-              customHeader={<FormLabel>Model</FormLabel>}
+              customHeader={
+                <FormLabel>
+                  {t("form.modelLabel", { defaultValue: "Model" })}
+                </FormLabel>
+              }
               {...{
                 modelParams,
                 availableModels,
@@ -321,7 +359,11 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
         render={({ field }) => (
           <FormItem>
             <div className="flex items-center justify-between">
-              <FormLabel>Structured output (optional)</FormLabel>
+              <FormLabel>
+                {t("form.structuredOutputOptional", {
+                  defaultValue: "Structured output (optional)",
+                })}
+              </FormLabel>
               <Switch
                 checked={structuredOutputEnabled}
                 onCheckedChange={handleToggleStructuredOutput}
@@ -344,7 +386,10 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                           aria-expanded={schemaPopoverOpen}
                           className="flex-1 justify-between gap-2 px-2 font-normal"
                         >
-                          {selectedSchema?.name || "Select schema"}
+                          {selectedSchema?.name ||
+                            t("form.selectSchema", {
+                              defaultValue: "Select schema",
+                            })}
                           <DropdownIndicator />
                         </Button>
                       </PopoverTrigger>
@@ -354,13 +399,17 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                       >
                         <InputCommand>
                           <InputCommandInput
-                            placeholder="Search schemas..."
+                            placeholder={t("form.searchSchemas", {
+                              defaultValue: "Search schemas...",
+                            })}
                             className="h-9"
                             variant="bottom"
                           />
                           <InputCommandList>
                             <InputCommandEmpty>
-                              No schema found.
+                              {t("form.noSchemaFound", {
+                                defaultValue: "No schema found.",
+                              })}
                             </InputCommandEmpty>
                             <InputCommandGroup>
                               {savedSchemas.data.map((schema) => (
@@ -397,7 +446,10 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`View schema ${selectedSchema.name}`}
+                        aria-label={t("form.viewSchemaAria", {
+                          defaultValue: `View schema ${selectedSchema.name}`,
+                          name: selectedSchema.name,
+                        })}
                         onClick={() => openSchemaDialog(selectedSchema)}
                       >
                         <EyeIcon size="base" color="default" />
@@ -415,7 +467,7 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
                       color="default"
                       __rawClassName="mr-2"
                     />
-                    Add schema
+                    {t("form.addSchema", { defaultValue: "Add schema" })}
                   </Button>
                 )}
                 {schemaDialogRequest && (
@@ -450,8 +502,14 @@ export const PromptModelStep: React.FC<PromptModelStepProps> = ({
               {hasToolStructuredOutputConflict
                 ? PROMPT_TOOL_STRUCTURED_OUTPUT_CONFLICT_MESSAGE
                 : structuredOutputEnabled
-                  ? "Configure the schema for structured LLM outputs"
-                  : "Enable to enforce a specific output format"}
+                  ? t("form.configureStructuredOutputSchema", {
+                      defaultValue:
+                        "Configure the schema for structured LLM outputs",
+                    })
+                  : t("form.enableStructuredOutputHint", {
+                      defaultValue:
+                        "Enable to enforce a specific output format",
+                    })}
             </CardDescription>
             <FormMessage />
           </FormItem>

@@ -1,4 +1,6 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { type TFunction } from "i18next";
 import { CopyPlusIcon, EyeIcon, EyeOff, TrashIcon } from "@langfuse/icons";
 import {
   getViewDeclaration,
@@ -25,9 +27,9 @@ import {
 type MultiQuerySource = MultiQueryTab["queries"][number];
 
 /** The default query name: its data source. */
-function dataSourceName(view: string) {
+function dataSourceName(view: string, t: TFunction<"dashboards">) {
   return view === "scores"
-    ? "Score summary"
+    ? t("scoreSummary", { defaultValue: "Score summary" })
     : readableMultiQueryField(view.replaceAll("-", " "));
 }
 
@@ -51,6 +53,7 @@ export function MultiQuerySourceEditor({
   onRemove: (() => void) | undefined;
   onHasInvalidFiltersChange: (hasInvalidFilters: boolean) => void;
 }) {
+  const { t } = useTranslation("dashboards");
   const version = resolveWidgetEditorVersion({
     baseMinVersion: 1,
     activeVersion: context.readPath === "v4" ? "v2" : "v1",
@@ -178,18 +181,29 @@ export function MultiQuerySourceEditor({
           className={`flex min-w-0 flex-1 items-center ${source.hidden ? "opacity-50" : ""}`}
         >
           <InlineNameField
-            label={`Query ${letter} name`}
-            placeholder="Query name"
+            label={t("queryNameLabel", {
+              defaultValue: "Query {{letter}} name",
+              letter,
+            })}
+            placeholder={t("queryNamePlaceholder", {
+              defaultValue: "Query name",
+            })}
             value={source.label}
-            emptyFallback={dataSourceName(source.view)}
+            emptyFallback={dataSourceName(source.view, t)}
             onChange={(label) => onChange({ ...source, label })}
           />
         </div>
         <IconButton
           label={
             source.hidden
-              ? `Show query ${letter} on chart`
-              : `Hide query ${letter} from chart`
+              ? t("showQueryOnChart", {
+                  defaultValue: "Show query {{letter}} on chart",
+                  letter,
+                })
+              : t("hideQueryFromChart", {
+                  defaultValue: "Hide query {{letter}} from chart",
+                  letter,
+                })
           }
           icon={source.hidden ? EyeOff : EyeIcon}
           size="sm"
@@ -197,7 +211,10 @@ export function MultiQuerySourceEditor({
         />
         {onDuplicate ? (
           <IconButton
-            label={`Duplicate query ${letter}`}
+            label={t("duplicateQuery", {
+              defaultValue: "Duplicate query {{letter}}",
+              letter,
+            })}
             icon={CopyPlusIcon}
             size="sm"
             onClick={() => onDuplicate()}
@@ -205,7 +222,10 @@ export function MultiQuerySourceEditor({
         ) : null}
         {onRemove ? (
           <IconButton
-            label={`Remove query ${letter}`}
+            label={t("removeQuery", {
+              defaultValue: "Remove query {{letter}}",
+              letter,
+            })}
             icon={TrashIcon}
             size="sm"
             onClick={() => onRemove()}
@@ -213,14 +233,14 @@ export function MultiQuerySourceEditor({
         ) : null}
       </div>
       <div className="flex min-w-0 flex-col gap-2">
-        <EditorFieldRow label="From">
+        <EditorFieldRow label={t("fromLabel", { defaultValue: "From" })}>
           <div className="w-50 min-w-0">
             <SelectInput
-              aria-label="Data source"
-              placeholder="Choose data"
+              aria-label={t("dataSourceAria", { defaultValue: "Data source" })}
+              placeholder={t("chooseData", { defaultValue: "Choose data" })}
               value={source.view}
               options={[
-                { value: "scores", label: dataSourceName("scores") },
+                { value: "scores", label: dataSourceName("scores", t) },
                 ...views.options
                   .filter(
                     (view) =>
@@ -229,7 +249,7 @@ export function MultiQuerySourceEditor({
                   )
                   .map((view) => ({
                     value: view,
-                    label: dataSourceName(view),
+                    label: dataSourceName(view, t),
                   })),
               ]}
               onValueChange={(view) => {
@@ -240,8 +260,8 @@ export function MultiQuerySourceEditor({
                   view,
                   // A name the user typed stays; the default follows the data.
                   label:
-                    source.label === dataSourceName(source.view)
-                      ? dataSourceName(view)
+                    source.label === dataSourceName(source.view, t)
+                      ? dataSourceName(view, t)
                       : source.label,
                   metrics: [
                     {
@@ -258,7 +278,7 @@ export function MultiQuerySourceEditor({
             />
           </div>
         </EditorFieldRow>
-        <EditorFieldRow label="Where">
+        <EditorFieldRow label={t("whereLabel", { defaultValue: "Where" })}>
           <MultiQueryFilterBar
             key={`${source.view}:${version}`}
             onHasInvalidFiltersChange={onHasInvalidFiltersChange}
@@ -276,13 +296,21 @@ export function MultiQuerySourceEditor({
         {source.metrics.map((metric, metricIndex) => (
           <EditorFieldRow
             key={metric.id}
-            label={metricIndex === 0 ? "Aggregate" : ""}
+            label={
+              metricIndex === 0
+                ? t("aggregateLabel", { defaultValue: "Aggregate" })
+                : ""
+            }
           >
             {(metric.measure !== "count" || metric.aggregation !== "count") && (
               <div className="w-28 shrink-0">
                 <SelectInput
-                  aria-label="Aggregation"
-                  placeholder="Choose aggregation"
+                  aria-label={t("aggregationAria", {
+                    defaultValue: "Aggregation",
+                  })}
+                  placeholder={t("chooseAggregation", {
+                    defaultValue: "Choose aggregation",
+                  })}
                   value={metric.aggregation}
                   options={availableAggregations(metric).map((aggregation) => ({
                     value: aggregation,
@@ -303,9 +331,15 @@ export function MultiQuerySourceEditor({
             <div className="min-w-0 flex-1">
               <SelectInput
                 noCapture
-                aria-label="Metric"
-                placeholder="Choose metric"
-                search={{ placeholder: "Find a metric" }}
+                aria-label={t("metricAria", { defaultValue: "Metric" })}
+                placeholder={t("chooseMetric", {
+                  defaultValue: "Choose metric",
+                })}
+                search={{
+                  placeholder: t("findMetric", {
+                    defaultValue: "Find a metric",
+                  }),
+                }}
                 value={metric.measure}
                 options={(isScoreSummary
                   ? [...new Set([...availableMeasures, metric.measure])]
@@ -331,7 +365,7 @@ export function MultiQuerySourceEditor({
             </div>
             {source.metrics.length > 1 && (
               <IconButton
-                label="Remove metric"
+                label={t("removeMetric", { defaultValue: "Remove metric" })}
                 icon={TrashIcon}
                 size="sm"
                 onClick={() =>
@@ -343,11 +377,11 @@ export function MultiQuerySourceEditor({
             )}
           </EditorFieldRow>
         ))}
-        <EditorFieldRow label="Group by">
+        <EditorFieldRow label={t("groupByLabel", { defaultValue: "Group by" })}>
           <div className="min-w-0 flex-1">
             <div className="w-50 min-w-0">
               <SelectInput
-                aria-label="Group by"
+                aria-label={t("groupByLabel", { defaultValue: "Group by" })}
                 value={
                   savedGrouping
                     ? "__saved_grouping__"
@@ -359,8 +393,10 @@ export function MultiQuerySourceEditor({
                         {
                           value: "__saved_grouping__",
                           disabled: true as const,
-                          disabledReason:
-                            "Choose one field to replace the saved breakdowns",
+                          disabledReason: t("savedGroupingDisabledReason", {
+                            defaultValue:
+                              "Choose one field to replace the saved breakdowns",
+                          }),
                           label: source.dimensions
                             .map(({ field }) => readableMultiQueryField(field))
                             .join(" + "),
@@ -372,11 +408,17 @@ export function MultiQuerySourceEditor({
                     label: readableMultiQueryField(field),
                   })),
                 ]}
-                placeholder="None"
-                search={{ placeholder: "Find a field" }}
-                emptyMessage="No grouping fields"
+                placeholder={t("nonePlaceholder", { defaultValue: "None" })}
+                search={{
+                  placeholder: t("findField", { defaultValue: "Find a field" }),
+                }}
+                emptyMessage={t("noGroupingFields", {
+                  defaultValue: "No grouping fields",
+                })}
                 clearAction={{
-                  label: "Remove breakdown",
+                  label: t("removeBreakdown", {
+                    defaultValue: "Remove breakdown",
+                  }),
                   onClear: () => setGrouping(undefined),
                 }}
                 onValueChange={(field) => {
@@ -386,8 +428,10 @@ export function MultiQuerySourceEditor({
             </div>
             {savedGrouping && (
               <p className="text-muted-foreground mt-2 text-xs">
-                This saved query has several breakdowns. Choosing a field
-                replaces them with one.
+                {t("savedBreakdownsHint", {
+                  defaultValue:
+                    "This saved query has several breakdowns. Choosing a field replaces them with one.",
+                })}
               </p>
             )}
           </div>

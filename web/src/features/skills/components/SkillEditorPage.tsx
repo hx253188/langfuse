@@ -1,5 +1,6 @@
 /* eslint-disable @repo/component-file-structure */
 import { type ComponentProps, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import { TRPCClientError } from "@trpc/client";
 import { useStore } from "zustand";
@@ -33,6 +34,7 @@ import { api } from "@/src/utils/api";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 
 export function NewSkillPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = useProjectIdFromURL();
   const canCreate = useHasProjectAccess({
@@ -68,11 +70,21 @@ export function NewSkillPage() {
       }}
       renderDialog={({ closeDialog }) => (
         <Dialog
-          title="Continue your draft?"
-          text="You have an unsaved skill draft from earlier in this tab."
+          title={t("continueYourDraft", {
+            defaultValue: "Continue your draft?",
+          })}
+          text={t("unsavedDraftText", {
+            defaultValue:
+              "You have an unsaved skill draft from earlier in this tab.",
+          })}
           requireExplicitClose
-          closeLabel="Start new"
-          actions={[{ label: "Continue draft", onClick: closeDialog }]}
+          closeLabel={t("startNew", { defaultValue: "Start new" })}
+          actions={[
+            {
+              label: t("continueDraft", { defaultValue: "Continue draft" }),
+              onClick: closeDialog,
+            },
+          ]}
         />
       )}
     >
@@ -80,7 +92,9 @@ export function NewSkillPage() {
         <SkillEditor
           key={draft === storedDraft ? "stored-draft" : "new-draft"}
           headerProps={{
-            title: metadata?.name.trim() ? metadata.name : "Create skill",
+            title: metadata?.name.trim()
+              ? metadata.name
+              : t("Create skill", { defaultValue: "Create skill" }),
             help:
               metadata && !metadata.nameError
                 ? {
@@ -90,7 +104,7 @@ export function NewSkillPage() {
                 : undefined,
             breadcrumb: [
               { name: "Skills", href: `/project/${projectId}/skills` },
-              { name: "New skill" },
+              { name: t("New skill", { defaultValue: "New skill" }) },
             ],
           }}
           projectId={projectId ?? ""}
@@ -145,6 +159,7 @@ function ExistingSkillSession({
   projectId: string;
   skillName: string;
 }) {
+  const { t } = useTranslation("nav");
   const draftKey = skillDraftStorageKey(projectId, skillName);
   const storedDraft = useStoredSkillDraft({ projectId, skillName, draftKey });
   const headerProps: ComponentProps<typeof Page>["headerProps"] = {
@@ -178,7 +193,7 @@ function ExistingSkillSession({
               onClick={storedDraft.retry}
             />
             <Button
-              text="Discard draft"
+              text={t("Discard draft", { defaultValue: "Discard draft" })}
               variant="outline"
               onClick={storedDraft.discard}
             />
@@ -209,6 +224,7 @@ function ExistingSkillEditorSession({
   draftKey: string;
   createInitialDraft: () => SkillDraft | null;
 }) {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const [draft, setDraft] = useState<SkillDraft | null>(createInitialDraft);
   const draftStore = draft?.store ?? null;
@@ -320,7 +336,7 @@ function ExistingSkillEditorSession({
           draft.discard();
           setDraft(null);
           showErrorToast(
-            "Draft discarded",
+            t("Draft discarded", { defaultValue: "Draft discarded" }),
             `Version ${baseVersion} this draft was based on no longer exists.`,
             {
               errorOrigin: "frontend",
@@ -355,8 +371,12 @@ function ExistingSkillEditorSession({
             return;
           }
           showErrorToast(
-            "Could not resume draft",
-            error instanceof Error ? error.message : "Please try again.",
+            t("Could not resume draft", {
+              defaultValue: "Could not resume draft",
+            }),
+            error instanceof Error
+              ? error.message
+              : t("Please try again.", { defaultValue: "Please try again." }),
             classifyTrpcToastError(error, "skill_draft.resume"),
           );
           return;

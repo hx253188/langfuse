@@ -3,7 +3,7 @@ import { createMailTransport } from "../transport";
 
 import { MembershipInvitationTemplate } from "./MembershipInvitationEmailTemplate";
 import { logger } from "../../../logger";
-import { getEmailAppBaseUrl } from "../getEmailAppBaseUrl";
+import { getEmailAppBaseUrl, getEmailLogoUrl } from "../getEmailAppBaseUrl";
 
 type SendMembershipInvitationParams = {
   env: Partial<
@@ -73,13 +73,14 @@ export const sendMembershipInvitationEmail = async ({
         ssoEnforced: ssoEnforced,
         emailFromAddress: env.EMAIL_FROM_ADDRESS,
         langfuseCloudRegion: env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION,
+        logoUrl: getEmailLogoUrl(env),
       }),
     );
 
     await mailer.sendMail({
       to,
-      from: `Langfuse <${env.EMAIL_FROM_ADDRESS}>`,
-      subject: `${inviterName} invited you to join the "${orgName}" organization on Langfuse`,
+      from: `Melwatch <${env.EMAIL_FROM_ADDRESS}>`,
+      subject: `${inviterName} invited you to join the "${orgName}" organization on Melwatch`,
       html: htmlTemplate,
     });
   } catch (error) {

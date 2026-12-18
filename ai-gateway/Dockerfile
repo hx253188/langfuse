@@ -44,7 +44,7 @@ RUN set -eux; \
     arm64) triple=aarch64-unknown-linux-gnu; toolchain_sha256=5fbb4282403046d52a4672765c6761a809bf9f33e699b17e6eb7a93ab7770cc3 ;; \
     *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
-    curl -fsSL -o /tmp/rust.tar.gz "https://static.rust-lang.org/dist/rust-1.98.0-${triple}.tar.gz"; \
+    curl -fsSL -o /tmp/rust.tar.gz "https://mirrors.ustc.edu.cn/rust-static/dist/rust-1.98.0-${triple}.tar.gz"; \
     echo "${toolchain_sha256}  /tmp/rust.tar.gz" | sha256sum -c -; \
     tar -xzf /tmp/rust.tar.gz -C /tmp; \
     /tmp/rust-1.98.0-${triple}/install.sh --prefix=/usr/local \

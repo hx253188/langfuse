@@ -15,6 +15,7 @@ import {
 } from "@/src/components/design-system/DropdownMenu/DropdownMenu";
 import { Button } from "@/src/components/ui/button";
 import { env } from "@/src/env.mjs";
+import { useTranslation } from "react-i18next";
 import { useCopyToClipboard } from "@/src/hooks/useCopyToClipboard";
 import { type RouterOutputs } from "@/src/utils/api";
 
@@ -31,21 +32,31 @@ type CopyText = (text: string) => void;
 function resolveSessionLink(
   conversationId: string,
   { data, isError, isPending }: TelemetryProjectQuery,
+  t: ReturnType<typeof useTranslation<"in-app-agent">>["t"],
 ): SessionLink {
   if (isPending) {
-    return { path: null, disabledReason: "Loading the telemetry project." };
+    return {
+      path: null,
+      disabledReason: t("internalMenuLoadingProject", {
+        defaultValue: "Loading the telemetry project.",
+      }),
+    };
   }
   if (isError || !data) {
     return {
       path: null,
-      disabledReason: "Could not load the telemetry project.",
+      disabledReason: t("internalMenuProjectLoadFailed", {
+        defaultValue: "Could not load the telemetry project.",
+      }),
     };
   }
   if (!data.projectId) {
     return {
       path: null,
-      disabledReason:
-        "Halo telemetry is not recorded for this organization or instance.",
+      disabledReason: t("internalMenuNoTelemetry", {
+        defaultValue:
+          "Halo telemetry is not recorded for this organization or instance.",
+      }),
     };
   }
   return {
@@ -69,11 +80,12 @@ function disabledItem(
 function getCopySessionIdItem(
   conversationId: string,
   copy: CopyText,
+  t: ReturnType<typeof useTranslation<"in-app-agent">>["t"],
 ): DropdownMenuItemDefinition {
   return {
     type: "item",
     id: "copy-session-id",
-    title: "Copy session ID",
+    title: t("copySessionId", { defaultValue: "Copy session ID" }),
     icon: Copy,
     onClick: () => {
       copy(conversationId);
@@ -84,10 +96,11 @@ function getCopySessionIdItem(
 function getCopySessionLinkItem(
   link: SessionLink,
   copy: CopyText,
+  t: ReturnType<typeof useTranslation<"in-app-agent">>["t"],
 ): DropdownMenuItemDefinition {
   const item = {
     id: "copy-session-link",
-    title: "Copy session link",
+    title: t("copySessionLink", { defaultValue: "Copy session link" }),
     icon: Link,
   };
   if (link.path === null) {
@@ -105,10 +118,15 @@ function getCopySessionLinkItem(
   };
 }
 
-function getOpenSessionItem(link: SessionLink): DropdownMenuItemDefinition {
+function getOpenSessionItem(
+  link: SessionLink,
+  t: ReturnType<typeof useTranslation<"in-app-agent">>["t"],
+): DropdownMenuItemDefinition {
   const item = {
     id: "open-session",
-    title: "Open session in Langfuse",
+    title: t("openSessionInLangfuse", {
+      defaultValue: "Open session in Melwatch",
+    }),
     icon: SquareArrowOutUpRight,
   };
   if (link.path === null) {
@@ -129,26 +147,29 @@ export function InAppAgentInternalSessionMenuView({
   conversationId: string;
   telemetryProject: TelemetryProjectQuery | null;
 }) {
+  const { t } = useTranslation("in-app-agent");
   const { copy, isCopied } = useCopyToClipboard({ successDuration: 1_500 });
   const copyText: CopyText = (text) => {
     copy(text).catch(() => undefined);
   };
   const sessionLink = telemetryProject
-    ? resolveSessionLink(conversationId, telemetryProject)
+    ? resolveSessionLink(conversationId, telemetryProject, t)
     : null;
   const items: DropdownMenuItemDefinition[] = [
-    getCopySessionIdItem(conversationId, copyText),
+    getCopySessionIdItem(conversationId, copyText, t),
     ...(sessionLink
       ? [
-          getCopySessionLinkItem(sessionLink, copyText),
-          getOpenSessionItem(sessionLink),
+          getCopySessionLinkItem(sessionLink, copyText, t),
+          getOpenSessionItem(sessionLink, t),
         ]
       : []),
   ];
 
   return (
     <DropdownMenu
-      ariaLabel="Internal session actions"
+      ariaLabel={t("internalSessionActions", {
+        defaultValue: "Internal session actions",
+      })}
       internal
       items={items}
       placement="bottom-start"
@@ -159,7 +180,9 @@ export function InAppAgentInternalSessionMenuView({
           variant="ghost"
           size="icon"
           className="size-6 shrink-0"
-          aria-label="Internal session actions"
+          aria-label={t("internalSessionActions", {
+            defaultValue: "Internal session actions",
+          })}
           {...getTriggerProps()}
         >
           {isCopied ? (

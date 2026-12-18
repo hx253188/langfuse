@@ -5,6 +5,7 @@ import { UsageThresholdSuspensionEmailTemplate } from "./UsageThresholdSuspensio
 import { logger } from "../../../logger";
 import { type UsageThresholdPlan } from "../usageThresholdPlan";
 import { z } from "zod";
+import { getEmailLogoUrl } from "../getEmailAppBaseUrl";
 
 export interface UsageThresholdSuspensionEmailProps {
   env: Partial<
@@ -12,6 +13,7 @@ export interface UsageThresholdSuspensionEmailProps {
       | "EMAIL_FROM_ADDRESS"
       | "SMTP_CONNECTION_URL"
       | "NEXTAUTH_URL"
+      | "NEXT_PUBLIC_LANGFUSE_CLOUD_REGION"
       | "CLOUD_CRM_EMAIL",
       string | undefined
     >
@@ -46,7 +48,7 @@ export const sendUsageThresholdSuspensionEmail = async ({
     const mailer = createMailTransport(env.SMTP_CONNECTION_URL);
 
     // const emailSubject = `🚨 URGENT: Action required for ${organizationName} - enforcement begins next week`;
-    const emailSubject = `🚨 URGENT: Langfuse ingestion suspended for ${organizationName}`;
+    const emailSubject = `🚨 URGENT: Melwatch ingestion suspended for ${organizationName}`;
     const emailHtml = await render(
       UsageThresholdSuspensionEmailTemplate({
         organizationName,
@@ -56,6 +58,7 @@ export const sendUsageThresholdSuspensionEmail = async ({
         receiverEmail,
         resetDate,
         plan,
+        logoUrl: getEmailLogoUrl(env),
       }),
     );
 
@@ -63,7 +66,7 @@ export const sendUsageThresholdSuspensionEmail = async ({
       to: receiverEmail,
       from: {
         address: env.EMAIL_FROM_ADDRESS,
-        name: "Langfuse",
+        name: "Melwatch",
       },
       replyTo: "support@langfuse.com",
       subject: emailSubject,

@@ -1,5 +1,6 @@
 import { type ChangeEvent, type ReactNode } from "react";
 import { Lock } from "@langfuse/icons";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { FormCompositeField } from "@/src/components/design-system/FormCompositeField/FormCompositeField";
 import { FormField } from "@/src/components/design-system/FormField/FormField";
@@ -50,6 +51,7 @@ export function GatewayAzureAuthFields({
   onManagedIdentityClientIdChange,
   children,
 }: GatewayAzureAuthFieldsProps) {
+  const { t } = useGatewayTranslation();
   const handleMethodChange = (value: string) => {
     onAuthMethodChange(value as GatewayAzureAuthMethod);
   };
@@ -75,7 +77,9 @@ export function GatewayAzureAuthFields({
   return (
     <div className="flex flex-col gap-4">
       <FormCompositeField
-        label="Authentication method"
+        label={t("azureAuthMethodLabel", {
+          defaultValue: "Authentication method",
+        })}
         description={
           !isLangfuseCloud && managedIdentityDisabledReason
             ? managedIdentityDisabledReason
@@ -84,12 +88,22 @@ export function GatewayAzureAuthFields({
       >
         <Tabs value={authMethod} onValueChange={handleMethodChange}>
           <Tabs.List variant="inset" layout="full" gap="sm" size="md">
-            <Tabs.Trigger value="api_key" label="API key" />
-            <Tabs.Trigger value="service_principal" label="Service principal" />
+            <Tabs.Trigger
+              value="api_key"
+              label={t("azureAuthApiKey", { defaultValue: "API key" })}
+            />
+            <Tabs.Trigger
+              value="service_principal"
+              label={t("azureAuthServicePrincipal", {
+                defaultValue: "Service principal",
+              })}
+            />
             {!isLangfuseCloud ? (
               <Tabs.Trigger
                 value="managed_identity"
-                label="Managed identity"
+                label={t("azureAuthManagedIdentity", {
+                  defaultValue: "Managed identity",
+                })}
                 disabled={
                   managedIdentityDisabledReason
                     ? { disabledReason: managedIdentityDisabledReason }
@@ -149,33 +163,54 @@ function AzureServicePrincipalSection({
   hasSavedServicePrincipal,
   savedServicePrincipalClientId,
 }: AzureServicePrincipalSectionProps) {
+  const { t } = useGatewayTranslation();
   const clientIdPlaceholder =
     hasSavedServicePrincipal && savedServicePrincipalClientId
       ? savedServicePrincipalClientId
-      : "Application (client) ID";
+      : t("azureApplicationClientId", {
+          defaultValue: "Application (client) ID",
+        });
   const clientSecretPlaceholder = hasSavedServicePrincipal
-    ? "Leave blank to keep current credentials"
-    : "Enter client secret";
+    ? t("azureKeepCurrentCredentials", {
+        defaultValue: "Leave blank to keep current credentials",
+      })
+    : t("azureEnterClientSecret", {
+        defaultValue: "Enter client secret",
+      });
 
   return (
     <div className="ph-no-capture flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">
-        Langfuse exchanges this Microsoft Entra ID app registration for
-        short-lived bearer tokens. Grant the app the <code>Foundry User</code>{" "}
-        or <code>Cognitive Services User</code> role on the Microsoft Foundry
-        resource.
+        {t("azureServicePrincipalExplanationPrefix", {
+          defaultValue:
+            "Melwatch exchanges this Microsoft Entra ID app registration for short-lived bearer tokens. Grant the app the ",
+        })}
+        <code>Foundry User</code> {t("azureRoleOr", { defaultValue: "or" })}{" "}
+        <code>Cognitive Services User</code>{" "}
+        {t("azureServicePrincipalExplanationSuffix", {
+          defaultValue: "role on the Microsoft Foundry resource.",
+        })}
         {hasSavedServicePrincipal
-          ? " Leave all fields empty to keep the current credentials."
+          ? " " +
+            t("azureKeepCurrentCredentialsExplanation", {
+              defaultValue:
+                "Leave all fields empty to keep the current credentials.",
+            })
           : null}
       </p>
 
-      <FormField label="Tenant ID" error={tenantIdError ?? undefined}>
+      <FormField
+        label={t("azureTenantIdLabel", { defaultValue: "Tenant ID" })}
+        error={tenantIdError ?? undefined}
+      >
         {({ id, inputDescribedById }) => (
           <Input
             id={id}
             value={tenantId}
             onChange={onTenantIdChange}
-            placeholder="Directory (tenant) ID"
+            placeholder={t("azureDirectoryTenantId", {
+              defaultValue: "Directory (tenant) ID",
+            })}
             autoComplete="off"
             data-1p-ignore
             aria-describedby={inputDescribedById}
@@ -185,7 +220,7 @@ function AzureServicePrincipalSection({
         )}
       </FormField>
 
-      <FormField label="Client ID">
+      <FormField label={t("azureClientIdLabel", { defaultValue: "Client ID" })}>
         {({ id, inputDescribedById }) => (
           <Input
             id={id}
@@ -199,7 +234,9 @@ function AzureServicePrincipalSection({
         )}
       </FormField>
 
-      <FormField label="Client secret">
+      <FormField
+        label={t("azureClientSecretLabel", { defaultValue: "Client secret" })}
+      >
         {({ id, inputDescribedById }) => (
           <Input
             id={id}
@@ -228,26 +265,38 @@ function AzureManagedIdentitySection({
   managedIdentityClientId,
   onManagedIdentityClientIdChange,
 }: AzureManagedIdentitySectionProps) {
+  const { t } = useGatewayTranslation();
   return (
     <div className="ph-no-capture flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">
-        Langfuse requests Microsoft Entra ID tokens using the Azure managed
-        identity or AKS workload identity attached to the web server. No secret
-        is stored. Grant that identity the <code>Foundry User</code> or{" "}
-        <code>Cognitive Services User</code> role on the Microsoft Foundry
-        resource.
+        {t("azureManagedIdentityExplanationPrefix", {
+          defaultValue:
+            "Melwatch requests Microsoft Entra ID tokens using the Azure managed identity or AKS workload identity attached to the web server. No secret is stored. Grant that identity the ",
+        })}
+        <code>Foundry User</code> {t("azureRoleOr", { defaultValue: "or" })}{" "}
+        <code>Cognitive Services User</code>{" "}
+        {t("azureManagedIdentityExplanationSuffix", {
+          defaultValue: "role on the Microsoft Foundry resource.",
+        })}
       </p>
 
       <FormField
-        label="User-assigned client ID (optional)"
-        description="Leave blank for a system-assigned managed identity or default AKS workload identity."
+        label={t("azureUserAssignedClientId", {
+          defaultValue: "User-assigned client ID (optional)",
+        })}
+        description={t("azureUserAssignedClientIdDescription", {
+          defaultValue:
+            "Leave blank for a system-assigned managed identity or default AKS workload identity.",
+        })}
       >
         {({ id, inputDescribedById }) => (
           <Input
             id={id}
             value={managedIdentityClientId}
             onChange={onManagedIdentityClientIdChange}
-            placeholder="Application (client) ID"
+            placeholder={t("azureApplicationClientId", {
+              defaultValue: "Application (client) ID",
+            })}
             autoComplete="off"
             data-1p-ignore
             aria-describedby={inputDescribedById}

@@ -2,6 +2,7 @@ import { useId, useMemo, useState, type ChangeEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info, LifeBuoy, SquareArrowOutUpRight } from "@langfuse/icons";
 import Link from "next/link";
+import type { TFunction } from "i18next";
 import {
   GATEWAY_BEDROCK_GUARDRAIL_ROLE_PERMISSION_POLICY,
   STORAGE_ROLE_ARN_INVALID_MESSAGE,
@@ -82,6 +83,7 @@ import {
   GATEWAY_GUARDRAIL_UNSUPPORTED_LOOKAROUND_ERROR_MESSAGE,
 } from "@/src/features/ai-gateway/constants/gatewayGuardrails";
 import type { GatewayGuardrailsLimitFeedbackReason } from "@/src/features/ai-gateway/hooks/useOpenGuardrailsLimitFeedback";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { toDecisionModelQuestionDrafts } from "@/src/features/ai-gateway/fns/toDecisionModelQuestionDrafts";
 import {
   GATEWAY_GUARDRAIL_ACTION_SCOPES,
@@ -110,26 +112,40 @@ import {
 import type { GatewayGuardrailScope } from "@langfuse/shared/src/db";
 import { cn } from "@/src/utils/tailwind";
 
-function toActionOption(value: GatewayGuardrailUiAction) {
-  const label = GATEWAY_GUARDRAIL_ACTION_LABELS[value];
+function toActionOption(
+  value: GatewayGuardrailUiAction,
+  t: TFunction<"ai-gateway">,
+) {
+  const label = t(`actionLabel.${value}`, {
+    defaultValue: GATEWAY_GUARDRAIL_ACTION_LABELS[value],
+  });
   return {
     value,
     label,
     explanation: {
       title: label,
-      description: GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[value],
+      description: t(`actionDescription.${value}`, {
+        defaultValue: GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[value],
+      }),
     },
   };
 }
 
-function toScopeSelectOption(value: GatewayGuardrailScope) {
-  const label = GATEWAY_GUARDRAIL_SCOPE_LABELS[value];
+function toScopeSelectOption(
+  value: GatewayGuardrailScope,
+  t: TFunction<"ai-gateway">,
+) {
+  const label = t(`scopeLabel.${value}`, {
+    defaultValue: GATEWAY_GUARDRAIL_SCOPE_LABELS[value],
+  });
   return {
     value,
     label,
     explanation: {
       title: label,
-      description: GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[value],
+      description: t(`scopeDescription.${value}`, {
+        defaultValue: GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[value],
+      }),
     },
   };
 }
@@ -154,10 +170,6 @@ const LAKERA_REGION_OPTIONS: {
   },
 ];
 
-const SCOPE_OPTIONS_ALL = GATEWAY_GUARDRAIL_SCOPES.map(toScopeSelectOption);
-const SCOPE_OPTIONS_BLOCK =
-  GATEWAY_GUARDRAIL_ACTION_SCOPES.BLOCK.map(toScopeSelectOption);
-
 const PRESET_VALUE_PREFIX = "preset:";
 const CUSTOM_PREFIX_VALUE_PREFIX = "prefix:";
 const ADD_PREFIX_VALUE_PREFIX = "add-prefix:";
@@ -166,6 +178,7 @@ function createGuardrailFormSchema(
   templateKind: GatewayGuardrailTemplateKind,
   hasSavedApiKey: boolean,
   initialBedrockAuthMethod: GatewayBedrockAuthMethod,
+  t: TFunction<"ai-gateway">,
 ) {
   const guardrailType = getGuardrailTypeForTemplate(templateKind);
   const capabilities = GATEWAY_GUARDRAIL_TYPE_CAPABILITIES[guardrailType];
@@ -174,18 +187,27 @@ function createGuardrailFormSchema(
       name: z
         .string()
         .trim()
-        .min(1, "Enter a name for this guardrail")
+        .min(
+          1,
+          t("guardrailNameRequired", {
+            defaultValue: "Enter a name for this guardrail",
+          }),
+        )
         .max(
           GATEWAY_GUARDRAIL_MAX_NAME_LENGTH,
-          `Name must be at most ${GATEWAY_GUARDRAIL_MAX_NAME_LENGTH} characters`,
+          t("guardrailNameMaxLength", {
+            defaultValue: "Name must be at most {{max}} characters",
+            max: GATEWAY_GUARDRAIL_MAX_NAME_LENGTH,
+          }),
         ),
       presets: z.array(z.enum(GATEWAY_GUARDRAIL_PRESET_KEYS)),
-      secretPrefixes: z
-        .array(z.string())
-        .max(
-          GATEWAY_GUARDRAIL_MAX_SECRET_PREFIXES,
-          `At most ${GATEWAY_GUARDRAIL_MAX_SECRET_PREFIXES} custom prefixes are allowed`,
-        ),
+      secretPrefixes: z.array(z.string()).max(
+        GATEWAY_GUARDRAIL_MAX_SECRET_PREFIXES,
+        t("secretPrefixesMax", {
+          defaultValue: "At most {{max}} custom prefixes are allowed",
+          max: GATEWAY_GUARDRAIL_MAX_SECRET_PREFIXES,
+        }),
+      ),
       containsText: z.string(),
       customRegex: z.string(),
       externalConfig: z.record(z.string(), z.unknown()),
@@ -197,10 +219,18 @@ function createGuardrailFormSchema(
       redactionLabel: z.string(),
       targets: z
         .array(z.custom<AsyncAutocompleteOption>())
-        .min(1, "Select who this guardrail applies to")
+        .min(
+          1,
+          t("guardrailTargetsRequired", {
+            defaultValue: "Select who this guardrail applies to",
+          }),
+        )
         .max(
           GATEWAY_GUARDRAIL_MAX_TARGETS,
-          `Select at most ${GATEWAY_GUARDRAIL_MAX_TARGETS} targets`,
+          t("guardrailTargetsMax", {
+            defaultValue: "Select at most {{max}} targets",
+            max: GATEWAY_GUARDRAIL_MAX_TARGETS,
+          }),
         ),
     })
     .superRefine((values, ctx) => {
@@ -214,7 +244,9 @@ function createGuardrailFormSchema(
         ctx.addIssue({
           code: "custom",
           path: ["scope"],
-          message: "Block guardrails only evaluate the last turn",
+          message: t("blockScopeLastTurnOnly", {
+            defaultValue: "Block guardrails only evaluate the last turn",
+          }),
         });
       }
       if (capabilities.supportsRedactionLabel && values.action === "REDACT") {
@@ -227,7 +259,9 @@ function createGuardrailFormSchema(
             path: ["redactionLabel"],
             message:
               labelResult.error.issues[0]?.message ??
-              "Enter a replacement label",
+              t("redactionLabelRequired", {
+                defaultValue: "Enter a replacement label",
+              }),
           });
         }
       }
@@ -241,7 +275,9 @@ function createGuardrailFormSchema(
             ctx.addIssue({
               code: "custom",
               path: ["bedrockRoleArn"],
-              message: "Role ARN is required.",
+              message: t("bedrockRoleArnRequired", {
+                defaultValue: "Role ARN is required.",
+              }),
             });
           } else if (!STORAGE_ROLE_ARN_REGEX.test(roleArn)) {
             ctx.addIssue({
@@ -264,7 +300,8 @@ function createGuardrailFormSchema(
                 code: "custom",
                 path: ["apiKey"],
                 message:
-                  apiKeyResult.error.issues[0]?.message ?? "Enter an API key",
+                  apiKeyResult.error.issues[0]?.message ??
+                  t("apiKeyRequired", { defaultValue: "Enter an API key" }),
               });
             }
           }
@@ -302,7 +339,9 @@ function createGuardrailFormSchema(
             path: ["customRegex"],
             message:
               regexResult.error.issues[0]?.message ??
-              "Enter a regular expression",
+              t("customRegexRequired", {
+                defaultValue: "Enter a regular expression",
+              }),
           });
         }
         return;
@@ -316,8 +355,13 @@ function createGuardrailFormSchema(
           path: ["presets"],
           message:
             templateKind === "secrets"
-              ? "Select at least one secret type or add a custom prefix"
-              : "Select at least one pattern to detect",
+              ? t("secretsPresetRequired", {
+                  defaultValue:
+                    "Select at least one secret type or add a custom prefix",
+                })
+              : t("presetRequired", {
+                  defaultValue: "Select at least one pattern to detect",
+                }),
         });
       }
       for (const prefix of values.secretPrefixes) {
@@ -437,6 +481,7 @@ export function GatewayGuardrailFormDialog({
   onSubmit,
 }: GatewayGuardrailFormDialogProps) {
   const formId = useId();
+  const { t } = useGatewayTranslation();
   const [testText, setTestText] = useState(initialTestText);
   const initialBedrockRoleArn =
     initialValues.external?.type === "BEDROCK" &&
@@ -452,8 +497,9 @@ export function GatewayGuardrailFormDialog({
         templateKind,
         hasSavedApiKey,
         initialBedrockAuthMethod,
+        t,
       ),
-    [templateKind, hasSavedApiKey, initialBedrockAuthMethod],
+    [templateKind, hasSavedApiKey, initialBedrockAuthMethod, t],
   );
   const form = useForm<GuardrailFormSchemaValues>({
     resolver: zodResolver(schema),
@@ -506,7 +552,37 @@ export function GatewayGuardrailFormDialog({
       (template) => template.id === templateKind,
     ) ?? null;
   const externalTemplate = activeTemplate?.external ?? null;
-  const templateNotice = activeTemplate?.notice ?? null;
+  const scopeOptionsAll = useMemo(
+    () =>
+      GATEWAY_GUARDRAIL_SCOPES.map((scope) => toScopeSelectOption(scope, t)),
+    [t],
+  );
+  const scopeOptionsBlock = useMemo(
+    () =>
+      GATEWAY_GUARDRAIL_ACTION_SCOPES.BLOCK.map((scope) =>
+        toScopeSelectOption(scope, t),
+      ),
+    [t],
+  );
+  const actionOptions = useMemo(
+    () => capabilities.actions.map((action) => toActionOption(action, t)),
+    [capabilities.actions, t],
+  );
+  const externalDescription = externalTemplate
+    ? t(`guardrailTemplate.${templateKind}.externalDescription`, {
+        defaultValue: externalTemplate.description,
+      })
+    : null;
+  const externalDocsLabel = externalTemplate
+    ? t(`guardrailTemplate.${templateKind}.docsLabel`, {
+        defaultValue: externalTemplate.docsLabel,
+      })
+    : null;
+  const templateNotice = activeTemplate?.notice
+    ? t(`guardrailTemplate.${templateKind}.notice`, {
+        defaultValue: activeTemplate.notice,
+      })
+    : null;
   const isExternal = externalTemplate !== null;
   const isTesting = externalTest?.isPending ?? false;
   const isBusy = isSubmitting || isTesting;
@@ -560,7 +636,10 @@ export function GatewayGuardrailFormDialog({
       : null;
   const regexServerError =
     activeRegexPreview && !activeRegexPreview.valid
-      ? (activeRegexPreview.error ?? "Invalid guardrail pattern")
+      ? (activeRegexPreview.error ??
+        t("invalidGuardrailPattern", {
+          defaultValue: "Invalid guardrail pattern",
+        }))
       : undefined;
   const regexServerErrorCode =
     activeRegexPreview && !activeRegexPreview.valid
@@ -767,7 +846,9 @@ export function GatewayGuardrailFormDialog({
     ...(limitFeedbackReason && onContactSupport
       ? [
           {
-            text: "Share feedback with support",
+            text: t("shareFeedbackWithSupport", {
+              defaultValue: "Share feedback with support",
+            }),
             icon: LifeBuoy,
             onClick: handleBannerContactSupport,
           },
@@ -776,7 +857,7 @@ export function GatewayGuardrailFormDialog({
     ...(showBannerDocsLink
       ? [
           {
-            text: "Guardrails docs",
+            text: t("guardrailsDocs", { defaultValue: "Guardrails docs" }),
             href: GATEWAY_GUARDRAILS_DOCS_URL,
           },
         ]
@@ -789,10 +870,10 @@ export function GatewayGuardrailFormDialog({
         <div className="flex min-w-0 flex-1 flex-col p-5 md:overflow-y-auto">
           {externalTemplate ? (
             <p className="text-muted-foreground mb-4 text-xs leading-relaxed">
-              {externalTemplate.description}{" "}
+              {externalDescription}{" "}
               <GuardrailDocsLink
                 href={externalTemplate.docsHref}
-                label={externalTemplate.docsLabel}
+                label={externalDocsLabel ?? externalTemplate.docsLabel}
               />
             </p>
           ) : null}
@@ -805,7 +886,11 @@ export function GatewayGuardrailFormDialog({
             {templateNotice ? (
               <Banner variant="info">{templateNotice}</Banner>
             ) : null}
-            <FormField control={form.control} name="name" label="Name">
+            <FormField
+              control={form.control}
+              name="name"
+              label={t("guardrailNameLabel", { defaultValue: "Name" })}
+            >
               {({ id, inputDescribedById, error, ...field }) => (
                 <Input
                   {...field}
@@ -814,7 +899,13 @@ export function GatewayGuardrailFormDialog({
                   aria-invalid={Boolean(error)}
                   error={Boolean(error)}
                   placeholder={
-                    isExternal ? "e.g. Content safety" : "e.g. Block SSNs"
+                    isExternal
+                      ? t("guardrailNamePlaceholderExternal", {
+                          defaultValue: "e.g. Content safety",
+                        })
+                      : t("guardrailNamePlaceholderPattern", {
+                          defaultValue: "e.g. Block SSNs",
+                        })
                   }
                 />
               )}
@@ -856,7 +947,10 @@ export function GatewayGuardrailFormDialog({
               <CustomTooltip
                 content={
                   <span>
-                    {GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[selectedAction]}
+                    {t(`actionDescription.${selectedAction}`, {
+                      defaultValue:
+                        GATEWAY_GUARDRAIL_ACTION_DESCRIPTIONS[selectedAction],
+                    })}
                   </span>
                 }
               >
@@ -864,7 +958,7 @@ export function GatewayGuardrailFormDialog({
                   <FormField
                     control={form.control}
                     name="action"
-                    label="On match"
+                    label={t("onMatch", { defaultValue: "On match" })}
                     registerLabelTooltip={getTriggerProps}
                   >
                     {({
@@ -880,7 +974,9 @@ export function GatewayGuardrailFormDialog({
                         aria-describedby={inputDescribedById}
                         aria-invalid={Boolean(error)}
                         error={Boolean(error)}
-                        placeholder="Select action"
+                        placeholder={t("selectActionPlaceholder", {
+                          defaultValue: "Select action",
+                        })}
                         value={value}
                         onValueChange={(nextValue) => {
                           onChange(nextValue);
@@ -901,7 +997,7 @@ export function GatewayGuardrailFormDialog({
                           }
                         }}
                         onBlur={onBlur}
-                        options={capabilities.actions.map(toActionOption)}
+                        options={actionOptions}
                       />
                     )}
                   </FormField>
@@ -911,7 +1007,10 @@ export function GatewayGuardrailFormDialog({
               <CustomTooltip
                 content={
                   <span>
-                    {GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[selectedScope]}
+                    {t(`scopeDescription.${selectedScope}`, {
+                      defaultValue:
+                        GATEWAY_GUARDRAIL_SCOPE_DESCRIPTIONS[selectedScope],
+                    })}
                   </span>
                 }
               >
@@ -919,7 +1018,7 @@ export function GatewayGuardrailFormDialog({
                   <FormField
                     control={form.control}
                     name="scope"
-                    label="Runs on"
+                    label={t("runsOn", { defaultValue: "Runs on" })}
                     registerLabelTooltip={getTriggerProps}
                   >
                     {({
@@ -935,14 +1034,16 @@ export function GatewayGuardrailFormDialog({
                         aria-describedby={inputDescribedById}
                         aria-invalid={Boolean(error)}
                         error={Boolean(error)}
-                        placeholder="Select scope"
+                        placeholder={t("selectScopePlaceholder", {
+                          defaultValue: "Select scope",
+                        })}
                         value={value}
                         onValueChange={onChange}
                         onBlur={onBlur}
                         options={
                           supportsEntireInputScope(selectedAction)
-                            ? SCOPE_OPTIONS_ALL
-                            : SCOPE_OPTIONS_BLOCK
+                            ? scopeOptionsAll
+                            : scopeOptionsBlock
                         }
                       />
                     )}
@@ -953,7 +1054,9 @@ export function GatewayGuardrailFormDialog({
 
             {checksOutput ? (
               <Banner variant="info">
-                Streaming is turned off when checking output.
+                {t("streamingOffWhenCheckingOutput", {
+                  defaultValue: "Streaming is turned off when checking output.",
+                })}
               </Banner>
             ) : null}
 
@@ -961,14 +1064,21 @@ export function GatewayGuardrailFormDialog({
             selectedAction === "REDACT" ? (
               <CustomTooltip
                 content={
-                  <span>Matched spans are replaced with this label.</span>
+                  <span>
+                    {t("redactionLabelTooltip", {
+                      defaultValue:
+                        "Matched spans are replaced with this label.",
+                    })}
+                  </span>
                 }
               >
                 {({ getTriggerProps }) => (
                   <FormField
                     control={form.control}
                     name="redactionLabel"
-                    label="Replacement label"
+                    label={t("redactionLabel", {
+                      defaultValue: "Replacement label",
+                    })}
                     registerLabelTooltip={getTriggerProps}
                   >
                     {({ id, inputDescribedById, error, ...field }) => (
@@ -978,7 +1088,9 @@ export function GatewayGuardrailFormDialog({
                         aria-describedby={inputDescribedById}
                         aria-invalid={Boolean(error)}
                         error={Boolean(error)}
-                        placeholder="e.g. [REDACTED] or [PHONE]"
+                        placeholder={t("redactionLabelPlaceholder", {
+                          defaultValue: "e.g. [REDACTED] or [PHONE]",
+                        })}
                       />
                     )}
                   </FormField>
@@ -986,7 +1098,11 @@ export function GatewayGuardrailFormDialog({
               </CustomTooltip>
             ) : null}
 
-            <FormField control={form.control} name="targets" label="Applies to">
+            <FormField
+              control={form.control}
+              name="targets"
+              label={t("appliesTo", { defaultValue: "Applies to" })}
+            >
               {({ id, inputDescribedById, error, value, onChange }) => (
                 <GatewayTargetsInput
                   id={id}
@@ -1002,7 +1118,9 @@ export function GatewayGuardrailFormDialog({
             {errorMessage !== null ? (
               <Banner
                 variant="error"
-                title="Guardrail could not be saved"
+                title={t("guardrailCouldNotBeSaved", {
+                  defaultValue: "Guardrail could not be saved",
+                })}
                 actions={bannerActions.length > 0 ? bannerActions : undefined}
               >
                 {errorMessage}
@@ -1212,9 +1330,6 @@ function TemplateRuleFields({
   );
 }
 
-const BEDROCK_GUARDRAIL_ROLE_DESCRIPTION =
-  "Let the Langfuse cross-account role assume your role with this external ID, then allow the role to apply your Bedrock guardrail. The external ID belongs to this guardrail and stays the same when you change the role.";
-
 type BedrockGuardrailFieldsProps = {
   control: Control<GuardrailFormSchemaValues>;
   hasSavedApiKey: boolean;
@@ -1230,6 +1345,7 @@ function BedrockGuardrailFields({
   roleAuth,
   onAfterAuthMethodChange,
 }: BedrockGuardrailFieldsProps) {
+  const { t } = useGatewayTranslation();
   const { field: authMethodField } = useController({
     control,
     name: "bedrockAuthMethod",
@@ -1249,17 +1365,27 @@ function BedrockGuardrailFields({
     value: undefined,
     reveal: () => undefined,
   };
+  const setupDescription = t("bedrockRoleSetupDescription", {
+    defaultValue:
+      "Let the Melwatch cross-account role assume your role with this external ID, then allow the role to apply your Bedrock guardrail. The external ID belongs to this guardrail and stays the same when you change the role.",
+  });
 
   return (
     <>
       <CustomTooltip
-        content={<span>ID or ARN of your guardrail in Amazon Bedrock.</span>}
+        content={
+          <span>
+            {t("guardrailIdTooltip", {
+              defaultValue: "ID or ARN of your guardrail in Amazon Bedrock.",
+            })}
+          </span>
+        }
       >
         {({ getTriggerProps }) => (
           <FormField
             control={control}
             name="externalConfig.guardrailId"
-            label="Guardrail ID"
+            label={t("guardrailIdLabel", { defaultValue: "Guardrail ID" })}
             registerLabelTooltip={getTriggerProps}
           >
             {({ id, inputDescribedById, error, value, ...field }) => (
@@ -1270,7 +1396,9 @@ function BedrockGuardrailFields({
                 aria-describedby={inputDescribedById}
                 aria-invalid={Boolean(error)}
                 error={Boolean(error)}
-                placeholder="e.g. abc123def456 or arn:aws:bedrock:..."
+                placeholder={t("guardrailIdPlaceholder", {
+                  defaultValue: "e.g. abc123def456 or arn:aws:bedrock:...",
+                })}
               />
             )}
           </FormField>
@@ -1281,7 +1409,10 @@ function BedrockGuardrailFields({
         <CustomTooltip
           content={
             <span>
-              Published version (e.g. 1) or DRAFT for the working draft.
+              {t("guardrailVersionTooltip", {
+                defaultValue:
+                  "Published version (e.g. 1) or DRAFT for the working draft.",
+              })}
             </span>
           }
         >
@@ -1289,7 +1420,7 @@ function BedrockGuardrailFields({
             <FormField
               control={control}
               name="externalConfig.guardrailVersion"
-              label="Version"
+              label={t("versionLabel", { defaultValue: "Version" })}
               registerLabelTooltip={getTriggerProps}
             >
               {({ id, inputDescribedById, error, value, ...field }) => (
@@ -1300,7 +1431,9 @@ function BedrockGuardrailFields({
                   aria-describedby={inputDescribedById}
                   aria-invalid={Boolean(error)}
                   error={Boolean(error)}
-                  placeholder="e.g. 1 or DRAFT"
+                  placeholder={t("guardrailVersionPlaceholder", {
+                    defaultValue: "e.g. 1 or DRAFT",
+                  })}
                 />
               )}
             </FormField>
@@ -1310,7 +1443,7 @@ function BedrockGuardrailFields({
         <FormField
           control={control}
           name="externalConfig.region"
-          label="AWS region"
+          label={t("awsRegionLabel", { defaultValue: "AWS region" })}
         >
           {({ id, inputDescribedById, error, value, onChange, onBlur }) => (
             <RegionSelect
@@ -1342,7 +1475,7 @@ function BedrockGuardrailFields({
         crossAccountRoleArn={roleAuth?.crossAccountRoleArn ?? null}
         externalId={externalId}
         permissionPolicy={GATEWAY_BEDROCK_GUARDRAIL_ROLE_PERMISSION_POLICY}
-        setupDescription={BEDROCK_GUARDRAIL_ROLE_DESCRIPTION}
+        setupDescription={setupDescription}
       >
         <ExternalApiKeyField
           control={control}
@@ -1350,8 +1483,13 @@ function BedrockGuardrailFields({
           tooltip={{
             docsHref:
               "https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html",
-            docsLabel: "Amazon Bedrock API keys",
-            note: "Needs the bedrock:ApplyGuardrail permission in the selected region.",
+            docsLabel: t("bedrockApiKeysDocsLabel", {
+              defaultValue: "Amazon Bedrock API keys",
+            }),
+            note: t("bedrockApiKeyNote", {
+              defaultValue:
+                "Needs the bedrock:ApplyGuardrail permission in the selected region.",
+            }),
           }}
         />
       </GatewayBedrockRoleFields>
@@ -1368,12 +1506,16 @@ function OpenAiModerationGuardrailFields({
   control,
   hasSavedApiKey,
 }: OpenAiModerationGuardrailFieldsProps) {
+  const { t } = useGatewayTranslation();
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <CustomTooltip
         content={
           <span>
-            EU requires an OpenAI project with EU data residency enabled.
+            {t("openAiRegionTooltip", {
+              defaultValue:
+                "EU requires an OpenAI project with EU data residency enabled.",
+            })}
           </span>
         }
       >
@@ -1381,7 +1523,7 @@ function OpenAiModerationGuardrailFields({
           <FormField
             control={control}
             name="externalConfig.region"
-            label="Region"
+            label={t("regionLabel", { defaultValue: "Region" })}
             registerLabelTooltip={getTriggerProps}
           >
             {({ id, inputDescribedById, error, value, onChange, onBlur }) => (
@@ -1390,7 +1532,9 @@ function OpenAiModerationGuardrailFields({
                 aria-describedby={inputDescribedById}
                 aria-invalid={Boolean(error)}
                 error={Boolean(error)}
-                placeholder="Select region"
+                placeholder={t("selectRegionPlaceholder", {
+                  defaultValue: "Select region",
+                })}
                 value={value}
                 onValueChange={onChange}
                 onBlur={onBlur}
@@ -1406,8 +1550,12 @@ function OpenAiModerationGuardrailFields({
         hasSavedApiKey={hasSavedApiKey}
         tooltip={{
           docsHref: "https://platform.openai.com/api-keys",
-          docsLabel: "OpenAI API keys",
-          note: "Use a key from the project matching the region.",
+          docsLabel: t("openAiApiKeysDocsLabel", {
+            defaultValue: "OpenAI API keys",
+          }),
+          note: t("openAiApiKeyNote", {
+            defaultValue: "Use a key from the project matching the region.",
+          }),
         }}
       />
     </div>
@@ -1423,19 +1571,25 @@ function LakeraGuardrailFields({
   control,
   hasSavedApiKey,
 }: LakeraGuardrailFieldsProps) {
+  const { t } = useGatewayTranslation();
   return (
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <CustomTooltip
           content={
-            <span>Where Lakera processes requests for this guardrail.</span>
+            <span>
+              {t("lakeraRegionTooltip", {
+                defaultValue:
+                  "Where Lakera processes requests for this guardrail.",
+              })}
+            </span>
           }
         >
           {({ getTriggerProps }) => (
             <FormField
               control={control}
               name="externalConfig.region"
-              label="Region"
+              label={t("regionLabel", { defaultValue: "Region" })}
               registerLabelTooltip={getTriggerProps}
             >
               {({ id, inputDescribedById, error, value, onChange, onBlur }) => (
@@ -1444,7 +1598,9 @@ function LakeraGuardrailFields({
                   aria-describedby={inputDescribedById}
                   aria-invalid={Boolean(error)}
                   error={Boolean(error)}
-                  placeholder="Select region"
+                  placeholder={t("selectRegionPlaceholder", {
+                    defaultValue: "Select region",
+                  })}
                   value={value}
                   onValueChange={onChange}
                   onBlur={onBlur}
@@ -1458,8 +1614,10 @@ function LakeraGuardrailFields({
         <CustomTooltip
           content={
             <span>
-              Project whose policy screens requests. Leave blank to use the
-              Lakera default policy.
+              {t("lakeraProjectIdTooltip", {
+                defaultValue:
+                  "Project whose policy screens requests. Leave blank to use the Lakera default policy.",
+              })}
             </span>
           }
         >
@@ -1467,7 +1625,7 @@ function LakeraGuardrailFields({
             <FormField
               control={control}
               name="externalConfig.projectId"
-              label="Project ID"
+              label={t("projectIdLabel", { defaultValue: "Project ID" })}
               registerLabelTooltip={getTriggerProps}
             >
               {({ id, inputDescribedById, error, value, ...field }) => (
@@ -1478,7 +1636,9 @@ function LakeraGuardrailFields({
                   aria-describedby={inputDescribedById}
                   aria-invalid={Boolean(error)}
                   error={Boolean(error)}
-                  placeholder="Optional"
+                  placeholder={t("optionalPlaceholder", {
+                    defaultValue: "Optional",
+                  })}
                 />
               )}
             </FormField>
@@ -1491,8 +1651,13 @@ function LakeraGuardrailFields({
         hasSavedApiKey={hasSavedApiKey}
         tooltip={{
           docsHref: "https://docs.lakera.ai/docs/api",
-          docsLabel: "Lakera API keys",
-          note: "Create one in the API access section of the Lakera dashboard. Requests over your plan's size limit (8k tokens on Community) fail closed.",
+          docsLabel: t("lakeraApiKeysDocsLabel", {
+            defaultValue: "Lakera API keys",
+          }),
+          note: t("lakeraApiKeyNote", {
+            defaultValue:
+              "Create one in the API access section of the Lakera dashboard. Requests over your plan's size limit (8k tokens on Community) fail closed.",
+          }),
         }}
       />
     </>
@@ -1536,16 +1701,17 @@ function ExternalApiKeyField({
   hasSavedApiKey,
   tooltip,
 }: ExternalApiKeyFieldProps) {
+  const { t } = useGatewayTranslation();
   return (
     <CustomTooltip
       content={
         <span>
-          Use{" "}
+          {t("apiKeyTooltipUse", { defaultValue: "Use" })}{" "}
           <GuardrailDocsLink
             href={tooltip.docsHref}
             label={tooltip.docsLabel}
           />
-          . {tooltip.note}
+          {t("apiKeyTooltipAfterDocs", { defaultValue: "." })} {tooltip.note}
         </span>
       }
     >
@@ -1553,7 +1719,7 @@ function ExternalApiKeyField({
         <FormField
           control={control}
           name="apiKey"
-          label="API key"
+          label={t("apiKey", { defaultValue: "API key" })}
           registerLabelTooltip={getTriggerProps}
         >
           {({ id, inputDescribedById, error, ...field }) => (
@@ -1566,8 +1732,12 @@ function ExternalApiKeyField({
               error={Boolean(error)}
               placeholder={
                 hasSavedApiKey
-                  ? "Leave blank to keep current key"
-                  : "Enter API key"
+                  ? t("keepApiKeyPlaceholder", {
+                      defaultValue: "Leave blank to keep current key",
+                    })
+                  : t("enterApiKeyPlaceholder", {
+                      defaultValue: "Enter API key",
+                    })
               }
             />
           )}
@@ -1607,6 +1777,7 @@ function PresetMultiSelectField({
   errorCode,
   onContactSupport,
 }: PresetMultiSelectFieldProps) {
+  const { t } = useGatewayTranslation();
   const inputId = useId();
   const errorId = useId();
   const [query, setQuery] = useState("");
@@ -1624,17 +1795,21 @@ function PresetMultiSelectField({
     () => [
       ...selectedPresets.map((preset) => ({
         value: `${PRESET_VALUE_PREFIX}${preset}`,
-        label: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        label: t(`presetLabel.${preset}`, {
+          defaultValue: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        }),
       })),
       ...(allowCustomPrefixes
         ? secretPrefixes.map((prefix) => ({
             value: `${CUSTOM_PREFIX_VALUE_PREFIX}${prefix}`,
             label: prefix,
-            secondaryLabel: "Custom prefix",
+            secondaryLabel: t("customPrefixSecondary", {
+              defaultValue: "Custom prefix",
+            }),
           }))
         : []),
     ],
-    [allowCustomPrefixes, secretPrefixes, selectedPresets],
+    [allowCustomPrefixes, secretPrefixes, selectedPresets, t],
   );
 
   const options = useMemo<MultiSelectTagOption<string>[]>(() => {
@@ -1643,12 +1818,16 @@ function PresetMultiSelectField({
     const presetOptions: MultiSelectTagOption<string>[] = availablePresets
       .filter((preset) => {
         if (!needle) return true;
-        const label = GATEWAY_GUARDRAIL_PRESET_LABELS[preset].toLowerCase();
+        const label = t(`presetLabel.${preset}`, {
+          defaultValue: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        }).toLowerCase();
         return label.includes(needle) || preset.toLowerCase().includes(needle);
       })
       .map((preset) => ({
         value: `${PRESET_VALUE_PREFIX}${preset}`,
-        label: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        label: t(`presetLabel.${preset}`, {
+          defaultValue: GATEWAY_GUARDRAIL_PRESET_LABELS[preset],
+        }),
       }));
 
     const customPrefixOptions: MultiSelectTagOption<string>[] =
@@ -1660,7 +1839,9 @@ function PresetMultiSelectField({
             .map((prefix) => ({
               value: `${CUSTOM_PREFIX_VALUE_PREFIX}${prefix}`,
               label: prefix,
-              secondaryLabel: "Custom prefix",
+              secondaryLabel: t("customPrefixSecondary", {
+                defaultValue: "Custom prefix",
+              }),
             }))
         : [];
 
@@ -1675,8 +1856,11 @@ function PresetMultiSelectField({
         ...baseOptions,
         {
           value: `${ADD_PREFIX_VALUE_PREFIX}limit`,
-          label: `Add custom prefix`,
-          secondaryLabel: `Max ${GATEWAY_GUARDRAIL_MAX_SECRET_PREFIXES} reached`,
+          label: t("addCustomPrefix", { defaultValue: "Add custom prefix" }),
+          secondaryLabel: t("maxSecretPrefixesReached", {
+            defaultValue: "Max {{max}} reached",
+            max: GATEWAY_GUARDRAIL_MAX_SECRET_PREFIXES,
+          }),
           disabled: true,
         },
       ];
@@ -1688,7 +1872,7 @@ function PresetMultiSelectField({
         ...baseOptions,
         {
           value: `${ADD_PREFIX_VALUE_PREFIX}invalid`,
-          label: `Add custom prefix`,
+          label: t("addCustomPrefix", { defaultValue: "Add custom prefix" }),
           secondaryLabel: prefixError,
           disabled: true,
         },
@@ -1699,11 +1883,13 @@ function PresetMultiSelectField({
       ...baseOptions,
       {
         value: `${ADD_PREFIX_VALUE_PREFIX}${trimmed}`,
-        label: `+ Add custom prefix`,
+        label: t("addCustomPrefixAction", {
+          defaultValue: "+ Add custom prefix",
+        }),
         secondaryLabel: trimmed,
       },
     ];
-  }, [allowCustomPrefixes, availablePresets, secretPrefixes, trimmed]);
+  }, [allowCustomPrefixes, availablePresets, secretPrefixes, trimmed, t]);
 
   const handleValueChange = (nextItems: MultiSelectTagOption<string>[]) => {
     const nextPresets: GatewayGuardrailPreset[] = [];
@@ -1740,14 +1926,17 @@ function PresetMultiSelectField({
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1.5">
         <label htmlFor={inputId} className="text-sm leading-none font-bold">
-          Detect
+          {t("detectLabel", { defaultValue: "Detect" })}
         </label>
         {allowCustomPrefixes ? (
           <CustomTooltip
             content={
               <span>
-                Search known secrets or type to add up to{" "}
-                {GATEWAY_GUARDRAIL_MAX_SECRET_PREFIXES} custom prefixes.
+                {t("secretsTooltip", {
+                  defaultValue:
+                    "Search known secrets or type to add up to {{max}} custom prefixes.",
+                  max: GATEWAY_GUARDRAIL_MAX_SECRET_PREFIXES,
+                })}
               </span>
             }
           >
@@ -1755,7 +1944,7 @@ function PresetMultiSelectField({
               <IconButton
                 {...getTriggerProps()}
                 icon={Info}
-                label="About Detect"
+                label={t("aboutDetect", { defaultValue: "About Detect" })}
                 size="xs"
                 variant="toolbar"
               />
@@ -1767,7 +1956,7 @@ function PresetMultiSelectField({
         <ControlledMultiSelectTagInput
           openState={{ open, onOpenChange: setOpen }}
           id={inputId}
-          aria-label="Detect"
+          aria-label={t("detectLabel", { defaultValue: "Detect" })}
           aria-describedby={errorMessage ? errorId : undefined}
           aria-invalid={Boolean(errorMessage)}
           value={selectedItems}
@@ -1775,21 +1964,34 @@ function PresetMultiSelectField({
           onValueChange={handleValueChange}
           placeholder={
             allowCustomPrefixes
-              ? "Select secrets or add prefixes"
-              : "Select patterns"
+              ? t("secretsPlaceholder", {
+                  defaultValue: "Select secrets or add prefixes",
+                })
+              : t("patternsPlaceholder", { defaultValue: "Select patterns" })
           }
           search={{
             placeholder: allowCustomPrefixes
-              ? "Search secrets or type a custom prefix…"
-              : "Search patterns…",
+              ? t("searchSecretsPlaceholder", {
+                  defaultValue: "Search secrets or type a custom prefix…",
+                })
+              : t("searchPatternsPlaceholder", {
+                  defaultValue: "Search patterns…",
+                }),
             value: query,
             onValueChange: setQuery,
           }}
-          selectAllLabel={trimmed ? undefined : "Select all"}
+          selectAllLabel={
+            trimmed ? undefined : t("selectAll", { defaultValue: "Select all" })
+          }
           emptyMessage={
             allowCustomPrefixes
-              ? "Type 3-32 ASCII characters to add a custom prefix."
-              : "No matching patterns."
+              ? t("addPrefixHint", {
+                  defaultValue:
+                    "Type 3-32 ASCII characters to add a custom prefix.",
+                })
+              : t("noMatchingPatterns", {
+                  defaultValue: "No matching patterns.",
+                })
           }
           error={Boolean(errorMessage)}
         />
@@ -1827,6 +2029,7 @@ function ContainsWordListField({
   errorCode,
   onContactSupport,
 }: ContainsWordListFieldProps) {
+  const { t } = useGatewayTranslation();
   const inputId = useId();
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     onChange(event.target.value);
@@ -1844,16 +2047,16 @@ function ContainsWordListField({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <label htmlFor={inputId} className="text-sm leading-none font-bold">
-            Words or phrases
+            {t("wordsOrPhrasesLabel", { defaultValue: "Words or phrases" })}
           </label>
           <CustomTooltip
             content={
               <span>
-                One word or phrase per line (up to{" "}
-                {GATEWAY_GUARDRAIL_MAX_CONTAINS_WORD_LENGTH} chars each).
-                Matches case-insensitively using ASCII word boundaries —
-                non-Latin words (such as Cyrillic, Greek, or CJK) may match
-                inside longer words.
+                {t("wordsOrPhrasesTooltip", {
+                  defaultValue:
+                    "One word or phrase per line (up to {{max}} chars each). Matches case-insensitively using ASCII word boundaries — non-Latin words (such as Cyrillic, Greek, or CJK) may match inside longer words.",
+                  max: GATEWAY_GUARDRAIL_MAX_CONTAINS_WORD_LENGTH,
+                })}
               </span>
             }
           >
@@ -1861,7 +2064,9 @@ function ContainsWordListField({
               <IconButton
                 {...getTriggerProps()}
                 icon={Info}
-                label="About Words or phrases"
+                label={t("aboutWordsOrPhrases", {
+                  defaultValue: "About Words or phrases",
+                })}
                 size="xs"
                 variant="toolbar"
               />
@@ -1879,7 +2084,9 @@ function ContainsWordListField({
         onChange={handleChange}
         onBlur={onBlur}
         spellCheck={false}
-        placeholder={"confidential\ninternal only\ndo not share"}
+        placeholder={t("containsPlaceholder", {
+          defaultValue: "confidential\ninternal only\ndo not share",
+        })}
         aria-invalid={Boolean(errorMessage)}
         className={cn(
           "ph-no-capture bg-background border-input placeholder:text-muted-foreground focus-visible:border-foreground/40 focus-visible:ring-foreground/10 min-h-24 w-full resize-y rounded-md border p-3 font-mono text-sm outline-hidden focus-visible:ring-3",
@@ -1998,6 +2205,7 @@ function ExternalTestFooterControls({
   isBusy: boolean;
   onTestExternal: () => void;
 }) {
+  const { t } = useGatewayTranslation();
   const hasFinishedTest =
     Boolean(externalTest.outcome) && externalTest.outcome?.status !== "pending";
 
@@ -2012,7 +2220,11 @@ function ExternalTestFooterControls({
       <Button
         type="button"
         variant="secondary"
-        text={hasFinishedTest ? "Test again" : "Test"}
+        text={
+          hasFinishedTest
+            ? t("testAgain", { defaultValue: "Test again" })
+            : t("test", { defaultValue: "Test" })
+        }
         loading={isTesting}
         disabled={!canTestExternal || isBusy}
         onClick={onTestExternal}
@@ -2053,6 +2265,7 @@ function CustomRegexField({
   errorCode,
   onContactSupport,
 }: CustomRegexFieldProps) {
+  const { t } = useGatewayTranslation();
   const inputId = useId();
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     onChange(event.target.value);
@@ -2070,15 +2283,16 @@ function CustomRegexField({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <label htmlFor={inputId} className="text-sm leading-none font-bold">
-            Regular expression
+            {t("regexLabel", { defaultValue: "Regular expression" })}
           </label>
           <CustomTooltip
             content={
               <span>
-                Rust regex syntax in ASCII mode (up to{" "}
-                {GATEWAY_GUARDRAIL_MAX_CUSTOM_REGEX_LENGTH} chars). Look-around,
-                backreferences, and Unicode classes (\p{"{..}"}) are not
-                supported.
+                {t("regexTooltip", {
+                  defaultValue:
+                    "Rust regex syntax in ASCII mode (up to {{max}} chars). Look-around, backreferences, and Unicode classes (\\p{..}) are not supported.",
+                  max: GATEWAY_GUARDRAIL_MAX_CUSTOM_REGEX_LENGTH,
+                })}
               </span>
             }
           >
@@ -2086,7 +2300,9 @@ function CustomRegexField({
               <IconButton
                 {...getTriggerProps()}
                 icon={Info}
-                label="About Regular expression"
+                label={t("aboutRegex", {
+                  defaultValue: "About Regular expression",
+                })}
                 size="xs"
                 variant="toolbar"
               />
@@ -2135,6 +2351,7 @@ function CustomRegexFieldError({
   showSupportLink: boolean;
   onContactSupport?: () => void;
 }) {
+  const { t } = useGatewayTranslation();
   return (
     <div className="flex flex-col gap-1">
       <p className="text-destructive text-sm">{errorMessage}</p>
@@ -2143,14 +2360,17 @@ function CustomRegexFieldError({
           {showDocsLink && (
             <span className="inline-flex text-xs">
               <InlineButton
-                text="Read docs"
+                text={t("readDocs", { defaultValue: "Read docs" })}
                 href={GATEWAY_GUARDRAILS_DOCS_URL}
               />
             </span>
           )}
           {showSupportLink && (
             <span className="inline-flex text-xs">
-              <InlineButton text="Contact support" onClick={onContactSupport} />
+              <InlineButton
+                text={t("contactSupport", { defaultValue: "Contact support" })}
+                onClick={onContactSupport}
+              />
             </span>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { ConfirmationDialogController } from "@/src/components/design-system/ConfirmationDialogController/ConfirmationDialogController";
+import { useTranslation } from "react-i18next";
 import { EvaluatorStatus } from "@/src/features/evals/types";
 import { useEvalCapabilities } from "@/src/features/evals/hooks/useEvalCapabilities";
 import { useHasProjectAccess } from "@/src/features/rbac/utils/checkProjectAccess";
@@ -19,6 +20,7 @@ export function DeactivateEvalConfigDialogController({
   onStatusChange?: () => void;
   projectId: string;
 }) {
+  const { t } = useTranslation("evals");
   const utils = api.useUtils();
   const hasAccess = useHasProjectAccess({
     projectId,
@@ -81,13 +83,29 @@ export function DeactivateEvalConfigDialogController({
 
   return (
     <ConfirmationDialogController
-      title={isActive ? "Deactivate evaluator?" : "Activate evaluator?"}
+      title={
+        isActive
+          ? t("deactivateEvaluatorTitle", {
+              defaultValue: "Deactivate evaluator?",
+            })
+          : t("activateEvaluatorTitle", { defaultValue: "Activate evaluator?" })
+      }
       text={
         isActive
-          ? "This action will deactivate the evaluator. No more traces will be evaluated based on this evaluator."
-          : "This action will activate the evaluator. New traces will be evaluated based on this evaluator."
+          ? t("deactivateEvaluatorText", {
+              defaultValue:
+                "This action will deactivate the evaluator. No more traces will be evaluated based on this evaluator.",
+            })
+          : t("activateEvaluatorText", {
+              defaultValue:
+                "This action will activate the evaluator. New traces will be evaluated based on this evaluator.",
+            })
       }
-      confirmLabel={isActive ? "Deactivate" : "Activate"}
+      confirmLabel={
+        isActive
+          ? t("deactivate", { defaultValue: "Deactivate" })
+          : t("activate", { defaultValue: "Activate" })
+      }
       variant={isActive ? "destructive" : "default"}
       loading={mutEvaluator.isPending}
       onConfirm={onConfirm}

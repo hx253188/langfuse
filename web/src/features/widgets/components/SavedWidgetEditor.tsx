@@ -1,5 +1,6 @@
 import { type EditableWidgetDefinition } from "@langfuse/shared/dashboards";
 import { DashboardWidget } from "./DashboardWidget";
+import { useTranslation } from "react-i18next";
 import Page from "@/src/components/layouts/Page";
 import { MultiQueryChart } from "@/src/features/dashboard-blocks/multi-query/MultiQueryChart";
 import { DashboardMarkdown } from "@/src/features/dashboard-blocks/DashboardMarkdown";
@@ -39,6 +40,7 @@ export function SavedWidgetEditor({
   dashboardId?: string;
   widget?: Widget;
 }) {
+  const { t } = useTranslation("dashboards");
   const router = useRouter();
   const utils = api.useUtils();
   const capture = usePostHogClientCapture();
@@ -187,19 +189,30 @@ export function SavedWidgetEditor({
       capabilities.isPending
     )
       return (
-        <Dialog title="Opening widget" noCapture>
+        <Dialog
+          title={t("openingWidget", { defaultValue: "Opening widget" })}
+          noCapture
+        >
           <Dialog.Body>Loading widget editor…</Dialog.Body>
         </Dialog>
       );
     if (adapted.error)
       return (
-        <Dialog title="Cannot open widget" noCapture>
+        <Dialog
+          title={t("cannotOpenWidget", { defaultValue: "Cannot open widget" })}
+          noCapture
+        >
           <Dialog.Body>{adapted.error}</Dialog.Body>
         </Dialog>
       );
     if (!capabilities.data?.[definition?.kind ?? "multiQuery"])
       return (
-        <Dialog title="Widget authoring unavailable" noCapture>
+        <Dialog
+          title={t("widgetAuthoringUnavailable", {
+            defaultValue: "Widget authoring unavailable",
+          })}
+          noCapture
+        >
           <Dialog.Body>
             You do not have permission to edit widgets in this project.
           </Dialog.Body>

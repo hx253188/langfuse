@@ -8,7 +8,7 @@ import { handleRenderWidget, renderWidgetTool } from "./tools/renderWidget";
  */
 export const appsFeature = {
   name: "apps",
-  description: "Render Langfuse charts inline in the chat (MCP Apps)",
+  description: "Render Melwatch charts inline in the chat (MCP Apps)",
   tools: [{ definition: renderWidgetTool, handler: handleRenderWidget }],
   // renderWidget queries the v2 views, so it is offered where queryMetrics
   // is. The in-app agent renders it natively from `_meta.widget`.

@@ -1,6 +1,7 @@
 import { useRouter } from "next/router";
 import { CheckIcon, CopyIcon, Webhook } from "@langfuse/icons";
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   DropdownMenu,
   type DropdownMenuItemDefinition,
@@ -84,6 +85,7 @@ export function DetailHeaderActionsMenuController({
   renderMenu,
   webCalloutAction,
 }: DetailHeaderActionsMenuControllerProps) {
+  const { t } = useTranslation("traces");
   const router = useRouter();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -124,10 +126,17 @@ export function DetailHeaderActionsMenuController({
           {
             type: "item" as const,
             id: "web-callout",
-            title: `Call ${webCalloutAction.endpointName}`,
+            title: t("menu.callEndpoint", {
+              defaultValue: "Call {{name}}",
+              name: webCalloutAction.endpointName,
+            }),
             icon: Webhook,
             disabled: webCalloutAction.isLoading
-              ? { reason: "Web callout is running" }
+              ? {
+                  reason: t("menu.webCalloutRunning", {
+                    defaultValue: "Web callout is running",
+                  }),
+                }
               : undefined,
             onClick: () => {
               webCalloutAction.invokeCallout().catch(() => undefined);
@@ -141,7 +150,10 @@ export function DetailHeaderActionsMenuController({
           {
             type: "item" as const,
             id: "filter-by-name",
-            title: `Filter by name:${spanName}`,
+            title: t("menu.filterByName", {
+              defaultValue: "Filter by name:{{name}}",
+              name: spanName,
+            }),
             onClick: () => {
               router.push(href).catch(() => undefined);
             },
@@ -153,7 +165,10 @@ export function DetailHeaderActionsMenuController({
           {
             type: "item" as const,
             id: "filter-by-type",
-            title: `Filter by ${filterTypeLabel}`,
+            title: t("menu.filterByType", {
+              defaultValue: "Filter by {{type}}",
+              type: filterTypeLabel,
+            }),
             onClick: () => {
               router.push(typeHref).catch(() => undefined);
             },
@@ -166,7 +181,10 @@ export function DetailHeaderActionsMenuController({
     ...idItems.map((item) => ({
       type: "item" as const,
       id: `copy-${item.name}`,
-      title: `Copy ${item.name}`,
+      title: t("menu.copyId", {
+        defaultValue: "Copy {{name}}",
+        name: item.name,
+      }),
       icon: copiedId === item.id ? CheckIcon : CopyIcon,
       onClick: () => handleCopy(item.id),
     })),
@@ -175,7 +193,9 @@ export function DetailHeaderActionsMenuController({
           {
             type: "item" as const,
             id: "copy-clickhouse-query",
-            title: "Copy ClickHouse query",
+            title: t("menu.copyClickHouseQuery", {
+              defaultValue: "Copy ClickHouse query",
+            }),
             badge: <FeatureReleaseStatus status="internal" />,
             icon: copiedId === clickHouseQuery ? CheckIcon : CopyIcon,
             onClick: () => handleCopy(clickHouseQuery),

@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/src/components/ui/select";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
+import { useTranslation } from "react-i18next";
 import { Spinner } from "@/src/components/design-system/Spinner/Spinner";
 import { Input } from "@/src/components/ui/input";
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
@@ -54,6 +55,7 @@ export function DataTablePagination<TData>({
   hasNextPage,
 }: DataTablePaginationProps<TData>) {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("table");
 
   // Last page shows the exact loaded-row total; multi-page shows "Total ≈ X".
   const totalFooterEnabled =
@@ -132,14 +134,22 @@ export function DataTablePagination<TData>({
         {showExactTotal ? (
           // Result fits on the loaded page(s) — the total is exact, no estimate.
           <span className={totalCountClassName}>
-            Total&nbsp;{compactNumberFormatter(exactTotal)}
+            {t("pagination.total", "Total {{value}}", {
+              value: compactNumberFormatter(exactTotal),
+            })}
           </span>
         ) : showApproxTotal ? (
           <Tooltip
             label={
               approxTotalCountIsPartialScope
-                ? "Approximate count over the active column filters and time range only. It excludes full-text search, score, and comment filters, so it can be noticeably higher than the number of matching rows."
-                : "Approximate number of matching rows for the active filters and time range, estimated with ClickHouse's HyperLogLog (typically within a few percent of the true count)."
+                ? t(
+                    "pagination.approxCountFilteredScope",
+                    "Approximate count over the active column filters and time range only. It excludes full-text search, score, and comment filters, so it can be noticeably higher than the number of matching rows.",
+                  )
+                : t(
+                    "pagination.approxCount",
+                    "Approximate number of matching rows for the active filters and time range, estimated with ClickHouse's HyperLogLog (typically within a few percent of the true count).",
+                  )
             }
           >
             {({ getTriggerProps }) => (
@@ -164,10 +174,10 @@ export function DataTablePagination<TData>({
         ) : null}
         <div className="flex shrink-0 items-center gap-2">
           <p className="text-sm font-bold whitespace-nowrap @min-[440px]/pagination:hidden">
-            Rows
+            {t("pagination.rows", "Rows")}
           </p>
           <p className="hidden text-sm font-bold whitespace-nowrap @min-[440px]/pagination:block">
-            Rows per page
+            {t("pagination.rowsPerPage", "Rows per page")}
           </p>
           <Select
             value={`${table.getState().pagination.pageSize}`}
@@ -194,7 +204,7 @@ export function DataTablePagination<TData>({
           <div className="flex items-center justify-center gap-1 text-sm font-bold whitespace-nowrap">
             {table.getPageCount() !== -1 ? (
               <>
-                Page
+                {t("pagination.pageLabel", "Page")}
                 {canJumpPages && (
                   <Input
                     type="number"
@@ -222,14 +232,16 @@ export function DataTablePagination<TData>({
                 {!canJumpPages && <span>{currentPage}</span>}
               </>
             ) : (
-              `Page ${currentPage}`
+              t("pagination.page", "Page {{currentPage}}", { currentPage })
             )}
             {!hideTotalCount &&
               (pageCount !== -1 ? (
-                <span>of {pageCount}</span>
+                <span>
+                  {t("pagination.pageOf", "of {{pageCount}}", { pageCount })}
+                </span>
               ) : (
                 <span>
-                  of{" "}
+                  {t("pagination.pageOfUnknown", "of")}{" "}
                   {isLoading ? (
                     <span className="ml-1 inline-flex align-middle">
                       <Spinner size="xxs" variant="muted" display="inline" />
@@ -254,7 +266,9 @@ export function DataTablePagination<TData>({
                 }}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">Go to first page</span>
+                <span className="sr-only">
+                  {t("pagination.goToFirstPage", "Go to first page")}
+                </span>
                 <ChevronsLeft size="base" color="default" />
               </Button>
             )}
@@ -269,7 +283,9 @@ export function DataTablePagination<TData>({
               }}
               disabled={!table.getCanPreviousPage()}
             >
-              <span className="sr-only">Go to previous page</span>
+              <span className="sr-only">
+                {t("pagination.goToPreviousPage", "Go to previous page")}
+              </span>
               <ChevronLeft size="base" color="default" />
             </Button>
             <Button
@@ -283,7 +299,9 @@ export function DataTablePagination<TData>({
               }}
               disabled={!table.getCanNextPage() || pageCount === -1}
             >
-              <span className="sr-only">Go to next page</span>
+              <span className="sr-only">
+                {t("pagination.goToNextPage", "Go to next page")}
+              </span>
               <ChevronRight size="base" color="default" />
             </Button>
             {canJumpPages && (
@@ -298,7 +316,9 @@ export function DataTablePagination<TData>({
                 }}
                 disabled={!table.getCanNextPage() || pageCount === -1}
               >
-                <span className="sr-only">Go to last page</span>
+                <span className="sr-only">
+                  {t("pagination.goToLastPage", "Go to last page")}
+                </span>
                 <ChevronsRight size="base" color="default" />
               </Button>
             )}

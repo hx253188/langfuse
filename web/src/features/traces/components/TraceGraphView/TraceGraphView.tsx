@@ -6,6 +6,7 @@
  */
 
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { TraceGraphView as TraceGraphViewComponent } from "@/src/features/trace-graph-view/components/TraceGraphView";
 import {
   type AgentGraphDataResponse,
@@ -95,10 +96,13 @@ function TraceGraphViewReady({
 }
 
 export function TraceGraphView(props: TraceGraphViewProps) {
+  const { t } = useTranslation("traces");
   if (props.variant === "loading") {
     return (
       <div className="flex h-full w-full items-center justify-center">
-        <span className="text-muted-foreground text-sm">Loading graph...</span>
+        <span className="text-muted-foreground text-sm">
+          {t("graph.loading", { defaultValue: "Loading graph..." })}
+        </span>
       </div>
     );
   }

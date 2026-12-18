@@ -22,6 +22,7 @@ import {
 } from "@/src/components/table/data-table-controls";
 import { ResizableFilterLayout } from "@/src/components/table/resizable-filter-layout";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import isEqual from "lodash/isEqual";
 import { startOfMinute } from "date-fns";
 import { usePaginationState } from "@/src/hooks/usePaginationState";
@@ -360,6 +361,7 @@ export default function ObservationsEventsTable({
     scope: "batchExports:create",
   });
   const canViewTopics = useCanViewTopics(projectId);
+  const { t } = useTranslation("traces");
   const showTopicFilter = canViewTopics;
   const eventsFilterConfig = useMemo(() => {
     // Omitting `topics` without access also drops a topic filter arriving by URL or saved view.
@@ -1376,32 +1378,32 @@ export default function ObservationsEventsTable({
     ...(showToolbar && !isMobile ? [selectActionColumn] : []),
     createDateTableColumn<EventsTableRow>({
       accessorKey: "startTime",
-      header: getEventsColumnName("startTime"),
+      header: t("traces:column.startTime", getEventsColumnName("startTime")),
       size: 150,
       enableHiding: true,
       enableSorting,
     }),
     createItemBadgeTableColumn<EventsTableRow>({
       accessorKey: "type",
-      header: getEventsColumnName("type"),
+      header: t("traces:column.type", getEventsColumnName("type")),
       size: 50,
       enableSorting,
     }),
     createTextTableColumn<EventsTableRow>({
       accessorKey: "name",
-      header: getEventsColumnName("name"),
+      header: t("traces:column.name", getEventsColumnName("name")),
       size: 150,
       enableSorting,
     }),
     createTextTableColumn<EventsTableRow>({
       accessorKey: "traceName",
-      header: getEventsColumnName("traceName"),
+      header: t("traces:column.traceName", getEventsColumnName("traceName")),
       size: 150,
       enableSorting: true,
     }),
     createIOTableColumn<EventsTableRow>({
       accessorKey: "input",
-      header: getEventsColumnName("input"),
+      header: t("traces:column.input", getEventsColumnName("input")),
       size: 300,
       getCell: (value, { row }) =>
         isIoPending(row.original.id) ? { type: "loading" } : value || undefined,
@@ -1410,7 +1412,7 @@ export default function ObservationsEventsTable({
     }),
     createIOTableColumn<EventsTableRow>({
       accessorKey: "output",
-      header: getEventsColumnName("output"),
+      header: t("traces:column.output", getEventsColumnName("output")),
       size: 300,
       getCell: (value, { row }) =>
         isIoPending(row.original.id) ? { type: "loading" } : value || undefined,
@@ -1420,7 +1422,7 @@ export default function ObservationsEventsTable({
     }),
     createIOTableColumn<EventsTableRow>({
       accessorKey: "metadata",
-      header: "Metadata",
+      header: t("traces:column.metadata", "Metadata"),
       size: 300,
       headerTooltip: {
         description: "Add metadata to traces to track additional information.",
@@ -1433,7 +1435,7 @@ export default function ObservationsEventsTable({
     }),
     createTableColumn<EventsTableRow, ObservationLevelType>({
       accessorKey: "level",
-      header: getEventsColumnName("level"),
+      header: t("traces:column.level", getEventsColumnName("level")),
       size: 100,
       headerTooltip: {
         description:
@@ -1448,7 +1450,10 @@ export default function ObservationsEventsTable({
     }),
     createIOTableColumn<EventsTableRow>({
       accessorKey: "statusMessage",
-      header: getEventsColumnName("statusMessage"),
+      header: t(
+        "traces:column.statusMessage",
+        getEventsColumnName("statusMessage"),
+      ),
       size: 150,
       headerTooltip: {
         description:
@@ -1462,14 +1467,14 @@ export default function ObservationsEventsTable({
     }),
     createDurationTableColumn<EventsTableRow>({
       accessorKey: "latency",
-      header: getEventsColumnName("latency"),
+      header: t("traces:column.latency", getEventsColumnName("latency")),
       size: 100,
       enableHiding: true,
       enableSorting,
     }),
     {
       accessorKey: "totalCost",
-      header: getEventsColumnName("totalCost"),
+      header: t("traces:column.totalCost", getEventsColumnName("totalCost")),
       id: "totalCost",
       size: 120,
       cell: ({ row }) => {
@@ -1498,7 +1503,7 @@ export default function ObservationsEventsTable({
     },
     {
       accessorKey: "cost",
-      header: "Cost",
+      header: t("traces:column.cost", "Cost"),
       id: "cost",
       enableHiding: true,
       defaultHidden: true,
@@ -1512,7 +1517,10 @@ export default function ObservationsEventsTable({
           accessorFn: (row) =>
             formatObservationCost(row.cost.inputCost, row.type),
           id: "inputCost",
-          header: getEventsColumnName("inputCost"),
+          header: t(
+            "traces:column.inputCost",
+            getEventsColumnName("inputCost"),
+          ),
           size: 120,
           enableHiding: true,
           defaultHidden: true,
@@ -1521,7 +1529,10 @@ export default function ObservationsEventsTable({
         createNumberTableColumn<EventsTableRow>({
           accessorFn: (row) => getCachedInputCost(row.costDetails),
           id: "cachedInputCost",
-          header: getEventsColumnName("cachedInputCost"),
+          header: t(
+            "traces:column.cachedInputCost",
+            getEventsColumnName("cachedInputCost"),
+          ),
           size: 140,
           enableHiding: true,
           defaultHidden: true,
@@ -1532,7 +1543,10 @@ export default function ObservationsEventsTable({
           accessorFn: (row) =>
             formatObservationCost(row.cost.outputCost, row.type),
           id: "outputCost",
-          header: getEventsColumnName("outputCost"),
+          header: t(
+            "traces:column.outputCost",
+            getEventsColumnName("outputCost"),
+          ),
           size: 120,
           enableHiding: true,
           defaultHidden: true,
@@ -1542,7 +1556,10 @@ export default function ObservationsEventsTable({
     },
     createNumberTableColumn<EventsTableRow>({
       accessorKey: "toolDefinitions",
-      header: getEventsColumnName("toolDefinitions"),
+      header: t(
+        "traces:column.toolDefinitions",
+        getEventsColumnName("toolDefinitions"),
+      ),
       size: 120,
       enableHiding: true,
       enableSorting,
@@ -1551,7 +1568,7 @@ export default function ObservationsEventsTable({
     }),
     createNumberTableColumn<EventsTableRow>({
       accessorKey: "toolCalls",
-      header: getEventsColumnName("toolCalls"),
+      header: t("traces:column.toolCalls", getEventsColumnName("toolCalls")),
       size: 100,
       enableHiding: true,
       enableSorting,
@@ -1561,7 +1578,10 @@ export default function ObservationsEventsTable({
     {
       accessorKey: "timeToFirstToken",
       id: "timeToFirstToken",
-      header: getEventsColumnName("timeToFirstToken"),
+      header: t(
+        "traces:column.timeToFirstToken",
+        getEventsColumnName("timeToFirstToken"),
+      ),
       size: 150,
       enableHiding: true,
       enableSorting,
@@ -1582,7 +1602,7 @@ export default function ObservationsEventsTable({
     },
     {
       accessorKey: "usage",
-      header: "Usage",
+      header: t("traces:column.usage", "Usage"),
       id: "usage",
       enableHiding: true,
       defaultHidden: true,
@@ -1603,7 +1623,7 @@ export default function ObservationsEventsTable({
             return Number((usage.outputUsage / latency).toFixed(1));
           },
           id: "tokensPerSecond",
-          header: "Tokens per second",
+          header: t("traces:column.tokensPerSecond", "Tokens per second"),
           size: 200,
           formatter: (value) => String(value),
           defaultHidden: true,
@@ -1613,7 +1633,10 @@ export default function ObservationsEventsTable({
         createNumberTableColumn<EventsTableRow>({
           id: "inputTokens",
           accessorFn: (row) => row.usage.inputUsage,
-          header: getEventsColumnName("inputTokens"),
+          header: t(
+            "traces:column.inputTokens",
+            getEventsColumnName("inputTokens"),
+          ),
           size: 100,
           enableHiding: true,
           defaultHidden: true,
@@ -1623,7 +1646,10 @@ export default function ObservationsEventsTable({
         createNumberTableColumn<EventsTableRow>({
           accessorFn: (row) => getCachedInputMetric(row.usageDetails),
           id: "cachedInputTokens",
-          header: getEventsColumnName("cachedInputTokens"),
+          header: t(
+            "traces:column.cachedInputTokens",
+            getEventsColumnName("cachedInputTokens"),
+          ),
           size: 140,
           enableHiding: true,
           defaultHidden: true,
@@ -1633,7 +1659,10 @@ export default function ObservationsEventsTable({
         createNumberTableColumn<EventsTableRow>({
           id: "outputTokens",
           accessorFn: (row) => row.usage.outputUsage,
-          header: getEventsColumnName("outputTokens"),
+          header: t(
+            "traces:column.outputTokens",
+            getEventsColumnName("outputTokens"),
+          ),
           size: 100,
           enableHiding: true,
           defaultHidden: true,
@@ -1643,7 +1672,10 @@ export default function ObservationsEventsTable({
         createNumberTableColumn<EventsTableRow>({
           id: "totalTokens",
           accessorFn: (row) => row.usage.totalUsage,
-          header: getEventsColumnName("totalTokens"),
+          header: t(
+            "traces:column.totalTokens",
+            getEventsColumnName("totalTokens"),
+          ),
           size: 100,
           enableHiding: true,
           defaultHidden: true,
@@ -1655,7 +1687,10 @@ export default function ObservationsEventsTable({
     {
       accessorKey: "providedModelName",
       id: "providedModelName",
-      header: getEventsColumnName("providedModelName"),
+      header: t(
+        "traces:column.providedModelName",
+        getEventsColumnName("providedModelName"),
+      ),
       size: 150,
       enableHiding: true,
       enableSorting,
@@ -1678,9 +1713,9 @@ export default function ObservationsEventsTable({
     },
     createIdTableColumn<EventsTableRow>({
       accessorKey: "promptName",
-      header: getEventsColumnName("promptName"),
+      header: t("traces:column.promptName", getEventsColumnName("promptName")),
       headerTooltip: {
-        description: "Link to prompt version in Langfuse prompt management.",
+        description: "Link to prompt version in Melwatch prompt management.",
         href: "https://langfuse.com/docs/prompt-management/get-started",
       },
       size: 200,
@@ -1696,20 +1731,23 @@ export default function ObservationsEventsTable({
     }),
     createTagTableColumn<EventsTableRow>({
       accessorKey: "environment",
-      header: getEventsColumnName("environment"),
+      header: t(
+        "traces:column.environment",
+        getEventsColumnName("environment"),
+      ),
       size: 150,
       enableHiding: true,
     }),
     createTagsTableColumn<EventsTableRow>({
       accessorKey: "traceTags",
-      header: getEventsColumnName("traceTags"),
+      header: t("traces:column.traceTags", getEventsColumnName("traceTags")),
       size: 250,
       enableHiding: true,
       shouldWrap: !compactRows,
     }),
     {
       accessorKey: "scores",
-      header: "Scores",
+      header: t("traces:column.scores", "Scores"),
       id: "scores",
       enableHiding: true,
       defaultHidden: true,
@@ -1722,7 +1760,7 @@ export default function ObservationsEventsTable({
     },
     createDateTableColumn<EventsTableRow>({
       accessorKey: "endTime",
-      header: getEventsColumnName("endTime"),
+      header: t("traces:column.endTime", getEventsColumnName("endTime")),
       size: 150,
       enableHiding: true,
       enableSorting,
@@ -1730,7 +1768,7 @@ export default function ObservationsEventsTable({
     }),
     createIdTableColumn<EventsTableRow>({
       accessorKey: "traceId",
-      header: getEventsColumnName("traceId"),
+      header: t("traces:column.traceId", getEventsColumnName("traceId")),
       size: 100,
       enableSorting,
       enableHiding: true,
@@ -1738,14 +1776,14 @@ export default function ObservationsEventsTable({
     }),
     createIdTableColumn<EventsTableRow>({
       accessorKey: "modelId",
-      header: getEventsColumnName("modelId"),
+      header: t("traces:column.modelId", getEventsColumnName("modelId")),
       size: 100,
       enableHiding: true,
       defaultHidden: true,
     }),
     createTextTableColumn<EventsTableRow>({
       accessorKey: "version",
-      header: getEventsColumnName("version"),
+      header: t("traces:column.version", getEventsColumnName("version")),
       size: 100,
       headerTooltip: {
         description: "Track changes via the version tag.",
@@ -1757,7 +1795,7 @@ export default function ObservationsEventsTable({
     }),
     createTextTableColumn<EventsTableRow>({
       accessorKey: "release",
-      header: getEventsColumnName("release"),
+      header: t("traces:column.release", getEventsColumnName("release")),
       size: 100,
       headerTooltip: {
         description: "Track changes to your application via the release tag.",
@@ -1769,14 +1807,14 @@ export default function ObservationsEventsTable({
     }),
     createIdTableColumn<EventsTableRow>({
       accessorKey: "userId",
-      header: getEventsColumnName("userId"),
+      header: t("traces:column.userId", getEventsColumnName("userId")),
       size: 150,
       enableHiding: true,
       defaultHidden: true,
     }),
     createIdTableColumn<EventsTableRow>({
       accessorKey: "sessionId",
-      header: getEventsColumnName("sessionId"),
+      header: t("traces:column.sessionId", getEventsColumnName("sessionId")),
       size: 150,
       enableHiding: true,
       defaultHidden: true,
@@ -1785,7 +1823,7 @@ export default function ObservationsEventsTable({
       ? [
           {
             accessorKey: "topics",
-            header: "Topics",
+            header: t("traces:column.topics", "Topics"),
             id: "topics",
             enableHiding: true,
             defaultHidden: true,
@@ -1854,7 +1892,7 @@ export default function ObservationsEventsTable({
           {
             accessorKey: "metadataKeys",
             id: "metadataKeys",
-            header: "Metadata keys",
+            header: t("traces:column.metadataKeys", "Metadata keys"),
             // Keeps "Select All Columns" from showing every key; the group's
             // own Select All still does.
             enableHiding: false,

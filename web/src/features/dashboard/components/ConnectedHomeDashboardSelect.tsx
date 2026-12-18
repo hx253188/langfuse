@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "@/src/utils/api";
 import { HomeDashboardSelect } from "./HomeDashboardSelect";
 import { Button } from "@/src/components/ui/button";
@@ -25,6 +26,7 @@ export function ConnectedHomeDashboardSelect({
   onValueChange: (dashboardId: string) => void;
   currentDashboardName: string;
 }) {
+  const { t } = useTranslation("dashboards");
   const hasCUDAccess = useHasProjectAccess({
     projectId,
     scope: "dashboards:CUD",
@@ -55,7 +57,9 @@ export function ConnectedHomeDashboardSelect({
             {
               type: "group" as const,
               id: "project",
-              label: "This project",
+              label: t("homeDashboardThisProject", {
+                defaultValue: "This project",
+              }),
               options: project.map(toOption),
             },
           ]
@@ -63,11 +67,13 @@ export function ConnectedHomeDashboardSelect({
       {
         type: "group" as const,
         id: "langfuse",
-        label: "Langfuse-maintained",
+        label: t("homeDashboardLangfuseMaintained", {
+          defaultValue: "Melwatch-maintained",
+        }),
         options: curated.map(toOption),
       },
     ];
-  }, [dashboards.data?.dashboards, defaultDashboardId]);
+  }, [dashboards.data?.dashboards, defaultDashboardId, t]);
 
   if (!hasCUDAccess) {
     return (

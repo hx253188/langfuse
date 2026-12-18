@@ -1,4 +1,5 @@
 /* eslint-disable no-nested-ternary */
+import { useTranslation } from "react-i18next";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -203,6 +204,7 @@ export function EvaluatorSetupPage(
         initialTargetObject?: EvaluatorTargetObject;
       },
 ) {
+  const { t } = useTranslation("evals");
   const { projectId } = props;
   const isMobile = useIsMobile();
   const { isLangfuseCloud } = useLangfuseCloudRegion();
@@ -417,9 +419,13 @@ export function EvaluatorSetupPage(
     onSuccess: async () => {
       showSuccessToast({
         operation: "evaluator.reactivate",
-        title: "Evaluator reactivated",
-        description:
-          "The model test succeeded and the evaluator is active again.",
+        title: t("evaluatorReactivatedTitle", {
+          defaultValue: "Evaluator reactivated",
+        }),
+        description: t("evaluatorReactivatedDescription", {
+          defaultValue:
+            "The model test succeeded and the evaluator is active again.",
+        }),
       });
       if (initialEvaluator) {
         await utils.evalsV2.get.invalidate({
@@ -430,7 +436,7 @@ export function EvaluatorSetupPage(
     },
     onError: (error) => {
       showErrorToast(
-        "Reactivation failed",
+        t("reactivationFailedTitle", { defaultValue: "Reactivation failed" }),
         error.message,
         classifyTrpcToastError(error, "evaluator.reactivate"),
       );
@@ -446,8 +452,12 @@ export function EvaluatorSetupPage(
       });
       showSuccessToast({
         operation: "evaluator.delete",
-        title: "Evaluator deleted",
-        description: "The evaluator and all of its versions were deleted.",
+        title: t("evaluatorDeletedTitle", {
+          defaultValue: "Evaluator deleted",
+        }),
+        description: t("evaluatorDeletedDescription", {
+          defaultValue: "The evaluator and all of its versions were deleted.",
+        }),
       });
       await router.push(`/project/${projectId}/evals`);
     },
@@ -515,8 +525,12 @@ export function EvaluatorSetupPage(
       );
       if (!applied && showFailureToast) {
         showErrorToast(
-          "Couldn't generate an evaluator name",
-          "Please enter a name manually.",
+          t("nameSuggestionFailedTitle", {
+            defaultValue: "Couldn't generate an evaluator name",
+          }),
+          t("nameSuggestionFailedDescription", {
+            defaultValue: "Please enter a name manually.",
+          }),
           {
             operation: "evaluator_name.generate",
             errorOrigin: "backend",
@@ -527,8 +541,12 @@ export function EvaluatorSetupPage(
     } catch (error) {
       if (!showFailureToast) throw error;
       showErrorToast(
-        "Couldn't generate an evaluator name",
-        "Please enter a name manually.",
+        t("nameSuggestionFailedTitle", {
+          defaultValue: "Couldn't generate an evaluator name",
+        }),
+        t("nameSuggestionFailedDescription", {
+          defaultValue: "Please enter a name manually.",
+        }),
         classifyTrpcToastError(error, "evaluator_name.generate"),
       );
     }
@@ -544,15 +562,23 @@ export function EvaluatorSetupPage(
       if (applied) return;
     } catch (error) {
       showErrorToast(
-        "Couldn't generate an evaluator description",
-        "Please enter a description manually.",
+        t("descriptionSuggestionFailedTitle", {
+          defaultValue: "Couldn't generate an evaluator description",
+        }),
+        t("descriptionSuggestionFailedDescription", {
+          defaultValue: "Please enter a description manually.",
+        }),
         classifyTrpcToastError(error, "evaluator_description.generate"),
       );
       return;
     }
     showErrorToast(
-      "Couldn't generate an evaluator description",
-      "Please enter a description manually.",
+      t("descriptionSuggestionFailedTitle", {
+        defaultValue: "Couldn't generate an evaluator description",
+      }),
+      t("descriptionSuggestionFailedDescription", {
+        defaultValue: "Please enter a description manually.",
+      }),
       {
         operation: "evaluator_description.generate",
         errorOrigin: "backend",
@@ -615,8 +641,13 @@ export function EvaluatorSetupPage(
       });
       if (!metadata) {
         showErrorToast(
-          "Evaluator name required",
-          "We couldn't generate a name. Please enter one manually and try again.",
+          t("evaluatorNameRequiredTitle", {
+            defaultValue: "Evaluator name required",
+          }),
+          t("evaluatorNameRequiredDescription", {
+            defaultValue:
+              "We couldn't generate a name. Please enter one manually and try again.",
+          }),
           {
             operation: "evaluator.save",
             errorOrigin: "frontend",
@@ -698,8 +729,10 @@ export function EvaluatorSetupPage(
         });
         showSuccessToast({
           operation: "evaluator.save",
-          title: "Evaluator saved",
-          description: "Your evaluator changes are saved.",
+          title: t("evaluatorSavedTitle", { defaultValue: "Evaluator saved" }),
+          description: t("evaluatorSavedDescription", {
+            defaultValue: "Your evaluator changes are saved.",
+          }),
         });
         initialSnapshot.current = getCurrentSnapshot(state);
         utils.evalsV2.get.setData(
@@ -995,9 +1028,16 @@ export function EvaluatorSetupPage(
         {({ openDialog: openVersionConflictDialog }) => (
           <Page
             headerProps={{
-              title: initialEvaluator ? "Configure evaluator" : "New evaluator",
+              title: initialEvaluator
+                ? t("configureEvaluator", {
+                    defaultValue: "Configure evaluator",
+                  })
+                : t("newEvaluator", { defaultValue: "New evaluator" }),
               breadcrumb: [
-                { name: "Evaluators", href: `/project/${projectId}/evals` },
+                {
+                  name: t("evaluators", { defaultValue: "Evaluators" }),
+                  href: `/project/${projectId}/evals`,
+                },
               ],
               actionButtonsRight: initialEvaluator ? (
                 <div className="flex gap-2">
@@ -1021,7 +1061,9 @@ export function EvaluatorSetupPage(
                   <Button
                     type="button"
                     variant="outline"
-                    title="View version history"
+                    title={t("viewVersionHistory", {
+                      defaultValue: "View version history",
+                    })}
                     onClick={() => {
                       capture("evaluators:version_history_interaction", {
                         action: "open",
@@ -1034,12 +1076,21 @@ export function EvaluatorSetupPage(
                       color="default"
                       __rawClassName="mr-2"
                     />
-                    Version history
+                    {t("versionHistory", {
+                      defaultValue: "Version history",
+                    })}
                   </Button>
                   <ConfirmationDialogController
-                    title="Delete evaluator?"
-                    text="This deletes the evaluator and its complete version history. This action cannot be undone."
-                    confirmLabel="Delete evaluator"
+                    title={t("deleteEvaluatorTitle", {
+                      defaultValue: "Delete evaluator?",
+                    })}
+                    text={t("deleteEvaluatorText", {
+                      defaultValue:
+                        "This deletes the evaluator and its complete version history. This action cannot be undone.",
+                    })}
+                    confirmLabel={t("deleteEvaluator", {
+                      defaultValue: "Delete evaluator",
+                    })}
                     variant="destructive"
                     loading={deleteEvaluator.isPending}
                     onConfirm={async () => {
@@ -1053,7 +1104,9 @@ export function EvaluatorSetupPage(
                       <Button
                         type="button"
                         variant="outline"
-                        title="Delete evaluator"
+                        title={t("deleteEvaluator", {
+                          defaultValue: "Delete evaluator",
+                        })}
                         onClick={openDialog}
                       >
                         <Trash2 size="base" color="destructive" />
@@ -1119,9 +1172,15 @@ export function EvaluatorSetupPage(
                   />
                 )}
                 <ConfirmationDialogController
-                  title="Discard unsaved changes?"
-                  text="Your evaluator changes will be lost."
-                  confirmLabel="Discard changes"
+                  title={t("discardUnsavedChangesTitle", {
+                    defaultValue: "Discard unsaved changes?",
+                  })}
+                  text={t("discardUnsavedChangesText", {
+                    defaultValue: "Your evaluator changes will be lost.",
+                  })}
+                  confirmLabel={t("discardChangesConfirm", {
+                    defaultValue: "Discard changes",
+                  })}
                   variant="destructive"
                   onConfirm={close}
                 >

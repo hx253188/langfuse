@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { INVALID_WIDGET_MESSAGE } from "./components/InvalidWidgetCard";
 import { SavedWidgetEditor } from "./components/SavedWidgetEditor";
 import { useRouter } from "next/router";
@@ -7,6 +8,7 @@ import { api } from "@/src/utils/api";
 import { useReadPath } from "@/src/features/events/hooks/useReadPath";
 
 export default function EditWidgetPage() {
+  const { t } = useTranslation("dashboards");
   const router = useRouter();
   const { projectId, widgetId, dashboardId } = router.query as {
     projectId: string;
@@ -33,12 +35,20 @@ export default function EditWidgetPage() {
 
   if (isWidgetError || (isWidgetSuccess && !widgetData))
     return (
-      <Page withPadding headerProps={{ title: "Edit widget" }}>
+      <Page
+        withPadding
+        headerProps={{
+          title: t("editWidget", { defaultValue: "Edit widget" }),
+        }}
+      >
         <ErrorPage
-          title="Widget unavailable"
-          message="This widget could not be loaded. It may have been removed, use an unsupported format, or be unavailable to your account."
+          title={t("widgetUnavailable", { defaultValue: "Widget unavailable" })}
+          message={t("widgetLoadFailedMessage", {
+            defaultValue:
+              "This widget could not be loaded. It may have been removed, use an unsupported format, or be unavailable to your account.",
+          })}
           additionalButton={{
-            label: "Back to widgets",
+            label: t("backToWidgets", { defaultValue: "Back to widgets" }),
             href: `/project/${projectId}/widgets`,
           }}
         />
@@ -49,10 +59,12 @@ export default function EditWidgetPage() {
     return (
       <Page withPadding headerProps={{ title: widgetData.name }}>
         <ErrorPage
-          title="Invalid widget configuration"
+          title={t("invalidWidgetConfiguration", {
+            defaultValue: "Invalid widget configuration",
+          })}
           message={INVALID_WIDGET_MESSAGE}
           additionalButton={{
-            label: "Back to widgets",
+            label: t("backToWidgets", { defaultValue: "Back to widgets" }),
             href: `/project/${projectId}/widgets`,
           }}
         />
@@ -72,9 +84,11 @@ export default function EditWidgetPage() {
     <Page
       withPadding
       headerProps={{
-        title: "Edit widget",
+        title: t("editWidget", { defaultValue: "Edit widget" }),
         help: {
-          description: "Edit an existing widget",
+          description: t("editWidgetHelp", {
+            defaultValue: "Edit an existing widget",
+          }),
         },
       }}
     >

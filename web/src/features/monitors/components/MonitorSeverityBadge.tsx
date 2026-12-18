@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/src/utils/tailwind";
 import { type MonitorSeverity } from "@langfuse/shared/monitors";
 
@@ -51,6 +52,16 @@ const severityLabel: Record<MonitorSeverity, string> = {
   ALERT: "ALERT",
 };
 
+/** severityLabelKeys maps each MonitorSeverity to its monitors-namespace catalog key. */
+const severityLabelKeys = {
+  UNKNOWN: "severityPending",
+  NO_DATA: "severityNoData",
+  PAUSED: "severityPaused",
+  OK: "severityOk",
+  WARNING: "severityWarning",
+  ALERT: "severityAlert",
+} as const satisfies Record<MonitorSeverity, string>;
+
 type MonitorSeverityBadgeProps = {
   severity: MonitorSeverity;
 } & VariantProps<typeof monitorSeverityBadgeVariants>;
@@ -60,6 +71,10 @@ export function MonitorSeverityBadge({
   severity,
   size,
 }: MonitorSeverityBadgeProps) {
+  const { t } = useTranslation("monitors");
+  const label = (value: MonitorSeverity) =>
+    t(severityLabelKeys[value], { defaultValue: severityLabel[value] });
+
   return (
     <div
       className={cn(
@@ -74,10 +89,10 @@ export function MonitorSeverityBadge({
             className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gray-200 border-t-gray-400"
             aria-hidden="true"
           />
-          {severityLabel.UNKNOWN}
+          {label("UNKNOWN")}
         </span>
       ) : (
-        severityLabel[severity]
+        label(severity)
       )}
     </div>
   );

@@ -3,6 +3,7 @@
 /* eslint-disable @repo/no-style-props */
 "use client";
 import { type OrderByState } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 import React, {
   useState,
   useMemo,
@@ -1139,6 +1140,7 @@ function TableBodyComponent<TData>({
   cellPadding = "compact",
   tableSnapshot: _tableSnapshot,
 }: TableBodyComponentProps<TData>) {
+  const { t } = useTranslation("table");
   const visibleColumns = table.getVisibleLeafColumns();
   const rowModelRows = table.getRowModel().rows;
   const tableState = table.getState();
@@ -1697,7 +1699,7 @@ function TableBodyComponent<TData>({
             <div className="text-muted-foreground pointer-events-none absolute left-[50%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center text-sm">
               {noResultsMessage ?? (
                 <>
-                  No results.{" "}
+                  {t("noResults", "No results.")}{" "}
                   {help && (
                     <DocPopup description={help.description} href={help.href}>
                       {({ getTriggerProps }) => (

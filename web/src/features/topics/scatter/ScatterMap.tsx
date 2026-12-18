@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { type RouterOutputs } from "@/src/utils/api";
 import { TopicMapExplorer } from "./TopicMapExplorer";
@@ -18,6 +19,7 @@ export function ScatterMap({
   previewOnSelect = false,
   pinSelection = false,
 }: ScatterMapProps) {
+  const { t } = useTranslation("nav");
   if (query.error)
     return (
       <Banner variant="error">
@@ -28,7 +30,10 @@ export function ScatterMap({
   if (query.data.status !== "ready")
     return (
       <Banner>
-        {query.data.reason ?? "This map has no saved embedding projection."}
+        {query.data.reason ??
+          t("This map has no saved embedding projection.", {
+            defaultValue: "This map has no saved embedding projection.",
+          })}
       </Banner>
     );
   return (

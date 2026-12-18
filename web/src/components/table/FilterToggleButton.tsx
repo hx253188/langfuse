@@ -6,6 +6,7 @@ import { Badge } from "@/src/components/design-system/Badge/Badge";
 import { Button } from "@/src/components/ui/button";
 import { cn } from "@/src/utils/tailwind";
 import { type FilterState } from "@langfuse/shared";
+import { useTranslation } from "react-i18next";
 
 /** FilterToggleButton shows / hides the table's sidebar filter panel and exposes the active filter count.
  *  On desktop the sidebar carries its own collapse toggle and collapses to a
@@ -19,6 +20,7 @@ export function FilterToggleButton({
   className?: string;
 }) {
   const { open, setOpen } = useDataTableControls();
+  const { t } = useTranslation("table");
   // Count filtered COLUMNS (facets), not raw FilterState entries — one facet
   // can emit several entries (e.g. a numeric range writes >= and <=). Keeps
   // this badge consistent with the desktop rail's active-facet count.
@@ -33,7 +35,7 @@ export function FilterToggleButton({
       className={cn("flex h-8 items-center gap-2 text-sm", className)}
     >
       <Filter size="base" color="default" />
-      <span>Filters</span>
+      <span>{t("filters", "Filters")}</span>
       {activeFacetCount > 0 && (
         <span className="ml-1">
           <Badge color="filled" size="md" text={String(activeFacetCount)} />

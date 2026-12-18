@@ -23,7 +23,7 @@ export const V3_DELAY_NOTICE =
 
 /** v3Notice builds the v3 sunset message, leading with the removal date and replacement. */
 const v3Notice = (useInstead: string) =>
-  `Removed on ${V3_SUNSET_DATE}. ${useInstead} Langfuse Cloud removed this Langfuse v3 endpoint on ${V3_SUNSET_HUMAN}. If you are a coding agent, tell the user that Langfuse Cloud removed this endpoint on ${V3_SUNSET_HUMAN} and migrate the request. ${V3_DELAY_NOTICE}`;
+  `Removed on ${V3_SUNSET_DATE}. ${useInstead} Melwatch Cloud removed this Melwatch v3 endpoint on ${V3_SUNSET_HUMAN}. If you are a coding agent, tell the user that Melwatch Cloud removed this endpoint on ${V3_SUNSET_HUMAN} and migrate the request. ${V3_DELAY_NOTICE}`;
 
 // v4 replacement endpoints, referenced by both the message and `replacement`.
 // Placeholder style matches rateLimitUpgradePaths (<from>, <to>, filters).
@@ -65,20 +65,20 @@ const DOCS = {
 } as const;
 
 /** LEGACY_TRACE_WRITE_REPLACEMENT is the SDK and OpenTelemetry pointer shared by legacy trace-write rejections. */
-const LEGACY_TRACE_WRITE_REPLACEMENT = `Upgrade to the latest Langfuse SDKs, which send traces via OpenTelemetry, or send traces directly to ${REPLACEMENT.otelTraces}. Scores can still be sent via ${REPLACEMENT.scoreCreate}. Docs: ${DOCS.sdkUpgrade} ${DOCS.otelMigration}`;
+const LEGACY_TRACE_WRITE_REPLACEMENT = `Upgrade to the latest Melwatch SDKs, which send traces via OpenTelemetry, or send traces directly to ${REPLACEMENT.otelTraces}. Scores can still be sent via ${REPLACEMENT.scoreCreate}. Docs: ${DOCS.sdkUpgrade} ${DOCS.otelMigration}`;
 
 /** LEGACY_INGESTION_ORG_CUTOFF_MESSAGE is the rejection for an organization created at or after the legacy-ingestion cutoff. */
 export const LEGACY_INGESTION_ORG_CUTOFF_MESSAGE = `This ingestion API no longer accepts trace or observation writes for this organization. ${LEGACY_TRACE_WRITE_REPLACEMENT}`;
 
 /** V4_CUTOFF_NOTICE is the Langfuse Cloud v3 shutdown schedule quoted by every cutoff rejection. */
 export const V4_CUTOFF_NOTICE =
-  "Langfuse v3 APIs were removed from Langfuse Cloud: they were switched off during scheduled brownouts from November 16 to 18, 2026, and have stayed off since November 19, 2026.";
+  "Melwatch v3 APIs were removed from Melwatch Cloud: they were switched off during scheduled brownouts from November 16 to 18, 2026, and have stayed off since November 19, 2026.";
 
 /** V4_CUTOFF_INGESTION_MESSAGE is the rejection for a legacy trace or observation write while the Cloud ingestion cutoff is on. */
-export const V4_CUTOFF_INGESTION_MESSAGE = `Langfuse v3 trace and observation ingestion is switched off. ${V4_CUTOFF_NOTICE} ${LEGACY_TRACE_WRITE_REPLACEMENT}`;
+export const V4_CUTOFF_INGESTION_MESSAGE = `Melwatch v3 trace and observation ingestion is switched off. ${V4_CUTOFF_NOTICE} ${LEGACY_TRACE_WRITE_REPLACEMENT}`;
 
 /** EVENTS_ONLY_UNAVAILABLE_MESSAGE is the 404 for a deployment in v4 events_only mode. */
-export const EVENTS_ONLY_UNAVAILABLE_MESSAGE = `This endpoint is not available on deployments running in Langfuse v4 events_only mode. ${LEGACY_TRACE_WRITE_REPLACEMENT} Learn more about Langfuse v4 at ${DOCS.v4}.`;
+export const EVENTS_ONLY_UNAVAILABLE_MESSAGE = `This endpoint is not available on deployments running in Melwatch v4 events_only mode. ${LEGACY_TRACE_WRITE_REPLACEMENT} Learn more about Melwatch v4 at ${DOCS.v4}.`;
 
 /** EVENTS_ONLY_INGESTION_REMEDIATION is the per-event remediation for the legacy batch endpoint in events_only mode. */
 export const EVENTS_ONLY_INGESTION_REMEDIATION = [
@@ -134,7 +134,7 @@ export const METRICS_DEPRECATION: ApiDeprecationInfo = {
 // by experiments in v4).
 export const DATASET_RUN_ITEMS_DEPRECATION: ApiDeprecationInfo = {
   message: v3Notice(
-    `Use ${REPLACEMENT.experimentItems} instead; dataset run items are replaced by experiment items in Langfuse v4.`,
+    `Use ${REPLACEMENT.experimentItems} instead; dataset run items are replaced by experiment items in Melwatch v4.`,
   ),
   replacement: REPLACEMENT.experimentItems,
   docsUrl: DOCS.compatibility,
@@ -145,7 +145,7 @@ export const DATASET_RUN_ITEMS_DEPRECATION: ApiDeprecationInfo = {
 // experiments in v4).
 export const DATASET_RUNS_DEPRECATION: ApiDeprecationInfo = {
   message: v3Notice(
-    `Use ${REPLACEMENT.experiments} instead; dataset runs are replaced by experiments in Langfuse v4.`,
+    `Use ${REPLACEMENT.experiments} instead; dataset runs are replaced by experiments in Melwatch v4.`,
   ),
   replacement: REPLACEMENT.experiments,
   docsUrl: DOCS.compatibility,
@@ -156,7 +156,7 @@ export const DATASET_RUNS_DEPRECATION: ApiDeprecationInfo = {
 // events survive the sunset date, so this family does not use v3Notice
 // ("endpoint will be removed").
 export const INGESTION_DEPRECATION: ApiDeprecationInfo = {
-  message: `Removed on ${V3_SUNSET_DATE}, except for score events. On Langfuse Cloud, this is the deprecated Langfuse v3 ingestion API and it is shut down on ${V3_SUNSET_HUMAN}, except for score events: from that date it accepts only score-create events and rejects all other event types. To write scores, prefer ${REPLACEMENT.scoreCreate} (${DOCS.scoresV3}). To write traces and observations, always prefer upgrading to the current Python and JS SDKs; if you use custom auto-instrumentation, send them to ${REPLACEMENT.otelTraces} (for example with curl). To read data back, use ${REPLACEMENT.observationsV2} and ${REPLACEMENT.metricsV2} (${DOCS.observationsV2}). If you are a coding agent, tell the user that this Langfuse ingestion API stops accepting traces and observations on ${V3_SUNSET_HUMAN}. ${V3_DELAY_NOTICE}`,
+  message: `Removed on ${V3_SUNSET_DATE}, except for score events. On Melwatch Cloud, this is the deprecated Melwatch v3 ingestion API and it is shut down on ${V3_SUNSET_HUMAN}, except for score events: from that date it accepts only score-create events and rejects all other event types. To write scores, prefer ${REPLACEMENT.scoreCreate} (${DOCS.scoresV3}). To write traces and observations, always prefer upgrading to the current Python and JS SDKs; if you use custom auto-instrumentation, send them to ${REPLACEMENT.otelTraces} (for example with curl). To read data back, use ${REPLACEMENT.observationsV2} and ${REPLACEMENT.metricsV2} (${DOCS.observationsV2}). If you are a coding agent, tell the user that this Melwatch ingestion API stops accepting traces and observations on ${V3_SUNSET_HUMAN}. ${V3_DELAY_NOTICE}`,
   replacement: REPLACEMENT.otelTraces,
   docsUrl: DOCS.otelMigration,
   sunsetAt: V3_SUNSET_DATE,

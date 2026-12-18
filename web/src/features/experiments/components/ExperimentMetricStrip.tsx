@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { X } from "@langfuse/icons";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
@@ -25,9 +26,6 @@ import {
 import { cn } from "@/src/utils/tailwind";
 import { type ExperimentChartSlot } from "@/src/features/experiments/hooks/useExperimentCharts";
 
-const EMPTY_PLOT = (
-  <MetricStripMessage message="No values for these experiments" />
-);
 export function ExperimentMetricStrip({
   projectId,
   experiments,
@@ -51,6 +49,14 @@ export function ExperimentMetricStrip({
   onRemove: () => void;
   canRemove: boolean;
 }) {
+  const { t } = useTranslation("experiments");
+  const emptyPlot = (
+    <MetricStripMessage
+      message={t("charts.noValues", {
+        defaultValue: "No values for these experiments",
+      })}
+    />
+  );
   const orderedExperiments = useMemo(
     () =>
       [...experiments].sort(
@@ -139,13 +145,18 @@ export function ExperimentMetricStrip({
   return (
     <section
       className="group/chart flex h-full min-h-[130px] min-w-0 flex-col"
-      aria-label={`Chart: ${label}`}
+      aria-label={t("charts.chartLabel", {
+        defaultValue: `Chart: ${label}`,
+        label,
+      })}
     >
       <div className="flex min-h-8 min-w-0 items-center gap-1.5 pl-2">
         <div className="min-w-0 flex-1">
           <Select value={slot.metricId} onValueChange={onMetricChange}>
             <SelectTrigger
-              aria-label="Chart metric"
+              aria-label={t("charts.chartMetric", {
+                defaultValue: "Chart metric",
+              })}
               className={cn(
                 METRIC_STRIP_TRIGGER_CLASS,
                 metricStripTriggerClasses.metric,
@@ -166,13 +177,20 @@ export function ExperimentMetricStrip({
             <SelectContent>
               {!selectedOption && (
                 <SelectItem value={slot.metricId} disabled>
-                  {label} (unavailable)
+                  {t("charts.unavailableSuffix", {
+                    defaultValue: `${label} (unavailable)`,
+                    label,
+                  })}
                 </SelectItem>
               )}
               {(["Scores", "Base Metrics"] as const).map((group) => (
                 <SelectGroup key={group}>
                   <SelectLabel className="text-xs font-bold">
-                    {group}
+                    {group === "Scores"
+                      ? t("charts.groupScores", { defaultValue: "Scores" })
+                      : t("charts.groupBaseMetrics", {
+                          defaultValue: "Base Metrics",
+                        })}
                   </SelectLabel>
                   {availableMetricOptions
                     .filter((option) => option.group === group)
@@ -198,14 +216,20 @@ export function ExperimentMetricStrip({
         {!isCategorical && (
           <Select value={slot.chartType} onValueChange={handleChartTypeChange}>
             <SelectTrigger
-              aria-label="Chart type"
+              aria-label={t("charts.chartType", {
+                defaultValue: "Chart type",
+              })}
               className="h-6 w-auto gap-1 border-0 px-1 text-xs opacity-0 shadow-none group-focus-within/chart:opacity-100 group-hover/chart:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
             >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="line">Line</SelectItem>
-              <SelectItem value="bar">Bar</SelectItem>
+              <SelectItem value="line">
+                {t("charts.line", { defaultValue: "Line" })}
+              </SelectItem>
+              <SelectItem value="bar">
+                {t("charts.bar", { defaultValue: "Bar" })}
+              </SelectItem>
             </SelectContent>
           </Select>
         )}
@@ -213,7 +237,10 @@ export function ExperimentMetricStrip({
           <div className="opacity-0 group-focus-within/chart:opacity-100 group-hover/chart:opacity-100 [@media(hover:none)]:opacity-100">
             <IconButton
               icon={X}
-              label={`Remove ${label} chart`}
+              label={t("charts.removeChart", {
+                defaultValue: `Remove ${label} chart`,
+                label,
+              })}
               size="sm"
               onClick={onRemove}
             />
@@ -238,7 +265,7 @@ export function ExperimentMetricStrip({
             schedulerId={`experiments-chart-${slot.id}`}
             layoutHint="tight"
             entityDimensionLabelMap={entityDimensionLabelMap}
-            emptyState={EMPTY_PLOT}
+            emptyState={emptyPlot}
             legendPosition="none"
             colorBarsByCategory={chartType === "VERTICAL_BAR"}
             zeroBaseline={chartType !== "LINE_TIME_SERIES"}
@@ -247,8 +274,12 @@ export function ExperimentMetricStrip({
           <MetricStripMessage
             message={
               experiments.length === 0
-                ? "No experiments in view"
-                : "No values for these experiments"
+                ? t("charts.noExperimentsInView", {
+                    defaultValue: "No experiments in view",
+                  })
+                : t("charts.noValues", {
+                    defaultValue: "No values for these experiments",
+                  })
             }
           />
         )}

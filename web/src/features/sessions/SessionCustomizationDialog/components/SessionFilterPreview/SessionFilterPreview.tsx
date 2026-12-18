@@ -1,5 +1,6 @@
 import { type RouterOutputs } from "@/src/utils/api";
 import { type ComponentProps, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type FilterState } from "@langfuse/shared";
 import {
   ArrowLeft,
@@ -36,16 +37,23 @@ function PreviewRow({
   disabled: boolean;
   onFilter: (filter: FilterState[number]) => void;
 }) {
+  const { t } = useTranslation("sessions");
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2 py-1">
       <span
         className={matches ? "truncate" : "truncate opacity-35"}
-        title={name ?? "Unnamed"}
+        title={name ?? t("unnamed", { defaultValue: "Unnamed" })}
       >
-        {column === "traceName" ? "Trace: " : ""}
-        {name ?? "Unnamed"}
+        {column === "traceName"
+          ? t("traceColumnPrefix", { defaultValue: "Trace: " })
+          : ""}
+        {name ?? t("unnamed", { defaultValue: "Unnamed" })}
       </span>
-      {!matches ? <span className="sr-only">Excluded by filters</span> : null}
+      {!matches ? (
+        <span className="sr-only">
+          {t("excludedByFilters", { defaultValue: "Excluded by filters" })}
+        </span>
+      ) : null}
       <DropdownMenu
         disabled={disabled || name === null}
         placement="bottom-end"
@@ -53,7 +61,7 @@ function PreviewRow({
           {
             id: "include-by-name",
             type: "item",
-            title: "Include by name",
+            title: t("includeByName", { defaultValue: "Include by name" }),
             onClick: () => {
               if (name !== null)
                 onFilter({
@@ -67,7 +75,7 @@ function PreviewRow({
           {
             id: "exclude-by-name",
             type: "item",
-            title: "Exclude by name",
+            title: t("excludeByName", { defaultValue: "Exclude by name" }),
             onClick: () => {
               if (name !== null)
                 onFilter({
@@ -84,7 +92,14 @@ function PreviewRow({
           <button
             type="button"
             disabled={disabled || name === null}
-            aria-label={`Filter ${column === "traceName" ? "trace" : "observation"} ${name ?? "Unnamed"}`}
+            aria-label={t("filterByNameAria", {
+              defaultValue: "Filter {{type}} {{name}}",
+              type:
+                column === "traceName"
+                  ? t("traceNoun", { defaultValue: "trace" })
+                  : t("observationNoun", { defaultValue: "observation" }),
+              name: name ?? t("unnamed", { defaultValue: "Unnamed" }),
+            })}
             className="ml-auto shrink-0 rounded px-2"
             {...getTriggerProps({
               onClick: (event) => event.stopPropagation(),
@@ -111,7 +126,10 @@ function TracePreviewHeader({
   onFilter,
   isFirst,
 }: PreviewNodeRenderProps & { isFirst: boolean }) {
-  const collapseLabel = isCollapsed ? "Expand" : "Collapse";
+  const { t } = useTranslation("sessions");
+  const collapseLabel = isCollapsed
+    ? t("expand", { defaultValue: "Expand" })
+    : t("collapse", { defaultValue: "Collapse" });
   return (
     <header className={isFirst ? "" : "pt-2"}>
       <h4 className="bg-muted/50 hover:bg-accent dark:text-muted-foreground flex min-w-0 items-center rounded pl-2 text-xs">
@@ -126,7 +144,11 @@ function TracePreviewHeader({
           {node.children.length > 0 && (
             <button
               type="button"
-              aria-label={`${collapseLabel} trace ${node.name ?? "Unnamed"}`}
+              aria-label={t("expandCollapseTraceAria", {
+                defaultValue: "{{action}} Trace {{name}}",
+                action: collapseLabel,
+                name: node.name ?? t("unnamed", { defaultValue: "Unnamed" }),
+              })}
               aria-expanded={!isCollapsed}
               onClick={onToggleCollapse}
               className="text-muted-foreground hover:text-foreground hover:bg-primary/10 focus-visible:ring-ring inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none"
@@ -155,8 +177,15 @@ function ObservationPreviewRow({
   disabled,
   onFilter,
 }: PreviewNodeRenderProps) {
+  const { t } = useTranslation("sessions");
   return (
-    <div role="group" aria-label={`Observation ${node.name ?? "Unnamed"}`}>
+    <div
+      role="group"
+      aria-label={t("observationGroupAria", {
+        defaultValue: "Observation {{name}}",
+        name: node.name ?? t("unnamed", { defaultValue: "Unnamed" }),
+      })}
+    >
       <VirtualizedTreeNodeWrapper
         className="rounded-md [&_[data-expand-button]>span]:inline-flex [&_[data-expand-button]>span]:items-center [&_[data-expand-button]>span]:justify-center"
         metadata={{
@@ -219,6 +248,7 @@ export function SessionFilterPreview({
   invalid: boolean;
   onFilter: (filter: FilterState[number]) => void;
 }) {
+  const { t } = useTranslation("sessions");
   const [collapsedNodes, setCollapsedNodes] = useState<Set<string>>(
     () => new Set(),
   );
@@ -286,32 +316,41 @@ export function SessionFilterPreview({
     });
   return (
     <section
-      aria-label="Filter preview"
+      aria-label={t("filterPreview", { defaultValue: "Filter preview" })}
       className="ph-no-capture bg-muted/30 flex min-w-0 flex-col border-t md:min-h-0 md:overflow-hidden md:border-t-0 md:border-l"
     >
       <header className="bg-modal sticky top-0 z-10 flex shrink-0 flex-col gap-2 border-b p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-baseline gap-2">
-            <h3 className="shrink-0 font-bold">Filter preview</h3>
+            <h3 className="shrink-0 font-bold">
+              {t("filterPreview", { defaultValue: "Filter preview" })}
+            </h3>
             {navigation ? (
               <span
                 className="text-muted-foreground truncate text-xs"
                 title={navigation.sessionId}
               >
                 {navigation.isCurrentSession
-                  ? "(Current session)"
-                  : `(Session: ${navigation.sessionId})`}
+                  ? t("currentSession", { defaultValue: "(Current session)" })
+                  : t("sessionWithId", {
+                      defaultValue: "(Session: {{sessionId}})",
+                      sessionId: navigation.sessionId,
+                    })}
               </span>
             ) : null}
           </div>
           {navigation ? (
             <div
               className="ml-auto flex shrink-0 items-center gap-2"
-              aria-label="Preview session navigation"
+              aria-label={t("previewSessionNavigation", {
+                defaultValue: "Preview session navigation",
+              })}
             >
               <button
                 type="button"
-                aria-label="Previous session"
+                aria-label={t("previousSession", {
+                  defaultValue: "Previous session",
+                })}
                 className="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring inline-flex h-7 w-7 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
                 disabled={!navigation.onPrevious}
                 onClick={navigation.onPrevious}
@@ -326,7 +365,9 @@ export function SessionFilterPreview({
               </span>
               <button
                 type="button"
-                aria-label="Next session"
+                aria-label={t("nextSession", {
+                  defaultValue: "Next session",
+                })}
                 className="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring inline-flex h-7 w-7 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
                 disabled={!navigation.onNext}
                 onClick={navigation.onNext}
@@ -337,8 +378,10 @@ export function SessionFilterPreview({
           ) : null}
         </div>
         <p className="text-muted-foreground text-xs">
-          Previewing the first 5 traces, with up to 200 observations per trace.
-          Observations that don’t match your filters are dimmed.
+          {t("previewDescription", {
+            defaultValue:
+              "Previewing the first 5 traces, with up to 200 observations per trace. Observations that don’t match your filters are dimmed.",
+          })}
         </p>
       </header>
       <div
@@ -347,10 +390,18 @@ export function SessionFilterPreview({
       >
         {pending || error || traces?.length === 0 ? (
           <div className="space-y-2 p-4">
-            {pending ? <p role="status">Updating preview…</p> : null}
+            {pending ? (
+              <p role="status">
+                {t("updatingPreview", { defaultValue: "Updating preview…" })}
+              </p>
+            ) : null}
             {error ? <p role="alert">{error}</p> : null}
             {!pending && !error && traces?.length === 0 ? (
-              <p>No traces to preview.</p>
+              <p>
+                {t("noTracesToPreview", {
+                  defaultValue: "No traces to preview.",
+                })}
+              </p>
             ) : null}
           </div>
         ) : null}

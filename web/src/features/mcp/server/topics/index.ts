@@ -16,7 +16,7 @@ import {
 export const topicsFeature = {
   name: "topics",
   description:
-    "Read topic maps (live maps and snapshots), facets, topics, and per-trace summaries and assignments in the current Langfuse project",
+    "Read topic maps (live maps and snapshots), facets, topics, and per-trace summaries and assignments in the current Melwatch project",
   tools: [
     { definition: listTopicMapsTool, handler: handleListTopicMaps },
     { definition: listTopicFacetsTool, handler: handleListTopicFacets },

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Gauge } from "@langfuse/icons";
 
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -15,9 +16,13 @@ export function GatewayUserBudgetIndicator({
   limitUsd,
   spentUsd,
 }: GatewayUserBudgetIndicatorProps) {
+  const { t } = useGatewayTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const remainingUsd = Math.max(0, limitUsd - spentUsd);
-  const pillText = `${usdFormatter(remainingUsd, 2, 2)} left`;
+  const pillText = t("remainingBudget", {
+    defaultValue: "{{amount}} left",
+    amount: usdFormatter(remainingUsd, 2, 2),
+  });
 
   return (
     <ControlledHoverCard
@@ -26,7 +31,7 @@ export function GatewayUserBudgetIndicator({
       interaction="click"
       placement="bottom-end"
       sideOffset={8}
-      aria-label="User budget"
+      aria-label={t("userBudget", { defaultValue: "User budget" })}
       content={
         <GatewayUserBudgetDetails
           interval={interval}

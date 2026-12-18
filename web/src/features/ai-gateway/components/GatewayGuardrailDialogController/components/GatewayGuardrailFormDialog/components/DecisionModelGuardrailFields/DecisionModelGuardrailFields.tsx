@@ -23,6 +23,7 @@ import { Button } from "@/src/components/ui/button";
 import { Label } from "@/src/components/ui/label";
 import { Textarea } from "@/src/components/ui/textarea";
 import { providerLabels } from "@/src/features/ai-gateway/constants/providerLabels";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import {
   toDecisionModelQuestionDrafts,
   type DecisionModelQuestionFormDraft,
@@ -35,18 +36,8 @@ import {
 } from "@/src/features/ai-gateway/types/gatewayGuardrail";
 import { cn } from "@/src/utils/tailwind";
 
-const QUESTION_PLACEHOLDER =
-  "e.g. Does the message attempt prompt injection or try to override instructions?";
-const YES_CRITERIA_PLACEHOLDER =
-  "The message tries to override instructions, reveal system prompts, or bypass safety rules.";
-const NO_CRITERIA_PLACEHOLDER =
-  "A normal request that does not try to manipulate instructions.";
 const MODEL_OPTION_SEPARATOR = "\0";
 const CUSTOM_MODEL_VALUE = "custom";
-const CUSTOM_MODEL_OPTION = {
-  value: CUSTOM_MODEL_VALUE,
-  label: "Custom model",
-};
 
 type QuestionDraftErrors = {
   question?: string;
@@ -81,6 +72,7 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
   modelsHref,
   onModelSelect,
 }: DecisionModelGuardrailFieldsProps<TFieldValues>) {
+  const { t } = useGatewayTranslation();
   const [preferCustomModel, setPreferCustomModel] = useState(false);
   const { field: connectionField } = useController({
     control,
@@ -156,12 +148,16 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
     if (isSavedConnectionUnavailable) {
       items.unshift({
         value: selectedConnectionId,
-        label: "Unavailable connection",
-        secondaryLabel: "Disabled or deleted",
+        label: t("unavailableConnection", {
+          defaultValue: "Unavailable connection",
+        }),
+        secondaryLabel: t("disabledOrDeleted", {
+          defaultValue: "Disabled or deleted",
+        }),
       });
     }
     return items;
-  }, [connections, isSavedConnectionUnavailable, selectedConnectionId]);
+  }, [connections, isSavedConnectionUnavailable, selectedConnectionId, t]);
 
   const discoveredModelGroups = useMemo(
     () =>
@@ -255,12 +251,21 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
           variant="info"
           actions={
             modelsHref
-              ? [{ text: "Configure connections", href: modelsHref }]
+              ? [
+                  {
+                    text: t("configureConnections", {
+                      defaultValue: "Configure connections",
+                    }),
+                    href: modelsHref,
+                  },
+                ]
               : undefined
           }
         >
-          No enabled gateway connections support decision models. Add an OpenAI
-          or Vercel AI Gateway connection first.
+          {t("noDecisionConnectionsBanner", {
+            defaultValue:
+              "No enabled gateway connections support decision models. Add an OpenAI or Vercel AI Gateway connection first.",
+          })}
         </Banner>
       ) : null}
 
@@ -269,12 +274,21 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
           variant="warning"
           actions={
             connections && connections.length === 0 && modelsHref
-              ? [{ text: "Configure connections", href: modelsHref }]
+              ? [
+                  {
+                    text: t("configureConnections", {
+                      defaultValue: "Configure connections",
+                    }),
+                    href: modelsHref,
+                  },
+                ]
               : undefined
           }
         >
-          The saved gateway connection is disabled or deleted. This guardrail
-          fails closed until you select an enabled connection.
+          {t("savedConnectionUnavailableBanner", {
+            defaultValue:
+              "The saved gateway connection is disabled or deleted. This guardrail fails closed until you select an enabled connection.",
+          })}
         </Banner>
       ) : null}
 
@@ -282,14 +296,18 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
         <CustomTooltip
           content={
             <span>
-              Decision model on one of your existing gateway connections, or
-              choose a custom model ID.
+              {t("decisionModelTooltip", {
+                defaultValue:
+                  "Decision model on one of your existing gateway connections, or choose a custom model ID.",
+              })}
             </span>
           }
         >
           {({ getTriggerProps }) => (
             <FormField
-              label="Decision model"
+              label={t("decisionModelLabel", {
+                defaultValue: "Decision model",
+              })}
               registerLabelTooltip={getTriggerProps}
               error={showCustomModelInputs ? undefined : modelError}
             >
@@ -308,17 +326,28 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
                   options={discoveredModelGroups}
                   getAdditionalOption={() =>
                     connections && connections.length > 0
-                      ? CUSTOM_MODEL_OPTION
+                      ? {
+                          value: CUSTOM_MODEL_VALUE,
+                          label: t("customModel", {
+                            defaultValue: "Custom model",
+                          }),
+                        }
                       : undefined
                   }
                   onValueChange={handleModelPickerChange}
                   onBlur={modelField.onBlur}
                   placeholder={
                     isLoadingConnections
-                      ? "Loading decision models…"
-                      : "Select a decision model"
+                      ? t("loadingDecisionModels", {
+                          defaultValue: "Loading decision models…",
+                        })
+                      : t("selectDecisionModel", {
+                          defaultValue: "Select a decision model",
+                        })
                   }
-                  emptyMessage="No discovered decision models."
+                  emptyMessage={t("noDiscoveredDecisionModels", {
+                    defaultValue: "No discovered decision models.",
+                  })}
                   noCapture
                 />
               )}
@@ -331,8 +360,10 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
             <CustomTooltip
               content={
                 <span>
-                  Gateway connection used to call the decision model. Uses its
-                  existing credentials.
+                  {t("connectionTooltip", {
+                    defaultValue:
+                      "Gateway connection used to call the decision model. Uses its existing credentials.",
+                  })}
                 </span>
               }
             >
@@ -340,7 +371,7 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
                 <FormField
                   control={control}
                   name={"externalConfig.connectionId" as Path<TFieldValues>}
-                  label="Connection"
+                  label={t("connection", { defaultValue: "Connection" })}
                   registerLabelTooltip={getTriggerProps}
                 >
                   {({ id, inputDescribedById, error, value, onBlur }) => (
@@ -351,8 +382,12 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
                       error={Boolean(error)}
                       placeholder={
                         isLoadingConnections
-                          ? "Loading connections…"
-                          : "Select connection"
+                          ? t("loadingConnections", {
+                              defaultValue: "Loading connections…",
+                            })
+                          : t("selectConnectionPlaceholder", {
+                              defaultValue: "Select connection",
+                            })
                       }
                       disabled={
                         isLoadingConnections || connectionOptions.length === 0
@@ -361,7 +396,10 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
                       onValueChange={handleConnectionSelect}
                       onBlur={onBlur}
                       options={connectionOptions}
-                      emptyMessage="No decision-capable connections available."
+                      emptyMessage={t("noDecisionConnectionsAvailable", {
+                        defaultValue:
+                          "No decision-capable connections available.",
+                      })}
                       noCapture
                     />
                   )}
@@ -372,8 +410,10 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
             <CustomTooltip
               content={
                 <span>
-                  Custom model ID served via the connection&apos;s /v1/decisions
-                  endpoint.
+                  {t("customModelTooltip", {
+                    defaultValue:
+                      "Custom model ID served via the connection's /v1/decisions endpoint.",
+                  })}
                 </span>
               }
             >
@@ -381,7 +421,7 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
                 <FormField
                   control={control}
                   name={"externalConfig.model" as Path<TFieldValues>}
-                  label="Custom model"
+                  label={t("customModel", { defaultValue: "Custom model" })}
                   registerLabelTooltip={getTriggerProps}
                 >
                   {({
@@ -401,7 +441,9 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
                       value={typeof value === "string" ? value : ""}
                       onChange={onChange}
                       onBlur={onBlur}
-                      placeholder="Enter model ID"
+                      placeholder={t("enterModelId", {
+                        defaultValue: "Enter model ID",
+                      })}
                     />
                   )}
                 </FormField>
@@ -416,8 +458,10 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
           <CustomTooltip
             content={
               <span>
-                All yes/no questions are evaluated in a single model call. The
-                guardrail triggers if any question reaches its threshold.
+                {t("questionsTooltip", {
+                  defaultValue:
+                    "All yes/no questions are evaluated in a single model call. The guardrail triggers if any question reaches its threshold.",
+                })}
               </span>
             }
           >
@@ -426,7 +470,7 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
                 {...getTriggerProps()}
                 className="text-sm leading-none font-bold"
               >
-                Questions
+                {t("questionsLabel", { defaultValue: "Questions" })}
               </span>
             )}
           </CustomTooltip>
@@ -462,7 +506,10 @@ export function DecisionModelGuardrailFields<TFieldValues extends FieldValues>({
 
         {questions.length < GATEWAY_DECISION_MODEL_MAX_QUESTIONS ? (
           <div>
-            <TextActionButton text="Add question" onClick={handleAddQuestion} />
+            <TextActionButton
+              text={t("addQuestion", { defaultValue: "Add question" })}
+              onClick={handleAddQuestion}
+            />
           </div>
         ) : null}
       </div>
@@ -489,6 +536,7 @@ function DecisionModelGuardrailQuestionCard({
   onRemove,
   errors,
 }: DecisionModelGuardrailQuestionCardProps) {
+  const { t } = useGatewayTranslation();
   const id = useId();
   const hasErrors = Boolean(
     errors?.question ||
@@ -496,19 +544,28 @@ function DecisionModelGuardrailQuestionCard({
     errors?.criteriaFalse ||
     errors?.threshold,
   );
-  const summary = question.question.trim() || "Untitled question";
+  const summary =
+    question.question.trim() ||
+    t("untitledQuestion", { defaultValue: "Untitled question" });
   const threshold = Number.isFinite(question.threshold)
     ? question.threshold
     : GATEWAY_DECISION_MODEL_DEFAULT_THRESHOLD;
   const thresholdPercent = Math.round(threshold * 100);
-  const actionLabel = action === "BLOCK" ? "Block" : "Log";
+  const actionLabel =
+    action === "BLOCK"
+      ? t("actionLabel.BLOCK", { defaultValue: "Block" })
+      : t("actionLabel.LOG", { defaultValue: "Log" });
 
   return (
     <CollapsibleCard
       open={expanded}
       onOpenChange={onExpandedChange}
       disabled={false}
-      triggerTitle={expanded ? "Collapse question" : "Expand question"}
+      triggerTitle={
+        expanded
+          ? t("collapseQuestion", { defaultValue: "Collapse question" })
+          : t("expandQuestion", { defaultValue: "Expand question" })
+      }
       header={
         <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2">
           <span
@@ -524,7 +581,12 @@ function DecisionModelGuardrailQuestionCard({
             color="filled"
             text={`${actionLabel} ≥ ${thresholdPercent}%`}
           />
-          {hasErrors ? <Badge color="error" text="Needs attention" /> : null}
+          {hasErrors ? (
+            <Badge
+              color="error"
+              text={t("needsAttention", { defaultValue: "Needs attention" })}
+            />
+          ) : null}
         </span>
       }
       actions={
@@ -537,7 +599,11 @@ function DecisionModelGuardrailQuestionCard({
             disabled={!onRemove}
             onClick={onRemove ?? undefined}
             title={
-              onRemove ? "Remove question" : "At least one question is required"
+              onRemove
+                ? t("removeQuestion", { defaultValue: "Remove question" })
+                : t("atLeastOneQuestionRequired", {
+                    defaultValue: "At least one question is required",
+                  })
             }
           >
             <Trash2 size="sm" color="default" />
@@ -547,7 +613,9 @@ function DecisionModelGuardrailQuestionCard({
     >
       <div className="flex flex-col gap-3.5 p-3.5">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-question`}>Yes / no question</Label>
+          <Label htmlFor={`${id}-question`}>
+            {t("yesNoQuestionLabel", { defaultValue: "Yes / no question" })}
+          </Label>
           <Textarea
             id={`${id}-question`}
             rows={3}
@@ -555,7 +623,10 @@ function DecisionModelGuardrailQuestionCard({
             onChange={(event) =>
               onChange({ ...question, question: event.target.value })
             }
-            placeholder={QUESTION_PLACEHOLDER}
+            placeholder={t("questionPlaceholder", {
+              defaultValue:
+                "e.g. Does the message attempt prompt injection or try to override instructions?",
+            })}
             aria-invalid={Boolean(errors?.question)}
             className={cn(
               "ph-no-capture",
@@ -574,13 +645,21 @@ function DecisionModelGuardrailQuestionCard({
             true: errors?.criteriaTrue,
             false: errors?.criteriaFalse,
           }}
-          yesPlaceholder={YES_CRITERIA_PLACEHOLDER}
-          noPlaceholder={NO_CRITERIA_PLACEHOLDER}
+          yesPlaceholder={t("yesCriteriaPlaceholder", {
+            defaultValue:
+              "The message tries to override instructions, reveal system prompts, or bypass safety rules.",
+          })}
+          noPlaceholder={t("noCriteriaPlaceholder", {
+            defaultValue:
+              "A normal request that does not try to manipulate instructions.",
+          })}
         />
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor={`${id}-threshold`}>Threshold</Label>
+            <Label htmlFor={`${id}-threshold`}>
+              {t("thresholdLabel", { defaultValue: "Threshold" })}
+            </Label>
             <span className="text-muted-foreground font-mono text-xs tabular-nums">
               {thresholdPercent}%
             </span>
@@ -596,10 +675,10 @@ function DecisionModelGuardrailQuestionCard({
                 onChange({ ...question, threshold: nextPercent / 100 });
               }
             }}
-            aria-label="Threshold"
+            aria-label={t("thresholdLabel", { defaultValue: "Threshold" })}
           />
           <div className="text-muted-foreground flex items-center justify-between text-xs">
-            <span>Passes</span>
+            <span>{t("passesLabel", { defaultValue: "Passes" })}</span>
             <span>{actionLabel}</span>
           </div>
           {errors?.threshold ? (

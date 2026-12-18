@@ -12,10 +12,12 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { TriangleAlert, X } from "@langfuse/icons";
 import { useTraceData } from "@/src/features/traces/contexts/TraceDataProvider";
 
 export function TraceTruncationNotice() {
+  const { t } = useTranslation("traces");
   const {
     truncatedAtObservations,
     detachedObservationId,
@@ -38,9 +40,14 @@ export function TraceTruncationNotice() {
       return null;
     }
     if (detachedObservationIsMisplaced) {
-      return " The one you opened is loaded separately, and appears at the top level because its parent is missing too.";
+      return t("truncation.detachedMisplaced", {
+        defaultValue:
+          " The one you opened is loaded separately, and appears at the top level because its parent is missing too.",
+      });
     }
-    return " The one you opened is loaded separately.";
+    return t("truncation.detached", {
+      defaultValue: " The one you opened is loaded separately.",
+    });
   })();
 
   // Ranked by how much the message says. Dismissing hides that message and
@@ -65,16 +72,21 @@ export function TraceTruncationNotice() {
         {/* No total: the server stops counting at the cap, so we know "more than
             this", never how many. */}
         <span className="font-bold">
-          Showing the first {truncatedAtObservations.toLocaleString()}{" "}
-          observations
-        </span>{" "}
-        by start time. Later ones are missing here — find them in the
-        observations table.
+          {t("truncation.showingFirstPrefix", {
+            defaultValue: "Showing the first ",
+          })}
+          {truncatedAtObservations.toLocaleString()}
+          {t("truncation.observations", { defaultValue: " observations" })}
+        </span>
+        {t("truncation.showingFirstRest", {
+          defaultValue:
+            " by start time. Later ones are missing here — find them in the observations table.",
+        })}
         {detachedNote}
       </p>
       <button
         type="button"
-        aria-label="Dismiss"
+        aria-label={t("io.dismiss", { defaultValue: "Dismiss" })}
         onClick={() => setDismissedRank(rank)}
         className="hover:bg-muted-foreground/10 hover:text-foreground shrink-0 rounded p-0.5"
       >

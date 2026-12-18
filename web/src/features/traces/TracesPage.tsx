@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import TracesTable from "@/src/features/traces/TracesTable";
 import Page from "@/src/components/layouts/Page";
@@ -14,6 +15,7 @@ import { tracingPageView } from "@/src/features/traces/fns/tracingPageView";
 import { V4MigrationDelayBadge } from "@/src/features/v4-migration/V4MigrationDelayBadge";
 
 export default function TracesPage() {
+  const { t } = useTranslation("nav");
   const router = useRouter();
   const projectId = router.query.projectId as string;
   const { isV4, isResolved } = useReadPath();
@@ -43,7 +45,7 @@ export default function TracesPage() {
     return (
       <Page
         headerProps={{
-          title: "Tracing",
+          title: t("nav:Tracing", { defaultValue: "Tracing" }),
           divider: false,
           help: {
             description:
@@ -61,7 +63,7 @@ export default function TracesPage() {
   return (
     <Page
       headerProps={{
-        title: "Tracing",
+        title: t("nav:Tracing", { defaultValue: "Tracing" }),
         divider: false,
         titleBadges: <V4MigrationDelayBadge page="traces" />,
         help: {

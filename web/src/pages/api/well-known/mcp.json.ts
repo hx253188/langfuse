@@ -11,9 +11,9 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   const payload = {
     $schema:
       "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
-    title: "Langfuse",
+    title: "Melwatch",
     description:
-      "Manage evaluators, scores, datasets and prompts; read experiments, traces and metrics in Langfuse.",
+      "Manage evaluators, scores, datasets and prompts; read experiments, traces and metrics in Melwatch.",
     websiteUrl: "https://langfuse.com",
     repository: {
       url: "https://github.com/langfuse/langfuse",

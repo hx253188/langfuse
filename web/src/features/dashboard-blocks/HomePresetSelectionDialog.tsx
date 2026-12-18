@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useId, useState } from "react";
 import { type FilterState } from "@langfuse/shared";
 import { type ViewVersion } from "@langfuse/shared/query";
@@ -15,7 +16,7 @@ export function HomePresetSelectionDialog({
   filterState,
   dateRange,
   onContinue,
-  actionLabel = "Open editor",
+  actionLabel,
 }: {
   preset: HomePresetDraft;
   projectId: string;
@@ -25,6 +26,9 @@ export function HomePresetSelectionDialog({
   actionLabel?: string;
   onContinue: (recipe: ReturnType<typeof buildHomeWidgetRecipe>) => void;
 }) {
+  const { t } = useTranslation("dashboards");
+  const resolvedActionLabel =
+    actionLabel ?? t("openEditorAction", { defaultValue: "Open editor" });
   const scores = preset.source.presetId === "home-score-analytics";
   const instance = useId();
   const models = useAllModels(
@@ -60,7 +64,7 @@ export function HomePresetSelectionDialog({
       }))
     : models.data.map(({ model }) => ({
         value: model,
-        label: model || "Unnamed model",
+        label: model || t("unnamedModel", { defaultValue: "Unnamed model" }),
       }));
   const recipe = buildHomeWidgetRecipe(preset.source.presetId, {
     ...preset.selection,
@@ -79,14 +83,18 @@ export function HomePresetSelectionDialog({
     <Dialog
       title={
         scores
-          ? "Choose scores for this widget"
-          : "Choose models for this widget"
+          ? t("chooseScoresForWidget", {
+              defaultValue: "Choose scores for this widget",
+            })
+          : t("chooseModelsForWidget", {
+              defaultValue: "Choose models for this widget",
+            })
       }
       closeLabel="Cancel"
       noCapture
       actions={[
         {
-          label: actionLabel,
+          label: resolvedActionLabel,
           disabled: !("config" in recipe),
           onClick: () => {
             if ("config" in recipe) onContinue(recipe);

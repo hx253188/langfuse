@@ -1,5 +1,6 @@
 import { Plus } from "@langfuse/icons";
 import { type ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/src/components/design-system/Button/Button";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
 import { ListCard } from "@/src/features/dashboard-blocks/ListCard";
@@ -37,8 +38,13 @@ export function NewDashboardDialog({
   onCreateBlank: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation("dashboards");
   return (
-    <Dialog title="New dashboard" size="md" noCapture>
+    <Dialog
+      title={t("dialog.title", { defaultValue: "New dashboard" })}
+      size="md"
+      noCapture
+    >
       <Dialog.Body separators="both">
         <div className="flex flex-col gap-6">
           {halo && (
@@ -50,7 +56,11 @@ export function NewDashboardDialog({
           )}
           {templates.length > 0 && (
             <section>
-              <h3 className={headingClassName}>Start from a template</h3>
+              <h3 className={headingClassName}>
+                {t("dialog.startFromTemplate", {
+                  defaultValue: "Start from a template",
+                })}
+              </h3>
               <div className="grid gap-2 sm:grid-cols-2">
                 {templates.map((template) => (
                   <ListCard
@@ -65,11 +75,17 @@ export function NewDashboardDialog({
             </section>
           )}
           <section>
-            <h3 className={headingClassName}>Start from scratch</h3>
+            <h3 className={headingClassName}>
+              {t("dialog.startFromScratch", {
+                defaultValue: "Start from scratch",
+              })}
+            </h3>
             <div className="flex">
               <ListCard
                 icon={Plus}
-                title="Blank dashboard"
+                title={t("dialog.blankDashboard", {
+                  defaultValue: "Blank dashboard",
+                })}
                 disabled={disabled}
                 onClick={onCreateBlank}
               />
@@ -78,7 +94,11 @@ export function NewDashboardDialog({
         </div>
       </Dialog.Body>
       <div className="flex shrink-0 justify-end p-4">
-        <Button variant="outline" text="Cancel" onClick={onCancel} />
+        <Button
+          variant="outline"
+          text={t("dialog.cancel", { defaultValue: "Cancel" })}
+          onClick={onCancel}
+        />
       </div>
     </Dialog>
   );

@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import type { ReactNode } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import {
   Banner,
@@ -10,10 +12,14 @@ import { formatGatewaySpendBudgetResetsAt } from "@/src/features/ai-gateway/fns/
 import { buildGatewayPagePath } from "@/src/features/ai-gateway/fns/gatewayUrls/buildGatewayPagePath";
 import type { RouterOutputs } from "@/src/utils/api";
 
-const ABOUT_BUDGETS_ACTION: BannerAction = {
-  text: "About budgets",
-  href: GATEWAY_BUDGETS_DOCS_URL,
-};
+type Translate = TFunction<"ai-gateway">;
+
+function aboutBudgetsAction(t: Translate): BannerAction {
+  return {
+    text: t("aboutBudgets", { defaultValue: "About budgets" }),
+    href: GATEWAY_BUDGETS_DOCS_URL,
+  };
+}
 
 export type GatewayBudgetExceededBannerProps = {
   organizationId: string;
@@ -30,11 +36,13 @@ export function GatewayBudgetExceededBanner({
   canManageGateway,
   exceeded,
 }: GatewayBudgetExceededBannerProps) {
+  const { t } = useGatewayTranslation();
   const { title, body, actions } = describeExceededBanner({
     organizationId,
     page,
     canManageGateway,
     exceeded,
+    t,
   });
 
   return (
@@ -49,7 +57,8 @@ function describeExceededBanner({
   page,
   canManageGateway,
   exceeded,
-}: GatewayBudgetExceededBannerProps): {
+  t,
+}: GatewayBudgetExceededBannerProps & { t: Translate }): {
   title: string;
   body: ReactNode;
   actions: BannerAction[];
@@ -61,15 +70,18 @@ function describeExceededBanner({
         page,
         canManageGateway,
         resetsAt: formatGatewaySpendBudgetResetsAt(exceeded.interval),
+        t,
       });
     case "GROUP":
       return describeGroupBudget(
         exceeded.groupName,
         formatGatewaySpendBudgetResetsAt(exceeded.interval),
+        t,
       );
     case "USER":
       return describeUserBudget(
         formatGatewaySpendBudgetResetsAt(exceeded.interval),
+        t,
       );
     case "API_KEY":
       return describeApiKeyBudget({
@@ -77,6 +89,7 @@ function describeExceededBanner({
         page,
         exceededCount: exceeded.exceededCount,
         key: exceeded.key,
+        t,
       });
   }
 }
@@ -86,75 +99,117 @@ function describeOrganizationBudget({
   page,
   canManageGateway,
   resetsAt,
+  t,
 }: {
   organizationId: string;
   page: GatewayBudgetExceededBannerProps["page"];
   canManageGateway: boolean;
   resetsAt: string | undefined;
+  t: Translate;
 }) {
   if (canManageGateway) {
     const actions: BannerAction[] =
       page === "budgets"
-        ? [ABOUT_BUDGETS_ACTION]
+        ? [aboutBudgetsAction(t)]
         : [
             {
-              text: "Manage budget",
+              text: t("manageBudget", { defaultValue: "Manage budget" }),
               href: buildGatewayPagePath(
                 organizationId,
                 GATEWAY_PAGE_SLUGS.budgets,
               ),
             },
-            ABOUT_BUDGETS_ACTION,
+            aboutBudgetsAction(t),
           ];
     const body = resetsAt
-      ? `AI Gateway requests in this organization are rejected until the budget resets on ${resetsAt}. Increase or remove the budget to resume traffic sooner.`
-      : "AI Gateway requests in this organization are rejected until you increase or remove the budget.";
+      ? t("orgBudgetReachedManagerResets", {
+          defaultValue:
+            "AI Gateway requests in this organization are rejected until the budget resets on {{resetsAt}}. Increase or remove the budget to resume traffic sooner.",
+          resetsAt,
+        })
+      : t("orgBudgetReachedManager", {
+          defaultValue:
+            "AI Gateway requests in this organization are rejected until you increase or remove the budget.",
+        });
 
     return {
-      title: "Organization budget reached",
+      title: t("organizationBudgetReached", {
+        defaultValue: "Organization budget reached",
+      }),
       body,
       actions,
     };
   }
 
   const body = resetsAt
-    ? `AI Gateway requests are rejected until the organization budget resets on ${resetsAt}. Contact an organization admin to increase the budget sooner.`
-    : "AI Gateway requests are rejected because the organization budget has been reached. Contact an organization admin to increase or remove the budget.";
+    ? t("orgBudgetReachedMemberResets", {
+        defaultValue:
+          "AI Gateway requests are rejected until the organization budget resets on {{resetsAt}}. Contact an organization admin to increase the budget sooner.",
+        resetsAt,
+      })
+    : t("orgBudgetReachedMember", {
+        defaultValue:
+          "AI Gateway requests are rejected because the organization budget has been reached. Contact an organization admin to increase or remove the budget.",
+      });
 
   return {
-    title: "Organization budget reached",
+    title: t("organizationBudgetReached", {
+      defaultValue: "Organization budget reached",
+    }),
     body,
-    actions: [ABOUT_BUDGETS_ACTION],
+    actions: [aboutBudgetsAction(t)],
   };
 }
 
-function describeGroupBudget(groupName: string, resetsAt: string | undefined) {
+function describeGroupBudget(
+  groupName: string,
+  resetsAt: string | undefined,
+  t: Translate,
+) {
   const ending = resetsAt
-    ? ` are rejected until the group budget resets on ${resetsAt}. Contact an organization admin to reset or increase it sooner.`
-    : " are rejected until an organization admin resets or increases the group budget.";
+    ? t("groupBudgetRejectedResets", {
+        defaultValue:
+          " are rejected until the group budget resets on {{resetsAt}}. Contact an organization admin to reset or increase it sooner.",
+        resetsAt,
+      })
+    : t("groupBudgetRejected", {
+        defaultValue:
+          " are rejected until an organization admin resets or increases the group budget.",
+      });
 
   return {
-    title: "Group budget reached",
+    title: t("groupBudgetReached", { defaultValue: "Group budget reached" }),
     body: (
       <>
-        Requests from members of &quot;
+        {t("requestsFromMembersOf", {
+          defaultValue: 'Requests from members of "',
+        })}
         <span className="ph-no-capture">{groupName}</span>
         &quot;{ending}
       </>
     ),
-    actions: [ABOUT_BUDGETS_ACTION],
+    actions: [aboutBudgetsAction(t)],
   };
 }
 
-function describeUserBudget(resetsAt: string | undefined) {
+function describeUserBudget(resetsAt: string | undefined, t: Translate) {
   const body = resetsAt
-    ? `Requests with your gateway keys are rejected until your budget resets on ${resetsAt}. Contact an organization admin to reset or increase it sooner.`
-    : "Requests with your gateway keys are rejected until an organization admin resets or increases your budget.";
+    ? t("userBudgetRejectedResets", {
+        defaultValue:
+          "Requests with your gateway keys are rejected until your budget resets on {{resetsAt}}. Contact an organization admin to reset or increase it sooner.",
+        resetsAt,
+      })
+    : t("userBudgetRejected", {
+        defaultValue:
+          "Requests with your gateway keys are rejected until an organization admin resets or increases your budget.",
+      });
 
   return {
-    title: "Your user budget has been reached",
+    title: t("userBudgetReached", {
+      defaultValue: "Your user budget has been reached",
+    }),
     body,
-    actions: [ABOUT_BUDGETS_ACTION],
+    actions: [aboutBudgetsAction(t)],
   };
 }
 
@@ -163,6 +218,7 @@ function describeApiKeyBudget({
   page,
   exceededCount,
   key,
+  t,
 }: {
   organizationId: string;
   page: GatewayBudgetExceededBannerProps["page"];
@@ -171,37 +227,49 @@ function describeApiKeyBudget({
     GatewayBudgetExceededBannerProps["exceeded"],
     { scope: "API_KEY" }
   >["key"];
+  t: Translate;
 }) {
   const actions: BannerAction[] =
     page === "apiKeys"
-      ? [ABOUT_BUDGETS_ACTION]
+      ? [aboutBudgetsAction(t)]
       : [
           {
-            text: "View gateway keys",
+            text: t("viewGatewayKeys", {
+              defaultValue: "View gateway keys",
+            }),
             href: buildGatewayPagePath(
               organizationId,
               GATEWAY_PAGE_SLUGS.apiKeys,
             ),
           },
-          ABOUT_BUDGETS_ACTION,
+          aboutBudgetsAction(t),
         ];
 
   if (!key) {
     return {
-      title: `${exceededCount} gateway key budgets reached`,
-      body: `Requests with ${exceededCount} of your gateway keys are rejected until their budgets reset or are updated.`,
+      title: t("nGatewayKeyBudgetsReached", {
+        defaultValue: "{{keyCount}} gateway key budgets reached",
+        keyCount: exceededCount,
+      }),
+      body: t("nGatewayKeyBudgetsReachedBody", {
+        defaultValue:
+          "Requests with {{keyCount}} of your gateway keys are rejected until their budgets reset or are updated.",
+        keyCount: exceededCount,
+      }),
       actions,
     };
   }
 
   const resetsAt = formatGatewaySpendBudgetResetsAt(key.interval);
-  const ending = getSingleKeyEnding(resetsAt, key.canManageBudget);
+  const ending = getSingleKeyEnding(resetsAt, key.canManageBudget, t);
 
   return {
-    title: "Gateway key budget reached",
+    title: t("gatewayKeyBudgetReached", {
+      defaultValue: "Gateway key budget reached",
+    }),
     body: (
       <>
-        Requests with &quot;
+        {t("requestsWithKey", { defaultValue: 'Requests with "' })}
         <span className="ph-no-capture">{key.name}</span>
         &quot;{ending}
       </>
@@ -213,14 +281,28 @@ function describeApiKeyBudget({
 function getSingleKeyEnding(
   resetsAt: string | undefined,
   canManageBudget: boolean,
+  t: Translate,
 ) {
   if (canManageBudget) {
     return resetsAt
-      ? ` are rejected until its budget resets on ${resetsAt}. Reset or increase the budget to resume sooner.`
-      : " are rejected until you reset or increase its budget.";
+      ? t("singleKeyRejectedResetsManager", {
+          defaultValue:
+            " are rejected until its budget resets on {{resetsAt}}. Reset or increase the budget to resume sooner.",
+          resetsAt,
+        })
+      : t("singleKeyRejectedManager", {
+          defaultValue: " are rejected until you reset or increase its budget.",
+        });
   }
 
   return resetsAt
-    ? ` are rejected until its budget resets on ${resetsAt}. Contact an organization admin to reset or increase it sooner.`
-    : " are rejected until an organization admin resets or increases its budget.";
+    ? t("singleKeyRejectedResetsMember", {
+        defaultValue:
+          " are rejected until its budget resets on {{resetsAt}}. Contact an organization admin to reset or increase it sooner.",
+        resetsAt,
+      })
+    : t("singleKeyRejectedMember", {
+        defaultValue:
+          " are rejected until an organization admin resets or increases its budget.",
+      });
 }

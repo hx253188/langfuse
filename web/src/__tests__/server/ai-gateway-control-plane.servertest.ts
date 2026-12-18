@@ -870,7 +870,7 @@ describe("AI gateway control plane", () => {
           defaultIngestionProjectId: project.id,
           ingestionMode: "NONE",
         }),
-      ).rejects.toThrow("not available on Langfuse Cloud");
+      ).rejects.toThrow("not available on Melwatch Cloud");
 
       await prisma.gatewayConfig.create({
         data: {

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable react/no-unstable-nested-components */
 import { clsx } from "clsx";
 // eslint-disable-next-line no-restricted-imports -- Preserve precedence when merging caller-supplied column classes.
@@ -81,7 +82,7 @@ export function Table<TData extends object>({
   orderBy,
   setOrderBy,
   loadingRowCount = 8,
-  noResultsMessage = "No results",
+  noResultsMessage,
   onRowClick,
   getRowLabel,
   selectedRowId,
@@ -92,6 +93,7 @@ export function Table<TData extends object>({
   rowHeight,
   topBorder = true,
 }: TableProps<TData>) {
+  const { t } = useTranslation("table");
   const tableColumns = useMemo<ColumnDef<TData>[]>(() => {
     if (!actions) return columns;
 
@@ -127,7 +129,9 @@ export function Table<TData extends object>({
                     >
                       <IconButton
                         icon={MoreVertical}
-                        label="Open actions menu"
+                        label={t("openActionsMenu", {
+                          defaultValue: "Open actions menu",
+                        })}
                         size="sm"
                         variant="subtle"
                         disabled
@@ -140,7 +144,9 @@ export function Table<TData extends object>({
                   {({ getTriggerProps }) => (
                     <IconButton
                       icon={MoreVertical}
-                      label="Open actions menu"
+                      label={t("openActionsMenu", {
+                        defaultValue: "Open actions menu",
+                      })}
                       size="sm"
                       variant="subtle"
                       {...getTriggerProps()}
@@ -163,7 +169,7 @@ export function Table<TData extends object>({
         ),
       },
     ];
-  }, [actions, actionsDisabledReason, actionsVisibility, columns]);
+  }, [actions, actionsDisabledReason, actionsVisibility, columns, t]);
   const table = useReactTable({
     data: data.status === "success" ? data.data : NO_ROWS,
     columns: tableColumns,

@@ -3,6 +3,7 @@ import { type CloudConfigSchema } from "../../interfaces/cloudConfigSchema";
 import { isEnterpriseTrialActive } from "../../features/entitlements/enterpriseTrial";
 import {
   chbPlanCodeToPlan,
+  cloudConfigPlans,
   type Plan,
 } from "../../features/entitlements/plans";
 import { mapStripeProductIdToPlan } from "../../features/entitlements/stripeProducts";
@@ -69,16 +70,36 @@ export function getOrganizationPlanServerSide(
   return "oss";
 }
 
+// Total mapping from the LANGFUSE_CLOUD_UNPAID_PLAN override to its plan, kept
+// exhaustive like chbPlanCodeToPlan so a renamed tier is a compile error.
+const unpaidPlanOverride = {
+  Hobby: "cloud:hobby",
+  Core: "cloud:core",
+  Pro: "cloud:pro",
+  Team: "cloud:team",
+  Enterprise: "cloud:enterprise",
+} as const satisfies Record<(typeof cloudConfigPlans)[number], Plan>;
+
 /**
  * Plan of a cloud org without paid billing state. An active enterprise trial
  * ranks below every paid plan, so a completed checkout supersedes it, while a
  * checkout that never completes (CHB persists the CH organization id before
  * payment) leaves the trial in place.
+ *
+ * LANGFUSE_CLOUD_UNPAID_PLAN raises the fallback for every organization at
+ * once — the escape hatch for dev/self-hosted deployments that simulate a
+ * cloud region without billing; removing the variable restores cloud:hobby.
  */
 function getUnpaidCloudPlan(cloudConfig?: CloudConfigSchema): Plan {
-  return isEnterpriseTrialActive(cloudConfig)
-    ? "cloud:enterprise-trial"
-    : "cloud:hobby";
+  const override = env.LANGFUSE_CLOUD_UNPAID_PLAN
+    ? unpaidPlanOverride[env.LANGFUSE_CLOUD_UNPAID_PLAN]
+    : undefined;
+  return (
+    override ??
+    (isEnterpriseTrialActive(cloudConfig)
+      ? "cloud:enterprise-trial"
+      : "cloud:hobby")
+  );
 }
 
 export function getSelfHostedInstancePlanServerSide(): Plan | null {

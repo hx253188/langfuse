@@ -9,6 +9,7 @@
  */
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronUp } from "@langfuse/icons";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
 import { cn } from "@/src/utils/tailwind";
@@ -19,6 +20,7 @@ export function CollapsibleBadgeRow({
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation("traces");
   const isMobile = useIsMobile();
   const [expanded, setExpanded] = useState(false);
 
@@ -51,7 +53,15 @@ export function CollapsibleBadgeRow({
           type="button"
           variant="ghost"
           size="xsTouch"
-          label={expanded ? "Show fewer details" : "Show more details"}
+          label={
+            expanded
+              ? t("io.showFewerDetails", {
+                  defaultValue: "Show fewer details",
+                })
+              : t("io.showMoreDetails", {
+                  defaultValue: "Show more details",
+                })
+          }
           aria-expanded={expanded}
           icon={expanded ? ChevronUp : ChevronDown}
           onClick={() => setExpanded((prev) => !prev)}

@@ -25,7 +25,7 @@ export function buildMonitorAlertSlackMessage(
     !!alert.permalink &&
     !!alert.dataPermalink &&
     buildSlackLinkSection([
-      { label: "View in Langfuse", url: alert.permalink },
+      { label: "View in Melwatch", url: alert.permalink },
       { label: secondaryLabel, url: alert.dataPermalink },
     ]).text.text.includes(alert.dataPermalink);
   const missingScoreLink =

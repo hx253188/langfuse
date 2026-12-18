@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { TimeRangePicker } from "@/src/components/date-picker";
@@ -31,6 +32,7 @@ type GatewayBudgetsPageProps = {
 export function GatewayBudgetsPage({
   organizationId,
 }: GatewayBudgetsPageProps) {
+  const { t } = useGatewayTranslation();
   const { canManageGateway, isIngestionConfigured, isRecording } =
     useGatewaySettingsAccess(organizationId);
   const exceededBudget = useGatewayExceededBudgetStatus(organizationId);
@@ -65,10 +67,20 @@ export function GatewayBudgetsPage({
       </PageHeaderControlsPortal>
       <div className="flex h-full min-h-0 flex-col gap-2">
         {isRecording === false && (
-          <Banner title="Gateway requests aren’t recorded">
+          <Banner
+            title={t("requestsNotRecorded", {
+              defaultValue: "Gateway requests aren’t recorded",
+            })}
+          >
             {canManageGateway
-              ? "Spend is built from the traces the gateway writes to its ingestion project. Turn on usage or full ingestion on the Overview page to see spend here."
-              : "Ask your organization admin to turn on usage or full ingestion for the AI Gateway to see your spend here."}
+              ? t("budgetsNotRecordedManager", {
+                  defaultValue:
+                    "Spend is built from the traces the gateway writes to its ingestion project. Turn on usage or full ingestion on the Overview page to see spend here.",
+                })
+              : t("budgetsNotRecordedMember", {
+                  defaultValue:
+                    "Ask your organization admin to turn on usage or full ingestion for the AI Gateway to see your spend here.",
+                })}
           </Banner>
         )}
         {exceededBudget ? (

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import type { FilterState } from "@langfuse/shared";
 import type { TopicFacet } from "@langfuse/shared/topics";
@@ -32,13 +33,14 @@ export function TopicRuleDialogView({
   saveError,
   onSave,
 }: TopicRuleDialogViewProps) {
+  const { t } = useTranslation("nav");
   return (
     <Dialog
-      title="Edit map"
+      title={t("editMap", { defaultValue: "Edit map" })}
       size="md"
       actions={[
         {
-          label: "Save changes",
+          label: t("saveChanges", { defaultValue: "Save changes" }),
           disabled: !canSave,
           loading: saving,
           onClick: onSave,
@@ -47,9 +49,11 @@ export function TopicRuleDialogView({
     >
       <Dialog.Body separators="both">
         <div className="ph-no-capture flex flex-col gap-6">
-          <TopicSliceFields.Section label="Name">
+          <TopicSliceFields.Section
+            label={t("nameLabel", { defaultValue: "Name" })}
+          >
             <Input
-              aria-label="Map name"
+              aria-label={t("mapName", { defaultValue: "Map name" })}
               value={ruleName}
               maxLength={100}
               onChange={(event) => onNameChange(event.target.value)}
@@ -75,7 +79,9 @@ export function TopicRuleDialogView({
               value={samplingPercent}
               onChange={onSamplingPercentChange}
               dailyTraces={dailyTraces}
-              tooltip="Share of new matching traces this map analyzes."
+              tooltip={t("samplingTooltip", {
+                defaultValue: "Share of new matching traces this map analyzes.",
+              })}
             />
           </TopicSliceFields.LiveUpdates>
           {paused ? null : costEstimateField}

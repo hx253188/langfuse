@@ -6,11 +6,13 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "@langfuse/icons";
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { I18nContext, useTranslation } from "react-i18next";
 
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
 import { Input } from "@/src/components/design-system/fields/Input/Input";
 import { SelectInput } from "@/src/components/design-system/fields/SelectInput/SelectInput";
+import { getBrowserI18nInstance } from "@/src/i18n/client";
 
 export type PaginationBarState = {
   pageIndex: number;
@@ -37,6 +39,17 @@ export type PaginationBarProps =
       pageSizeOptions?: number[];
     };
 
+/**
+ * Table namespace bindings with the browser-singleton fallback, so the bar
+ * resolves catalogs inside the I18nProvider and still shows English defaults
+ * in Storybook and client tests.
+ */
+function useTableTranslation() {
+  const context = useContext(I18nContext);
+  const i18n = context?.i18n ?? getBrowserI18nInstance();
+  return useTranslation("table", { i18n });
+}
+
 function PageNumberInput({
   currentPage,
   pageCount,
@@ -46,6 +59,7 @@ function PageNumberInput({
   pageCount: number;
   onNavigate: (pageIndex: number) => void;
 }) {
+  const { t } = useTableTranslation();
   const [value, setValue] = useState<number | string>(currentPage);
 
   const submit = (nextValue: string) => {
@@ -69,7 +83,7 @@ function PageNumberInput({
       }}
     >
       <Input
-        aria-label="Page number"
+        aria-label={t("pagination.pageNumber", "Page number")}
         type="number"
         min={1}
         max={pageCount}
@@ -89,6 +103,7 @@ function PageNumberInput({
 
 export function PaginationBar(props: PaginationBarProps) {
   const { state, onChange, pageSizeOptions = [10, 20, 30, 40, 50] } = props;
+  const { t } = useTableTranslation();
   const totalCount = props.totalCount ?? null;
   const isCursorPagination = props.mode === "cursor";
   const pageCount = Math.max(1, Math.ceil((totalCount ?? 0) / state.pageSize));
@@ -105,10 +120,10 @@ export function PaginationBar(props: PaginationBarProps) {
         {!isCursorPagination && (
           <div className="flex shrink-0 items-center gap-2">
             <span className="text-sm whitespace-nowrap @min-[440px]/pagination:hidden">
-              Rows
+              {t("pagination.rows", "Rows")}
             </span>
             <span className="hidden text-sm whitespace-nowrap @min-[440px]/pagination:block">
-              Rows per page
+              {t("pagination.rowsPerPage", "Rows per page")}
             </span>
             <div className="w-[5.5rem]">
               <SelectInput
@@ -126,7 +141,7 @@ export function PaginationBar(props: PaginationBarProps) {
                   });
                 }}
                 placeholder={`${state.pageSize}`}
-                aria-label="Rows per page"
+                aria-label={t("pagination.rowsPerPage", "Rows per page")}
               />
             </div>
           </div>
@@ -134,18 +149,24 @@ export function PaginationBar(props: PaginationBarProps) {
 
         <div className="flex shrink-0 flex-nowrap items-center gap-x-4 @min-[520px]/pagination:gap-x-6">
           <div className="flex items-center justify-center gap-1 text-sm whitespace-nowrap">
-            Page
             {isCursorPagination ? (
-              <span>{currentPage}</span>
+              <span>
+                {t("pagination.page", "Page {{currentPage}}", { currentPage })}
+              </span>
             ) : (
               <>
+                {t("pagination.pageLabel", "Page")}
                 <PageNumberInput
                   key={`${currentPage}-${pageCount}`}
                   currentPage={currentPage}
                   pageCount={pageCount}
                   onNavigate={(pageIndex) => onChange({ ...state, pageIndex })}
                 />
-                <span>of {totalCount === null ? "…" : pageCount}</span>
+                <span>
+                  {t("pagination.pageOf", "of {{pageCount}}", {
+                    pageCount: totalCount === null ? "…" : pageCount,
+                  })}
+                </span>
               </>
             )}
           </div>
@@ -157,7 +178,7 @@ export function PaginationBar(props: PaginationBarProps) {
                   icon={ChevronsLeft}
                   onClick={() => onChange({ ...state, pageIndex: 0 })}
                   disabled={!canGoBack}
-                  label="Go to first page"
+                  label={t("pagination.goToFirstPage", "Go to first page")}
                   variant="outline"
                 />
               </span>
@@ -168,7 +189,7 @@ export function PaginationBar(props: PaginationBarProps) {
                 onChange({ ...state, pageIndex: state.pageIndex - 1 })
               }
               disabled={!canGoBack}
-              label="Go to previous page"
+              label={t("pagination.goToPreviousPage", "Go to previous page")}
               variant="outline"
             />
             <IconButton
@@ -177,7 +198,7 @@ export function PaginationBar(props: PaginationBarProps) {
                 onChange({ ...state, pageIndex: state.pageIndex + 1 })
               }
               disabled={!canGoForward}
-              label="Go to next page"
+              label={t("pagination.goToNextPage", "Go to next page")}
               variant="outline"
             />
             {!isCursorPagination && (
@@ -188,7 +209,7 @@ export function PaginationBar(props: PaginationBarProps) {
                     onChange({ ...state, pageIndex: pageCount - 1 })
                   }
                   disabled={!canGoForward}
-                  label="Go to last page"
+                  label={t("pagination.goToLastPage", "Go to last page")}
                   variant="outline"
                 />
               </span>

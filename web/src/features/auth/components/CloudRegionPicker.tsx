@@ -1,4 +1,5 @@
 /* eslint-disable @repo/no-abstracted-overlay-trigger, @typescript-eslint/no-deprecated, @typescript-eslint/no-use-before-define -- Legacy UI usage retained during migration to design-system components. */
+import { useTranslation } from "react-i18next";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import {
   Dialog,
@@ -100,66 +101,84 @@ function CloudRegionLabel({ region }: { region: CloudRegion }) {
   );
 }
 
-const DataRegionInfo = () => (
-  <Dialog>
-    <DialogTrigger asChild>
-      <a
-        href="#"
-        className="text-link hover:text-link-hover ml-1 text-xs"
-        title="What is this?"
-        tabIndex={-1}
-      >
-        (what is this?)
-      </a>
-    </DialogTrigger>
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Data Regions</DialogTitle>
-      </DialogHeader>
-      <DialogBody>
-        <DialogDescription className="flex flex-col gap-2">
-          <p>Langfuse Cloud is available in four data regions:</p>
-          <ul className="list-disc pl-5">
-            <li>US: Oregon (AWS us-west-2)</li>
-            <li>EU: Ireland (AWS eu-west-1)</li>
-            <li>JP: Tokyo (AWS ap-northeast-1)</li>
-            <li>
-              HIPAA: Oregon (AWS us-west-2) - HIPAA-compliant region (available
-              with Pro and Teams plans)
-            </li>
-          </ul>
-          <p>
-            Regions are strictly separated, and no data is shared across
-            regions. Choosing a region close to you can help improve speed and
-            comply with local data residency laws and privacy regulations.
-          </p>
-          <p>
-            You can have accounts in multiple regions. Each region requires a
-            separate subscription.
-          </p>
-          <p>
-            Learn more about{" "}
-            <a
-              href="https://langfuse.com/security/data-regions"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link hover:text-link-hover underline"
-            >
-              data regions
-            </a>{" "}
-            and{" "}
-            <a
-              href="https://langfuse.com/docs/data-security-privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link hover:text-link-hover underline"
-            >
-              data security & privacy
-            </a>
-            .
-          </p>
-        </DialogDescription>
-      </DialogBody>
-    </DialogContent>
-  </Dialog>
-);
+const DataRegionInfo = () => {
+  const { t } = useTranslation("auth");
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <a
+          href="#"
+          className="text-link hover:text-link-hover ml-1 text-xs"
+          title={t("whatIsThis", { defaultValue: "What is this?" })}
+          tabIndex={-1}
+        >
+          ({t("whatIsThisLink", { defaultValue: "what is this?" })})
+        </a>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {t("dataRegionsTitle", { defaultValue: "Data Regions" })}
+          </DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription className="flex flex-col gap-2">
+            <p>
+              {t("dataRegionsIntro", {
+                defaultValue:
+                  "Melwatch Cloud is available in four data regions:",
+              })}
+            </p>
+            <ul className="list-disc pl-5">
+              <li>US: Oregon (AWS us-west-2)</li>
+              <li>EU: Ireland (AWS eu-west-1)</li>
+              <li>JP: Tokyo (AWS ap-northeast-1)</li>
+              <li>
+                HIPAA: Oregon (AWS us-west-2) -{" "}
+                {t("hipaaRegionNote", {
+                  defaultValue:
+                    "HIPAA-compliant region (available with Pro and Teams plans)",
+                })}
+              </li>
+            </ul>
+            <p>
+              {t("dataRegionsSeparation", {
+                defaultValue:
+                  "Regions are strictly separated, and no data is shared across regions. Choosing a region close to you can help improve speed and comply with local data residency laws and privacy regulations.",
+              })}
+            </p>
+            <p>
+              {t("dataRegionsMultiAccount", {
+                defaultValue:
+                  "You can have accounts in multiple regions. Each region requires a separate subscription.",
+              })}
+            </p>
+            <p>
+              {t("learnMoreAbout", { defaultValue: "Learn more about" })}{" "}
+              <a
+                href="https://langfuse.com/security/data-regions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link hover:text-link-hover underline"
+              >
+                {t("dataRegionsLink", { defaultValue: "data regions" })}
+              </a>{" "}
+              and{" "}
+              <a
+                href="https://langfuse.com/docs/data-security-privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link hover:text-link-hover underline"
+              >
+                {t("dataSecurityLink", {
+                  defaultValue: "data security & privacy",
+                })}
+              </a>
+              .
+            </p>
+          </DialogDescription>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
+};

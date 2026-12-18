@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { InlineButton } from "@/src/components/design-system/InlineButton/InlineButton";
 import { GatewayFanOutDiagram } from "@/src/features/ai-gateway/components/GatewayFanOutDiagram/GatewayFanOutDiagram";
@@ -14,6 +15,7 @@ export type GatewaySetupHeroProps = {
 
 /** Overview banner while the gateway is not set up. */
 export function GatewaySetupHero({ providers }: GatewaySetupHeroProps) {
+  const { t } = useGatewayTranslation();
   const titleId = useId();
   const connectedLabels = providers
     .filter(({ isConnected }) => isConnected)
@@ -27,23 +29,33 @@ export function GatewaySetupHero({ providers }: GatewaySetupHeroProps) {
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-12 px-6 py-8">
         <div className="flex max-w-lg min-w-0 flex-1 basis-96 flex-col gap-4">
           <h2 id={titleId} className="text-3xl font-bold tracking-tight">
-            Set up Langfuse AI Gateway
+            {t("setupHeroTitle", {
+              defaultValue: "Set up Melwatch AI Gateway",
+            })}
           </h2>
           <p className="text-foreground-secondary text-base">
-            Route Claude Code, Codex, OpenCode, and your own apps through
-            Langfuse. Each call becomes a full trace, along with who made it and
-            what it cost.
+            {t("setupHeroDescription", {
+              defaultValue:
+                "Route Claude Code, Codex, OpenCode, and your own apps through Melwatch. Each call becomes a full trace, along with who made it and what it cost.",
+            })}
           </p>
           <div className="text-sm">
             <InlineButton
-              text="How to set up the gateway"
+              text={t("howToSetUpGateway", {
+                defaultValue: "How to set up the gateway",
+              })}
               href={GATEWAY_SETUP.docsUrl}
             />
           </div>
           <p className="sr-only">
             {connectedLabels.length > 0
-              ? `Connected providers: ${connectedLabels.join(", ")}.`
-              : "No provider connected yet."}
+              ? t("connectedProviders", {
+                  defaultValue: "Connected providers: {{providers}}.",
+                  providers: connectedLabels.join(", "),
+                })
+              : t("noProviderConnected", {
+                  defaultValue: "No provider connected yet.",
+                })}
           </p>
         </div>
         <div className="w-full max-w-md basis-md">

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable no-nested-ternary, @repo/component-file-structure, react/no-unstable-nested-components */
 /* eslint-disable @repo/no-style-props */
 import { useMemo, useState } from "react";
@@ -43,6 +44,7 @@ export function JSONView(props: {
   preserveStrings?: boolean;
   customizeNode?: (node: unknown) => React.ReactElement | undefined;
 }) {
+  const { t } = useTranslation("table");
   // some users ingest stringified json nested in json, parse it. Also decode
   // \uXXXX escapes (e.g. Japanese ingested with Python ensure_ascii=True) so
   // non-ASCII content renders as real characters. Already-decoded strings are
@@ -195,7 +197,11 @@ export function JSONView(props: {
                 size="icon-xs"
                 onClick={handleToggleCollapse}
                 className="hover:bg-border -mr-2"
-                title={isFullyCollapsed ? "Expand all" : "Collapse all"}
+                title={
+                  isFullyCollapsed
+                    ? t("expandAll", { defaultValue: "Expand all" })
+                    : t("collapseAll", { defaultValue: "Collapse all" })
+                }
               >
                 {isFullyCollapsed ? (
                   <UnfoldVertical size="sm" color="default" />

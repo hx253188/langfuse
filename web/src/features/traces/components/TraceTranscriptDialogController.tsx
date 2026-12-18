@@ -1,4 +1,5 @@
 import { type ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { JSONView } from "@/src/components/ui/CodeJsonViewer";
@@ -14,16 +15,20 @@ export function TraceTranscriptDialogController(
     "title" | "renderInspector"
   >,
 ) {
+  const { t } = useTranslation("traces");
   return (
     <InternalTranscriptDialogController
       {...props}
-      title="Trace transcript"
+      title={t("dialogs.traceTranscript", {
+        defaultValue: "Trace transcript",
+      })}
       renderInspector={(source) => <TraceTranscriptInspector {...source} />}
     />
   );
 }
 
 function TraceTranscriptInspector(source: TranscriptSource) {
+  const { t } = useTranslation("traces");
   const query = api.events.transcriptByTraceId.useQuery({
     ...source,
     context: "other",
@@ -36,25 +41,36 @@ function TraceTranscriptInspector(source: TranscriptSource) {
       </Banner>
     );
   }
-  if (!query.data) return <p className="text-xs">Loading transcript…</p>;
+  if (!query.data)
+    return (
+      <p className="text-xs">
+        {t("dialogs.loadingTranscript", {
+          defaultValue: "Loading transcript…",
+        })}
+      </p>
+    );
 
   return (
     <>
       {query.data.cutoff && (
         <Banner variant="warning">
-          This transcript is incomplete because the trace exceeds the
-          observation limit.
+          {t("dialogs.incompleteTranscript", {
+            defaultValue:
+              "This transcript is incomplete because the trace exceeds the observation limit.",
+          })}
         </Banner>
       )}
       {query.data.transcript ? (
         <JSONView
-          title="Transcript"
+          title={t("dialogs.transcript", { defaultValue: "Transcript" })}
           json={query.data.transcript}
           preserveStrings
         />
       ) : (
         <p className="text-muted-foreground text-xs">
-          No transcript available for this trace.
+          {t("dialogs.noTranscript", {
+            defaultValue: "No transcript available for this trace.",
+          })}
         </p>
       )}
     </>

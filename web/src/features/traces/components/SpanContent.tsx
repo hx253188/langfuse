@@ -19,6 +19,7 @@
  */
 
 import { type TreeNode } from "../types/treeNode";
+import { useTranslation } from "react-i18next";
 import { GroupedScoreBadges } from "@/src/components/GroupedScoreBadges";
 import { ObservationLevelBadge } from "@/src/features/traces/components/ObservationLevelBadge";
 import { CommentCountIcon } from "@/src/features/comments/CommentCountIcon";
@@ -81,6 +82,7 @@ function LoadedSpanContent({
   onHover,
   className,
 }: SpanContentProps) {
+  const { t } = useTranslation("traces");
   const { mergedScores, corrections } = useTraceData();
   const { showDuration, showCostTokens, showScores, showComments } =
     useViewPreferences();
@@ -129,7 +131,12 @@ function LoadedSpanContent({
         node.traceId != null && correction.traceId === node.traceId,
     );
 
-  const nodeDisplayName = node.name || `Unnamed ${node.type.toLowerCase()}`;
+  const nodeDisplayName = node.name
+    ? node.name
+    : t("span.unnamed", {
+        defaultValue: "Unnamed {{type}}",
+        type: node.type.toLowerCase(),
+      });
 
   return (
     <button
@@ -156,7 +163,11 @@ function LoadedSpanContent({
 
           <div className="flex items-center gap-x-2">
             {isSelectedObservation ? (
-              <span className="sr-only">Will be evaluated</span>
+              <span className="sr-only">
+                {t("span.willBeEvaluated", {
+                  defaultValue: "Will be evaluated",
+                })}
+              </span>
             ) : null}
             {/* Comment count */}
             {showComments &&
@@ -182,8 +193,12 @@ function LoadedSpanContent({
               <span
                 title={
                   node.type === "TRACE"
-                    ? "Total trace duration"
-                    : "Own span duration"
+                    ? t("span.totalTraceDuration", {
+                        defaultValue: "Total trace duration",
+                      })
+                    : t("span.ownSpanDuration", {
+                        defaultValue: "Own span duration",
+                      })
                 }
                 className={cn(
                   "text-xs",
@@ -199,10 +214,13 @@ function LoadedSpanContent({
             {/* Tokens, only without a cost */}
             {shouldRenderCostTokens && tokenTotal ? (
               <span
-                title="Total tokens"
+                title={t("span.totalTokens", { defaultValue: "Total tokens" })}
                 className="text-muted-foreground text-xs"
               >
-                {numberFormatter(tokenTotal, 0)} tokens
+                {t("span.tokens", {
+                  defaultValue: "{{value}} tokens",
+                  value: numberFormatter(tokenTotal, 0),
+                })}
               </span>
             ) : null}
 

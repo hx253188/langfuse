@@ -6,12 +6,14 @@ import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
 import { StatusBadge } from "@/src/components/ui/StatusBadge/StatusBadge";
 import {
   executionBadgeTypes,
-  executionLabels,
   formatTopicRunCost,
   runLabel,
+  executionLabel,
+  estimatedTopicCostKey,
   estimatedTopicCostLabel,
   type TopicRunWithCost as Run,
 } from "./topic-run-labels";
+import { useTranslation } from "react-i18next";
 import { TopicsErrorMessage } from "./TopicsErrorMessage";
 
 type TopicRunHistoryListProps = {
@@ -33,20 +35,27 @@ function traceCount(run: Run) {
   return Math.max(0, ...run.facets.map((facet) => facet.counts.requested));
 }
 
-function dayLabel(date: Date, now: Date) {
-  if (isToday(date)) return "Today";
-  if (isYesterday(date)) return "Yesterday";
+function dayLabel(
+  date: Date,
+  now: Date,
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
+) {
+  if (isToday(date)) return t("today", { defaultValue: "Today" });
+  if (isYesterday(date)) return t("yesterday", { defaultValue: "Yesterday" });
   return format(
     date,
     date.getFullYear() === now.getFullYear() ? "MMM d" : "MMM d, yyyy",
   );
 }
 
-function groupByDay(runs: Run[]) {
+function groupByDay(
+  runs: Run[],
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
+) {
   const now = new Date();
   const groups: { label: string; runs: Run[] }[] = [];
   for (const run of runs) {
-    const label = dayLabel(new Date(run.createdAt), now);
+    const label = dayLabel(new Date(run.createdAt), now, t);
     const last = groups.at(-1);
     if (last?.label === label) last.runs.push(run);
     else groups.push({ label, runs: [run] });
@@ -54,21 +63,34 @@ function groupByDay(runs: Run[]) {
   return groups;
 }
 
-function problemReason(run: Run) {
+function problemReason(
+  run: Run,
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
+) {
   const failed = Math.max(0, ...run.facets.map((f) => f.counts.failed));
-  if (failed > 0) return `${formatCount(failed)} ${plural(failed)} failed`;
+  if (failed > 0)
+    return t("tracesFailed", {
+      defaultValue: "{{count}} {{unit}} failed",
+      count: formatCount(failed),
+      unit: plural(failed),
+    });
   const skipped = Math.max(
     0,
     ...run.facets.map((f) => f.counts.insufficientInput),
   );
   if (skipped > 0)
-    return `${formatCount(skipped)} ${plural(skipped)} skipped: not enough input`;
+    return t("tracesSkippedNotEnoughInput", {
+      defaultValue: "{{count}} {{unit}} skipped: not enough input",
+      count: formatCount(skipped),
+      unit: plural(skipped),
+    });
   return run.error ?? run.facets.find((f) => f.error)?.error ?? null;
 }
 
 /** Live runs only: StatusBadge draws a dot for running and queued, not for finished runs. */
 function StatusDot({ status }: { status: Run["status"] }) {
-  const label = executionLabels[status];
+  const { t } = useTranslation("nav");
+  const label = executionLabel(status, t);
   return (
     <Tooltip label={label} hoverableContent={false}>
       {({ getTriggerProps }) => (
@@ -96,6 +118,7 @@ function ActiveRun({
   run: Run;
   onOpen: (id: string) => void;
 }) {
+  const { t } = useTranslation("nav");
   const total = traceCount(run);
   const processed = Math.min(
     total,
@@ -115,8 +138,8 @@ function ActiveRun({
       >
         <span className="flex min-w-0 items-center gap-2 text-sm font-bold">
           <StatusDot status={run.status} />
-          <span className="truncate" title={runLabel(run.input)}>
-            {runLabel(run.input)}
+          <span className="truncate" title={runLabel(run.input, t)}>
+            {runLabel(run.input, t)}
           </span>
         </span>
         <span className="text-muted-foreground font-mono text-xs">
@@ -139,9 +162,11 @@ function ActiveRun({
         </div>
       )}
       <div className="flex items-center justify-between gap-2.5 text-xs">
-        <span className="text-muted-foreground">{estimatedTopicCostLabel}</span>
+        <span className="text-muted-foreground">
+          {t(estimatedTopicCostKey, { defaultValue: estimatedTopicCostLabel })}
+        </span>
         <span className="font-mono">
-          {formatTopicRunCost(run.costBreakdown)}
+          {formatTopicRunCost(run.costBreakdown, t)}
         </span>
       </div>
     </div>
@@ -149,10 +174,11 @@ function ActiveRun({
 }
 
 function RunRow({ run, onOpen }: { run: Run; onOpen: (id: string) => void }) {
-  const name = runLabel(run.input);
+  const { t } = useTranslation("nav");
+  const name = runLabel(run.input, t);
   const problem =
     run.status === "failed" || run.status === "completed_with_errors"
-      ? problemReason(run)
+      ? problemReason(run, t)
       : null;
   return (
     <button
@@ -168,9 +194,9 @@ function RunRow({ run, onOpen }: { run: Run; onOpen: (id: string) => void }) {
           {name}
         </span>
         <span className="text-muted-foreground text-xs">
-          {estimatedTopicCostLabel}{" "}
+          {t(estimatedTopicCostKey, { defaultValue: estimatedTopicCostLabel })}{" "}
           <span className="whitespace-nowrap">
-            {formatTopicRunCost(run.costBreakdown)}
+            {formatTopicRunCost(run.costBreakdown, t)}
           </span>
         </span>
         {problem && (
@@ -179,7 +205,7 @@ function RunRow({ run, onOpen }: { run: Run; onOpen: (id: string) => void }) {
       </span>
       <span className="shrink-0">
         <StatusBadge type={executionBadgeTypes[run.status]} showText={false}>
-          {executionLabels[run.status]}
+          {executionLabel(run.status, t)}
         </StatusBadge>
       </span>
     </button>
@@ -187,11 +213,14 @@ function RunRow({ run, onOpen }: { run: Run; onOpen: (id: string) => void }) {
 }
 
 function Empty() {
+  const { t } = useTranslation("nav");
   return (
     <TopicsCenteredState
       icon={<History size="lg" color="muted" />}
-      title="No runs yet"
-      body="Runs show up here as Topics processes your traces."
+      title={t("noRunsYet", { defaultValue: "No runs yet" })}
+      body={t("noRunsYetBody", {
+        defaultValue: "Runs show up here as Topics processes your traces.",
+      })}
     />
   );
 }
@@ -203,14 +232,17 @@ function LoadError({
   message: string;
   onRetry: () => void;
 }) {
+  const { t } = useTranslation("nav");
   return (
     <TopicsCenteredState
       icon={<CircleAlert size="lg" color="destructive" />}
-      title="Couldn’t load run history"
+      title={t("loadRunHistoryFailed", {
+        defaultValue: "Couldn’t load run history",
+      })}
       body={message}
     >
       <Button
-        text="Try again"
+        text={t("tryAgain", { defaultValue: "Try again" })}
         variant="secondary"
         size="sm"
         onClick={onRetry}
@@ -225,6 +257,7 @@ export function TopicRunHistoryList({
   onOpen,
   onRetry,
 }: TopicRunHistoryListProps) {
+  const { t } = useTranslation("nav");
   if (errorMessage && executions.length === 0) {
     return <LoadError message={errorMessage} onRetry={onRetry} />;
   }
@@ -242,7 +275,7 @@ export function TopicRunHistoryList({
         </div>
       )}
       {active && <ActiveRun run={active} onOpen={onOpen} />}
-      {groupByDay(past).map((group) => (
+      {groupByDay(past, t).map((group) => (
         <section key={group.runs[0].id} className="px-2 pt-2.5 pb-1">
           <h3 className="text-muted-foreground px-2 text-xs font-bold">
             {group.label}

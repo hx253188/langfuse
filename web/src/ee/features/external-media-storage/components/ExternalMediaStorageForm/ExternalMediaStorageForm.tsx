@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -50,6 +51,7 @@ export function ExternalMediaStorageForm({
   onSubmit: (values: ExternalMediaStorageFormValues) => void;
   renderActions?: (state: { isDirty: boolean }) => ReactNode;
 }) {
+  const { t } = useTranslation("settings");
   const form = useForm({
     resolver: zodResolver(externalMediaStorageFormSchema),
     defaultValues: initialValues,
@@ -97,7 +99,9 @@ export function ExternalMediaStorageForm({
                           form.setValue("authType", "ACCESS_KEYS");
                         }
                       }}
-                      placeholder="Select a storage provider"
+                      placeholder={t("externalMedia.selectProvider", {
+                        defaultValue: "Select a storage provider",
+                      })}
                       options={[
                         {
                           value: "S3",
@@ -126,9 +130,16 @@ export function ExternalMediaStorageForm({
                       <SelectInput
                         value={field.value}
                         onValueChange={field.onChange}
-                        placeholder="Select an authentication method"
+                        placeholder={t("externalMedia.selectAuthMethod", {
+                          defaultValue: "Select an authentication method",
+                        })}
                         options={[
-                          { value: "ACCESS_KEYS", label: "Access keys" },
+                          {
+                            value: "ACCESS_KEYS",
+                            label: t("externalMedia.accessKeys", {
+                              defaultValue: "Access keys",
+                            }),
+                          },
                           isRoleOptionLocked
                             ? {
                                 value: "ROLE_ARN",
@@ -144,7 +155,7 @@ export function ExternalMediaStorageForm({
                     <FormDescription>
                       {isRoleOptionLocked
                         ? ROLE_AUTH_UPGRADE_MESSAGE
-                        : "With an IAM role, Langfuse assumes a role in your AWS account instead of storing access keys."}
+                        : "With an IAM role, Melwatch assumes a role in your AWS account instead of storing access keys."}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -261,7 +272,7 @@ export function ExternalMediaStorageForm({
                       prefix: prefix?.trim(),
                       actions: STORAGE_ROLE_READ_ACTIONS,
                     })}
-                    description="Let the Langfuse cross-account role assume your role with this external ID, then grant the role read access to the bucket. If the bucket uses SSE-KMS, also allow the role to use kms:Decrypt on the key."
+                    description="Let the Melwatch cross-account role assume your role with this external ID, then grant the role read access to the bucket. If the bucket uses SSE-KMS, also allow the role to use kms:Decrypt on the key."
                   />
                 </RoleAuthSetupSection>
               </div>

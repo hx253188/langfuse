@@ -28,6 +28,7 @@ import {
   ShieldCheck,
 } from "@langfuse/icons";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { type ReactNode } from "react";
 import { type Session } from "next-auth";
 import { type OrganizationScope } from "@langfuse/shared/rbac";
@@ -427,10 +428,13 @@ function GatewayKeyReminderDot() {
     typeof router.query.organizationId === "string"
       ? router.query.organizationId
       : undefined;
+  const { t } = useTranslation("nav");
   const showReminder = useGatewayKeyReminder(organizationId);
   return showReminder ? (
     <span
-      aria-label="Get your AI Gateway API key"
+      aria-label={t("Get your AI Gateway API key", {
+        defaultValue: "Get your AI Gateway API key",
+      })}
       className="size-1.75 shrink-0 rounded-full bg-orange-400"
     />
   ) : null;
@@ -440,6 +444,7 @@ function CommandMenuTrigger({ isCollapsed }: { isCollapsed: boolean }) {
   const { setOpen } = useCommandMenu();
   const appNavigation = useAppNavigation();
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("nav");
 
   return (
     <SidebarNavItem.Button
@@ -452,7 +457,7 @@ function CommandMenuTrigger({ isCollapsed }: { isCollapsed: boolean }) {
         setOpen(true);
       }}
       leading={<Search size="base" />}
-      label="Go to..."
+      label={t("goTo", { defaultValue: "Go to..." })}
       trailing={
         <span className="hidden md:inline-flex">
           <KeyboardShortcut keys={["Mod", "K"]} />

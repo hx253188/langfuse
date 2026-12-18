@@ -163,7 +163,7 @@ describe("legacy ingestion write-mode filter", () => {
       "events_only",
     ).rejectedErrors;
 
-    expect(rejection.error).toContain("Upgrade to the latest Langfuse SDKs");
+    expect(rejection.error).toContain("Upgrade to the latest Melwatch SDKs");
     expect(rejection.error).toContain("POST /api/public/otel/v1/traces");
     expect(rejection.error).toContain("LANGFUSE_MIGRATION_V4_WRITE_MODE=dual");
   });

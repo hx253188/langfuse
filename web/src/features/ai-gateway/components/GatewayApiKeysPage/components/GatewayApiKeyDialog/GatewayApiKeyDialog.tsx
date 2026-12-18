@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useForm,
@@ -120,6 +121,7 @@ export function GatewayApiKeyDialog({
   isSubmitting,
   onSubmit,
 }: GatewayApiKeyDialogProps) {
+  const { t } = useGatewayTranslation();
   const formId = useId();
   const isExpirationDisabled = disabledFields.includes("expiration");
   const form = useForm<GatewayApiKeyFormValues>({
@@ -194,7 +196,10 @@ export function GatewayApiKeyDialog({
           <CustomTooltip
             content={
               <span>
-                Shown in the key list. Use it to describe what consumes the key.
+                {t("keyNameTooltip", {
+                  defaultValue:
+                    "Shown in the key list. Use it to describe what consumes the key.",
+                })}
               </span>
             }
           >
@@ -202,11 +207,14 @@ export function GatewayApiKeyDialog({
               <Form.InputField
                 control={form.control}
                 name="name"
-                label="Name"
+                label={t("columnName", { defaultValue: "Name" })}
                 required
                 registerLabelTooltip={getTriggerProps}
                 maxLength={500}
-                placeholder="e.g. claude-local, codex-local, or backend-service"
+                placeholder={t("keyNamePlaceholder", {
+                  defaultValue:
+                    "e.g. claude-local, codex-local, or backend-service",
+                })}
               />
             )}
           </CustomTooltip>
@@ -220,7 +228,12 @@ export function GatewayApiKeyDialog({
             modelsHref={modelsHref}
           />
           {errorMessage !== null ? (
-            <Banner variant="error" title="Gateway key could not be saved">
+            <Banner
+              variant="error"
+              title={t("gatewayKeySaveError", {
+                defaultValue: "Gateway key could not be saved",
+              })}
+            >
               {errorMessage}
             </Banner>
           ) : null}
@@ -237,6 +250,7 @@ function IssuedAsField({
   control: Control<GatewayApiKeyFormValues>;
   disabled: boolean;
 }) {
+  const { t } = useGatewayTranslation();
   const issuedAs = useWatch({ control, name: "issuedAs" });
   const descriptions = disabled
     ? lockedIssuedAsDescriptions
@@ -245,8 +259,13 @@ function IssuedAsField({
     <Form.Field
       control={control}
       name="issuedAs"
-      label="Issued as"
-      description={descriptions[issuedAs]}
+      label={t("issuedAs", { defaultValue: "Issued as" })}
+      description={t(
+        `issuedAsDescription.${disabled ? "locked" : "own"}.${issuedAs}`,
+        {
+          defaultValue: descriptions[issuedAs],
+        },
+      )}
     >
       {(field) => (
         <div id={field.id}>
@@ -255,15 +274,25 @@ function IssuedAsField({
             value={field.value}
             onValueChange={field.onChange}
           >
-            <Tabs.List variant="inset" size="md" aria-label="Issued as">
+            <Tabs.List
+              variant="inset"
+              size="md"
+              aria-label={t("issuedAs", { defaultValue: "Issued as" })}
+            >
               <Tabs.Trigger
                 value="user"
-                label={disabled ? "User" : "My user"}
+                label={
+                  disabled
+                    ? t("user", { defaultValue: "User" })
+                    : t("myUser", { defaultValue: "My user" })
+                }
                 disabled={disabled}
               />
               <Tabs.Trigger
                 value="serviceAccount"
-                label="Service account"
+                label={t("serviceAccount", {
+                  defaultValue: "Service account",
+                })}
                 disabled={disabled}
               />
             </Tabs.List>
@@ -295,6 +324,7 @@ function OptionalSections({
   spendBudgetUnavailableReason: string | undefined;
   modelsHref?: string;
 }) {
+  const { t } = useGatewayTranslation();
   const isLocked = (section: GatewayApiKeySection) =>
     (section === "expiration" && isExpirationDisabled) ||
     (section === "spendBudget" && isSpendBudgetDisabled);
@@ -388,7 +418,12 @@ function OptionalSections({
             key={section}
             remove={
               removeLabel && !isLocked(section)
-                ? { label: removeLabel, onRemove: () => handleRemove(section) }
+                ? {
+                    label: t(`sectionRemove.${section}`, {
+                      defaultValue: removeLabel,
+                    }),
+                    onRemove: () => handleRemove(section),
+                  }
                 : undefined
             }
           >
@@ -401,7 +436,9 @@ function OptionalSections({
           {addableSections.map((section) => (
             <AddSectionButton
               key={section}
-              label={sectionLabels[section].add}
+              label={t(`sectionAdd.${section}`, {
+                defaultValue: sectionLabels[section].add,
+              })}
               disabledReason={
                 section === "spendBudget"
                   ? spendBudgetDisabledReason

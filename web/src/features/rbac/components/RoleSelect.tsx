@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { useTranslation } from "react-i18next";
 import { projectNoneRoleComment, type Role } from "@langfuse/shared";
 import { type SystemRole } from "@langfuse/shared/src/db";
 import {
@@ -50,6 +51,7 @@ export function RoleSelect({
   onAfterPick?: () => void;
 } & VariantProps<typeof triggerVariants>) {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation("settings");
   const [permissionsOpen, setPermissionsOpen] = useState(false);
   const [permissionsRole, setPermissionsRole] = useState<SystemRole | null>(
     null,
@@ -68,7 +70,9 @@ export function RoleSelect({
 
   const keepDefaultNote = value === "NONE" && isProjectRole;
   const label = `${systemRoleAccessRights[value].name}${
-    keepDefaultNote ? " (keep default role)" : ""
+    keepDefaultNote
+      ? ` ${t("rbacKeepDefaultRole", { defaultValue: "(keep default role)" })}`
+      : ""
   }`;
 
   return (
@@ -112,7 +116,9 @@ export function RoleSelect({
               isProjectRole={isProjectRole}
               disabledReason={
                 role === "OWNER" && !canManageOwnership
-                  ? "requires owner access"
+                  ? t("rbacRequiresOwnerAccessShort", {
+                      defaultValue: "requires owner access",
+                    })
                   : undefined
               }
               onViewPermissions={openPermissions}

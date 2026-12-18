@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type z } from "zod";
 import { type SessionViewInputSchema } from "@langfuse/shared";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -22,6 +23,7 @@ export function ModernSessionSaveViewDialogContent({
   allowedOwnerships,
   showOwnership,
 }: ModernSessionSaveViewDialogContentProps) {
+  const { t } = useTranslation("sessions");
   const canSavePrivate = allowedOwnerships.includes("PRIVATE");
   const canSaveProject = allowedOwnerships.includes("PROJECT");
   const [viewName, setViewName] = useState("");
@@ -36,10 +38,10 @@ export function ModernSessionSaveViewDialogContent({
 
   return (
     <Dialog
-      title="Save as new view"
+      title={t("saveView.title", { defaultValue: "Save as new view" })}
       actions={[
         {
-          label: "Save view",
+          label: t("saveView.saveView", { defaultValue: "Save view" }),
           loading: isSaving,
           disabled: !viewName.trim() || isSaving || !canSave,
           onClick: saveView,
@@ -52,13 +54,15 @@ export function ModernSessionSaveViewDialogContent({
             htmlFor="modern-session-view-name"
             className="mb-2 block text-sm font-bold"
           >
-            View name
+            {t("saveView.viewName", { defaultValue: "View name" })}
           </label>
           <Input
             id="modern-session-view-name"
             value={viewName}
             onChange={(event) => setViewName(event.target.value)}
-            placeholder="Name this view"
+            placeholder={t("saveView.nameThisView", {
+              defaultValue: "Name this view",
+            })}
             autoFocus
             onKeyDown={(event) => {
               if (event.key === "Enter" && viewName.trim() && !isSaving) {
@@ -75,17 +79,37 @@ export function ModernSessionSaveViewDialogContent({
               onValueChange={setOwnership}
               options={[
                 ...(canSavePrivate
-                  ? [{ value: "PRIVATE" as const, label: "Private view" }]
+                  ? [
+                      {
+                        value: "PRIVATE" as const,
+                        label: t("saveView.privateView", {
+                          defaultValue: "Private view",
+                        }),
+                      },
+                    ]
                   : []),
                 ...(canSaveProject
-                  ? [{ value: "PROJECT" as const, label: "Project view" }]
+                  ? [
+                      {
+                        value: "PROJECT" as const,
+                        label: t("saveView.projectView", {
+                          defaultValue: "Project view",
+                        }),
+                      },
+                    ]
                   : []),
               ]}
             />
             <p className="text-muted-foreground text-sm">
               {ownership === "PRIVATE"
-                ? "Only you can see and edit this view. Private views cannot be used by annotation queues."
-                : "Shared with the project. Anyone with project-view write permission can edit it, including for all queues using it."}
+                ? t("saveView.privateDescription", {
+                    defaultValue:
+                      "Only you can see and edit this view. Private views cannot be used by annotation queues.",
+                  })
+                : t("saveView.projectDescription", {
+                    defaultValue:
+                      "Shared with the project. Anyone with project-view write permission can edit it, including for all queues using it.",
+                  })}
             </p>
           </>
         )}

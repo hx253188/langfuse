@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Plus } from "@langfuse/icons";
 import { type Role } from "@langfuse/shared";
 import { type SubmitEvent, useId, useRef, useState } from "react";
@@ -64,55 +66,88 @@ const isRetryable = (failure: InviteFailure, hasOpenSeat: boolean) =>
   (failure.reason === "seat_limit" && hasOpenSeat);
 
 /** What holds the send under the addresses, most urgent first. */
-function getListProblem({
-  invalidEntries,
-  leftOutCount,
-}: {
-  /** Entries in the list that are not email addresses, in list order. */
-  invalidEntries: string[];
-  leftOutCount: number;
-}) {
+function getListProblem(
+  {
+    invalidEntries,
+    leftOutCount,
+  }: {
+    /** Entries in the list that are not email addresses, in list order. */
+    invalidEntries: string[];
+    leftOutCount: number;
+  },
+  t: TFunction<"settings">,
+) {
   if (invalidEntries.length === 1) {
-    return `“${invalidEntries[0]}” isn't an email address. Select it to fix it.`;
+    return t("rbacInvalidEmailOne", {
+      defaultValue: '"{{entry}}" isn’t an email address. Select it to fix it.',
+      entry: invalidEntries[0],
+    });
   }
   if (invalidEntries.length > 1) {
-    return `${invalidEntries.length} entries aren't email addresses. Select one to fix it.`;
+    return t("rbacInvalidEmailMany", {
+      defaultValue:
+        "{{count}} entries aren’t email addresses. Select one to fix it.",
+      count: invalidEntries.length,
+    });
   }
   if (leftOutCount > 0) {
-    const leftOut =
-      leftOutCount === 1
-        ? "the last one was left out. Paste it on its own after this send."
-        : `the last ${leftOutCount} were left out. Paste them on their own after this send.`;
-    return `You can invite up to ${MAX_MEMBER_INVITES_PER_REQUEST} people at a time, so ${leftOut}`;
+    return leftOutCount === 1
+      ? t("rbacInviteLimitOne", {
+          defaultValue:
+            "You can invite up to {{max}} people at a time, so the last one was left out. Paste it on its own after this send.",
+          max: MAX_MEMBER_INVITES_PER_REQUEST,
+        })
+      : t("rbacInviteLimitMany", {
+          defaultValue:
+            "You can invite up to {{max}} people at a time, so the last {{count}} were left out. Paste them on their own after this send.",
+          max: MAX_MEMBER_INVITES_PER_REQUEST,
+          count: leftOutCount,
+        });
   }
   return undefined;
 }
 
 /** How the list's sends went, while their failures are still the list. */
-function describeSendOutcome({ sent, failed }: SendOutcome) {
+function describeSendOutcome(
+  { sent, failed }: SendOutcome,
+  t: TFunction<"settings">,
+) {
   const sentCount =
     sent.invited.length + sent.added.length + sent.addedToProject.length;
   const notSent =
-    failed.length === 1 ? "1 wasn't sent." : `${failed.length} weren't sent.`;
-  return `${describeSentCount(sentCount)} ${notSent}`;
+    failed.length === 1
+      ? t("rbacNotSentOne", { defaultValue: "1 wasn’t sent." })
+      : t("rbacNotSentMany", {
+          defaultValue: "{{count}} weren’t sent.",
+          count: failed.length,
+        });
+  return `${describeSentCount(sentCount, t)} ${notSent}`;
 }
 
-function describeSentCount(sentCount: number) {
-  if (sentCount === 0) return "No invites sent.";
-  if (sentCount === 1) return "1 invite sent.";
-  return `${sentCount} invites sent.`;
+function describeSentCount(sentCount: number, t: TFunction<"settings">) {
+  if (sentCount === 0)
+    return t("rbacSentNone", { defaultValue: "No invites sent." });
+  if (sentCount === 1)
+    return t("rbacSentOne", { defaultValue: "1 invite sent." });
+  return t("rbacSentMany", {
+    defaultValue: "{{count}} invites sent.",
+    count: sentCount,
+  });
 }
 
-function getSubmitLabel({
-  isPending,
-  isRetry,
-}: {
-  isPending: boolean;
-  isRetry: boolean;
-}) {
-  if (isPending) return "Sending";
-  if (isRetry) return "Try again";
-  return "Send invites";
+function getSubmitLabel(
+  {
+    isPending,
+    isRetry,
+  }: {
+    isPending: boolean;
+    isRetry: boolean;
+  },
+  t: TFunction<"settings">,
+) {
+  if (isPending) return t("rbacSending", { defaultValue: "Sending" });
+  if (isRetry) return t("rbacTryAgain", { defaultValue: "Try again" });
+  return t("rbacSendInvites", { defaultValue: "Send invites" });
 }
 
 type CreateProjectMemberDialogProps = {
@@ -164,6 +199,7 @@ export function CreateProjectMemberDialog({
   onBeforeOpenBilling,
   onDone,
 }: CreateProjectMemberDialogProps) {
+  const { t } = useTranslation("settings");
   const formId = useId();
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const listProblemId = useId();
@@ -209,7 +245,7 @@ export function CreateProjectMemberDialog({
     .filter((failure) => isRetryable(failure, hasOpenSeat))
     .map(({ email }) => email);
   const isDone = standingOutcome !== undefined && retryableEmails.length === 0;
-  const listProblem = getListProblem({ invalidEntries, leftOutCount });
+  const listProblem = getListProblem({ invalidEntries, leftOutCount }, t);
   const [orgRole, projectRole] = form.watch(["orgRole", "projectRole"]);
   // Giving existing members only a project role takes no seat, so a full plan still allows it.
   const isProjectRoleOnly =
@@ -285,7 +321,9 @@ export function CreateProjectMemberDialog({
         message:
           error instanceof Error
             ? error.message
-            : "Couldn't send the invites. Try again.",
+            : t("rbacInviteFailedFallback", {
+                defaultValue: "Couldn’t send the invites. Try again.",
+              }),
       });
       reportTrpcErrorWithoutToast(error, "members");
     }
@@ -295,12 +333,19 @@ export function CreateProjectMemberDialog({
     <Dialog
       actions={[
         isDone
-          ? { label: "Done", type: "button", onClick: onDone }
+          ? {
+              label: t("rbacDone", { defaultValue: "Done" }),
+              type: "button",
+              onClick: onDone,
+            }
           : {
-              label: getSubmitLabel({
-                isPending,
-                isRetry: standingOutcome !== undefined,
-              }),
+              label: getSubmitLabel(
+                {
+                  isPending,
+                  isRetry: standingOutcome !== undefined,
+                },
+                t,
+              ),
               type: "submit",
               form: formId,
               loading: isPending,
@@ -313,9 +358,12 @@ export function CreateProjectMemberDialog({
             },
       ]}
       hideCloseButton={isDone}
-      title="Invite your team"
+      title={t("rbacInviteYourTeam", { defaultValue: "Invite your team" })}
       initialFocusRef={emailInputRef}
-      description={`Anyone new gets an email with a link to join ${project?.name ?? organizationName}.`}
+      description={t("rbacInviteDescription", {
+        defaultValue: "Anyone new gets an email with a link to join {{name}}.",
+        name: project?.name ?? organizationName,
+      })}
       // The description names the organization or project, which is customer data.
       noCapture
     >
@@ -323,7 +371,11 @@ export function CreateProjectMemberDialog({
         <Form id={formId} actions={[]} onSubmit={handleFormSubmit}>
           {requestError && <Banner variant="error">{requestError}</Banner>}
           {!hasOnlySingleProjectAccess && (
-            <Form.Field control={form.control} name="orgRole" label="Invite as">
+            <Form.Field
+              control={form.control}
+              name="orgRole"
+              label={t("rbacInviteAs", { defaultValue: "Invite as" })}
+            >
               {(field) => (
                 <RoleSelect
                   triggerId={field.id}
@@ -344,7 +396,9 @@ export function CreateProjectMemberDialog({
               <span className="inline-flex text-xs">
                 <InlineButton
                   icon={Plus}
-                  text="Set a project role"
+                  text={t("rbacSetProjectRole", {
+                    defaultValue: "Set a project role",
+                  })}
                   // The button goes once pressed, so the focus moves on to the addresses.
                   onClick={() => {
                     setIsProjectRoleShown(true);
@@ -360,11 +414,18 @@ export function CreateProjectMemberDialog({
               control={form.control}
               name="projectRole"
               // With access to this project only, its role is the one role to pick.
-              label={hasOnlySingleProjectAccess ? "Invite as" : "Project role"}
+              label={
+                hasOnlySingleProjectAccess
+                  ? t("rbacInviteAs", { defaultValue: "Invite as" })
+                  : t("projectRoleColumn", { defaultValue: "Project role" })
+              }
               description={
                 hasOnlySingleProjectAccess
                   ? undefined
-                  : "Overrides the organization role in this project."
+                  : t("rbacOverridesOrgRole", {
+                      defaultValue:
+                        "Overrides the organization role in this project.",
+                    })
               }
             >
               {(field) => (
@@ -388,8 +449,13 @@ export function CreateProjectMemberDialog({
             <Form.Field
               control={form.control}
               name="emails"
-              label="Email addresses"
-              description="Paste a list from anywhere. Commas, spaces and new lines all work."
+              label={t("rbacEmailAddresses", {
+                defaultValue: "Email addresses",
+              })}
+              description={t("rbacEmailPasteHint", {
+                defaultValue:
+                  "Paste a list from anywhere. Commas, spaces and new lines all work.",
+              })}
             >
               {(field) => (
                 <EmailTagInput
@@ -431,7 +497,7 @@ export function CreateProjectMemberDialog({
             >
               {!listProblem &&
                 standingOutcome &&
-                describeSendOutcome(standingOutcome)}
+                describeSendOutcome(standingOutcome, t)}
             </p>
           </div>
           {seatLimit && (

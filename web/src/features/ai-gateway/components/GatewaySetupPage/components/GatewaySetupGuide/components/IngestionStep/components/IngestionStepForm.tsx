@@ -4,6 +4,7 @@ import { Button } from "@/src/components/design-system/Button/Button";
 import { IngestionSettingsFields } from "@/src/features/ai-gateway/components/GatewaySetupPage/components/IngestionSettingsFields/IngestionSettingsFields";
 import { getInitialIngestionSettings } from "@/src/features/ai-gateway/components/GatewaySetupPage/fns/getInitialIngestionSettings";
 import { isIngestionSettingsValid } from "@/src/features/ai-gateway/components/GatewaySetupPage/fns/isIngestionSettingsValid";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import type {
   GatewayConfig,
   GatewayIngestionSettings,
@@ -23,6 +24,7 @@ export function IngestionStepForm({
   isSaving,
   onContinue,
 }: IngestionStepFormProps) {
+  const { t } = useGatewayTranslation();
   const [settings, setSettings] = useState(() =>
     getInitialIngestionSettings({ config, projects }),
   );
@@ -38,7 +40,7 @@ export function IngestionStepForm({
         onChange={setSettings}
       />
       <Button
-        text="Continue"
+        text={t("continueAction", { defaultValue: "Continue" })}
         loading={isSaving}
         disabled={!isIngestionSettingsValid(settings)}
         onClick={handleContinue}

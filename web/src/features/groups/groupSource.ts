@@ -10,9 +10,9 @@ export const GROUP_SOURCE_DISPLAY = {
       "Synced from your identity provider. Its name and members are managed there.",
   },
   MANUAL: {
-    label: "Created in Langfuse",
+    label: "Created in Melwatch",
     description:
-      "Created by an admin in Langfuse. Your identity provider cannot see or change it.",
+      "Created by an admin in Melwatch. Your identity provider cannot see or change it.",
   },
 } as const satisfies Record<
   GroupSourceValue,

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ArrowRight } from "@langfuse/icons";
 
 import { planLimitIcons } from "@/src/ee/features/billing/constants/planLimitIcons";
@@ -29,6 +30,7 @@ export function PlanLimitsGrid({
   limits,
   hasUsageFootnote,
 }: PlanLimitsGridProps) {
+  const { t } = useTranslation("settings");
   return (
     <div className="flex flex-col gap-2">
       <ul className="bg-border grid grid-cols-2 gap-px overflow-hidden rounded-md border sm:grid-cols-3">
@@ -41,7 +43,7 @@ export function PlanLimitsGrid({
             >
               <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
                 <Icon size="sm" aria-hidden />
-                {limit.label}
+                {t(`planLimit.${limit.kind}`, { defaultValue: limit.label })}
               </span>
               <span className="flex flex-wrap items-center gap-x-1.5 font-bold tabular-nums">
                 {limit.direction !== "same" ? (
@@ -77,7 +79,12 @@ export function PlanLimitsGrid({
           <span>
             <span aria-hidden>* </span>Extra units: $8 per 100k, less at volume.
           </span>
-          <InlineButton text="Estimate your usage" href={PRICING_CALCULATOR} />
+          <InlineButton
+            text={t("Estimate your usage", {
+              defaultValue: "Estimate your usage",
+            })}
+            href={PRICING_CALCULATOR}
+          />
         </p>
       ) : null}
     </div>

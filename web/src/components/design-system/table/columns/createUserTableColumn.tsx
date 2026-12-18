@@ -1,5 +1,6 @@
 import { type CellContext, type RowData } from "@tanstack/react-table";
 
+import { getColumnTranslate } from "@/src/components/design-system/table/columns/utils/getColumnTranslation";
 import { EmptyValue } from "@/src/components/design-system/table/components/EmptyValue/EmptyValue";
 import {
   UserTableCell,
@@ -9,8 +10,6 @@ import {
   createTableColumn,
   type TableColumnOptions,
 } from "./utils/createTableColumn";
-
-const UNKNOWN_USER_VALUE = "Unknown user";
 
 type UserTableColumnPresentation = { variant: "avatar" } | { variant: "text" };
 type UserTableColumnCell =
@@ -58,6 +57,7 @@ export function createUserTableColumn<
       context: CellContext<TData, TValue | null | undefined>,
     ) => UserTableColumnCell;
   }) {
+  const t = getColumnTranslate("table");
   const loadingCell = (
     <UserTableCell variant="loading" presentation={variant} />
   );
@@ -80,7 +80,9 @@ export function createUserTableColumn<
         <UserTableCell
           user={cell.user}
           variant={variant}
-          emptyValue={emptyValue ?? UNKNOWN_USER_VALUE}
+          emptyValue={
+            emptyValue ?? t("unknownUser", { defaultValue: "Unknown user" })
+          }
         />
       );
     },

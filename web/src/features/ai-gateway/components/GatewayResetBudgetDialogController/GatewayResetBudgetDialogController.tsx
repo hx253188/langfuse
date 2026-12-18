@@ -1,4 +1,6 @@
+import { type TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { Dialog } from "@/src/components/design-system/Dialog/Dialog";
@@ -43,6 +45,7 @@ export function GatewayResetBudgetDialogController({
   surface,
   children,
 }: GatewayResetBudgetDialogControllerProps) {
+  const { t } = useGatewayTranslation();
   const { resetBudget, mutation } = useResetGatewayBudget(organizationId);
   const capture = usePostHogClientCapture();
   const [confirming, setConfirming] = useState(false);
@@ -85,11 +88,11 @@ export function GatewayResetBudgetDialogController({
       onDismiss={handleAfterDismiss}
       renderDialog={({ state, closeDialog }) => (
         <Dialog
-          title={getResetTitle(state)}
+          title={getResetTitle(state, t)}
           noCapture
           actions={[
             {
-              label: "Reset budget",
+              label: t("resetBudget", { defaultValue: "Reset budget" }),
               variant: "default",
               loading,
               onClick: () => handleConfirm(state, closeDialog),
@@ -98,10 +101,13 @@ export function GatewayResetBudgetDialogController({
         >
           <Dialog.Body>
             <p className="text-muted-foreground text-sm">
-              {getResetDescription(state)}
+              {getResetDescription(state, t)}
             </p>
             {error ? (
-              <Banner variant="error" title="Error">
+              <Banner
+                variant="error"
+                title={t("error", { defaultValue: "Error" })}
+              >
                 <p className="whitespace-pre-wrap">{error}</p>
               </Banner>
             ) : null}
@@ -114,28 +120,61 @@ export function GatewayResetBudgetDialogController({
   );
 }
 
-function getResetTitle(target: GatewayResetBudgetTarget) {
-  return titles[target.scope];
+type Translate = TFunction<"ai-gateway">;
+
+function getResetTitle(target: GatewayResetBudgetTarget, t: Translate) {
+  return t(`resetBudgetTitle.${target.scope}`, {
+    defaultValue: titles[target.scope],
+  });
 }
 
-function getResetDescription(target: GatewayResetBudgetTarget) {
+function getResetDescription(target: GatewayResetBudgetTarget, t: Translate) {
   if (target.scope === "GROUP") {
-    return `Resets ${target.name}'s shared group spend to $0 for this period. The group's budget limit stays unchanged.`;
+    return t("resetGroupBudgetDescription", {
+      defaultValue:
+        "Resets {{name}}'s shared group spend to $0 for this period. The group's budget limit stays unchanged.",
+      name: target.name,
+    });
   }
   if (target.scope === "GROUP_MEMBER_DEFAULT") {
-    return `Resets spend to $0 for this period for all members of ${target.name} using this group's member default budget. The limit stays unchanged.`;
+    return t("resetGroupMemberDefaultDescription", {
+      defaultValue:
+        "Resets spend to $0 for this period for all members of {{name}} using this group's member default budget. The limit stays unchanged.",
+      name: target.name,
+    });
   }
   if (target.scope === "USER") {
     if (target.isDefault) {
       if (target.groupName) {
-        return `Resets ${target.name}'s spend to $0 for this period. This creates a custom budget at ${target.groupName}'s current budget limit, so future group budget changes won't apply to them.`;
+        return t("resetUserGroupDefaultDescription", {
+          defaultValue:
+            "Resets {{name}}'s spend to $0 for this period. This creates a custom budget at {{groupName}}'s current budget limit, so future group budget changes won't apply to them.",
+          name: target.name,
+          groupName: target.groupName,
+        });
       }
-      return `Resets ${target.name}'s spend to $0 for this period. This creates a custom budget at the current default limit, so future default changes won't apply to them.`;
+      return t("resetUserDefaultDescription", {
+        defaultValue:
+          "Resets {{name}}'s spend to $0 for this period. This creates a custom budget at the current default limit, so future default changes won't apply to them.",
+        name: target.name,
+      });
     }
-    return `Resets ${target.name}'s spend to $0 for this period. Their budget limit stays unchanged.`;
+    return t("resetUserBudgetDescription", {
+      defaultValue:
+        "Resets {{name}}'s spend to $0 for this period. Their budget limit stays unchanged.",
+      name: target.name,
+    });
   }
   if (target.isDefault) {
-    return `Resets ${target.name}'s spend to $0 for this period. This creates a custom budget at the current default limit, so future default changes won't apply to it.`;
+    return t("resetKeyDefaultDescription", {
+      defaultValue:
+        "Resets {{name}}'s spend to $0 for this period. This creates a custom budget at the current default limit, so future default changes won't apply to it.",
+      name: target.name,
+    });
   }
-  return `Resets ${target.name}'s spend to $0 for this period. Its budget limit stays unchanged.`;
+  return t("resetKeyBudgetDescription", {
+    defaultValue:
+      "Resets {{name}}'s spend to $0 for this period. Its budget limit stays unchanged.",
+    name: target.name,
+  });
 }

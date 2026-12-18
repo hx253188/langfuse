@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Plus } from "@langfuse/icons";
 
 import { Button } from "@/src/components/design-system/Button/Button";
@@ -14,6 +15,7 @@ export type GatewayModelAccessPoliciesHeaderActionsProps = {
 export function GatewayModelAccessPoliciesHeaderActions({
   organizationId,
 }: GatewayModelAccessPoliciesHeaderActionsProps) {
+  const { t } = useGatewayTranslation();
   const { policies } = useGatewayModelAccessPoliciesTableState(organizationId);
   const organizationCount = policies.data?.organizationCount ?? 0;
   const defaultPolicyId = policies.data?.defaultPolicyId ?? null;
@@ -23,9 +25,17 @@ export function GatewayModelAccessPoliciesHeaderActions({
   if (isAtLimit) {
     return (
       <DisabledActionTooltip
-        label={`Organizations can have up to ${GATEWAY_MODEL_ACCESS_POLICY_MAX_PER_ORGANIZATION} model access policies.`}
+        label={t("policyLimitReached", {
+          defaultValue:
+            "Organizations can have up to {{max}} model access policies.",
+          max: GATEWAY_MODEL_ACCESS_POLICY_MAX_PER_ORGANIZATION,
+        })}
       >
-        <Button icon={Plus} text="Add policy" disabled />
+        <Button
+          icon={Plus}
+          text={t("addPolicy", { defaultValue: "Add policy" })}
+          disabled
+        />
       </DisabledActionTooltip>
     );
   }
@@ -38,7 +48,11 @@ export function GatewayModelAccessPoliciesHeaderActions({
       {({ openDialog }) => {
         const handleAddClick = () => openDialog({ mode: "create" });
         return (
-          <Button icon={Plus} text="Add policy" onClick={handleAddClick} />
+          <Button
+            icon={Plus}
+            text={t("addPolicy", { defaultValue: "Add policy" })}
+            onClick={handleAddClick}
+          />
         );
       }}
     </GatewayModelAccessPolicyDialogController>

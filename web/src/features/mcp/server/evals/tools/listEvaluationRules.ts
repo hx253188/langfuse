@@ -11,7 +11,7 @@ import { createMcpRuleService, toMcpEvaluationRule } from "../rule-service";
 export const [listEvaluationRulesTool, handleListEvaluationRules] = defineTool({
   name: "listEvaluationRules",
   description:
-    "List evaluation rules in the current Langfuse project, including all evaluator assignments. Each rule has a `target`: `observation` or `trace`, or `legacy_trace`/`legacy_dataset` for rules from the previous evaluation system. Filter by `target` to list one kind. Results are paginated.",
+    "List evaluation rules in the current Melwatch project, including all evaluator assignments. Each rule has a `target`: `observation` or `trace`, or `legacy_trace`/`legacy_dataset` for rules from the previous evaluation system. Filter by `target` to list one kind. Results are paginated.",
   action: "evaluationRule:read",
   baseSchema: ListEvaluationRulesBaseSchema,
   inputSchema: ListEvaluationRulesInputSchema,

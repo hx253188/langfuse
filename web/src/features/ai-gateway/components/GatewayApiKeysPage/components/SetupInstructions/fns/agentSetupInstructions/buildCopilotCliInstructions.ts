@@ -37,9 +37,9 @@ export function buildCopilotCliInstructions(
   return {
     id: "copilot-cli",
     label: "GitHub Copilot CLI",
-    heading: "Route GitHub Copilot CLI through the Langfuse AI Gateway",
+    heading: "Route GitHub Copilot CLI through the Melwatch AI Gateway",
     summary:
-      "Use the gateway as Copilot CLI's model provider so every model call is recorded in Langfuse.",
+      "Use the gateway as Copilot CLI's model provider so every model call is recorded in Melwatch.",
     docsUrl: AGENT_SETUP_DOCS_URLS["copilot-cli"],
     warning:
       context.providers.length === 0
@@ -60,7 +60,7 @@ export function buildCopilotCliInstructions(
       },
       {
         title: "Start Copilot CLI",
-        description: "Each model call appears in Langfuse as a trace.",
+        description: "Each model call appears in Melwatch as a trace.",
         language: "sh",
         code: "copilot",
       },

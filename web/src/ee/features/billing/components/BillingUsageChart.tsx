@@ -1,5 +1,6 @@
 // Langfuse Cloud only
 
+import { useTranslation } from "react-i18next";
 import { Card } from "@/src/components/ui/card";
 import { numberFormatter, compactNumberFormatter } from "@/src/utils/numbers";
 import { type Plan } from "@langfuse/shared";
@@ -15,9 +16,10 @@ export const BillingUsageChart = ({
   planLimit: number;
   plan: Plan;
 }) => {
+  const { t } = useTranslation("settings");
   const usageType = usage?.usageType
     ? usage.usageType.charAt(0).toUpperCase() + usage.usageType.slice(1)
-    : "Events";
+    : t("billingUsageEvents", { defaultValue: "Events" });
 
   return (
     <div>
@@ -26,8 +28,15 @@ export const BillingUsageChart = ({
           <>
             <p className="text-muted-foreground text-sm">
               {usage.billingPeriod
-                ? `Consumed ${usageType} in current billing period (updated about once every 60 minutes)`
-                : `Consumed ${usageType} / last 30d`}
+                ? t("billingUsageConsumedPeriod", {
+                    defaultValue:
+                      "Consumed {{usageType}} in current billing period (updated about once every 60 minutes)",
+                    usageType,
+                  })
+                : t("billingUsageConsumedLast30d", {
+                    defaultValue: "Consumed {{usageType}} / last 30d",
+                    usageType,
+                  })}
             </p>
             <div className="text-3xl font-bold">
               {numberFormatter(usage.usageCount, 0)}
@@ -37,7 +46,10 @@ export const BillingUsageChart = ({
                 <div className="mt-4 flex justify-between">
                   <span className="text-sm">{`${numberFormatter((usage.usageCount / planLimit) * 100)}%`}</span>
                   <span className="text-sm">
-                    Plan limit: {compactNumberFormatter(planLimit)}
+                    {t("billingUsagePlanLimit", {
+                      defaultValue: "Plan limit: {{limit}}",
+                      limit: compactNumberFormatter(planLimit),
+                    })}
                   </span>
                 </div>
                 <div
@@ -65,7 +77,9 @@ export const BillingUsageChart = ({
           </>
         ) : (
           <span className="text-muted-foreground text-sm">
-            Loading (might take a moment) ...
+            {t("billingUsageLoading", {
+              defaultValue: "Loading (might take a moment) ...",
+            })}
           </span>
         )}
       </Card>

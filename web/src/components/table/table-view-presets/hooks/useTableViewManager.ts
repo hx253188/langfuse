@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /* eslint-disable @repo/no-length-as-boolean */
 import { api } from "@/src/utils/api";
 import {
@@ -121,6 +122,7 @@ export function useTableViewManager({
   onViewApplied,
   onViewSelected,
 }: UseTableStateProps) {
+  const { t } = useTranslation("table");
   const router = useRouter();
   const isRouterReady = router.isReady;
   const [isInitialized, setIsInitialized] = useState(false);
@@ -363,8 +365,11 @@ export function useTableViewManager({
         validFilters.length !== viewData.filters.length
       ) {
         showErrorToast(
-          "Outdated view",
-          "This view is outdated. Some old filters or ordering may have been ignored. Please update your view.",
+          t("outdatedView", { defaultValue: "Outdated view" }),
+          t("outdatedViewDescription", {
+            defaultValue:
+              "This view is outdated. Some old filters or ordering may have been ignored. Please update your view.",
+          }),
           {
             operation: "saved_view.apply",
             errorOrigin: "frontend",
@@ -478,6 +483,7 @@ export function useTableViewManager({
       validationContext,
       currentFilterState,
       currentExpandedFilters,
+      t,
     ],
   );
 
@@ -617,14 +623,19 @@ export function useTableViewManager({
         viewId: requestedViewId,
       });
       showErrorToast(
-        "View no longer available",
-        "This suggested view was retired — showing the default view instead.",
+        t("viewNoLongerAvailable", {
+          defaultValue: "View no longer available",
+        }),
+        t("viewNoLongerAvailableDescription", {
+          defaultValue:
+            "This suggested view was retired — showing the default view instead.",
+        }),
         classifyTrpcToastError(selectedViewError, "saved_view.apply"),
         "WARNING",
       );
     } else {
       showErrorToast(
-        "Error applying view",
+        t("failedToApplyView", { defaultValue: "Error applying view" }),
         selectedViewError.message,
         classifyTrpcToastError(selectedViewError, "saved_view.apply"),
         "WARNING",
@@ -638,6 +649,7 @@ export function useTableViewManager({
     handleSetViewId,
     capture,
     tableName,
+    t,
   ]);
 
   if (disabled) {

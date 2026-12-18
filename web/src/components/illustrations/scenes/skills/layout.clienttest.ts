@@ -11,7 +11,7 @@ const layoutOf = (content: Partial<SkillsContent> = {}) =>
 describe("layoutSkills", () => {
   it("names the skill, its version, its files, the label it moves to and each way it's used", () => {
     expect(layoutOf().ariaLabel).toBe(
-      "A skill in Langfuse: refund-policy v3, with SKILL.md, references/eligibility.md, scripts/order-lookup.py, moves to production and reaches .agents/skills (cli), skills.get (sdk), loadSkill (mcp)",
+      "A skill in Melwatch: refund-policy v3, with SKILL.md, references/eligibility.md, scripts/order-lookup.py, moves to production and reaches .agents/skills (cli), skills.get (sdk), loadSkill (mcp)",
     );
   });
 

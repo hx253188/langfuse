@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
 import Page from "@/src/components/layouts/Page";
 import { ConnectedDashboardTable } from "@/src/features/dashboard/components/DashboardTable/ConnectedDashboardTable";
@@ -11,6 +12,8 @@ import {
 } from "@/src/features/navigation/utils/dashboard-tabs";
 
 export default function DashboardsPage() {
+  const { t: tNav } = useTranslation("nav");
+  const { t } = useTranslation("dashboards");
   const router = useRouter();
   const { projectId } = router.query as { projectId: string };
   const hasCUDAccess = useHasProjectAccess({
@@ -23,9 +26,11 @@ export default function DashboardsPage() {
       {({ openDialog }) => (
         <Page
           headerProps={{
-            title: "Dashboards",
+            title: tNav("nav:Dashboards", { defaultValue: "Dashboards" }),
             help: {
-              description: "Manage and create dashboards for your project.",
+              description: t("dashboardsHelpDescription", {
+                defaultValue: "Manage and create dashboards for your project.",
+              }),
               href: "https://langfuse.com/docs/metrics/features/custom-dashboards",
             },
             tabsProps: {
@@ -42,7 +47,7 @@ export default function DashboardsPage() {
                 trackingEventName="dashboard:new_dashboard_form_open"
                 variant="default"
               >
-                New dashboard
+                {t("newDashboard", { defaultValue: "New dashboard" })}
               </ActionButton>
             ),
           }}

@@ -1,4 +1,5 @@
 import { clsx } from "clsx";
+import { useTranslation } from "react-i18next";
 import { cva } from "class-variance-authority";
 import { memo, useMemo, useState } from "react";
 import { Check, Copy, Highlighter, ListTree } from "@langfuse/icons";
@@ -15,7 +16,6 @@ import markdown from "highlight.js/lib/languages/markdown";
 import { SyntaxHighlight } from "@/src/components/design-system/SyntaxHighlight/SyntaxHighlight";
 import { DropdownIndicator } from "@/src/components/design-system/DropdownIndicator/DropdownIndicator";
 import { IconButton } from "@/src/components/design-system/IconButton/IconButton";
-// eslint-disable-next-line boundaries/dependencies -- Existing standalone select trigger.
 import { SelectDropdown } from "@/src/components/design-system/fields/internal/SelectDropdown/SelectDropdown";
 import { Tooltip } from "@/src/components/design-system/Tooltip/Tooltip";
 import { useCopyToClipboard } from "@/src/hooks/useCopyToClipboard";
@@ -139,6 +139,7 @@ export const Codeblock = memo(function Codeblock({
   >("auto");
   const [format, setFormat] = useState<"original" | "pretty">("pretty");
   const [languageOpen, setLanguageOpen] = useState(false);
+  const { t } = useTranslation("common");
   const { copy, isCopied } = useCopyToClipboard();
   const text = useMemo(() => {
     if (typeof value === "string") return value;
@@ -168,7 +169,7 @@ export const Codeblock = memo(function Codeblock({
       : text;
   const detectedLabel =
     languageOptions.find((option) => option.value === detectedLanguage)
-      ?.label ?? "Plain text";
+      ?.label ?? t("codeblock.plainText", { defaultValue: "Plain text" });
   const bypassHighlighting =
     isLargePreview ||
     displayText.length > MAX_HIGHLIGHT_CHARACTERS ||
@@ -203,7 +204,11 @@ export const Codeblock = memo(function Codeblock({
         <div className="text-muted-foreground absolute top-1.5 right-1.5">
           <IconButton
             icon={isCopied ? Check : Copy}
-            label="Copy code"
+            label={
+              isCopied
+                ? t("copied", { defaultValue: "Copied" })
+                : t("codeblock.copyCode", { defaultValue: "Copy code" })
+            }
             size="xs"
             variant="ghost"
             onClick={handleCopy}
@@ -223,12 +228,26 @@ export const Codeblock = memo(function Codeblock({
           {configuredLanguage === undefined ? (
             <SelectDropdown
               openState={{ open: languageOpen, onOpenChange: setLanguageOpen }}
-              aria-label={`${label} language`}
+              aria-label={t("codeblock.languageAria", {
+                defaultValue: "{{label}} language",
+                label,
+              })}
               value={selectedLanguage}
               onValueChange={handleLanguageChange}
               options={[
-                { value: "auto", label: `Auto (${detectedLabel})` },
-                { value: "text", label: "Plain text" },
+                {
+                  value: "auto",
+                  label: t("codeblock.autoLanguage", {
+                    defaultValue: "Auto ({{detected}})",
+                    detected: detectedLabel,
+                  }),
+                },
+                {
+                  value: "text",
+                  label: t("codeblock.plainText", {
+                    defaultValue: "Plain text",
+                  }),
+                },
                 ...languageOptions.map(({ value, label }) => ({
                   value,
                   label,
@@ -247,17 +266,27 @@ export const Codeblock = memo(function Codeblock({
             </SelectDropdown>
           ) : null}
           {isLargePreview || displayText.length > MAX_HIGHLIGHT_CHARACTERS ? (
-            <Tooltip label="Syntax highlighting is disabled for values over 10,000 characters.">
+            <Tooltip
+              label={t("codeblock.highlightingDisabledTooltip", {
+                defaultValue:
+                  "Syntax highlighting is disabled for values over 10,000 characters.",
+              })}
+            >
               {({ getTriggerProps }) => (
                 <span
                   {...getTriggerProps()}
-                  aria-label="Syntax highlighting is disabled for values over 10,000 characters."
+                  aria-label={t("codeblock.highlightingDisabledTooltip", {
+                    defaultValue:
+                      "Syntax highlighting is disabled for values over 10,000 characters.",
+                  })}
                   tabIndex={0}
                   className="focus-visible:ring-ring inline-flex rounded-sm focus-visible:ring-2 focus-visible:outline-hidden"
                 >
                   <IconButton
                     icon={Highlighter}
-                    label="Syntax highlighting disabled"
+                    label={t("codeblock.highlightingDisabled", {
+                      defaultValue: "Syntax highlighting disabled",
+                    })}
                     size="sm"
                     variant="toolbar"
                     disabled
@@ -267,11 +296,17 @@ export const Codeblock = memo(function Codeblock({
             </Tooltip>
           ) : null}
           {prettyPrintedText !== null ? (
-            <Tooltip label="Pretty-print JSON">
+            <Tooltip
+              label={t("codeblock.prettyPrintJson", {
+                defaultValue: "Pretty-print JSON",
+              })}
+            >
               {({ getTriggerProps }) => (
                 <IconButton
                   {...getTriggerProps()}
-                  label="Pretty-print JSON"
+                  label={t("codeblock.prettyPrintJson", {
+                    defaultValue: "Pretty-print JSON",
+                  })}
                   icon={ListTree}
                   variant="toolbar"
                   size="sm"
@@ -281,11 +316,21 @@ export const Codeblock = memo(function Codeblock({
               )}
             </Tooltip>
           ) : null}
-          <Tooltip label={isCopied ? "Copied" : "Copy code"}>
+          <Tooltip
+            label={
+              isCopied
+                ? t("copied", { defaultValue: "Copied" })
+                : t("codeblock.copyCode", { defaultValue: "Copy code" })
+            }
+          >
             {({ getTriggerProps }) => (
               <IconButton
                 {...getTriggerProps()}
-                label={isCopied ? "Copied" : "Copy code"}
+                label={
+                  isCopied
+                    ? t("copied", { defaultValue: "Copied" })
+                    : t("codeblock.copyCode", { defaultValue: "Copy code" })
+                }
                 icon={isCopied ? Check : Copy}
                 variant="toolbar"
                 size="sm"

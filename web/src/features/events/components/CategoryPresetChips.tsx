@@ -1,5 +1,6 @@
 /* eslint-disable @repo/no-null-render */
 import { useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Check,
   DollarSign,
@@ -107,6 +108,7 @@ export function CategoryPresetChips({
   onPreviewView,
 }: CategoryPresetChipsProps) {
   const capture = usePostHogClientCapture();
+  const { t } = useTranslation("nav");
   const { TableViewPresetsList } = useViewData({
     tableName: TableViewPresetTableName.ObservationsEvents,
     projectId,
@@ -185,7 +187,9 @@ export function CategoryPresetChips({
       {categories.map((category) => {
         const presets = presetsByCategory.get(category) ?? [];
         const Icon = CATEGORY_ICONS[category];
-        const { label } = SYSTEM_TABLE_VIEW_PRESET_CATEGORY_META[category];
+        const { label: labelEn } =
+          SYSTEM_TABLE_VIEW_PRESET_CATEGORY_META[category];
+        const label = t(`preset.${labelEn}`, { defaultValue: labelEn });
         const isCategoryActive = presets.some(
           (preset) => preset.id === activeViewId,
         );

@@ -2,6 +2,7 @@ import { render } from "@react-email/render";
 import {
   createMailTransport,
   getEmailAppBaseUrl,
+  getEmailLogoUrl,
   type NotificationEventType,
 } from "@langfuse/shared/src/server";
 import {
@@ -75,12 +76,13 @@ export async function handleGatewaySpendLimitNotification({
       receiverName,
       link: `${baseUrl}/organization/${orgId}/ai-gateway/${getEmailPathForScope(scope.type)}`,
       emailFromAddress: env.EMAIL_FROM_ADDRESS,
+      logoUrl: getEmailLogoUrl(env),
     }),
   );
 
   await createMailTransport(env.SMTP_CONNECTION_URL).sendMail({
     to,
-    from: `Langfuse <${env.EMAIL_FROM_ADDRESS}>`,
+    from: `Melwatch <${env.EMAIL_FROM_ADDRESS}>`,
     subject: getGatewaySpendLimitEmailSubject(scope, orgName, emailLimits),
     html,
   });

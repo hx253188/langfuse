@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { Plus } from "@langfuse/icons";
 
 import { CustomTooltip } from "@/src/components/design-system/CustomTooltip/CustomTooltip";
@@ -25,6 +26,7 @@ export function GatewayBudgetsHeaderActions({
   organizationId,
   tab,
 }: GatewayBudgetsHeaderActionsProps) {
+  const { t } = useGatewayTranslation();
   const { canManageGateway } = useGatewaySettingsAccess(organizationId);
   const ownUserBudget = useGatewayOwnUserBudget(organizationId);
   const { selectedRows, selectAll } = useGatewayBudgetsTableState(
@@ -44,9 +46,10 @@ export function GatewayBudgetsHeaderActions({
               <CustomTooltip
                 content={
                   <span>
-                    Caps total gateway spend in this organization, across all
-                    members and keys. Key and user budgets still apply;
-                    whichever is reached first blocks the request.
+                    {t("organizationBudgetTooltip", {
+                      defaultValue:
+                        "Caps total gateway spend in this organization, across all members and keys. Key and user budgets still apply; whichever is reached first blocks the request.",
+                    })}
                   </span>
                 }
               >
@@ -61,6 +64,7 @@ export function GatewayBudgetsHeaderActions({
                       <span className="inline-flex items-center gap-2">
                         {formatGatewayOrganizationBudgetLabel(
                           organizationBudget,
+                          t,
                         )}
                         {status !== "ok" && (
                           <GatewaySpendBudgetStatusDot status={status} />
@@ -92,7 +96,7 @@ export function GatewayBudgetsHeaderActions({
           return (
             <Button onClick={handleAddBudget}>
               <Plus size="base" __rawClassName="mr-1.5" />
-              Add budget
+              {t("addBudget", { defaultValue: "Add budget" })}
             </Button>
           );
         }}

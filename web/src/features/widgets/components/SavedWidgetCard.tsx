@@ -6,6 +6,7 @@ import {
   type WidgetExportSource,
 } from "@/src/features/widgets/utils/import-export-utils";
 import { copyTextToClipboard } from "@/src/utils/clipboard";
+import { useTranslation } from "react-i18next";
 import { showErrorToast } from "@/src/features/notifications/showErrorToast";
 import { showSuccessToast } from "@/src/features/notifications/showSuccessToast";
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
@@ -43,6 +44,7 @@ export function SavedWidgetCard({
     >;
   };
 }) {
+  const { t } = useTranslation("dashboards");
   const router = useRouter();
   const capture = usePostHogClientCapture();
   const context = useContext(DashboardBlocksContext);
@@ -148,15 +150,23 @@ export function SavedWidgetCard({
       });
       showSuccessToast({
         operation: "widget.copy",
-        title: "Widget copied",
-        description: "Paste it on any dashboard with Cmd/Ctrl+V.",
+        title: t("widgetCopied", { defaultValue: "Widget copied" }),
+        description: t("widgetPasteHint", {
+          defaultValue: "Paste it on any dashboard with Cmd/Ctrl+V.",
+        }),
       });
     } catch {
-      showErrorToast("Copy failed", "Could not write to the clipboard.", {
-        operation: "widget.copy",
-        errorOrigin: "frontend",
-        errorCategory: "permission",
-      });
+      showErrorToast(
+        t("copyFailed", { defaultValue: "Copy failed" }),
+        t("couldNotWriteClipboard", {
+          defaultValue: "Could not write to the clipboard.",
+        }),
+        {
+          operation: "widget.copy",
+          errorOrigin: "frontend",
+          errorCategory: "permission",
+        },
+      );
     }
   };
   const actions: DataCardActions = {
@@ -164,12 +174,19 @@ export function SavedWidgetCard({
       !props.readOnly && permission && props.dashboardOwner === "PROJECT",
     buttons: editable
       ? [
-          { id: "edit", label: "Edit widget", icon: Pencil, onClick: edit },
+          {
+            id: "edit",
+            label: t("editWidget", { defaultValue: "Edit widget" }),
+            icon: Pencil,
+            onClick: edit,
+          },
           ...(props.dashboardOwner === "PROJECT" && props.onDuplicateWidget
             ? [
                 {
                   id: "duplicate",
-                  label: "Duplicate widget",
+                  label: t("duplicateWidget", {
+                    defaultValue: "Duplicate widget",
+                  }),
                   icon: CopyPlusIcon,
                   onClick: () =>
                     props.onDuplicateWidget?.(props.placement, exportSource),
@@ -182,14 +199,14 @@ export function SavedWidgetCard({
       {
         id: "copy",
         type: "item",
-        title: "Copy widget",
+        title: t("copyWidget", { defaultValue: "Copy widget" }),
         icon: CopyIcon,
         onClick: copy,
       },
       {
         id: "download-json",
         type: "item",
-        title: "Download as JSON",
+        title: t("downloadAsJson", { defaultValue: "Download as JSON" }),
         icon: FileJsonIcon,
         onClick: () => {
           downloadWidgetJson(exportSource);
@@ -205,7 +222,7 @@ export function SavedWidgetCard({
             {
               id: "remove",
               type: "item" as const,
-              title: "Remove widget",
+              title: t("removeWidget", { defaultValue: "Remove widget" }),
               icon: Trash2,
               variant: "destructive" as const,
               onClick: () => props.onDeleteWidget(props.placement.id),

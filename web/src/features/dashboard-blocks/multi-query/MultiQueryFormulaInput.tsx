@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type MultiQueryFormula,
   type MultiQueryTab,
@@ -15,19 +16,15 @@ import {
 import { formulaInputTokens, formulaSuggestions } from "./formulaInputModel";
 import { multiQueryMetricLabel } from "./multiQueryModel";
 
+// Keys are the messages thrown by the shared formula parser (identity match);
+// values are hint i18n keys resolved through the catalog.
 const syntaxHints = new Map([
-  [
-    "Unexpected formula token",
-    "Separate values with an operator and check the parentheses.",
-  ],
-  [
-    "Expected a metric or number",
-    "Enter a metric or number to finish the expression.",
-  ],
-  ["Missing closing parenthesis", "Add a closing parenthesis."],
+  ["Unexpected formula token", "formulaHintUnexpectedToken"],
+  ["Expected a metric or number", "formulaHintExpectedOperand"],
+  ["Missing closing parenthesis", "formulaHintMissingParen"],
   [
     "Reference at least one metric from this chart",
-    "Include at least one metric from this chart.",
+    "formulaHintReferenceMetric",
   ],
 ]);
 
@@ -45,6 +42,7 @@ export function MultiQueryFormulaInput({
   track: (action: string) => void;
 }) {
   const controller = useQueryInputController();
+  const { t } = useTranslation("dashboards");
   const [focused, setFocused] = useState(false);
   const [revealError, setRevealError] = useState(false);
   // Keep the text under the caret intact when a typed shortcut such as "A"
@@ -67,13 +65,19 @@ export function MultiQueryFormulaInput({
   const example = second
     ? `${first!.inputText} + ${second.inputText}`
     : `${first?.inputText ?? "A"} * 100`;
-  const tokens = formulaInputTokens(value, operands);
+  const tokens = formulaInputTokens(value, operands, t);
   const tokenError = tokens.find((t) => t.error)?.error;
+  const hintKey = syntaxHints.get(validationMessage ?? "");
+  const validationHint = hintKey
+    ? t(hintKey, { defaultValue: validationMessage ?? "" })
+    : validationMessage;
   const message =
     tokenError ??
     (value.trim()
-      ? (syntaxHints.get(validationMessage ?? "") ?? validationMessage)
-      : "Enter an expression or remove this formula to save.");
+      ? validationHint
+      : t("formulaEnterExpression", {
+          defaultValue: "Enter an expression or remove this formula to save.",
+        }));
   const diagnostic = revealError || !focused ? message : undefined;
   const update = (next: string) => {
     setRevealError(false);
@@ -101,7 +105,9 @@ export function MultiQueryFormulaInput({
     >
       <QueryInput
         inputId={id}
-        label="Formula expression"
+        label={t("formulaExpressionLabel", {
+          defaultValue: "Formula expression",
+        })}
         value={value}
         placeholder={`e.g. ${example}`}
         controller={controller}

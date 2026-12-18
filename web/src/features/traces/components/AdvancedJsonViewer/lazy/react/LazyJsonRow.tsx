@@ -7,6 +7,7 @@
  */
 
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronRight, Copy, Loader2 } from "@langfuse/icons";
 import { cn } from "@/src/utils/tailwind";
 import type { JsonNodeType, JsonRow } from "../rowModel";
@@ -49,6 +50,7 @@ function LazyJsonRowImpl({
   onLoadMore,
   onCopyValue,
 }: LazyJsonRowProps) {
+  const { t } = useTranslation("traces");
   const paddingLeft = Math.min(row.depth, MAX_VISUAL_DEPTH) * INDENT_PX;
 
   // Synthetic "reveal next page" row for a paginated wide container.
@@ -87,7 +89,11 @@ function LazyJsonRowImpl({
           ) : (
             <button
               type="button"
-              aria-label={row.expanded ? "Collapse" : "Expand"}
+              aria-label={
+                row.expanded
+                  ? t("io.collapse", { defaultValue: "Collapse" })
+                  : t("io.expand", { defaultValue: "Expand" })
+              }
               className="text-muted-foreground hover:text-foreground flex h-4 w-4 items-center justify-center"
               onClick={() => onToggle(row.nodeId, row.expanded)}
             >
@@ -139,8 +145,10 @@ function LazyJsonRowImpl({
       {!isContainer && row.truncatedPreview ? (
         <button
           type="button"
-          aria-label="Copy full value"
-          title="Copy full value"
+          aria-label={t("io.copyFullValue", {
+            defaultValue: "Copy full value",
+          })}
+          title={t("io.copyFullValue", { defaultValue: "Copy full value" })}
           className="text-muted-foreground hover:text-foreground ml-1 shrink-0 opacity-0 group-hover:opacity-100"
           onClick={() => onCopyValue(row.nodeId)}
         >

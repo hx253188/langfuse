@@ -1,10 +1,12 @@
 import { StringParam, useQueryParam } from "use-query-params";
+import { useTranslation } from "react-i18next";
 import { NewPromptForm } from "@/src/features/prompts/components/NewPromptForm/NewPromptForm";
 import useProjectIdFromURL from "@/src/hooks/useProjectIdFromURL";
 import { api } from "@/src/utils/api";
 import Page from "@/src/components/layouts/Page";
 
 export const NewPrompt = () => {
+  const { t } = useTranslation("prompts");
   const projectId = useProjectIdFromURL();
   const [initialPromptId] = useQueryParam("promptId", StringParam);
 
@@ -26,11 +28,11 @@ export const NewPrompt = () => {
 
   const breadcrumb: { name: string; href?: string }[] = [
     {
-      name: "Prompts",
+      name: t("new.breadcrumbPrompts", { defaultValue: "Prompts" }),
       href: `/project/${projectId}/prompts/`,
     },
     {
-      name: "New prompt",
+      name: t("new.breadcrumbNewPrompt", { defaultValue: "New prompt" }),
     },
   ];
 
@@ -41,7 +43,7 @@ export const NewPrompt = () => {
         name: initialPrompt.name,
         href: `/project/${projectId}/prompts/${encodeURIComponent(initialPrompt.name)}`,
       },
-      { name: "New version" },
+      { name: t("new.breadcrumbNewVersion", { defaultValue: "New version" }) },
     );
   }
 
@@ -51,11 +53,16 @@ export const NewPrompt = () => {
       scrollable
       headerProps={{
         title: initialPrompt
-          ? `${initialPrompt.name} \u2014 New version`
-          : "Create new prompt",
+          ? t("new.versionTitle", {
+              defaultValue: "{{name}} \u2014 New version",
+              name: initialPrompt.name,
+            })
+          : t("new.createTitle", { defaultValue: "Create new prompt" }),
         help: {
-          description:
-            "Manage and version your prompts in Langfuse. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
+          description: t("new.helpDescription", {
+            defaultValue:
+              "Manage and version your prompts in Melwatch. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
+          }),
           href: "https://langfuse.com/docs/prompts",
         },
         breadcrumb: breadcrumb,
@@ -63,8 +70,10 @@ export const NewPrompt = () => {
     >
       {initialPrompt ? (
         <p className="text-muted-foreground text-sm">
-          Prompts are immutable in Langfuse. To update a prompt, create a new
-          version.
+          {t("new.immutableNotice", {
+            defaultValue:
+              "Prompts are immutable in Melwatch. To update a prompt, create a new version.",
+          })}
         </p>
       ) : null}
       <div className="my-8">

@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { type ColumnDef } from "@tanstack/react-table";
 import {
   traceTranscriptFilterDefinition,
@@ -22,10 +23,12 @@ import {
   type TopicTracePreviewRow,
 } from "./useTopicTraceFilter";
 
-const matchingTraceColumns: ColumnDef<TopicTracePreviewRow>[] = [
+const matchingTraceColumns = (
+  t: ReturnType<typeof useTranslation<"nav">>["t"],
+): ColumnDef<TopicTracePreviewRow>[] => [
   {
     accessorKey: "name",
-    header: "Trace name",
+    header: t("traceNameColumn", { defaultValue: "Trace name" }),
     size: 320,
     // One-line rows; the row itself opens the trace.
     cell: ({ row }) => {
@@ -39,11 +42,15 @@ const matchingTraceColumns: ColumnDef<TopicTracePreviewRow>[] = [
   },
   {
     accessorKey: "timestamp",
-    header: "Start time",
+    header: t("startTimeColumn", { defaultValue: "Start time" }),
     size: 176,
     cell: ({ row }) => new Date(row.original.timestamp).toLocaleString(),
   },
-  { accessorKey: "environment", header: "Environment", size: 128 },
+  {
+    accessorKey: "environment",
+    header: t("environmentColumn", { defaultValue: "Environment" }),
+    size: 128,
+  },
 ];
 
 const MATCH_RULE =
@@ -52,11 +59,13 @@ const MATCH_RULE =
 /** Copy that differs between a map (matched at ingestion) and a snapshot (past traces). */
 const COPY = {
   live: {
+    descriptionKey: "topicFilterLiveDescription",
     description:
       "Topics runs on trace-level. If this project traces several agents or AI applications, filter to one so the topic maps are specific to your use case. Add a map for each.",
     tooltip: `${MATCH_RULE} ${TOPICS_RULE_FILTER_HINT}`,
   },
   snapshot: {
+    descriptionKey: "topicFilterSnapshotDescription",
     description:
       "Topics runs on trace-level. If this project traces several agents or AI applications, filter to one so the topic map is specific to your use case.",
     tooltip: `${MATCH_RULE} Filters take trace, session, user, tags, metadata, observation and experiment fields with positive operators. Scores, cost, latency and 'is not' filters aren't supported.`,
@@ -85,21 +94,27 @@ export function TopicTraceFilterSection({
   onFiltersChange,
   model,
   kind = "live",
-  description = COPY[kind].description,
+  description,
   days = 7,
   onDaysChange,
 }: TopicTraceFilterSectionProps) {
   // The count is enough to judge a filter; the rows show on request.
+  const { t } = useTranslation("nav");
   const [previewOpen, setPreviewOpen] = useState(false);
   const previewId = useId();
+  const resolvedDescription =
+    description ??
+    t(COPY[kind].descriptionKey, {
+      defaultValue: COPY[kind].description,
+    });
   return (
     <div className="ph-no-capture flex flex-col gap-6">
       <section className="flex flex-col gap-2">
-        {description ? (
+        {resolvedDescription ? (
           <SectionHeader
-            title="Filter traces"
+            title={t("filterTraces", { defaultValue: "Filter traces" })}
             meta={null}
-            description={description}
+            description={resolvedDescription}
             tooltip={COPY[kind].tooltip}
             trailing={
               <FilterModeToggle mode={model.mode} onChange={model.changeMode} />
@@ -109,7 +124,7 @@ export function TopicTraceFilterSection({
         ) : (
           <div className="flex items-center justify-between gap-2">
             <SectionHeader
-              title="Filter traces"
+              title={t("filterTraces", { defaultValue: "Filter traces" })}
               meta={null}
               description={null}
               tooltip={COPY[kind].tooltip}
@@ -154,16 +169,22 @@ export function TopicTraceFilterSection({
             days={
               onDaysChange ? (
                 <TopicInlineSelect
-                  label="Time range"
+                  label={t("timeRange", { defaultValue: "Time range" })}
                   value={String(days)}
                   options={[7, 14].map((option) => ({
                     value: String(option),
-                    label: `${option} days`,
+                    label: t("daysUnit", {
+                      defaultValue: "{{count}} days",
+                      count: option,
+                    }),
                   }))}
                   onChange={(next) => onDaysChange(Number(next))}
                 />
               ) : (
-                `${days} days`
+                t("daysUnit", {
+                  defaultValue: "{{count}} days",
+                  count: days,
+                })
               )
             }
           />
@@ -173,8 +194,8 @@ export function TopicTraceFilterSection({
           <ExpandToggle
             expanded={previewOpen}
             onExpandedChange={setPreviewOpen}
-            label="Preview traces"
-            expandedLabel="Hide traces"
+            label={t("previewTraces", { defaultValue: "Preview traces" })}
+            expandedLabel={t("hideTraces", { defaultValue: "Hide traces" })}
             variant="icon"
             iconPosition="right"
             size="sm"
@@ -190,13 +211,20 @@ export function TopicTraceFilterSection({
               tableName="Topics setup matching traces"
               rowHeight="s"
               topBorder={false}
-              columns={matchingTraceColumns}
+              columns={matchingTraceColumns(t)}
               data={tableData(model.preview)}
               onRowClick={(trace) => openTrace(projectId, trace.id)}
               noResultsMessage={
                 model.preview.status === "invalid"
-                  ? "Fix the filter to preview matching traces."
-                  : `No traces in the last ${days} days match these filters.`
+                  ? t("fixFilterToPreview", {
+                      defaultValue:
+                        "Fix the filter to preview matching traces.",
+                    })
+                  : t("noTracesMatchFilters", {
+                      defaultValue:
+                        "No traces in the last {{count}} days match these filters.",
+                      count: days,
+                    })
               }
             />
           </div>
@@ -214,23 +242,35 @@ function MatchSummary({
   preview: TopicTracePreview;
   days: ReactNode;
 }) {
+  const { t } = useTranslation("nav");
   if (preview.status === "error")
     return <span className="text-destructive text-sm">{preview.message}</span>;
   if (preview.status === "invalid")
     return (
       <span className="text-muted-foreground text-sm">
-        Fix the filter to count matching traces.
+        {t("fixFilterToCount", {
+          defaultValue: "Fix the filter to count matching traces.",
+        })}
       </span>
     );
   if (preview.status !== "ready")
     return (
-      <span className="text-muted-foreground text-sm">Counting traces…</span>
+      <span className="text-muted-foreground text-sm">
+        {t("countingTraces", { defaultValue: "Counting traces…" })}
+      </span>
     );
-  const unit = preview.count === 1 ? "trace" : "traces";
+  const unit =
+    preview.count === 1
+      ? t("traceOne", { defaultValue: "trace" })
+      : t("tracesPlural", { defaultValue: "traces" });
   return (
     <span className="text-muted-foreground text-sm">
-      ~{compactNumberFormatter(preview.count)} matching {unit} in the last{" "}
-      {days}
+      {t("matchingTracesInLast", {
+        defaultValue: "~{{count}} matching {{unit}} in the last {{days}}",
+        count: compactNumberFormatter(preview.count),
+        unit,
+        days,
+      })}
     </span>
   );
 }

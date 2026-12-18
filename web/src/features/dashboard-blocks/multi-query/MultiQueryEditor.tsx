@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -63,6 +64,7 @@ export function MultiQueryEditor({
   savePending?: boolean;
   saveError?: string;
 }) {
+  const { t } = useTranslation("dashboards");
   const [initialDraft] = useState(
     () =>
       initial ?? {
@@ -122,7 +124,9 @@ export function MultiQueryEditor({
   const schema = multiQueryConfigSaveSchema.safeParse({
     ...config,
     formulas: checked.formulas,
-    title: config.title.trim() || "Untitled chart",
+    title:
+      config.title.trim() ||
+      t("untitledChart", { defaultValue: "Untitled chart" }),
   });
   const formulaErrors = new Map<MultiQueryFormula, string>();
   for (const issue of schema.error?.issues ?? []) {
@@ -139,7 +143,9 @@ export function MultiQueryEditor({
         formula,
         formula.expression.trim()
           ? issue.message
-          : "Choose a query or enter an expression.",
+          : t("chooseQueryOrExpression", {
+              defaultValue: "Choose a query or enter an expression.",
+            }),
       );
     }
   }
@@ -168,7 +174,9 @@ export function MultiQueryEditor({
     } catch (error) {
       return error instanceof Error
         ? error.message
-        : "Check the query configuration";
+        : t("checkQueryConfiguration", {
+            defaultValue: "Check the query configuration",
+          });
     }
   })();
   const schemaMessage =
@@ -223,7 +231,11 @@ export function MultiQueryEditor({
       setSubmitError("");
       await onSave(schema.data);
     } catch {
-      setSubmitError("The chart could not be saved. Try again.");
+      setSubmitError(
+        t("chartSaveFailed", {
+          defaultValue: "The chart could not be saved. Try again.",
+        }),
+      );
     }
   };
   const editor = (
@@ -231,8 +243,14 @@ export function MultiQueryEditor({
       <div className="p-4 pb-0 md:hidden">
         <Tabs value={mobileArea} onValueChange={setMobileArea}>
           <Tabs.List variant="inset" size="sm" aria-label="Chart editor areas">
-            <Tabs.Trigger value="series" label="Queries" />
-            <Tabs.Trigger value="preview" label="Preview" />
+            <Tabs.Trigger
+              value="series"
+              label={t("queriesTab", { defaultValue: "Queries" })}
+            />
+            <Tabs.Trigger
+              value="preview"
+              label={t("previewTab", { defaultValue: "Preview" })}
+            />
           </Tabs.List>
         </Tabs>
       </div>
@@ -284,9 +302,16 @@ export function MultiQueryEditor({
         >
           <div className="flex min-w-0 shrink-0 items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
-              <h3 className="text-sm font-bold">Preview</h3>
+              <h3 className="text-sm font-bold">
+                {t("previewTab", { defaultValue: "Preview" })}
+              </h3>
               {scopeNotes.length > 0 ? (
-                <InfoHint label="Filter scope" content={scopeNotes.join(" ")} />
+                <InfoHint
+                  label={t("filterScopeLabel", {
+                    defaultValue: "Filter scope",
+                  })}
+                  content={scopeNotes.join(" ")}
+                />
               ) : null}
             </div>
             <TimeRangePicker
@@ -325,12 +350,21 @@ export function MultiQueryEditor({
           {plotUnits.length > 1 && (
             <div className="flex min-h-40 flex-1 flex-col items-center justify-center gap-2 text-center">
               <p className="text-muted-foreground text-base">
-                These queries use different units
+                {t("differentUnits", {
+                  defaultValue: "These queries use different units",
+                })}
               </p>
               <p className="text-muted-foreground text-xs">
-                {plotUnits.map(unitName).join(" · ")}. Choose{" "}
-                <InlineButton text="Table" onClick={chooseTable} /> to see the
-                values together, or give each unit its own widget.
+                {plotUnits.map((unit) => unitName(unit, t)).join(" · ")}{" "}
+                {t("differentUnitsChoose", { defaultValue: "Choose" })}{" "}
+                <InlineButton
+                  text={t("tableToggle", { defaultValue: "Table" })}
+                  onClick={chooseTable}
+                />{" "}
+                {t("differentUnitsChooseSuffix", {
+                  defaultValue:
+                    "to see the values together, or give each unit its own widget.",
+                })}
               </p>
             </div>
           )}
@@ -339,7 +373,9 @@ export function MultiQueryEditor({
               <VisualizationFrame
                 content={{
                   type: "empty",
-                  message: "Complete the formula to preview its result.",
+                  message: t("completeFormulaToPreview", {
+                    defaultValue: "Complete the formula to preview its result.",
+                  }),
                 }}
               />
             ) : (
@@ -362,13 +398,17 @@ export function MultiQueryEditor({
           )}
         </div>
         <Button
-          text="Cancel"
+          text={t("cancelAction", { defaultValue: "Cancel" })}
           variant="secondary"
           onClick={onCancel}
           disabled={savePending}
         />
         <Button
-          text={isNew ? "Add widget" : "Save widget"}
+          text={
+            isNew
+              ? t("addWidgetAction", { defaultValue: "Add widget" })
+              : t("saveWidgetAction", { defaultValue: "Save widget" })
+          }
           variant="primary"
           onClick={save}
           disabled={!canSave}
@@ -379,7 +419,11 @@ export function MultiQueryEditor({
   );
   return (
     <ChartEditorDialog
-      title={isNew ? "New widget" : "Edit widget"}
+      title={
+        isNew
+          ? t("newWidgetTitle", { defaultValue: "New widget" })
+          : t("editWidgetTitle", { defaultValue: "Edit widget" })
+      }
       name={config.title}
       onNameChange={(title) => setValue("title", title)}
       description={config.description}

@@ -1,5 +1,8 @@
-/* eslint-disable @repo/no-style-props, @repo/component-file-structure */
 "use client";
+/* eslint-disable @repo/no-style-props, @repo/component-file-structure */
+
+import { useTranslation } from "react-i18next";
+/* eslint-disable @repo/no-style-props, @repo/component-file-structure */
 
 import {
   ChevronDown,
@@ -17,6 +20,7 @@ import { cn } from "@/src/utils/tailwind";
 import { useMessageSearch } from "./MessageSearchProvider";
 
 export function MessageSearchToolbar({ className }: { className?: string }) {
+  const { t } = useTranslation("common");
   const {
     isOpen,
     openRequestCount,
@@ -74,7 +78,9 @@ export function MessageSearchToolbar({ className }: { className?: string }) {
         value={queryInput}
         onChange={(event) => setQueryInput(event.target.value)}
         onBlur={blurQueryInput}
-        placeholder="Find in messages"
+        placeholder={t("findInMessages", {
+          defaultValue: "Find in messages",
+        })}
         className="h-6 min-w-40 border-0 px-1 text-xs shadow-none focus-visible:ring-0 sm:min-w-56"
         onKeyDown={(event) => {
           if (event.key === "Enter") {
@@ -101,17 +107,21 @@ export function MessageSearchToolbar({ className }: { className?: string }) {
       </div>
       <IconButton
         icon={ChevronUp}
-        label="Previous result"
+        label={t("previousResult", { defaultValue: "Previous result" })}
         onClick={previousMatch}
         disabled={matches.length === 0}
       />
       <IconButton
         icon={ChevronDown}
-        label="Next result"
+        label={t("nextResult", { defaultValue: "Next result" })}
         onClick={nextMatch}
         disabled={matches.length === 0}
       />
-      <IconButton icon={X} label="Close search" onClick={closeSearch} />
+      <IconButton
+        icon={X}
+        label={t("closeSearch", { defaultValue: "Close search" })}
+        onClick={closeSearch}
+      />
     </div>
   );
 }

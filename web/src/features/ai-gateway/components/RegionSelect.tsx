@@ -1,3 +1,4 @@
+import { useGatewayTranslation } from "@/src/features/ai-gateway/hooks/useGatewayTranslation";
 import { useId } from "react";
 import { Check, Globe } from "@langfuse/icons";
 
@@ -37,11 +38,15 @@ export function RegionSelect({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
 }: RegionSelectProps) {
+  const { t } = useGatewayTranslation();
   const listId = useId();
   const selectedRegion = groups
     .flatMap((group) => group.regions)
     .find((region) => region.value === value);
-  const displayLabel = selectedRegion?.label ?? (value || "Select a region");
+  const displayLabel =
+    selectedRegion?.label ??
+    (value ||
+      t("regionSelectPlaceholder", { defaultValue: "Select a region" }));
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) onBlur?.();
@@ -116,9 +121,14 @@ function RegionOptionsList({
   value,
   onSelect,
 }: RegionOptionsListProps) {
+  const { t } = useGatewayTranslation();
   return (
     <Command filter={filterRegionOption}>
-      <CommandInput placeholder="Search regions" />
+      <CommandInput
+        placeholder={t("regionSearchPlaceholder", {
+          defaultValue: "Search regions",
+        })}
+      />
       <CommandList id={listId}>
         <CommandEmpty>No matching region</CommandEmpty>
         {groups.map((group) => (

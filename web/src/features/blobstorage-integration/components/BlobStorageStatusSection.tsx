@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Header from "@/src/components/layouts/header";
 import { Banner } from "@/src/components/design-system/Banner/Banner";
 import { Card } from "@/src/components/ui/card";
@@ -8,7 +9,13 @@ type BlobStorageIntegrationConfig = NonNullable<
   RouterOutputs["blobStorageIntegration"]["get"]["config"]
 >;
 
-const EXPORT_MODE_LABELS: Record<BlobStorageExportMode, string> = {
+const EXPORT_MODE_LABEL_KEYS: Record<BlobStorageExportMode, string> = {
+  [BlobStorageExportMode.FULL_HISTORY]: "exportModeFullHistory",
+  [BlobStorageExportMode.FROM_TODAY]: "exportModeFromSetupDate",
+  [BlobStorageExportMode.FROM_CUSTOM_DATE]: "exportModeFromCustomDate",
+};
+
+const EXPORT_MODE_LABEL_DEFAULTS: Record<BlobStorageExportMode, string> = {
   [BlobStorageExportMode.FULL_HISTORY]: "Full history",
   [BlobStorageExportMode.FROM_TODAY]: "From setup date",
   [BlobStorageExportMode.FROM_CUSTOM_DATE]: "From custom date",
@@ -19,12 +26,23 @@ export const BlobStorageStatusSection = ({
 }: {
   config: BlobStorageIntegrationConfig;
 }) => {
+  const { t } = useTranslation("settings");
+  const exportModeLabel = config.exportMode
+    ? t(EXPORT_MODE_LABEL_KEYS[config.exportMode], {
+        defaultValue: EXPORT_MODE_LABEL_DEFAULTS[config.exportMode],
+      })
+    : undefined;
   return (
     <>
-      <Header title="Status" />
+      <Header title={t("status", { defaultValue: "Status" })} />
       {config.lastError && (
         <div className="mb-4">
-          <Banner variant="error" title="Last export failed">
+          <Banner
+            variant="error"
+            title={t("lastExportFailed", {
+              defaultValue: "Last export failed",
+            })}
+          >
             <span className="ph-no-capture">{config.lastError}</span>
             {config.lastErrorAt && (
               <>
@@ -52,7 +70,9 @@ export const BlobStorageStatusSection = ({
             </>
           )}
           <span className="text-muted-foreground">Export mode</span>
-          <span>{EXPORT_MODE_LABELS[config.exportMode] ?? "Unknown"}</span>
+          <span>
+            {exportModeLabel ?? t("unknown", { defaultValue: "Unknown" })}
+          </span>
           {(config.exportMode === BlobStorageExportMode.FROM_CUSTOM_DATE ||
             config.exportMode === BlobStorageExportMode.FROM_TODAY) &&
             config.exportStartDate && (

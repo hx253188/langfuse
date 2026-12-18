@@ -2,6 +2,7 @@ import { render } from "@react-email/render";
 import { createMailTransport } from "../transport";
 import { UsageThresholdWarningEmailTemplate } from "./UsageThresholdWarningEmailTemplate";
 import { logger } from "../../../logger";
+import { getEmailLogoUrl } from "../getEmailAppBaseUrl";
 import {
   type UsageThresholdPlan,
   usageThresholdPlanName,
@@ -14,6 +15,7 @@ export interface UsageThresholdWarningEmailProps {
       | "EMAIL_FROM_ADDRESS"
       | "SMTP_CONNECTION_URL"
       | "NEXTAUTH_URL"
+      | "NEXT_PUBLIC_LANGFUSE_CLOUD_REGION"
       | "CLOUD_CRM_EMAIL",
       string | undefined
     >
@@ -47,7 +49,7 @@ export const sendUsageThresholdWarningEmail = async ({
   try {
     const mailer = createMailTransport(env.SMTP_CONNECTION_URL);
 
-    const emailSubject = `Langfuse ${usageThresholdPlanName[plan]}: ${organizationName} usage reached ${currentUsage.toLocaleString()} events`;
+    const emailSubject = `Melwatch ${usageThresholdPlanName[plan]}: ${organizationName} usage reached ${currentUsage.toLocaleString()} events`;
     const emailHtml = await render(
       UsageThresholdWarningEmailTemplate({
         organizationName,
@@ -57,6 +59,7 @@ export const sendUsageThresholdWarningEmail = async ({
         receiverEmail,
         resetDate,
         plan,
+        logoUrl: getEmailLogoUrl(env),
       }),
     );
 
@@ -64,7 +67,7 @@ export const sendUsageThresholdWarningEmail = async ({
       to: receiverEmail,
       from: {
         address: env.EMAIL_FROM_ADDRESS,
-        name: "Langfuse",
+        name: "Melwatch",
       },
       replyTo: "support@langfuse.com",
       subject: emailSubject,
