@@ -298,7 +298,7 @@ export function GatewayModelAccessPolicyFormDialog({
                 })}
                 tooltip={t("policyOnlyPricedTooltip", {
                   defaultValue:
-                    "Blocks models without an organization or Langfuse price. Providers that report billed cost directly (OpenRouter, Vercel, xAI) are always allowed.",
+                    "Blocks models without an organization or Melwatch price. Providers that report billed cost directly (OpenRouter, Vercel, xAI) are always allowed.",
                 })}
                 name={field.name}
                 checked={field.value}

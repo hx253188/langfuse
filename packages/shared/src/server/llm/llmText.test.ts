@@ -633,13 +633,13 @@ describe("legacy compatibility boundary", () => {
     ).rejects.toMatchObject({
       name: "LLMValidationError",
       message:
-        "Langfuse credentials are only supported for Amazon Bedrock, Anthropic, OpenAI, and Vertex AI",
+        "Melwatch credentials are only supported for Amazon Bedrock, Anthropic, OpenAI, and Vertex AI",
       statusCode: 400,
       code: "invalid-connection",
     });
   });
 
-  it("allows Langfuse credentials for OpenAI", async () => {
+  it("allows Melwatch credentials for OpenAI", async () => {
     useModel(
       new MockLanguageModelV4({
         doGenerate: {

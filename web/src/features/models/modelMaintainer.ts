@@ -1,7 +1,7 @@
 import type { ModelScope } from "@langfuse/shared";
 
 export const modelMaintainerByScope = {
-  LANGFUSE: "Langfuse",
+  LANGFUSE: "Melwatch",
   ORGANIZATION: "Organization",
   PROJECT: "Project",
 } as const satisfies Record<ModelScope, string>;
@@ -9,7 +9,7 @@ export const modelMaintainerByScope = {
 export type ModelMaintainer = (typeof modelMaintainerByScope)[ModelScope];
 
 export const modelMaintainerBadgeVariant = {
-  Langfuse: "teal",
+  Melwatch: "teal",
   Organization: "violet",
   Project: "blue",
 } as const satisfies Record<ModelMaintainer, string>;

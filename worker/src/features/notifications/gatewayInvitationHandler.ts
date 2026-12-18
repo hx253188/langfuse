@@ -2,6 +2,7 @@ import { render } from "@react-email/render";
 import {
   createMailTransport,
   getEmailAppBaseUrl,
+  getEmailLogoUrl,
   type NotificationEventType,
 } from "@langfuse/shared/src/server";
 import {
@@ -78,16 +79,17 @@ export async function handleGatewayInvitationNotification({
       link: link.toString(),
       emailFromAddress: env.EMAIL_FROM_ADDRESS,
       langfuseCloudRegion: env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION,
+      logoUrl: getEmailLogoUrl(env),
     }),
   );
 
   await createMailTransport(env.SMTP_CONNECTION_URL).sendMail({
     to,
-    from: `Langfuse <${env.EMAIL_FROM_ADDRESS}>`,
+    from: `Melwatch <${env.EMAIL_FROM_ADDRESS}>`,
     subject:
       audience.kind === "invitee"
-        ? `${inviterName} invited you to the AI Gateway in "${orgName}" on Langfuse`
-        : `${inviterName} set up the AI Gateway for "${orgName}" on Langfuse`,
+        ? `${inviterName} invited you to the AI Gateway in "${orgName}" on Melwatch`
+        : `${inviterName} set up the AI Gateway for "${orgName}" on Melwatch`,
     html,
   });
 }

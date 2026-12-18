@@ -152,7 +152,7 @@ export default function EnterpriseSsoRequiredPage() {
   return (
     <>
       <Head>
-        <title>Enterprise SSO Required | Langfuse</title>
+        <title>Enterprise SSO Required | Melwatch</title>
       </Head>
       <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
@@ -204,14 +204,7 @@ export default function EnterpriseSsoRequiredPage() {
             <div className="text-destructive mt-4 text-center text-sm font-bold">
               {error}
               <br />
-              Contact{" "}
-              <a
-                href="mailto:support@langfuse.com"
-                className="text-link hover:text-link-hover"
-              >
-                support@langfuse.com
-              </a>{" "}
-              if this keeps happening.
+              Contact your administrator if this keeps happening.
             </div>
           ) : null}
           <div className="text-muted-foreground mt-6 text-center text-sm">
@@ -225,14 +218,7 @@ export default function EnterpriseSsoRequiredPage() {
         </div>
 
         <div className="text-muted-foreground mt-4 text-center text-xs">
-          Need help? Contact{" "}
-          <a
-            href="mailto:support@langfuse.com"
-            className="text-link hover:text-link-hover"
-          >
-            support@langfuse.com
-          </a>
-          .
+          Need help? Contact your administrator.
         </div>
       </div>
     </>

@@ -13,9 +13,9 @@ export function buildClaudeCodeInstructions(
   return {
     id: "claude-code",
     label: "Claude Code",
-    heading: "Route Claude Code through the Langfuse AI Gateway",
+    heading: "Route Claude Code through the Melwatch AI Gateway",
     summary:
-      "Point the Claude Code CLI at the gateway so every model call is recorded in Langfuse.",
+      "Point the Claude Code CLI at the gateway so every model call is recorded in Melwatch.",
     docsUrl: AGENT_SETUP_DOCS_URLS["claude-code"],
     warning: context.providers.includes("ANTHROPIC")
       ? undefined
@@ -39,7 +39,7 @@ export function buildClaudeCodeInstructions(
       },
       {
         title: "Start Claude Code",
-        description: "Your sessions appear in Langfuse under Sessions.",
+        description: "Your sessions appear in Melwatch under Sessions.",
         language: "sh",
         code: "claude",
       },

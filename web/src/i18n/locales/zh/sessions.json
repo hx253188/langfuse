@@ -27,7 +27,7 @@
   },
   "tooltip": {
     "tracesInSession": "会话中的 Trace 数量。",
-    "userId": "在 Langfuse 中记录的用户唯一标识。查看文档了解如何设置。",
+    "userId": "在 Melwatch 中记录的用户唯一标识。查看文档了解如何设置。",
     "firstEvent": "为该用户记录的最早 Trace。",
     "lastEvent": "为该用户记录的最新 Trace。",
     "totalEvents": "该用户的事件总数，包括 Trace 和 Observation。查看数据模型了解详情。",
@@ -36,11 +36,11 @@
   },
   "help": {
     "sessions": "会话是一组相关 Trace 的集合，例如一次对话或一个线程。开始使用时，请为 Trace 添加 sessionId。",
-    "users": "为 Trace 添加 userId，即可在 Langfuse 中将数据归属到用户。"
+    "users": "为 Trace 添加 userId，即可在 Melwatch 中将数据归属到用户。"
   },
   "page": {
     "sessionsHelpPrefix": "会话是一组相关 Trace 的集合，例如一次对话或一个线程。开始使用时，请为 Trace 添加 sessionId。请参阅",
-    "usersHelpPrefix": "为 Trace 添加 userId，即可在 Langfuse 中将数据归属到用户。请参阅",
+    "usersHelpPrefix": "为 Trace 添加 userId，即可在 Melwatch 中将数据归属到用户。请参阅",
     "docs": "文档",
     "learnMore": "了解更多。"
   },

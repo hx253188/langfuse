@@ -56,7 +56,7 @@ export const webhookSchema = z.object({
         },
         {
           message:
-            "This header is automatically added by Langfuse and cannot be customized",
+            "This header is automatically added by Melwatch and cannot be customized",
         },
       ),
       value: z.string(),
@@ -140,7 +140,7 @@ export const WebhookActionForm: React.FC<WebhookActionFormProps> = ({
         <CardHeader>
           <CardTitle>Headers</CardTitle>
           <CardDescription>
-            Default headers (automatically added by Langfuse):
+            Default headers (automatically added by Melwatch):
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">

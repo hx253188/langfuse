@@ -53,7 +53,7 @@ export function VersionUpdateBannerView({
     >
       <Sparkles size="base" __rawClassName="text-primary" />
       <span className="text-foreground text-sm whitespace-nowrap">
-        Langfuse just got an update
+        Melwatch just got an update
       </span>
       <Button
         icon={RotateCw}

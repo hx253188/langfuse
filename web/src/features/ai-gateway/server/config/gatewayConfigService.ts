@@ -122,7 +122,7 @@ export class GatewayConfigService {
   }) {
     if (!isGatewayIngestionModeAvailable(params.ingestionMode)) {
       throw new InvalidRequestError(
-        "Ingestion mode NONE is not available on Langfuse Cloud",
+        "Ingestion mode NONE is not available on Melwatch Cloud",
       );
     }
     if (

@@ -68,7 +68,7 @@ export function ConnectedHomeDashboardSelect({
         type: "group" as const,
         id: "langfuse",
         label: t("homeDashboardLangfuseMaintained", {
-          defaultValue: "Langfuse-maintained",
+          defaultValue: "Melwatch-maintained",
         }),
         options: curated.map(toOption),
       },

@@ -43,14 +43,14 @@ const MCP_SERVER_NAME = "langfuse";
 // Clients are expected to tolerate schema changes and refresh capabilities dynamically.
 const MCP_SERVER_VERSION = "0.4.0-unstable";
 const MCP_SERVER_INSTRUCTIONS = [
-  "Use this server for project-scoped Langfuse data and actions such as prompts, datasets, scores, comments, metrics, observations etc.",
+  "Use this server for project-scoped Melwatch data and actions such as prompts, datasets, scores, comments, metrics, observations etc.",
   "Inspect the available tools and their schemas dynamically; do not assume a fixed tool list.",
   "Dashboard widget writes accept only the current definition contract (schemaVersion, kind, config), not classic view/metrics/chartType bodies. Read getDashboardWidgetGuide before authoring: it includes Markdown sections, named formula-only comparisons using filtered queries when a breakdown is restricted, and backend query limits. Re-read tool schemas after a validation error rather than repeating an old request format.",
-  "For conceptual Langfuse product guidance, SDK/API documentation, instrumentation help, or prompt-migration guidance, prefer the Langfuse docs MCP server or installed Langfuse agent skills when they are available.",
-  "Discover bundled Langfuse skills with skills/list, retrieve metadata with skills/get, and read skill files with resources/read.",
+  "For conceptual Melwatch product guidance, SDK/API documentation, instrumentation help, or prompt-migration guidance, prefer the Melwatch docs MCP server or installed Melwatch agent skills when they are available.",
+  "Discover bundled Melwatch skills with skills/list, retrieve metadata with skills/get, and read skill files with resources/read.",
 ];
 const MCP_FEEDBACK_INSTRUCTION =
-  "To send feedback about Langfuse skills, MCP tools, CLI, docs, or public API, ask the user for permission and show the exact feedback payload; if they want a reply, include only an email address they explicitly provide in the feedback text; exclude secrets, customer/project data, trace payloads, and unrelated context, then call submitFeedback.";
+  "To send feedback about Melwatch skills, MCP tools, CLI, docs, or public API, ask the user for permission and show the exact feedback payload; if they want a reply, include only an email address they explicitly provide in the feedback text; exclude secrets, customer/project data, trace payloads, and unrelated context, then call submitFeedback.";
 
 /** @internal */
 export const getMcpServerInstructions = (): string =>

@@ -46,7 +46,7 @@ describe("buildMonitorAlertSlackMessage", () => {
     expect(inner[2].elements[0].text).toContain("2026-05-18T12:01:00.000Z");
     expect(inner[3]).toMatchObject({ type: "section" });
     expect(inner[3].text.text).toContain(
-      "<https://cloud.langfuse.com/project/proj_01/monitors/mon_01|View in Langfuse>",
+      "<https://cloud.langfuse.com/project/proj_01/monitors/mon_01|View in Melwatch>",
     );
   });
 
@@ -79,7 +79,7 @@ describe("buildMonitorAlertSlackMessage", () => {
     });
     const inner = attachments![0].blocks!;
     expect(inner[0].text.text).toBe("*High error rate*");
-    expect(JSON.stringify(inner)).not.toContain("View in Langfuse");
+    expect(JSON.stringify(inner)).not.toContain("View in Melwatch");
     expect(inner.some((b: any) => b.type === "context")).toBe(true);
   });
 
@@ -91,7 +91,7 @@ describe("buildMonitorAlertSlackMessage", () => {
       dataPermalink,
     });
     const links = linkText(attachments);
-    expect(links).toContain(`<${mockMonitorAlert.permalink}|View in Langfuse>`);
+    expect(links).toContain(`<${mockMonitorAlert.permalink}|View in Melwatch>`);
     expect(links).toContain(`<${dataPermalink}|View observations>`);
   });
 
@@ -109,7 +109,7 @@ describe("buildMonitorAlertSlackMessage", () => {
   it("keeps only the config link when dataPermalink is absent", () => {
     const { attachments } = buildMonitorAlertSlackMessage(mockMonitorAlert);
     expect(linkText(attachments)).toBe(
-      `:arrow_right: *<${mockMonitorAlert.permalink}|View in Langfuse>*`,
+      `:arrow_right: *<${mockMonitorAlert.permalink}|View in Melwatch>*`,
     );
   });
 
@@ -123,7 +123,7 @@ describe("buildMonitorAlertSlackMessage", () => {
       "A filtered scores link is unavailable",
     );
     expect(linkText(attachments)).toBe(
-      `:arrow_right: *<${mockMonitorAlert.permalink}|View in Langfuse>*`,
+      `:arrow_right: *<${mockMonitorAlert.permalink}|View in Melwatch>*`,
     );
   });
 
@@ -136,7 +136,7 @@ describe("buildMonitorAlertSlackMessage", () => {
       "scores link is unavailable",
     );
     expect(linkText(attachments)).toBe(
-      `:arrow_right: *<${mockMonitorAlert.permalink}|View in Langfuse>*`,
+      `:arrow_right: *<${mockMonitorAlert.permalink}|View in Melwatch>*`,
     );
   });
 
@@ -151,7 +151,7 @@ describe("buildMonitorAlertSlackMessage", () => {
       "A filtered scores link is unavailable",
     );
     expect(linkText(attachments)).toBe(
-      `:arrow_right: *<${mockMonitorAlert.permalink}|View in Langfuse>*`,
+      `:arrow_right: *<${mockMonitorAlert.permalink}|View in Melwatch>*`,
     );
   });
 
@@ -168,7 +168,7 @@ describe("buildMonitorAlertSlackMessage", () => {
         dataPermalink: undefined,
       });
       expect(linkText(attachments)).toBe(
-        `:arrow_right: *<${mockMonitorAlert.permalink}|View in Langfuse>*`,
+        `:arrow_right: *<${mockMonitorAlert.permalink}|View in Melwatch>*`,
       );
       expect(attachments![0].blocks![1].text.text).not.toContain(
         "scores link is unavailable",

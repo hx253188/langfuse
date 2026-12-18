@@ -196,7 +196,7 @@ export default function RemapEvaluatorPage() {
               >
                 <span>
                   <span className="font-bold">
-                    This evaluator needs an upgrade for Langfuse v4.
+                    This evaluator needs an upgrade for Melwatch v4.
                   </span>{" "}
                   Evaluators are moving to observation-level. Upgrade this
                   configuration to keep its scores aligned with the v4 data

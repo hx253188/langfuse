@@ -52,7 +52,7 @@ export function EnterpriseTrialPage() {
           >
             {t("enterpriseTrial.notAvailableBody", {
               defaultValue:
-                "Enterprise trials are only available on Langfuse Cloud.",
+                "Enterprise trials are only available on Melwatch Cloud.",
             })}
           </Banner>
         )}
@@ -122,7 +122,7 @@ function EnterpriseTrialContent({
       >
         {t("enterpriseTrial.alreadyPaidBody", {
           defaultValue:
-            "This organization is on the {{plan}} plan. Enterprise trials are only available to organizations on the Hobby plan; reach out to your Langfuse contact to try Enterprise features.",
+            "This organization is on the {{plan}} plan. Enterprise trials are only available to organizations on the Hobby plan; reach out to your Melwatch contact to try Enterprise features.",
           plan: planLabels[organization.plan],
         })}
       </Banner>
@@ -219,7 +219,7 @@ function RedeemEnterpriseTrialForm({ orgId }: { orgId: string }) {
             defaultValue: "Coupon code",
           })}
           description={t("enterpriseTrial.couponCodeDescription", {
-            defaultValue: "Your Langfuse contact shares this code with you.",
+            defaultValue: "Your Melwatch contact shares this code with you.",
           })}
           required
           maxLength={256}

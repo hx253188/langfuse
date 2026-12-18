@@ -113,7 +113,7 @@ types:
         docs: The model name as provided by the user
       internalModelId:
         type: optional<nullable<string>>
-        docs: The internal model ID matched by Langfuse
+        docs: The internal model ID matched by Melwatch
       modelParameters:
         type: optional<unknown>
         docs: The parameters of the model used for the observation
@@ -400,7 +400,7 @@ types:
         docs: When this version of the dataset item became current. Listing dataset items with a `version` at or after this timestamp returns this item version, until the item is changed again. Self-hosted deployments that set `LANGFUSE_DATASET_SERVICE_WRITE_TO_VERSIONED_IMPLEMENTATION=false` update items in place, so there it stays at the item's first write.
       mediaReferences:
         type: list<DatasetItemMediaReference>
-        docs: Resolved Langfuse media references found in input, expectedOutput, and metadata.
+        docs: Resolved Melwatch media references found in input, expectedOutput, and metadata.
   # Source: web/src/features/public-api/types/datasets.ts - APIDatasetItemMediaReference
   DatasetItemMediaReference:
     properties:
@@ -409,7 +409,7 @@ types:
         docs: The dataset item field containing the reference
       referenceString:
         type: string
-        docs: The Langfuse media reference string, e.g. `@@@langfuseMedia:type=image/png|id=...|source=bytes@@@`
+        docs: The Melwatch media reference string, e.g. `@@@langfuseMedia:type=image/png|id=...|source=bytes@@@`
       jsonPath:
         type: string
         docs: JSONPath of the string holding the reference within the field, e.g. `$['image']`
@@ -428,7 +428,7 @@ types:
     properties:
       mediaId:
         type: string
-        docs: The unique langfuse identifier of the media record
+        docs: The unique Melwatch identifier of the media record
       contentType:
         type: string
         docs: The MIME type of the media record
@@ -719,7 +719,7 @@ types:
 
   # Utilities
   ModelUsageUnit:
-    docs: Unit of usage in Langfuse
+    docs: Unit of usage in Melwatch
     enum:
       - CHARACTERS
       - TOKENS
@@ -728,7 +728,7 @@ types:
       - IMAGES
       - REQUESTS
   ModelScope:
-    docs: Owner of a model definition. Project definitions take precedence over organization definitions, which take precedence over Langfuse definitions.
+    docs: Owner of a model definition. Project definitions take precedence over organization definitions, which take precedence over Melwatch definitions.
     enum:
       - PROJECT
       - ORGANIZATION

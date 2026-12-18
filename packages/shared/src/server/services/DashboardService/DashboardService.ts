@@ -717,7 +717,7 @@ export class DashboardService {
     }
     if (sourceWidget.invalid)
       throw new LangfuseConflictError(
-        "This widget cannot be copied by this version of Langfuse.",
+        "This widget cannot be copied by this version of Melwatch.",
       );
     const minVersion = resolveDashboardWidgetMinVersion(
       toWidgetQueryShape(sourceWidget),

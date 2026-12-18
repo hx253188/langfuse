@@ -384,7 +384,7 @@
     "addToDataset": "Add to Dataset",
     "addToDatasetDescription": "Add selected observations to a dataset",
     "statusMessageDescription": "Use a statusMessage to e.g. provide additional information on a status such as level=ERROR.",
-    "promptDescription": "Link to prompt version in Langfuse prompt management.",
+    "promptDescription": "Link to prompt version in Melwatch prompt management.",
     "metadataDescription": "Add metadata to traces to track additional information.",
     "versionDescription": "Track changes via the version tag."
   },

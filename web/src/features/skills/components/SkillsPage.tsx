@@ -674,10 +674,10 @@ function EmptySkills({
         {
           title: t("Manage Skills", { defaultValue: "Manage Skills" }),
           description: t(
-            "Create a new skill directly in the Langfuse UI, upload existing skill files, or push skills from your repository with the CLI.",
+            "Create a new skill directly in the Melwatch UI, upload existing skill files, or push skills from your repository with the CLI.",
             {
               defaultValue:
-                "Create a new skill directly in the Langfuse UI, upload existing skill files, or push skills from your repository with the CLI.",
+                "Create a new skill directly in the Melwatch UI, upload existing skill files, or push skills from your repository with the CLI.",
             },
           ),
           icon: FileCode2,
@@ -711,10 +711,10 @@ function EmptySkills({
             defaultValue: "Use via CLI or SDK",
           }),
           description: t(
-            "Install skills into your agent's skills directory with the CLI or fetch them with the Langfuse SDK.",
+            "Install skills into your agent's skills directory with the CLI or fetch them with the Melwatch SDK.",
             {
               defaultValue:
-                "Install skills into your agent's skills directory with the CLI or fetch them with the Langfuse SDK.",
+                "Install skills into your agent's skills directory with the CLI or fetch them with the Melwatch SDK.",
             },
           ),
           icon: Terminal,

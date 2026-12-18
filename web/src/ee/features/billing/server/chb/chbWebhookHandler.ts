@@ -250,9 +250,9 @@ export async function chbWebhookHandler(req: NextRequest) {
   }
 
   if (!env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION) {
-    logger.error("[CHB Webhook] Endpoint only available in Langfuse Cloud");
+    logger.error("[CHB Webhook] Endpoint only available in Melwatch Cloud");
     return NextResponse.json(
-      { message: "CHB webhook endpoint only available in Langfuse Cloud" },
+      { message: "CHB webhook endpoint only available in Melwatch Cloud" },
       { status: 500 },
     );
   }

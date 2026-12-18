@@ -22,7 +22,7 @@ export const GATEWAY_INGESTION_MODES: ReadonlyArray<{
   {
     value: "NONE",
     title: "None",
-    description: "Route requests without capturing anything in Langfuse.",
+    description: "Route requests without capturing anything in Melwatch.",
     icon: EyeOff,
   },
 ];

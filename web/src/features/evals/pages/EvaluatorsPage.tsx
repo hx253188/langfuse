@@ -66,7 +66,7 @@ export default function EvaluatorsPage() {
           help: {
             description: tEvals("configureEvaluatorHelp", {
               defaultValue:
-                "Configure a langfuse managed or custom evaluator to evaluate incoming traces.",
+                "Configure a Melwatch managed or custom evaluator to evaluate incoming traces.",
             }),
             href: "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
           },
@@ -94,7 +94,7 @@ export default function EvaluatorsPage() {
         help: {
           description: tEvals("configureEvaluatorHelp", {
             defaultValue:
-              "Configure a langfuse managed or custom evaluator to evaluate incoming traces.",
+              "Configure a Melwatch managed or custom evaluator to evaluate incoming traces.",
           }),
           href: "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
         },

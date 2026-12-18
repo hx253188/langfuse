@@ -8,7 +8,7 @@ service:
   endpoints:
     metrics:
       docs: |
-        Get metrics from the Langfuse project using a query object. V2 endpoint with optimized performance.
+        Get metrics from the Melwatch project using a query object. V2 endpoint with optimized performance.
 
         Together with OpenTelemetry ingestion and Observations API v2, this is the only real-time read path. Other public API endpoints can delay data by about 10 minutes.
 

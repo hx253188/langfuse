@@ -861,49 +861,71 @@ export default function SignInPage({
     return <Spinner message={`Signing in as ${PREVIEW_DEMO_USER_EMAIL}`} />;
   }
 
+  const basePath = env.NEXT_PUBLIC_BASE_PATH ?? "";
+
   return (
     // `fixed` escapes the padded/scrolling auth shell (UnauthenticatedLayout):
     // the brand scene fills the real viewport edge-to-edge with no page scroll.
-    <div className="fixed inset-0 overflow-hidden">
-      {/* Brand background scene (building + sky) */}
-      <img
-        src="/images/meiling/bg.jpg"
-        alt=""
-        aria-hidden
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] items-stretch">
-        {/* Left: brand mascots (standing in the foreground of the background scene) */}
-        <div className="hidden flex-1 items-end justify-start pb-24 pl-[10%] lg:flex">
-          <img
-            src="/images/meiling/mascots.png"
-            alt=""
+    <div className="bg-background fixed inset-0 overflow-y-auto">
+      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-[1440px] items-stretch">
+        {/* Left: Melwatch brand panel */}
+        <div className="bg-primary text-primary-foreground relative hidden flex-1 flex-col justify-between overflow-hidden p-12 lg:flex">
+          <div
             aria-hidden
-            className="w-[420px]"
+            className="bg-primary-foreground/10 absolute -top-24 -right-24 h-72 w-72 rounded-full blur-3xl"
           />
+          <div
+            aria-hidden
+            className="bg-primary-foreground/20 absolute -bottom-32 -left-16 h-80 w-80 rounded-full blur-3xl"
+          />
+          <div className="relative flex items-center gap-3">
+            <img
+              src={`${basePath}/icon.svg`}
+              alt=""
+              aria-hidden
+              className="h-10 w-10 rounded-xl shadow-lg"
+            />
+            <span className="text-2xl font-bold tracking-tight">Melwatch</span>
+          </div>
+          <div className="relative max-w-lg">
+            <p className="text-primary-foreground/70 text-sm font-bold tracking-[0.2em] uppercase">
+              LLM observability & evaluation
+            </p>
+            <h2 className="mt-4 text-4xl leading-tight font-bold tracking-tight">
+              Watch every model call. Improve every release.
+            </h2>
+            <p className="text-primary-foreground/80 mt-5 text-base leading-relaxed">
+              Trace, evaluate, and iterate on your AI applications with a single
+              open-source platform.
+            </p>
+          </div>
+          <p className="text-primary-foreground/70 relative text-sm">
+            Built for teams shipping AI in production.
+          </p>
         </div>
 
-        {/* Right: brand + login card */}
-        <div className="flex w-full flex-col items-center overflow-y-auto px-6 py-10 lg:w-[520px] lg:shrink-0">
-          <img
-            src="/images/meiling/logo.png"
-            alt="Meiling MELING"
-            className="h-12 w-auto"
-          />
-          <img
-            src="/images/meiling/slogan.png"
-            alt=""
-            aria-hidden
-            className="mt-2 mb-6 h-8 w-auto"
-          />
+        {/* Right: login card */}
+        <div className="flex w-full flex-col items-center justify-center overflow-y-auto px-6 py-10 lg:w-[560px] lg:shrink-0">
+          <div className="mb-6 flex items-center gap-3">
+            <img
+              src={`${basePath}/icon.svg`}
+              alt="Melwatch"
+              className="h-10 w-10"
+            />
+            <span className="text-foreground text-3xl font-bold tracking-tight">
+              Melwatch
+            </span>
+          </div>
 
-          <div className="w-full max-w-md rounded-2xl border border-white/60 bg-white/75 p-8 shadow-2xl shadow-blue-900/20 backdrop-blur-md">
+          <div className="border-border bg-card w-full max-w-md rounded-2xl border p-8 shadow-xl">
             <h1 className="text-2xl font-bold tracking-tight text-gray-900">
-              {t("welcomeTitle", "欢迎登录")}
+              {t("welcomeTitle", "Welcome back")}
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              {t("welcomeSubtitle", "登录您的美菱账号，开启更多精彩")}
+              {t(
+                "welcomeSubtitle",
+                "Sign in to your Melwatch account to continue",
+              )}
             </p>
 
             <div className="mt-6 space-y-4">
@@ -1098,11 +1120,8 @@ export default function SignInPage({
             </div>
           </div>
 
-          <p className="mt-8 text-center text-xs text-white/90 drop-shadow-md">
-            {t(
-              "copyright",
-              "© 2024 Meiling Electric Appliances Co., Ltd. All rights reserved.",
-            )}
+          <p className="text-muted-foreground mt-8 text-center text-xs">
+            {t("copyright", "© 2026 Melwatch. All rights reserved.")}
           </p>
         </div>
       </div>

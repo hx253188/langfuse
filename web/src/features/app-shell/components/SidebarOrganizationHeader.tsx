@@ -45,7 +45,7 @@ export function SidebarOrganizationHeader() {
       <Link
         href={organization ? `/organization/${organization.id}` : "/"}
         aria-label={
-          organization ? `${organization.name} projects` : "Langfuse home"
+          organization ? `${organization.name} projects` : "Melwatch home"
         }
         className={cn("ph-no-capture", styles.logo)}
       >

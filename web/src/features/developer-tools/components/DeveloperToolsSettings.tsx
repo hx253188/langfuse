@@ -26,8 +26,8 @@ export function DeveloperToolsSettings({ projectId }: { projectId: string }) {
     <div>
       <Header title="MCP & CLI" />
       <p className="text-muted-foreground mb-6 text-sm">
-        Bring Langfuse into your terminal and AI coding agents. These tools let
-        you and your agents read and write Langfuse data—traces, prompts,
+        Bring Melwatch into your terminal and AI coding agents. These tools let
+        you and your agents read and write Melwatch data—traces, prompts,
         datasets, scores, and more—without leaving your development environment.
       </p>
       <div className="space-y-6">
@@ -37,9 +37,9 @@ export function DeveloperToolsSettings({ projectId }: { projectId: string }) {
             <span className="font-bold">Agent Skill</span>
           </div>
           <p className="text-primary mb-4 text-sm">
-            The Langfuse Agent Skill is an open-source skill following
+            The Melwatch Agent Skill is an open-source skill following
             Anthropic&apos;s Agent Skills standard. It equips AI coding agents
-            (Claude Code, Cursor, Windsurf) with native Langfuse capabilities
+            (Claude Code, Cursor, Windsurf) with native Melwatch capabilities
             and conditions them to follow best practices, so agents produce
             better results when it is installed.
           </p>
@@ -59,8 +59,8 @@ export function DeveloperToolsSettings({ projectId }: { projectId: string }) {
             <span className="font-bold">MCP Server</span>
           </div>
           <p className="text-primary mb-4 text-sm">
-            The Langfuse MCP server lets AI assistants and agents interact with
-            your Langfuse data programmatically via the Model Context Protocol.
+            The Melwatch MCP server lets AI assistants and agents interact with
+            your Melwatch data programmatically via the Model Context Protocol.
             It supports both read and write operations, and you can restrict it
             to read-only access with an allowlist. Authenticate with a
             project-scoped API key pair.
@@ -83,10 +83,10 @@ export function DeveloperToolsSettings({ projectId }: { projectId: string }) {
             <span className="font-bold">CLI</span>
           </div>
           <p className="text-primary mb-4 text-sm">
-            The Langfuse CLI provides terminal access to the full Langfuse API.
+            The Melwatch CLI provides terminal access to the full Melwatch API.
             It wraps every API endpoint, so you can manage traces, prompts,
             datasets, scores, and sessions directly from your shell or scripts.
-            It uses the same API key pair as the Langfuse SDKs.
+            It uses the same API key pair as the Melwatch SDKs.
           </p>
           <CodeBlock
             language="shell"

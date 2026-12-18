@@ -70,7 +70,7 @@ export function GatewayLaunchBanner({
                 <FeatureReleaseStatus status="beta" />
               </div>
               <p className="text-muted-foreground text-base">
-                Trace and monitor your AI usage by installing the Langfuse AI
+                Trace and monitor your AI usage by installing the Melwatch AI
                 Gateway in 2 minutes.
               </p>
             </div>

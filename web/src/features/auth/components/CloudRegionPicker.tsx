@@ -126,7 +126,7 @@ const DataRegionInfo = () => {
             <p>
               {t("dataRegionsIntro", {
                 defaultValue:
-                  "Langfuse Cloud is available in four data regions:",
+                  "Melwatch Cloud is available in four data regions:",
               })}
             </p>
             <ul className="list-disc pl-5">

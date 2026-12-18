@@ -139,18 +139,18 @@ async function buildTestEvent({
     routing_key: routingKey,
     event_action: "trigger",
     dedup_key: dedupKey,
-    client: "Langfuse",
+    client: "Melwatch",
     client_url: projectUrl,
-    links: [{ href: projectUrl, text: "Open Langfuse project" }],
+    links: [{ href: projectUrl, text: "Open Melwatch project" }],
     payload: {
-      summary: `[Langfuse] Test event from project ${project.name}`,
+      summary: `[Melwatch] Test event from project ${project.name}`,
       source: `langfuse/${project.name}`,
       severity: "critical",
       timestamp: new Date().toISOString(),
       class: "test",
       custom_details: {
         message:
-          "This is a test event from Langfuse to verify your PagerDuty automation. Resolve it from the automation form or in PagerDuty.",
+          "This is a test event from Melwatch to verify your PagerDuty automation. Resolve it from the automation form or in PagerDuty.",
       },
     },
   };

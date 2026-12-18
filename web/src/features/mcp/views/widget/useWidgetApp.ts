@@ -20,7 +20,7 @@ const RESULT_WAIT_MS = 30_000;
 
 /** The message the chat gets when the user retries a chart without its arguments. */
 const REDRAW_REQUEST =
-  "The Langfuse chart above did not load. Please draw it again with renderWidget.";
+  "The Melwatch chart above did not load. Please draw it again with renderWidget.";
 
 export const resultText = (result: ToolResult) =>
   result.content?.find((block) => block.type === "text")?.text;
@@ -49,7 +49,7 @@ const shareChartWithModel = (app: App, result: ToolResult) => {
       content: [
         {
           type: "text",
-          text: `The user re-rendered the Langfuse chart from its controls. It now shows: ${summary}`,
+          text: `The user re-rendered the Melwatch chart from its controls. It now shows: ${summary}`,
         },
       ],
     })

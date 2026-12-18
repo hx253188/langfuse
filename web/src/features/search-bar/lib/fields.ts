@@ -1098,7 +1098,7 @@ export function negationIssue(
     return null; // -has: is valid (missing value); in: was rejected above.
   }
   if (op === "^" || op === "$") {
-    return `negation of ${label(op)} is not representable in the Langfuse filter contract`;
+    return `negation of ${label(op)} is not representable in the Melwatch filter contract`;
   }
   if (ref.type === "metadata" && COMPARISONS.has(op)) {
     // An inverted comparison would drop rows whose value is missing or not a

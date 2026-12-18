@@ -374,7 +374,7 @@ export default function PromptMetricsPage({
         itemType: "PROMPT",
         help: {
           description:
-            "You can use this prompt within your application through the Langfuse SDKs and integrations. Refer to the documentation for more information.",
+            "You can use this prompt within your application through the Melwatch SDKs and integrations. Refer to the documentation for more information.",
           href: "https://langfuse.com/docs/prompt-management/get-started",
         },
         breadcrumb: [

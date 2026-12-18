@@ -101,13 +101,13 @@ export function SkillInstallationOptions({
   };
   const error = errors[by];
   const command = `langfuse skills install ${target}${directoryFlag}`;
-  const prompt = `Install these Langfuse skills in this repository.
+  const prompt = `Install these Melwatch skills in this repository.
 
 Follow the CLI setup and authentication guidance:
 https://github.com/langfuse/langfuse-cli
 Use @langfuse/cli for skill installation.
 
-Langfuse host: ${JSON.stringify(host)}
+Melwatch host: ${JSON.stringify(host)}
 
 Run from the repository root:
 ${command}

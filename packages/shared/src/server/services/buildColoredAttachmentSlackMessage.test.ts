@@ -28,7 +28,7 @@ describe("buildColoredAttachmentSlackMessage", () => {
       buildColoredAttachmentSlackMessage(base).attachments![0].blocks,
     );
     expect(serialized).toContain(`<${base.url}|Something failed>`);
-    expect(serialized).toContain(`<${base.url}|View in Langfuse>`);
+    expect(serialized).toContain(`<${base.url}|View in Melwatch>`);
   });
 
   it("omits the deep links when no url is provided", () => {
@@ -36,7 +36,7 @@ describe("buildColoredAttachmentSlackMessage", () => {
     const serialized = JSON.stringify(
       buildColoredAttachmentSlackMessage(noUrl).attachments![0].blocks,
     );
-    expect(serialized).not.toContain("View in Langfuse");
+    expect(serialized).not.toContain("View in Melwatch");
     expect(serialized).toContain("*Something failed*");
   });
 
@@ -47,7 +47,7 @@ describe("buildColoredAttachmentSlackMessage", () => {
       secondaryLabel: "View traces",
     }).attachments![0].blocks!;
     const linkText: string = blocks.at(-1).text.text;
-    expect(linkText.indexOf(`<${base.url}|View in Langfuse>`)).toBeLessThan(
+    expect(linkText.indexOf(`<${base.url}|View in Melwatch>`)).toBeLessThan(
       linkText.indexOf(
         "<https://cloud.langfuse.com/y?dateRange=1-2|View traces>",
       ),
@@ -72,7 +72,7 @@ describe("buildColoredAttachmentSlackMessage", () => {
     }).attachments![0].blocks!;
     const linkText: string = blocks.at(-1).text.text;
     expect(linkText.length).toBeLessThanOrEqual(3000);
-    expect(linkText).toContain(`<${base.url}|View in Langfuse>`);
+    expect(linkText).toContain(`<${base.url}|View in Melwatch>`);
     expect(linkText).not.toContain("View data");
   });
 

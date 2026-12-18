@@ -210,7 +210,7 @@ function wiresOf(face: Rect, rows: AgentsRow[], next: { mid: number }) {
 }
 
 const labelOf = (agent: Slot, rows: AgentsRow[]) =>
-  `A coding agent's session traced in Langfuse: ${agent.full} calls ${rows.map(({ tool }) => tool.full).join(", ")}, one span each`;
+  `A coding agent's session traced in Melwatch: ${agent.full} calls ${rows.map(({ tool }) => tool.full).join(", ")}, one span each`;
 
 export function layoutAgents(content: AgentsContent, id = "lfi") {
   const { agents, logos } = agentsOf(content);

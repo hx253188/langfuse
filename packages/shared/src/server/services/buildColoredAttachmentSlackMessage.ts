@@ -58,7 +58,7 @@ export function buildColoredAttachmentSlackMessage(args: {
     ...(args.url
       ? [
           buildSlackLinkSection([
-            { label: "View in Langfuse", url: args.url },
+            { label: "View in Melwatch", url: args.url },
             ...(args.secondaryUrl
               ? [
                   {

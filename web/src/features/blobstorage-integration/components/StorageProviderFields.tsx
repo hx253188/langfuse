@@ -29,7 +29,7 @@ import {
 import { type RevealableExternalId } from "@/src/ee/features/storage-role-auth/components/types";
 
 const ROLE_AUTH_SETUP_DESCRIPTION =
-  "Let the Langfuse cross-account role assume your role with this external ID, then grant the role write access to the export prefix. If the bucket uses SSE-KMS, also allow the role to use kms:GenerateDataKey and kms:Decrypt on the key.";
+  "Let the Melwatch cross-account role assume your role with this external ID, then grant the role write access to the export prefix. If the bucket uses SSE-KMS, also allow the role to use kms:GenerateDataKey and kms:Decrypt on the key.";
 
 const ROLE_AUTH_UPGRADE_MESSAGE =
   "IAM role auth is not part of your plan. Upgrade to Enterprise to use it.";
@@ -404,7 +404,7 @@ export const StorageProviderFields = ({
                 />
               </FormControl>
               <FormDescription>
-                The role Langfuse assumes to write exports to your bucket
+                The role Melwatch assumes to write exports to your bucket
               </FormDescription>
               <FormMessage />
             </FormItem>

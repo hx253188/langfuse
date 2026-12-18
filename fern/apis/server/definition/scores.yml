@@ -23,7 +23,7 @@ service:
       path-parameters:
         scoreId:
           type: string
-          docs: The unique langfuse identifier of a score
+          docs: The unique Melwatch identifier of a score
 
     getMany:
       docs: |
@@ -162,7 +162,7 @@ types:
         docs: The data type of the score. When passing a configId this field is inferred. Otherwise, this field must be passed or will default to numeric.
       configId:
         type: optional<string>
-        docs: Reference a score config on a score. The unique langfuse identifier of a score config. When passing this field, the dataType and stringValue fields are automatically populated.
+        docs: Reference a score config on a score. The unique Melwatch identifier of a score config. When passing this field, the dataType and stringValue fields are automatically populated.
       source:
         type: optional<CreateScoreSource>
         docs: The source of the score. Defaults to API. Set to ANNOTATION to prefill scores (e.g. from an LLM) for a human reviewer to verify in an annotation queue. When source is ANNOTATION, a configId is required unless dataType is CORRECTION. EVAL is reserved for internal evaluator outputs and is not accepted on this endpoint.

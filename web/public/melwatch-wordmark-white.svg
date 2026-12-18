@@ -1,0 +1,11 @@
+<svg width="1000" height="260" viewBox="0 0 1000 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="melwatch-wordmark-gradient" x1="46" y1="40" x2="208" y2="224" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4F46E5"/>
+<stop offset="1" stop-color="#06B6D4"/>
+</linearGradient>
+</defs>
+<rect x="30" y="40" width="190" height="180" rx="42" fill="url(#melwatch-wordmark-gradient)"/>
+<path d="M81 176V84L125 132L169 84V176" stroke="white" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="254" y="170" fill="#FFFFFF" font-family="Inter, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="154" font-weight="700" letter-spacing="-4">Melwatch</text>
+</svg>

@@ -13,9 +13,9 @@ export function buildCodexInstructions(
   return {
     id: "codex",
     label: "Codex",
-    heading: "Route Codex through the Langfuse AI Gateway",
+    heading: "Route Codex through the Melwatch AI Gateway",
     summary:
-      "Register the gateway as a Codex model provider so every turn is recorded in Langfuse.",
+      "Register the gateway as a Codex model provider so every turn is recorded in Melwatch.",
     docsUrl: AGENT_SETUP_DOCS_URLS.codex,
     warning: context.providers.includes("OPENAI")
       ? undefined
@@ -31,13 +31,13 @@ export function buildCodexInstructions(
       {
         title: "Add the gateway provider",
         description:
-          "Add this to ~/.codex/config.toml ($CODEX_HOME/config.toml if you set CODEX_HOME). Put model_provider next to your other top-level keys, before any [table] section, and the [model_providers.langfuse] table after them.",
+          "Add this to ~/.codex/config.toml ($CODEX_HOME/config.toml if you set CODEX_HOME). Put model_provider next to your other top-level keys, before any [table] section, and the [model_providers.melwatch] table after them.",
         language: "toml",
         code: [
-          'model_provider = "langfuse"',
+          'model_provider = "melwatch"',
           "",
-          "[model_providers.langfuse]",
-          'name = "Langfuse AI Gateway"',
+          "[model_providers.melwatch]",
+          'name = "Melwatch AI Gateway"',
           `base_url = "${context.gatewayOrigin}/openai/v1"`,
           'env_key = "LANGFUSE_GATEWAY_KEY"',
           'wire_api = "responses"',
@@ -45,7 +45,7 @@ export function buildCodexInstructions(
       },
       {
         title: "Start Codex",
-        description: "Each turn appears in Langfuse as one trace.",
+        description: "Each turn appears in Melwatch as one trace.",
         language: "sh",
         code: "codex",
       },

@@ -8,7 +8,7 @@
   "copyCreatedOwnCopy": "You are now working on your own copy",
   "copyCreateFailed": "Failed to create copy",
   "homeDashboardThisProject": "This project",
-  "homeDashboardLangfuseMaintained": "Langfuse-maintained",
+  "homeDashboardLangfuseMaintained": "Melwatch-maintained",
   "searchDashboards": "Search dashboards...",
   "noDashboardsFound": "No dashboards found",
   "homeDashboardAria": "Home dashboard",
@@ -392,6 +392,6 @@
   "invalidWidgetConfiguration": "Invalid widget configuration",
   "editWidgetHelp": "Edit an existing widget",
   "removeWidget": "Remove widget",
-  "widgetFormatVersionTooNew": "This widget uses format version {{declared}}; this Langfuse version supports up to {{supported}}.",
+  "widgetFormatVersionTooNew": "This widget uses format version {{declared}}; this Melwatch version supports up to {{supported}}.",
   "widgetConfigMalformed": "The widget configuration is malformed or not supported."
 }

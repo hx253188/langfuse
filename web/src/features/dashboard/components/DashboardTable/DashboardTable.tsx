@@ -73,12 +73,12 @@ export function DashboardTable({
         range: "decorative",
         id: "ownerTag",
         accessorFn: (row) =>
-          row.owner === "LANGFUSE" ? "Langfuse" : "Project",
+          row.owner === "LANGFUSE" ? "Melwatch" : "Project",
         header: "Owner",
         size: 80,
         getBadge: (owner) => ({
           value: owner,
-          variant: owner === "Langfuse" ? "teal" : "blue",
+          variant: owner === "Melwatch" ? "teal" : "blue",
         }),
       }),
       createDateTableColumn<DashboardTableRow>({

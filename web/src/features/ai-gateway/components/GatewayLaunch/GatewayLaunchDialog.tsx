@@ -32,8 +32,8 @@ const COPY_KEYS = {
 
 const COPY_DEFAULTS = {
   admin: {
-    title: "Introducing Langfuse AI Gateway",
-    lead: "Route Claude Code, Codex, OpenCode, and your own apps through Langfuse. Each call becomes a full trace, along with who made it and what it cost.",
+    title: "Introducing Melwatch AI Gateway",
+    lead: "Route Claude Code, Codex, OpenCode, and your own apps through Melwatch. Each call becomes a full trace, along with who made it and what it cost.",
     points: [
       "Use one key across all providers",
       "Track spend by person, team, and key",

@@ -199,7 +199,7 @@ export default function SlackIntegrationPage() {
                   connected Slack, and only if both they and the app are
                   members. Invite the app with{" "}
                   <code className="bg-muted rounded px-1 py-0.5">
-                    /invite @Langfuse
+                    /invite @Melwatch
                   </code>
                   .
                 </div>

@@ -13,7 +13,7 @@ import { scoreV3Refs } from "@/src/features/audit-logs/server/auditedQuery";
 export const [listExperimentsTool, handleListExperiments] = defineTool({
   name: "listExperiments",
   description: [
-    "List experiments in the current Langfuse project with cursor-based pagination.",
+    "List experiments in the current Melwatch project with cursor-based pagination.",
     "Use this to find experiment IDs, inspect experiment summaries, and optionally include metadata or experiment-level scores.",
     "Results are sorted newest first by the latest event for each experiment, not by the returned experiment startTime.",
     "fromStartTime is required. Time filters and cursor bounds are applied before experiments are grouped, so a time range can return partial experiment aggregates.",

@@ -96,7 +96,7 @@ export const SlackActionForm: React.FC<SlackActionFormProps> = ({
                   type: "text",
                   text: "Select the Slack channel where notifications will be sent. Private channels appear only for the person who connected Slack, and only if both they and the app are members. Invite the app with ",
                 },
-                { type: "code", text: "/invite @Langfuse" },
+                { type: "code", text: "/invite @Melwatch" },
                 { type: "text", text: "." },
               ]}
             >

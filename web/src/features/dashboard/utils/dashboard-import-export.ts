@@ -93,7 +93,7 @@ export function parsePastedPreset(text: string): PastedPresetParseResult {
   ) {
     return {
       status: "invalid",
-      reason: `This card uses format version ${payload.version}; this Langfuse version supports up to ${PRESET_FILE_FORMAT_VERSION}.`,
+      reason: `This card uses format version ${payload.version}; this Melwatch version supports up to ${PRESET_FILE_FORMAT_VERSION}.`,
     };
   }
 
@@ -103,7 +103,7 @@ export function parsePastedPreset(text: string): PastedPresetParseResult {
   ) {
     return {
       status: "invalid",
-      reason: "This preset card is not available in this Langfuse version.",
+      reason: "This preset card is not available in this Melwatch version.",
     };
   }
 
@@ -287,7 +287,7 @@ export function parseDashboardImport(
   ) {
     return {
       status: "invalid",
-      reason: `This dashboard uses format version ${declaredVersion}; this Langfuse version supports up to ${DASHBOARD_FILE_FORMAT_VERSION}.`,
+      reason: `This dashboard uses format version ${declaredVersion}; this Melwatch version supports up to ${DASHBOARD_FILE_FORMAT_VERSION}.`,
     };
   }
 
@@ -366,7 +366,7 @@ export function parseDashboardImport(
       status: "invalid",
       reason:
         skippedPresetCount > 0
-          ? "The dashboard file only contains preset cards that are not available in this Langfuse version."
+          ? "The dashboard file only contains preset cards that are not available in this Melwatch version."
           : "The dashboard file contains no importable widgets.",
     };
   }

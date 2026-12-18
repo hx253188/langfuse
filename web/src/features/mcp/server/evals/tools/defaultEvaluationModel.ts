@@ -63,7 +63,7 @@ async function requestConnectionFix(params: {
     return requestUrlStep({
       toolName: "setDefaultEvaluationModel",
       key: "addLlmConnection",
-      message: `Add an LLM connection named "${input.provider}" in Langfuse, then continue.`,
+      message: `Add an LLM connection named "${input.provider}" in Melwatch, then continue.`,
       // Prefills the name, so the retry finds the connection.
       url: llmConnectionsUrl(
         context.projectId,
@@ -91,7 +91,7 @@ async function requestConnectionFix(params: {
     return requestUrlStep({
       toolName: "setDefaultEvaluationModel",
       key: "editLlmConnection",
-      message: `The test call with LLM connection "${input.provider}" failed with "${error.message}". Check its API key in Langfuse, then continue.`,
+      message: `The test call with LLM connection "${input.provider}" failed with "${error.message}". Check its API key in Melwatch, then continue.`,
       url: llmConnectionsUrl(
         context.projectId,
         "editConnection",

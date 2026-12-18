@@ -32,11 +32,11 @@ const modelConfigDescriptions = {
   modelName:
     "Name shown on the generations this model matches. The match pattern, not the name, decides which model applies.",
   matchPattern:
-    "Regex matched against the model name of ingested generations. A matching project model is used first, then organization, then Langfuse.",
+    "Regex matched against the model name of ingested generations. A matching project model is used first, then organization, then Melwatch.",
   startDate:
     "Date to start pricing model. If not set, model is active unless a more recent version exists.",
   maintainer:
-    "Who maintains the model. When several models match a generation, project models win over organization models, which win over Langfuse defaults. Clone a model to override it.",
+    "Who maintains the model. When several models match a generation, project models win over organization models, which win over Melwatch defaults. Clone a model to override it.",
   overridden:
     "A higher-precedence model has the same name. It applies instead wherever its match pattern also matches.",
   lastUsed: "Start time of the latest generation using this model",

@@ -23,7 +23,7 @@ export const [updateEvaluatorTool, handleUpdateEvaluator] = defineTool({
     "Get evaluatorId from the `id` returned by listEvaluators or createEvaluator.",
     "To change part of an evaluator, first call getEvaluator and resend its current values: name, description, type, and from the latest entry in `versions` the definition (`promptMessages` content as prompt, outputDefinition, variableMapping, and provider, model, and modelParams as modelConfig for `LLM_AS_JUDGE`; sourceCode and sourceCodeLanguage for `CODE`; questions, provider and model as modelConfig, and variableMapping for `DECISION_MODEL`).",
     "Inputs never accept null, including nested fields: drop every null that getEvaluator returns, such as description, variableMapping, modelParams, and each variableMapping entry's jsonSelector, and omit modelConfig entirely when provider and model are null (the evaluator uses the project default model).",
-    "prompt is saved as a single user message: when the latest `promptMessages` has more than one entry or a non-user role, this tool would flatten it and change evaluation behavior, so do not update that evaluator here; ask the user to edit it in the Langfuse UI instead.",
+    "prompt is saved as a single user message: when the latest `promptMessages` has more than one entry or a non-user role, this tool would flatten it and change evaluation behavior, so do not update that evaluator here; ask the user to edit it in the Melwatch UI instead.",
     "Definition changes append an immutable version; name and description changes do not.",
     EVALUATOR_DEFINITION_FIELDS_DESCRIPTION,
     `Use ${DECISION_MODEL_CONNECTIONS_HINT}.`,

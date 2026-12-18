@@ -400,7 +400,7 @@ export function UsersTable({
       headerTooltip: {
         description: t("tooltip.userId", {
           defaultValue:
-            "The unique identifier for the user that was logged in Langfuse. See docs for more details on how to set this up.",
+            "The unique identifier for the user that was logged in Melwatch. See docs for more details on how to set this up.",
         }),
         href: "https://langfuse.com/docs/observability/features/users",
       },

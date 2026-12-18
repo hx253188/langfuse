@@ -201,7 +201,7 @@ const PeekViewEvaluatorConfigDetail = ({
           </span>
         )}
         {evalConfig.evalTemplate && (
-          <Tooltip label={evalConfig.evalTemplate.partner ?? "Langfuse"}>
+          <Tooltip label={evalConfig.evalTemplate.partner ?? "Melwatch"}>
             {({ getTriggerProps }) => (
               <button type="button" {...getTriggerProps()}>
                 {evalConfig.evalTemplate?.projectId === null ? (

@@ -827,10 +827,10 @@ export function SkillEditor({
                         tooltip={
                           !isV4
                             ? t(
-                                "Skill tracing is only supported in Langfuse v4.",
+                                "Skill tracing is only supported in Melwatch v4.",
                                 {
                                   defaultValue:
-                                    "Skill tracing is only supported in Langfuse v4.",
+                                    "Skill tracing is only supported in Melwatch v4.",
                                 },
                               )
                             : undefined

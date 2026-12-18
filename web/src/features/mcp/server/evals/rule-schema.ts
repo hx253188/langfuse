@@ -49,7 +49,7 @@ const VariableMappingSchema = z
     }),
   )
   .describe(
-    "Optional rule-specific variable mapping for LLM-as-a-judge and decision-model evaluators. Observation rules read `input`, `output`, `metadata`, or `tool_calls` (experiment rules also `expected_output` and `experiment_item_metadata`); trace rules read `threads`, the trace messages. Omit for code evaluators, whose mapping is managed by Langfuse.",
+    "Optional rule-specific variable mapping for LLM-as-a-judge and decision-model evaluators. Observation rules read `input`, `output`, `metadata`, or `tool_calls` (experiment rules also `expected_output` and `experiment_item_metadata`); trace rules read `threads`, the trace messages. Omit for code evaluators, whose mapping is managed by Melwatch.",
   );
 
 export const AttachEvaluatorToEvaluationRuleBaseSchema = z.object({

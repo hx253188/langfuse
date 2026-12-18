@@ -49,7 +49,7 @@ export default function SsoInitiatePage() {
     return (
       <>
         <Head>
-          <title>Sign-in Error | Langfuse</title>
+          <title>Sign-in Error | Melwatch</title>
         </Head>
         <ErrorPageWithSentry title="SSO Sign-in Failed" message={error} />
       </>
@@ -60,7 +60,7 @@ export default function SsoInitiatePage() {
   return (
     <>
       <Head>
-        <title>Signing in | Langfuse</title>
+        <title>Signing in | Melwatch</title>
       </Head>
       <Spinner message="Redirecting to your identity provider..." />
     </>

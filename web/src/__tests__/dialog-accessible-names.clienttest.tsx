@@ -48,7 +48,7 @@ describe("V4IntroDialog", () => {
     });
 
     expect(
-      screen.getByRole("dialog", { name: "Welcome to a faster Langfuse" }),
+      screen.getByRole("dialog", { name: "Welcome to a faster Melwatch" }),
     ).toBeInTheDocument();
     expect(titleWarnings()).toEqual([]);
   });

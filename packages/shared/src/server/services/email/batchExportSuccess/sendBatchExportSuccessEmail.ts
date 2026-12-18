@@ -3,10 +3,17 @@ import { createMailTransport } from "../transport";
 
 import { BatchExportSuccessEmailTemplate } from "./BatchExportSuccessEmailTemplate";
 import { logger } from "../../../logger";
+import { getEmailLogoUrl } from "../getEmailAppBaseUrl";
 
 type SendBatchExportSuccessParams = {
   env: Partial<
-    Record<"EMAIL_FROM_ADDRESS" | "SMTP_CONNECTION_URL", string | undefined>
+    Record<
+      | "EMAIL_FROM_ADDRESS"
+      | "SMTP_CONNECTION_URL"
+      | "NEXT_PUBLIC_LANGFUSE_CLOUD_REGION"
+      | "NEXTAUTH_URL",
+      string | undefined
+    >
   >;
   receiverEmail: string;
   downloadLink: string;
@@ -37,6 +44,7 @@ export const sendBatchExportSuccessEmail = async ({
         userName,
         batchExportName,
         downloadWindowHours,
+        logoUrl: getEmailLogoUrl(env),
       }),
     );
 
@@ -44,7 +52,7 @@ export const sendBatchExportSuccessEmail = async ({
       to: receiverEmail,
       from: {
         address: env.EMAIL_FROM_ADDRESS,
-        name: "Langfuse",
+        name: "Melwatch",
       },
       subject: "Your data export is ready",
       html: htmlTemplate,

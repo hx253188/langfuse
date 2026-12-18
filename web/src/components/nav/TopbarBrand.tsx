@@ -8,14 +8,14 @@ import { LangfuseIcon } from "@/src/components/design-system/LangfuseIcon/Langfu
 import { LangfuseWordmark } from "@/src/components/design-system/LangfuseWordmark/LangfuseWordmark";
 
 /**
- * Compact Langfuse brand mark for the top bar.
+ * Compact Melwatch brand mark for the top bar.
  *
  * The primary brand lives in the sidebar header. Once the sidebar goes
  * off-canvas (below `md`, where it collapses into a Sheet) nothing brands the
  * app, so the page header renders this compact mark instead — mirroring the
  * icon the sidebar itself shows when collapsed.
  *
- * `variant="icon"` (default) renders just the Langfuse mark; `variant="wordmark"`
+ * `variant="icon"` (default) renders just the Melwatch mark; `variant="wordmark"`
  * renders the full logotype, for the centered brand in the mobile top bar.
  *
  * Respects the self-host UI-customization logo entitlement and links to `/`.
@@ -34,11 +34,11 @@ export const TopbarBrand = ({
   return (
     <Link
       href="/"
-      aria-label="Langfuse home"
+      aria-label="Melwatch home"
       className={cn("flex shrink-0 items-center gap-1", className)}
     >
       {logoLight && logoDark ? (
-        // Custom logo (max aspect ratio 1:3 per docs) beside the Langfuse mark.
+        // Custom logo (max aspect ratio 1:3 per docs) beside the Melwatch mark.
         <>
           <img
             src={logoLight}

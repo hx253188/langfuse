@@ -601,7 +601,7 @@ function TableViewPresetsDrawerContentBody({
         }),
         t("contactSupportPermalink", {
           defaultValue:
-            "Please reach out to langfuse support and report this issue.",
+            "Please reach out to Melwatch support and report this issue.",
         }),
         {
           operation: "saved_view.permalink_generate",

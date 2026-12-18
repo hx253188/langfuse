@@ -55,7 +55,7 @@ export default function UsersPage() {
             <>
               {tSessions("page.usersHelpPrefix", {
                 defaultValue:
-                  "Attribute data in Langfuse to a user by adding a userId to your traces. See",
+                  "Attribute data in Melwatch to a user by adding a userId to your traces. See",
               })}{" "}
               <a
                 href="https://langfuse.com/docs/observability/features/users"

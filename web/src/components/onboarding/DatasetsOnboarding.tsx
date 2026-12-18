@@ -67,7 +67,7 @@ export function DatasetsOnboarding({ projectId }: { projectId: string }) {
       })}
       description={t("onboarding.description", {
         defaultValue:
-          "Datasets in Langfuse are collections of inputs (and expected outputs) for your LLM application. You can run Experiments against these datasets to test new releases before deployment to production.",
+          "Datasets in Melwatch are collections of inputs (and expected outputs) for your LLM application. You can run Experiments against these datasets to test new releases before deployment to production.",
       })}
       valuePropositions={valuePropositions}
       primaryAction={{

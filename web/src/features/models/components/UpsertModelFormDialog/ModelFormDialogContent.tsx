@@ -175,7 +175,7 @@ export function ModelFormDialogContent({
                       Regular expression (Postgres syntax) matched against the
                       model name of ingested generations. If several models
                       match, project models win over organization models, then
-                      Langfuse defaults. For an exact, case-insensitive match,
+                      Melwatch defaults. For an exact, case-insensitive match,
                       use (?i)^(modelname)$
                     </FormDescription>
                     <FormControl>

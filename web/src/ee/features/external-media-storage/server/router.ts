@@ -172,7 +172,7 @@ export const externalMediaStorageRouter = createTRPCRouter({
           );
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "Langfuse could not reach the storage. Try again later.",
+            message: "Melwatch could not reach the storage. Try again later.",
           });
         }
         throw new TRPCError({

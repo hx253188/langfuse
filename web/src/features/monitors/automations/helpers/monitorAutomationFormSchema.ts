@@ -170,7 +170,7 @@ function webhookHeaderIssues(
         issue(
           path("name"),
           "headerLangfuseReserved",
-          "This header is added by Langfuse.",
+          "This header is added by Melwatch.",
           translate,
         ),
       ];

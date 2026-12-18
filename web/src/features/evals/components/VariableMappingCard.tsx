@@ -398,7 +398,7 @@ export const VariableMappingCard = ({
                                   })}
                                   description={t("mappingObjectDescription", {
                                     defaultValue:
-                                      "Langfuse object to retrieve the data from.",
+                                      "Melwatch object to retrieve the data from.",
                                   })}
                                   href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
                                 />
@@ -466,7 +466,7 @@ export const VariableMappingCard = ({
                                         "mappingObjectNameDescription",
                                         {
                                           defaultValue:
-                                            "Name of the Langfuse object to retrieve the data from.",
+                                            "Name of the Melwatch object to retrieve the data from.",
                                         },
                                       )}
                                       href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"
@@ -525,7 +525,7 @@ export const VariableMappingCard = ({
                                                 "enterLangfuseObjectName",
                                                 {
                                                   defaultValue:
-                                                    "Enter langfuse object name",
+                                                    "Enter Melwatch object name",
                                                 },
                                               )}
                                               disabled={disabled}
@@ -584,7 +584,7 @@ export const VariableMappingCard = ({
                                     "mappingObjectFieldDescription",
                                     {
                                       defaultValue:
-                                        "Field on the Langfuse object to insert into the template.",
+                                        "Field on the Melwatch object to insert into the template.",
                                     },
                                   )}
                                   href="https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge"

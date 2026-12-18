@@ -125,7 +125,7 @@ function getOpenSessionItem(
   const item = {
     id: "open-session",
     title: t("openSessionInLangfuse", {
-      defaultValue: "Open session in Langfuse",
+      defaultValue: "Open session in Melwatch",
     }),
     icon: SquareArrowOutUpRight,
   };

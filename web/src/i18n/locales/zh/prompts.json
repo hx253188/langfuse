@@ -5,7 +5,7 @@
   "import": "导入",
   "onboarding": {
     "title": "开始使用提示词管理",
-    "description": "Langfuse 提示词管理帮助你集中管理、版本控制并协作迭代提示词。开始使用提示词管理，提升 LLM 应用的性能与可维护性。",
+    "description": "Melwatch 提示词管理帮助你集中管理、版本控制并协作迭代提示词。开始使用提示词管理，提升 LLM 应用的性能与可维护性。",
     "decoupledTitle": "与代码解耦",
     "decoupledDescription": "无需重新部署应用即可发布新的提示词，让更新更快更简单",
     "editTitle": "在界面中或通过代码编辑",
@@ -23,8 +23,8 @@
     "breadcrumbNewVersion": "新版本",
     "versionTitle": "{{name}} — 新版本",
     "createTitle": "创建新提示词",
-    "helpDescription": "在 Langfuse 中管理和版本化你的提示词。通过界面和 SDK 编辑与更新，通过 SDK 获取生产版本。详情请参阅文档。",
-    "immutableNotice": "Langfuse 中的提示词是不可变的。要更新提示词，请创建一个新版本。"
+    "helpDescription": "在 Melwatch 中管理和版本化你的提示词。通过界面和 SDK 编辑与更新，通过 SDK 获取生产版本。详情请参阅文档。",
+    "immutableNotice": "Melwatch 中的提示词是不可变的。要更新提示词，请创建一个新版本。"
   },
   "delete": {
     "title": "请确认",

@@ -2,11 +2,15 @@ import { render } from "@react-email/render";
 import { createMailTransport } from "../transport";
 import { CloudSpendAlertEmailTemplate } from "./CloudSpendAlertEmailTemplate";
 import { logger } from "../../../logger";
+import { getEmailLogoUrl } from "../getEmailAppBaseUrl";
 
 export interface CloudSpendAlertEmailProps {
   env: Partial<
     Record<
-      "EMAIL_FROM_ADDRESS" | "SMTP_CONNECTION_URL" | "NEXTAUTH_URL",
+      | "EMAIL_FROM_ADDRESS"
+      | "SMTP_CONNECTION_URL"
+      | "NEXTAUTH_URL"
+      | "NEXT_PUBLIC_LANGFUSE_CLOUD_REGION",
       string | undefined
     >
   >;
@@ -45,7 +49,7 @@ export const sendCloudSpendAlertEmail = async ({
     const mailer = createMailTransport(env.SMTP_CONNECTION_URL);
 
     const billingUrl = `${env.NEXTAUTH_URL}/organization/${orgId}/settings/billing`;
-    const emailSubject = `Langfuse Spend Alert · ${orgName} reached $${threshold.toFixed(2)}`;
+    const emailSubject = `Melwatch Spend Alert · ${orgName} reached $${threshold.toFixed(2)}`;
 
     // Send email to each recipient
     for (const recipient of recipients) {
@@ -58,6 +62,7 @@ export const sendCloudSpendAlertEmail = async ({
           billingUrl,
           detectedAtUtc,
           receiverEmail: recipient,
+          logoUrl: getEmailLogoUrl(env),
         }),
       );
 
@@ -65,7 +70,7 @@ export const sendCloudSpendAlertEmail = async ({
         to: recipient,
         from: {
           address: env.EMAIL_FROM_ADDRESS,
-          name: "Langfuse",
+          name: "Melwatch",
         },
         subject: emailSubject,
         html: emailHtml,

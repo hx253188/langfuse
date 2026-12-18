@@ -252,7 +252,7 @@ export function EvaluatorSelector({
         {filteredTemplates.langfuse.length > 0 && (
           <InputCommandGroup
             heading={t("langfuseManagedEvaluatorsHeading", {
-              defaultValue: "Langfuse managed evaluators",
+              defaultValue: "Melwatch managed evaluators",
             })}
           >
             {filteredTemplates.langfuse.map((template) => {

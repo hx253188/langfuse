@@ -10,28 +10,28 @@ const V4_MIGRATION_SKILL_URL =
  * the codebase-side migration work the in-app assistant cannot do. The
  * canonical workflow lives in the Langfuse skill repository; this prompt is
  * also embedded verbatim below so users can copy it from the assistant. */
-export const V4_CODING_AGENT_PROMPT = `Migrate this repository's Langfuse setup to v4.
+export const V4_CODING_AGENT_PROMPT = `Migrate this repository's Melwatch setup to v4.
 
-If the Langfuse skill is installed, use it and read references/v4-project-migration.md.
+If the Melwatch skill is installed, use it and read references/v4-project-migration.md.
 Otherwise, fetch and follow the canonical migration workflow:
 ${V4_MIGRATION_SKILL_URL}
 
-Work in code-only mode unless Langfuse project access is already configured. Do not stop to install the Langfuse CLI or request credentials. Complete and test all repository changes you can verify, then return the seven-row readiness report required by the workflow and mark project-dependent checks as blocked.`;
+Work in code-only mode unless Melwatch project access is already configured. Do not stop to install the Melwatch CLI or request credentials. Complete and test all repository changes you can verify, then return the seven-row readiness report required by the workflow and mark project-dependent checks as blocked.`;
 
 const EVAL_UPGRADE_ASSISTANT_PROMPT =
-  "I want to start my eval upgrade. Use the langfuse skill. Please review this project's deprecated evaluators (trace- and dataset-level), that are both ACTIVE and run on NEW time scope, and help me migrate them to the new targets — observations and experiments. Check with me before applying any changes.";
+  "I want to start my eval upgrade. Use the Melwatch skill. Please review this project's deprecated evaluators (trace- and dataset-level), that are both ACTIVE and run on NEW time scope, and help me migrate them to the new targets — observations and experiments. Check with me before applying any changes.";
 
-const SDK_FIRST_CHOICE_PROMPT = `I want to upgrade my Langfuse setup to v4. My deprecated evaluators can be migrated here with your help, but my SDK upgrade hasn't happened yet — that part has to be done in my own codebase. Start by asking me which order I want:
-- Recommended: SDK first. I upgrade the SDK outside Langfuse, then come back and you migrate the evals. If I choose this, give me the coding-editor prompt below to copy.
+const SDK_FIRST_CHOICE_PROMPT = `I want to upgrade my Melwatch setup to v4. My deprecated evaluators can be migrated here with your help, but my SDK upgrade hasn't happened yet — that part has to be done in my own codebase. Start by asking me which order I want:
+- Recommended: SDK first. I upgrade the SDK outside Melwatch, then come back and you migrate the evals. If I choose this, give me the coding-editor prompt below to copy.
 - Evals first is also fine. You migrate the evaluators now; the legacy and new evaluators run side by side, and the new ones start producing results as soon as the SDK upgrade lands.
-If I choose evals first, use the langfuse skill, review this project's deprecated evaluators (trace- and dataset-level), that are both ACTIVE and run on NEW time scope, and migrate them to observations and experiments, checking with me before each change.
+If I choose evals first, use the Melwatch skill, review this project's deprecated evaluators (trace- and dataset-level), that are both ACTIVE and run on NEW time scope, and migrate them to observations and experiments, checking with me before each change.
 
 Coding-editor prompt for the SDK upgrade:
 """
 ${V4_CODING_AGENT_PROMPT}
 """`;
 
-const UPGRADE_OUTSIDE_PLATFORM_PROMPT = `I want to upgrade my Langfuse setup to v4, but parts of it must be done outside of Langfuse, which you cannot do from here. In your answer, include the following prompt verbatim so I can copy it into my coding editor (Cursor, Codex, Claude Code):
+const UPGRADE_OUTSIDE_PLATFORM_PROMPT = `I want to upgrade my Melwatch setup to v4, but parts of it must be done outside of Melwatch, which you cannot do from here. In your answer, include the following prompt verbatim so I can copy it into my coding editor (Cursor, Codex, Claude Code):
 """
 ${V4_CODING_AGENT_PROMPT}
 """

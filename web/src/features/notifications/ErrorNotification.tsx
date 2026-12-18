@@ -138,7 +138,7 @@ export const ErrorNotification: React.FC<ErrorNotificationProps> = ({
               });
             }}
           >
-            Report issue to Langfuse team
+            Report issue to Melwatch team
           </Button>
         )}
       </div>

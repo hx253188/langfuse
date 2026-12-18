@@ -12,7 +12,7 @@ const ListEvaluatorsInput = z.object({
 export const [listEvaluatorsTool, handleListEvaluators] = defineTool({
   name: "listEvaluators",
   description:
-    "List LLM-as-a-judge, code, and decision-model evaluators defined in the current Langfuse project. Results are paginated.",
+    "List LLM-as-a-judge, code, and decision-model evaluators defined in the current Melwatch project. Results are paginated.",
   action: "evaluator:read",
   baseSchema: ListEvaluatorsInput,
   inputSchema: ListEvaluatorsInput,

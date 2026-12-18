@@ -1,6 +1,6 @@
 openapi: 3.0.1
 info:
-  title: Langfuse API
+  title: Melwatch API
   version: '4'
   description: >-
     ## Real-time data
@@ -26,9 +26,9 @@ info:
     keys in the project settings:
 
 
-    - username: Langfuse Public Key
+    - username: Melwatch Public Key
 
-    - password: Langfuse Secret Key
+    - password: Melwatch Secret Key
 
 
     ## Exports
@@ -885,7 +885,7 @@ paths:
       parameters:
         - name: commentId
           in: path
-          description: The unique langfuse identifier of a comment
+          description: The unique Melwatch identifier of a comment
           required: true
           schema:
             type: string
@@ -1328,7 +1328,7 @@ paths:
         Trace rules accept only the trace filter columns and operators listed on
         `EvaluationRuleFilter`. Every `llm_as_judge` and `decision_model`
         assignment must read only `threads`, from the evaluator's default
-        mapping or a rule-specific `variableMapping`; Langfuse does not fill one
+        mapping or a rule-specific `variableMapping`; Melwatch does not fill one
         in. Observation rules reject `threads` mappings. Both are rejected with
         `400`.
 
@@ -1705,7 +1705,7 @@ paths:
         Create an evaluator in the authenticated project.
 
 
-        An evaluator defines **how** Langfuse should score data. LLM-as-a-judge
+        An evaluator defines **how** Melwatch should score data. LLM-as-a-judge
         evaluators define a prompt, expected structured output, and optional
         model configuration. Code evaluators define source code and a runtime
         language. Decision-model evaluators define typed questions, a
@@ -2415,7 +2415,7 @@ paths:
   /api/public/feedback:
     post:
       description: >-
-        Submit explicit user-approved feedback about Langfuse skills, MCP tools,
+        Submit explicit user-approved feedback about Melwatch skills, MCP tools,
         CLI, docs, or public API. Do not include secrets, credentials, customer
         data, trace payloads, or unrelated use-case details.
 
@@ -2816,7 +2816,7 @@ paths:
       parameters:
         - name: mediaId
           in: path
-          description: The unique langfuse identifier of a media record
+          description: The unique Melwatch identifier of a media record
           required: true
           schema:
             type: string
@@ -2861,7 +2861,7 @@ paths:
       parameters:
         - name: mediaId
           in: path
-          description: The unique langfuse identifier of a media record
+          description: The unique Melwatch identifier of a media record
           required: true
           schema:
             type: string
@@ -2949,7 +2949,7 @@ paths:
   /api/public/v2/metrics:
     get:
       description: >-
-        Get metrics from the Langfuse project using a query object. V2 endpoint
+        Get metrics from the Melwatch project using a query object. V2 endpoint
         with optimized performance.
 
 
@@ -3553,7 +3553,7 @@ paths:
     delete:
       description: >-
         Delete a project-owned model. Cannot delete organization models (returns
-        403) or models managed by Langfuse. You can create your own definition
+        403) or models managed by Melwatch. You can create your own definition
         with the same modelName to override the definition though.
       operationId: models_delete
       tags:
@@ -4063,7 +4063,7 @@ paths:
 
 
         This endpoint implements the OTLP/HTTP specification for trace
-        ingestion, providing native OpenTelemetry integration for Langfuse
+        ingestion, providing native OpenTelemetry integration for Melwatch
         Observability.
 
 
@@ -4157,7 +4157,7 @@ paths:
 
 
         Returns the organization's own models by default. Pass `scope=LANGFUSE`
-        for the read-only definitions Langfuse maintains, or `scope=ALL` for
+        for the read-only definitions Melwatch maintains, or `scope=ALL` for
         both. Results are ordered by scope (organization first), then
         `modelName`.
       operationId: organizationModels_list
@@ -4248,7 +4248,7 @@ paths:
         the same across replaces. A tokenizer set on the model in the
         organization settings is kept. Organization models apply to every
         project of the organization that has no project model matching the same
-        observation. Using the `modelName` of a Langfuse model overrides it.
+        observation. Using the `modelName` of a Melwatch model overrides it.
 
 
         Changes apply to observations ingested after the write, typically within
@@ -4323,7 +4323,7 @@ paths:
     get:
       description: >-
         Get one model definition of the organization, or one maintained by
-        Langfuse. Requires an organization-scoped API key.
+        Melwatch. Requires an organization-scoped API key.
       operationId: organizationModels_get
       tags:
         - OrganizationModels
@@ -4384,7 +4384,7 @@ paths:
         organization-scoped API key.
 
 
-        Models maintained by Langfuse cannot be deleted; override one by
+        Models maintained by Melwatch cannot be deleted; override one by
         creating an organization model with the same `modelName`. A deleted
         model's id does not come back if you create the name again, so
         observations that referenced the old id no longer resolve to a model.
@@ -5288,7 +5288,7 @@ paths:
                   description: >-
                     New labels for the prompt version. Labels are unique across
                     versions. The "latest" label is reserved and managed by
-                    Langfuse. A version can have at most 4000 labels.
+                    Melwatch. A version can have at most 4000 labels.
                 removeLabels:
                   type: array
                   items:
@@ -5296,7 +5296,7 @@ paths:
                   nullable: true
                   description: >-
                     Labels to remove from the prompt version. The "latest" label
-                    is reserved and managed by Langfuse.
+                    is reserved and managed by Melwatch.
   /api/public/v2/prompts/{promptName}:
     get:
       description: Get a prompt
@@ -5607,7 +5607,7 @@ paths:
   /api/public/v2/prompts:
     get:
       description: >-
-        **Deprecated:** This endpoint will be removed in the next major Langfuse
+        **Deprecated:** This endpoint will be removed in the next major Melwatch
         version. Use `GET /api/public/v3/prompts` instead.
 
 
@@ -6754,7 +6754,7 @@ paths:
       parameters:
         - name: configId
           in: path
-          description: The unique langfuse identifier of a score config
+          description: The unique Melwatch identifier of a score config
           required: true
           schema:
             type: string
@@ -6799,7 +6799,7 @@ paths:
       parameters:
         - name: configId
           in: path
-          description: The unique langfuse identifier of a score config
+          description: The unique Melwatch identifier of a score config
           required: true
           schema:
             type: string
@@ -6901,7 +6901,7 @@ paths:
       parameters:
         - name: scoreId
           in: path
-          description: The unique langfuse identifier of a score
+          description: The unique Melwatch identifier of a score
           required: true
           schema:
             type: string
@@ -7608,7 +7608,7 @@ paths:
       parameters:
         - name: traceId
           in: path
-          description: The unique langfuse identifier of the trace to delete
+          description: The unique Melwatch identifier of the trace to delete
           required: true
           schema:
             type: string
@@ -8457,7 +8457,7 @@ paths:
         existing tiles as a 6x6 tile. Returns the created placement.
 
         The referenced widget must exist in the same project or be a
-        Langfuse-managed widget. The API returns `409` if a placement with
+        Melwatch-managed widget. The API returns `409` if a placement with
         the same `id` already exists on the dashboard.
       operationId: unstable_dashboards_addPlacement
       tags:
@@ -9883,12 +9883,12 @@ components:
         - ACCESS_KEYS
         - ROLE_ARN
       description: >-
-        How Langfuse authenticates to the bucket.
+        How Melwatch authenticates to the bucket.
 
         - `ACCESS_KEYS`: stored access key ID and secret access key.
 
-        - `ROLE_ARN`: Langfuse assumes an IAM role in your AWS account (Amazon
-        S3 only). Langfuse's cross-account role (`crossAccountRoleArn`) assumes
+        - `ROLE_ARN`: Melwatch assumes an IAM role in your AWS account (Amazon
+        S3 only). Melwatch's cross-account role (`crossAccountRoleArn`) assumes
         your role with the integration's `externalId`, using a session limited
         to writing under the configured prefix. Requires an Enterprise plan and
         a deployment that configures a cross-account role; `crossAccountRoleArn`
@@ -10055,7 +10055,7 @@ components:
           type: string
           nullable: true
           description: >-
-            ARN of the IAM role in your AWS account that Langfuse assumes when
+            ARN of the IAM role in your AWS account that Melwatch assumes when
             `authType` is `ROLE_ARN`, e.g.
             `arn:aws:iam::123456789012:role/langfuse-export`. When omitted on
             update, the stored role ARN is kept.
@@ -10078,7 +10078,7 @@ components:
             self-hosted deployments, pass `__GCS_DEFAULT_CREDENTIALS__` instead
             to use the deployment's Application Default Credentials; the bucket
             must then be listed in `LANGFUSE_BLOB_STORAGE_GCS_ALLOWED_BUCKETS`.
-            Default credentials are not available on Langfuse Cloud.
+            Default credentials are not available on Melwatch Cloud.
         prefix:
           type: string
           nullable: true
@@ -10117,7 +10117,7 @@ components:
           description: >-
             Data to export. When omitted on update, the existing value is
             preserved. When omitted on create, the default is `OBSERVATIONS_V2`
-            on Langfuse Cloud, and on self-hosted deployments
+            on Melwatch Cloud, and on self-hosted deployments
             `LEGACY_TRACES_OBSERVATIONS` — or `OBSERVATIONS_V2` where the
             deployment no longer populates the legacy tables. The default is
             never a source the deployment cannot serve. Required when
@@ -10125,7 +10125,7 @@ components:
 
 
             **Cloud-only project deprecation gate (effective 2026-05-20):** For
-            projects created on or after 2026-05-20 on Langfuse Cloud,
+            projects created on or after 2026-05-20 on Melwatch Cloud,
             `LEGACY_TRACES_OBSERVATIONS` and
             `LEGACY_TRACES_AND_ENRICHED_OBSERVATIONS` are rejected with HTTP
             400. Use `OBSERVATIONS_V2` for all new integrations. Self-hosted
@@ -10133,7 +10133,7 @@ components:
 
 
             **Cloud-only integration deprecation gate (effective 2026-06-22):**
-            On Langfuse Cloud, legacy export sources are only accepted for blob
+            On Melwatch Cloud, legacy export sources are only accepted for blob
             storage integrations created before 2026-06-22, regardless of
             project age. Requests that would create a new integration with
             `LEGACY_TRACES_OBSERVATIONS` or
@@ -10192,20 +10192,20 @@ components:
           type: string
           nullable: true
           description: >-
-            IAM role Langfuse assumes. May be set while `authType` is
+            IAM role Melwatch assumes. May be set while `authType` is
             `ACCESS_KEYS` if the integration used `ROLE_ARN` before.
         externalId:
           type: string
           nullable: true
           description: >-
-            External ID Langfuse passes when assuming `roleArn`. Require it in
+            External ID Melwatch passes when assuming `roleArn`. Require it in
             the role's trust policy with an `sts:ExternalId` condition. Null
             until the integration first uses `ROLE_ARN`.
         crossAccountRoleArn:
           type: string
           nullable: true
           description: >-
-            Langfuse role that must be trusted by `roleArn`. Null when the
+            Melwatch role that must be trusted by `roleArn`. Null when the
             deployment does not support IAM role auth or the organization is not
             on an Enterprise plan.
         prefix:
@@ -10424,7 +10424,7 @@ components:
       properties:
         id:
           type: string
-          description: The id of the created object in Langfuse
+          description: The id of the created object in Melwatch
       required:
         - id
     GetCommentsResponse:
@@ -10587,7 +10587,7 @@ components:
         internalModelId:
           type: string
           nullable: true
-          description: The internal model ID matched by Langfuse
+          description: The internal model ID matched by Melwatch
         modelParameters:
           nullable: true
           description: The parameters of the model used for the observation
@@ -11158,7 +11158,7 @@ components:
           items:
             $ref: '#/components/schemas/DatasetItemMediaReference'
           description: >-
-            Resolved Langfuse media references found in input, expectedOutput,
+            Resolved Melwatch media references found in input, expectedOutput,
             and metadata.
       required:
         - id
@@ -11183,7 +11183,7 @@ components:
         referenceString:
           type: string
           description: >-
-            The Langfuse media reference string, e.g.
+            The Melwatch media reference string, e.g.
             `@@@langfuseMedia:type=image/png|id=...|source=bytes@@@`
         jsonPath:
           type: string
@@ -11211,7 +11211,7 @@ components:
       properties:
         mediaId:
           type: string
-          description: The unique langfuse identifier of the media record
+          description: The unique Melwatch identifier of the media record
         contentType:
           type: string
           description: The MIME type of the media record
@@ -11734,7 +11734,7 @@ components:
         - SECONDS
         - IMAGES
         - REQUESTS
-      description: Unit of usage in Langfuse
+      description: Unit of usage in Melwatch
     ModelScope:
       title: ModelScope
       type: string
@@ -11744,7 +11744,7 @@ components:
         - LANGFUSE
       description: >-
         Owner of a model definition. Project definitions take precedence over
-        organization definitions, which take precedence over Langfuse
+        organization definitions, which take precedence over Melwatch
         definitions.
     ObservationLevel:
       title: ObservationLevel
@@ -11984,7 +11984,7 @@ components:
 
         Trace rules read only `threads`, and observation rules never read it, so
         an evaluator's default mapping uses either `threads` or the other
-        sources, not both. Langfuse does not fill in a `threads` mapping for
+        sources, not both. Melwatch does not fill in a `threads` mapping for
         you: an `llm_as_judge` or `decision_model` evaluator used on a trace
         rule needs a `threads` default mapping or a rule-specific `threads`
         mapping.
@@ -11999,7 +11999,7 @@ components:
         Structured score type returned by an evaluator.
 
 
-        This controls the type of score value Langfuse stores for evaluation
+        This controls the type of score value Melwatch stores for evaluation
         results:
 
         - `NUMERIC`: a numeric score such as `0.82`
@@ -12428,7 +12428,7 @@ components:
 
 
         Manual mappings are used for `llm_as_judge` evaluators. `code`
-        evaluators use a fixed runtime mapping managed by Langfuse.
+        evaluators use a fixed runtime mapping managed by Melwatch.
 
 
         How to build a valid mapping list:
@@ -12579,7 +12579,7 @@ components:
         - guardrail
         - dataset_item
       description: >-
-        **Deprecated:** Legacy Langfuse object kind used by trace and dataset
+        **Deprecated:** Legacy Melwatch object kind used by trace and dataset
         evaluation rules.
     EvaluationRuleFilter:
       title: EvaluationRuleFilter
@@ -13230,7 +13230,7 @@ components:
         Explicit model configuration for an evaluator.
 
 
-        If the complete `modelConfig` is `null`, Langfuse uses the project's
+        If the complete `modelConfig` is `null`, Melwatch uses the project's
         default evaluation model.
 
         If provided, the model must be available to the project when the
@@ -13704,7 +13704,7 @@ components:
         status:
           $ref: '#/components/schemas/EvaluatorStatus'
           description: >-
-            Effective evaluator status after Langfuse validates its runtime
+            Effective evaluator status after Melwatch validates its runtime
             configuration.
         pausedAt:
           type: string
@@ -13924,7 +13924,7 @@ components:
 
         - `active`: the evaluator can run.
 
-        - `paused`: Langfuse paused execution until the underlying issue is
+        - `paused`: Melwatch paused execution until the underlying issue is
         resolved.
     CreateLlmAsJudgeEvaluatorRequest:
       title: CreateLlmAsJudgeEvaluatorRequest
@@ -14469,7 +14469,7 @@ components:
           type: string
           nullable: true
           description: >-
-            Optional HTTP(S) reference URL. Langfuse stores it as text for
+            Optional HTTP(S) reference URL. Melwatch stores it as text for
             triage and does not fetch it.
       required:
         - targetType
@@ -14490,7 +14490,7 @@ components:
       properties:
         version:
           type: string
-          description: Langfuse server version
+          description: Melwatch server version
         status:
           type: string
       required:
@@ -14617,7 +14617,7 @@ components:
             `{"region":"us-east-1"}`)
               Optionally add `"customModelConfig": {"<custom model>": {"modelFamily": "anthropic"}}` to mark custom models, such as application inference profile ARNs, whose id does not show that they run an Anthropic model.
             - **OpenAI**: Optional. If provided, must be `{"useResponsesApi":
-            <boolean>}` to control whether Langfuse routes calls through
+            <boolean>}` to control whether Melwatch routes calls through
             OpenAI's Responses API. - **VertexAI**: Optional. If provided, must
             be `{"location": "<gcp-location>"}` (e.g.,
             `{"location":"us-central1"}`) - **Other adapters**: Not supported.
@@ -14650,7 +14650,7 @@ components:
       properties:
         mediaId:
           type: string
-          description: The unique langfuse identifier of a media record
+          description: The unique Melwatch identifier of a media record
         contentType:
           type: string
           description: The MIME type of the media record
@@ -14758,7 +14758,7 @@ components:
             will be null
         mediaId:
           type: string
-          description: The unique langfuse identifier of a media record
+          description: The unique Melwatch identifier of a media record
       required:
         - mediaId
     MediaContentType:
@@ -15101,7 +15101,7 @@ components:
             $ref: '#/components/schemas/OtelAttribute'
           nullable: true
           description: >-
-            Span attributes including Langfuse-specific attributes
+            Span attributes including Melwatch-specific attributes
             (langfuse.observation.*)
         status:
           nullable: true
@@ -15166,7 +15166,7 @@ components:
           $ref: '#/components/schemas/ModelScope'
           description: >-
             `ORGANIZATION` for the organization's own models, `LANGFUSE` for the
-            read-only models Langfuse maintains. Never `PROJECT`.
+            read-only models Melwatch maintains. Never `PROJECT`.
         modelName:
           type: string
           description: Name of the model. Unique within the organization.
@@ -15701,7 +15701,7 @@ components:
           nullable: true
           description: >-
             List of deployment labels of this prompt version. At most 4000
-            labels, counting the "latest" label Langfuse adds.
+            labels, counting the "latest" label Melwatch adds.
         tags:
           type: array
           items:
@@ -15741,7 +15741,7 @@ components:
           nullable: true
           description: >-
             List of deployment labels of this prompt version. At most 4000
-            labels, counting the "latest" label Langfuse adds.
+            labels, counting the "latest" label Melwatch adds.
         tags:
           type: array
           items:
@@ -16409,7 +16409,7 @@ components:
           type: string
           nullable: true
           description: >-
-            Description is shown across the Langfuse UI and can be used to e.g.
+            Description is shown across the Melwatch UI and can be used to e.g.
             explain the config categories in detail, why a numeric range was
             set, or provide additional context on config name or usage
       required:
@@ -16456,7 +16456,7 @@ components:
           type: string
           nullable: true
           description: >-
-            Description is shown across the Langfuse UI and can be used to e.g.
+            Description is shown across the Melwatch UI and can be used to e.g.
             explain the config categories in detail, why a numeric range was
             set, or provide additional context on config name or usage
     CreateScoresRequest:
@@ -16523,7 +16523,7 @@ components:
           type: string
           nullable: true
           description: >-
-            Reference a score config on a score. The unique langfuse identifier
+            Reference a score config on a score. The unique Melwatch identifier
             of a score config. When passing this field, the dataType and
             stringValue fields are automatically populated.
         source:
@@ -17340,7 +17340,7 @@ components:
       title: unstableDashboardWidgetFilter
       type: object
       description: >-
-        A filter in Langfuse filter-state shape. The `value` shape and the
+        A filter in Melwatch filter-state shape. The `value` shape and the
 
         allowed operators depend on `type`:
 
@@ -18847,12 +18847,12 @@ components:
       scheme: basic
 servers:
   - url: /
-    description: The Langfuse instance that serves this spec
+    description: The Melwatch instance that serves this spec
   - url: https://cloud.langfuse.com
-    description: Langfuse Cloud, EU data region
+    description: Melwatch Cloud, EU data region
   - url: https://us.cloud.langfuse.com
-    description: Langfuse Cloud, US data region
+    description: Melwatch Cloud, US data region
   - url: https://jp.cloud.langfuse.com
-    description: Langfuse Cloud, Japan data region
+    description: Melwatch Cloud, Japan data region
   - url: https://hipaa.cloud.langfuse.com
-    description: Langfuse Cloud, HIPAA data region
+    description: Melwatch Cloud, HIPAA data region

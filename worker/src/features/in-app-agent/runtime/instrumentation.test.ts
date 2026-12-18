@@ -867,7 +867,7 @@ describe("InAppAgentInstrumentation", () => {
         },
       },
       langfuse_getHealth: {
-        description: "Check the Langfuse API health.",
+        description: "Check the Melwatch API health.",
         inputSchema: {
           parse: vi.fn(),
         },
@@ -910,7 +910,7 @@ describe("InAppAgentInstrumentation", () => {
               type: "function",
               function: {
                 name: "langfuse_getHealth",
-                description: "Check the Langfuse API health.",
+                description: "Check the Melwatch API health.",
               },
             },
           ],

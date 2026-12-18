@@ -472,11 +472,11 @@ export function parsePastedWidget(
       reason:
         t?.("widgetFormatVersionTooNew", {
           defaultValue:
-            "This widget uses format version {{declared}}; this Langfuse version supports up to {{supported}}.",
+            "This widget uses format version {{declared}}; this Melwatch version supports up to {{supported}}.",
           declared: declaredVersion,
           supported: WIDGET_FILE_FORMAT_VERSION,
         }) ??
-        `This widget uses format version ${declaredVersion}; this Langfuse version supports up to ${WIDGET_FILE_FORMAT_VERSION}.`,
+        `This widget uses format version ${declaredVersion}; this Melwatch version supports up to ${WIDGET_FILE_FORMAT_VERSION}.`,
     };
   }
 

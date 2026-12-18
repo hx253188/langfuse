@@ -47,7 +47,7 @@ export default function TemplatesPage() {
         titleBadges: <V4MigrationUpdateRequiredBadge />,
         help: {
           description: tEvals("templatesHelpDescription", {
-            defaultValue: "View all langfuse managed and custom evaluators.",
+            defaultValue: "View all Melwatch managed and custom evaluators.",
           }),
           href: "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
         },

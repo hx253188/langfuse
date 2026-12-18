@@ -21,20 +21,20 @@ export function CliSkillImportInstructions({
   const [skillPath, setSkillPath] = useState(".agents/skills/my-skill");
   const path = (scope === "all" ? directory : skillPath).trim();
   const command = `langfuse skills push ${shellQuote(path)}${scope === "all" ? " --recursive" : ""}`;
-  const prompt = `Import these local skills into Langfuse.
+  const prompt = `Import these local skills into Melwatch.
 
 Follow the CLI setup and authentication guidance:
 https://github.com/langfuse/langfuse-cli
 Use @langfuse/cli for skill import.
 
-Langfuse host: ${JSON.stringify(host)}
+Melwatch host: ${JSON.stringify(host)}
 
 Run from the repository root:
 ${command}
 
 Use local project credentials. If missing, ask me to configure them locally; never paste secrets into chat or commit them.
 
-Check the selected folder contains the intended SKILL.md files before pushing. The name in each SKILL.md identifies the skill in Langfuse. This creates new skills or publishes new versions when files change. Verify the imported skills in Langfuse.`;
+Check the selected folder contains the intended SKILL.md files before pushing. The name in each SKILL.md identifies the skill in Melwatch. This creates new skills or publishes new versions when files change. Verify the imported skills in Melwatch.`;
 
   const handlePathChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (scope === "all") setDirectory(event.target.value);
@@ -112,7 +112,7 @@ Check the selected folder contains the intended SKILL.md files before pushing. T
             <div className="flex min-w-0 flex-col gap-3 py-3">
               <p className="text-muted-foreground">
                 Run the same import command after editing your local skills. The
-                name in SKILL.md identifies each skill in Langfuse. Changed
+                name in SKILL.md identifies each skill in Melwatch. Changed
                 files publish a new version; new names create new skills.
               </p>
             </div>

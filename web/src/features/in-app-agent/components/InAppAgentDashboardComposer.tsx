@@ -23,7 +23,7 @@ export function InAppAgentDashboardComposer(
         defaultValue: "Describe the dashboard you want…",
       })}
       submitLabel={t("createWithHalo", {
-        defaultValue: "Create with Langfuse Halo",
+        defaultValue: "Create with Melwatch Halo",
       })}
       source="new_dashboard"
       entryPoint="new-dashboard-modal"

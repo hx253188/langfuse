@@ -26,7 +26,7 @@ export function assertLlmBaseUrlHttps(url: URL, isLangfuseCloud: boolean) {
   if (isLangfuseCloud && url.protocol !== "https:") {
     throw new OutboundUrlValidationError(
       "https-required",
-      "Only HTTPS base URLs are allowed on Langfuse Cloud",
+      "Only HTTPS base URLs are allowed on Melwatch Cloud",
     );
   }
 }

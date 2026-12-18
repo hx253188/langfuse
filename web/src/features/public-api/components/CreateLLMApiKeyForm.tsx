@@ -1165,7 +1165,7 @@ export function CreateLLMApiKeyForm({
                     <FormDescription>
                       {t("llmConnectionProviderNameDescription", {
                         defaultValue:
-                          "Key to identify the connection within Langfuse. Cannot contain colons.",
+                          "Key to identify the connection within Melwatch. Cannot contain colons.",
                       })}
                     </FormDescription>
                     <FormControl>
@@ -1246,7 +1246,7 @@ export function CreateLLMApiKeyForm({
                           })}{" "}
                           <code>https://gateway.example.com/typesafe/v1</code>.
                           {t("llmConnectionCustomBaseUrlMiddle", {
-                            defaultValue: "Langfuse appends",
+                            defaultValue: "Melwatch appends",
                           })}{" "}
                           <code>/systemone</code>
                           {t("llmConnectionCustomBaseUrlSuffix", {
@@ -1282,7 +1282,7 @@ export function CreateLLMApiKeyForm({
                         <FormDescription>
                           {t("llmConnectionAuthMethodDescription", {
                             defaultValue:
-                              "Select how Langfuse should authenticate to Bedrock.",
+                              "Select how Melwatch should authenticate to Bedrock.",
                           })}
                         </FormDescription>
                         <FormControl>
@@ -1387,7 +1387,7 @@ export function CreateLLMApiKeyForm({
                           <FormItem>
                             <FormLabel>Role ARN</FormLabel>
                             <FormDescription>
-                              Langfuse assumes this role in your AWS account
+                              Melwatch assumes this role in your AWS account
                               instead of storing credentials.
                             </FormDescription>
                             <FormControl>
@@ -2085,7 +2085,7 @@ export function CreateLLMApiKeyForm({
                             <FormDescription>
                               {t("llmConnectionEnableDefaultModelsHint", {
                                 defaultValue:
-                                  "Default models for the selected adapter will be available in Langfuse features.",
+                                  "Default models for the selected adapter will be available in Melwatch features.",
                               })}
                             </FormDescription>
                           </span>

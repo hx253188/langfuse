@@ -91,7 +91,7 @@ export function AuditLogsTable({
             emptyValue: "",
             headerTooltip: {
               description:
-                "The actor within Langfuse who performed the action.",
+                "The actor within Melwatch who performed the action.",
             },
           }),
           createBadgeTableColumn<AuditLogRow>({

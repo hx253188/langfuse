@@ -5,7 +5,7 @@
   "import": "Import",
   "onboarding": {
     "title": "Get Started with Prompt Management",
-    "description": "Langfuse Prompt Management helps you centrally manage, version control, and collaboratively iterate on your prompts. Start using prompt management to improve your LLM application's performance and maintainability.",
+    "description": "Melwatch Prompt Management helps you centrally manage, version control, and collaboratively iterate on your prompts. Start using prompt management to improve your LLM application's performance and maintainability.",
     "decoupledTitle": "Decoupled from code",
     "decoupledDescription": "Deploy new prompts without application redeployment, making updates faster and easier",
     "editTitle": "Edit in UI or programmatically",
@@ -23,8 +23,8 @@
     "breadcrumbNewVersion": "New version",
     "versionTitle": "{{name}} — New version",
     "createTitle": "Create new prompt",
-    "helpDescription": "Manage and version your prompts in Langfuse. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
-    "immutableNotice": "Prompts are immutable in Langfuse. To update a prompt, create a new version."
+    "helpDescription": "Manage and version your prompts in Melwatch. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
+    "immutableNotice": "Prompts are immutable in Melwatch. To update a prompt, create a new version."
   },
   "delete": {
     "title": "Please confirm",

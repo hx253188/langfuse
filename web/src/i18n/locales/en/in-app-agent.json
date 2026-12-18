@@ -1,5 +1,5 @@
 {
-  "toolProgressReadingDocs": "Reading Langfuse docs",
+  "toolProgressReadingDocs": "Reading Melwatch docs",
   "toolProgressLearningSkill": "Learning skill",
   "toolProgressWorking": "Working…",
   "haloRequestFailed": "Halo request failed. Please try again.",
@@ -54,17 +54,17 @@
   "internalMenuNoTelemetry": "Halo telemetry is not recorded for this organization or instance.",
   "copySessionId": "Copy session ID",
   "copySessionLink": "Copy session link",
-  "openSessionInLangfuse": "Open session in Langfuse",
+  "openSessionInLangfuse": "Open session in Melwatch",
   "internalSessionActions": "Internal session actions",
   "haloNeedsYourApproval": "Halo needs your approval",
   "haloRunFailed": "Halo run failed",
   "haloFinished": "Halo finished",
   "describeTheWidgetYouWant": "Describe the widget you want",
   "widgetComposerPlaceholder": "Ask Halo to create a chart, e.g. p95 latency by model over the last 7 days",
-  "addWidgetWithHalo": "Add with Langfuse Halo",
+  "addWidgetWithHalo": "Add with Melwatch Halo",
   "describeTheDashboardYouWant": "Describe the dashboard you want",
   "describeTheDashboardYouWantPlaceholder": "Describe the dashboard you want…",
-  "createWithHalo": "Create with Langfuse Halo",
+  "createWithHalo": "Create with Melwatch Halo",
   "widgetUnavailable": "Widget unavailable",
   "widgetStaleMessage": "This chart was drawn by an older version and can no longer be shown.",
   "alwaysApproveForThisConversation": "Always approve for this conversation",
@@ -163,7 +163,7 @@
     },
     "review-prompt-best-practices": {
       "label": "Review with best practices",
-      "description": "Check this prompt against Langfuse guidance"
+      "description": "Check this prompt against Melwatch guidance"
     },
     "compare-prompt-versions": {
       "label": "Compare prompt versions",
@@ -304,7 +304,7 @@
   "quickAction.break-down-this-session-cost.label": "Break down this session's cost",
   "quickAction.break-down-this-session-cost.description": "See where this session spends tokens",
   "quickAction.review-prompt-best-practices.label": "Review with best practices",
-  "quickAction.review-prompt-best-practices.description": "Check this prompt against Langfuse guidance",
+  "quickAction.review-prompt-best-practices.description": "Check this prompt against Melwatch guidance",
   "quickAction.compare-prompt-versions.label": "Compare prompt versions",
   "quickAction.compare-prompt-versions.description": "Review how versions changed",
   "quickAction.check-prompt-performance.label": "Check prompt performance",

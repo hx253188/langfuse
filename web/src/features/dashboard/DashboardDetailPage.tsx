@@ -838,7 +838,7 @@ function DashboardDetailView({
         });
         showErrorToast(
           t("noWidgetInClipboard", { defaultValue: "No widget in clipboard" }),
-          "The clipboard does not contain a Langfuse widget JSON. Copy one via a widget's ⋯ menu first.",
+          "The clipboard does not contain a Melwatch widget JSON. Copy one via a widget's ⋯ menu first.",
           {
             operation: "widget.paste",
             errorOrigin: "frontend",
@@ -1075,7 +1075,7 @@ function DashboardDetailView({
         if (imported.skippedPresetCount > 0) {
           showErrorToast(
             t("someCardsSkipped", { defaultValue: "Some cards were skipped" }),
-            `${imported.skippedPresetCount} preset card(s) in the file are not available in this Langfuse version.`,
+            `${imported.skippedPresetCount} preset card(s) in the file are not available in this Melwatch version.`,
             {
               operation: "dashboard.import",
               errorOrigin: "frontend",
@@ -1176,7 +1176,7 @@ function DashboardDetailView({
         });
         showErrorToast(
           t("unsupportedFile", { defaultValue: "Unsupported file" }),
-          "Only Langfuse dashboard or widget JSON files can be dropped here.",
+          "Only Melwatch dashboard or widget JSON files can be dropped here.",
           {
             operation: "dashboard.import",
             errorOrigin: "frontend",
@@ -1548,7 +1548,7 @@ function DashboardDetailView({
                       title:
                         (dashboard.data?.name || "Dashboard") +
                         (dashboard.data?.owner === "LANGFUSE"
-                          ? " (Langfuse Maintained)"
+                          ? " (Melwatch Maintained)"
                           : ""),
                       rename:
                         hasCUDAccess && dashboard.data
@@ -1743,7 +1743,7 @@ function DashboardDetailView({
                           <div className="border-primary bg-background rounded-lg border-2 border-dashed px-8 py-6 text-center shadow-lg">
                             <p className="font-bold">Drop to import</p>
                             <p className="text-muted-foreground text-sm">
-                              Langfuse dashboard or widget JSON
+                              Melwatch dashboard or widget JSON
                             </p>
                           </div>
                         </div>

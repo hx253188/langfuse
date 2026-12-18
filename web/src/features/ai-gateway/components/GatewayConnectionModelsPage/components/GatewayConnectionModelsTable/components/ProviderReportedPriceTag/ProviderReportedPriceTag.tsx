@@ -29,7 +29,7 @@ export function ProviderReportedPriceTag({
           <p className="text-muted-foreground">
             {t("costReportedByDescription", {
               defaultValue:
-                "{{provider}} returns the billed cost with each response. Langfuse tracks spend and enforces budgets from it automatically, so no catalog price is needed.",
+                "{{provider}} returns the billed cost with each response. Melwatch tracks spend and enforces budgets from it automatically, so no catalog price is needed.",
               provider: providerLabel,
             })}
           </p>

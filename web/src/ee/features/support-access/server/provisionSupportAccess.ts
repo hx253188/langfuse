@@ -93,7 +93,7 @@ async function revoke(
   user: User | null,
 ): Promise<ProvisionResult> {
   if (!user) {
-    return accepted("No Langfuse user, nothing to revoke");
+    return accepted("No Melwatch user, nothing to revoke");
   }
 
   const orgIds = await revokeAllSupportAccess(user);

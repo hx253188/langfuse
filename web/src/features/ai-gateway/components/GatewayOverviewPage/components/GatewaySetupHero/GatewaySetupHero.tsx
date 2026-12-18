@@ -30,13 +30,13 @@ export function GatewaySetupHero({ providers }: GatewaySetupHeroProps) {
         <div className="flex max-w-lg min-w-0 flex-1 basis-96 flex-col gap-4">
           <h2 id={titleId} className="text-3xl font-bold tracking-tight">
             {t("setupHeroTitle", {
-              defaultValue: "Set up Langfuse AI Gateway",
+              defaultValue: "Set up Melwatch AI Gateway",
             })}
           </h2>
           <p className="text-foreground-secondary text-base">
             {t("setupHeroDescription", {
               defaultValue:
-                "Route Claude Code, Codex, OpenCode, and your own apps through Langfuse. Each call becomes a full trace, along with who made it and what it cost.",
+                "Route Claude Code, Codex, OpenCode, and your own apps through Melwatch. Each call becomes a full trace, along with who made it and what it cost.",
             })}
           </p>
           <div className="text-sm">

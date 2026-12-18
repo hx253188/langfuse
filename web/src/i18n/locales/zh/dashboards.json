@@ -8,7 +8,7 @@
   "copyCreatedOwnCopy": "你现在正在编辑自己的副本",
   "copyCreateFailed": "创建副本失败",
   "homeDashboardThisProject": "本项目",
-  "homeDashboardLangfuseMaintained": "Langfuse 官方维护",
+  "homeDashboardLangfuseMaintained": "Melwatch 官方维护",
   "searchDashboards": "搜索仪表盘...",
   "noDashboardsFound": "未找到仪表盘",
   "homeDashboardAria": "首页仪表盘",
@@ -392,6 +392,6 @@
   "invalidWidgetConfiguration": "组件配置无效",
   "editWidgetHelp": "编辑现有组件",
   "removeWidget": "移除组件",
-  "widgetFormatVersionTooNew": "此组件使用的格式版本为 {{declared}}；当前 Langfuse 最高支持 {{supported}}。",
+  "widgetFormatVersionTooNew": "此组件使用的格式版本为 {{declared}}；当前 Melwatch 最高支持 {{supported}}。",
   "widgetConfigMalformed": "组件配置格式错误或不受支持。"
 }

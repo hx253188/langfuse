@@ -15,7 +15,7 @@ export function getNewDashboardName(
   return `${firstName ? `${firstName}'s dashboard` : "New dashboard"}, ${date}, ${time}`;
 }
 
-/** Template card label: the dashboard name without its "Langfuse " prefix. */
+/** Template card label: the dashboard name without its "Melwatch " prefix. */
 export function getTemplateDisplayName(name: string) {
-  return name.replace(/^Langfuse /, "");
+  return name.replace(/^Melwatch /, "");
 }

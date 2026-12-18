@@ -401,7 +401,7 @@ class EvaluationResult:
 
 /** @internal */
 export const DEFAULT_PYTHON_CODE_EVAL_SOURCE = `def evaluate(ctx: EvaluationContext) -> EvaluationResult:
-  """Evaluates one observation and returns one or more Langfuse scores."""
+  """Evaluates one observation and returns one or more Melwatch scores."""
   input = ctx.observation.input
   matches_output = input is not None and ctx.observation.output == input
 
@@ -460,7 +460,7 @@ const TRACE_TYPESCRIPT_CODE_EVAL_SOURCE = `function evaluate(ctx: EvaluationCont
 }`;
 
 const TRACE_PYTHON_CODE_EVAL_SOURCE = `def evaluate(ctx: EvaluationContext) -> EvaluationResult:
-  """Evaluates one trace transcript and returns one or more Langfuse scores."""
+  """Evaluates one trace transcript and returns one or more Melwatch scores."""
   message_count = sum(len(thread["messages"]) for thread in ctx.trace.threads)
 
   return EvaluationResult(
@@ -516,7 +516,7 @@ type EvaluationResult = {
 `,
   // original code-eval release (JSDoc-annotated contract, cf24ee840)
   `/**
- * The data Langfuse passes to a code evaluator.
+ * The data Melwatch passes to a code evaluator.
  */
 type EvaluationContext = {
   /**
@@ -554,7 +554,7 @@ type EvaluationContext = {
 };
 
 /**
- * A Langfuse score returned by a code evaluator.
+ * A Melwatch score returned by a code evaluator.
  */
 type ScoreBase = {
   /**
@@ -577,7 +577,7 @@ type ScoreBase = {
 
 type NumericScore = ScoreBase & {
   /**
-   * The Langfuse score data type.
+   * The Melwatch score data type.
    */
   dataType: "NUMERIC";
   /**
@@ -588,7 +588,7 @@ type NumericScore = ScoreBase & {
 
 type BooleanScore = ScoreBase & {
   /**
-   * The Langfuse score data type.
+   * The Melwatch score data type.
    */
   dataType: "BOOLEAN";
   /**
@@ -599,7 +599,7 @@ type BooleanScore = ScoreBase & {
 
 type CategoricalScore = ScoreBase & {
   /**
-   * The Langfuse score data type.
+   * The Melwatch score data type.
    */
   dataType: "CATEGORICAL";
   /**
@@ -610,7 +610,7 @@ type CategoricalScore = ScoreBase & {
 
 type TextScore = ScoreBase & {
   /**
-   * The Langfuse score data type.
+   * The Melwatch score data type.
    */
   dataType: "TEXT";
   /**
@@ -626,7 +626,7 @@ type Score = NumericScore | BooleanScore | CategoricalScore | TextScore;
  */
 type EvaluationResult = {
   /**
-   * One or more Langfuse scores to create for the target observation.
+   * One or more Melwatch scores to create for the target observation.
    */
   scores: Score[];
 };

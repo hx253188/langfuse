@@ -498,7 +498,7 @@ const Integrations = (props: { projectId: string }) => {
           <p className="text-primary mb-4 text-sm">
             {t("posthogIntegrationDescription", {
               defaultValue:
-                "We have teamed up with PostHog (OSS product analytics) to make Langfuse Events/Metrics available in your Posthog Dashboards.",
+                "We have teamed up with PostHog (OSS product analytics) to make Melwatch Events/Metrics available in your Posthog Dashboards.",
             })}
           </p>
           <div className="flex items-center gap-2">
@@ -531,7 +531,7 @@ const Integrations = (props: { projectId: string }) => {
           <p className="text-primary mb-4 text-sm">
             {t("mixpanelIntegrationDescription", {
               defaultValue:
-                "Integrate with Mixpanel to sync your Langfuse traces, generations, and scores for advanced product analytics and insights.",
+                "Integrate with Mixpanel to sync your Melwatch traces, generations, and scores for advanced product analytics and insights.",
             })}
           </p>
           <div className="flex items-center gap-2">
@@ -618,7 +618,7 @@ const Integrations = (props: { projectId: string }) => {
           <p className="text-primary mb-4 text-sm">
             {t("slackIntegrationDescription", {
               defaultValue:
-                "Connect a Slack workspace and create channel automations to receive Langfuse alerts natively in Slack.",
+                "Connect a Slack workspace and create channel automations to receive Melwatch alerts natively in Slack.",
             })}
           </p>
           <div className="flex items-center gap-2">

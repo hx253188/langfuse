@@ -288,7 +288,7 @@ export default function ExternalMediaStoragePage() {
                         })}
                         text={t("externalMedia.deleteConfirmBody", {
                           defaultValue:
-                            "Media stored in this bucket will no longer be resolved in Langfuse.",
+                            "Media stored in this bucket will no longer be resolved in Melwatch.",
                         })}
                         confirmLabel={t("externalMedia.delete", {
                           defaultValue: "Delete",

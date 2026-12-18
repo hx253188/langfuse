@@ -1,4 +1,5 @@
 import React from "react";
+import { EmailLogo } from "../EmailLogo";
 import {
   Body,
   Button,
@@ -7,7 +8,6 @@ import {
   Heading,
   Hr,
   Html,
-  Img,
   Preview,
   Section,
   Tailwind,
@@ -22,6 +22,7 @@ type EvaluatorBlockedEmailTemplateProps = {
   blockMessage: string;
   resolutionUrl: string;
   receiverEmail: string;
+  logoUrl?: string;
 };
 
 const getReasonSummary = (blockReason: EvaluatorBlockReason) => {
@@ -128,6 +129,7 @@ export const EvaluatorBlockedEmailTemplate = ({
   blockMessage,
   resolutionUrl,
   receiverEmail,
+  logoUrl,
 }: EvaluatorBlockedEmailTemplateProps) => {
   return (
     <Html>
@@ -139,15 +141,7 @@ export const EvaluatorBlockedEmailTemplate = ({
       <Tailwind>
         <Body className="bg-background my-auto mx-auto font-sans">
           <Container className="mx-auto my-10 w-[465px] rounded border border-solid border-[#eaeaea] p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://static.langfuse.com/langfuse_logo_transactional_email.png"
-                width="40"
-                height="26"
-                alt="Langfuse"
-                className="mx-auto my-0"
-              />
-            </Section>
+            <EmailLogo logoUrl={logoUrl} />
 
             <Section>
               <Heading className="mx-0 my-[30px] p-0 text-center text-2xl font-normal text-black">

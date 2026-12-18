@@ -893,7 +893,7 @@ export function ProviderDialogController({
 }
 
 const BEDROCK_CONNECTION_ROLE_DESCRIPTION =
-  "Let the Langfuse cross-account role assume your role with this external ID, then allow the role to invoke Bedrock models. The external ID belongs to this connection and stays the same when you change the role.";
+  "Let the Melwatch cross-account role assume your role with this external ID, then allow the role to invoke Bedrock models. The external ID belongs to this connection and stays the same when you change the role.";
 
 function BedrockConnectionCredentialField({
   organizationId,

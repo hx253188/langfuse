@@ -78,9 +78,9 @@ const isAuthorized = (req: NextRequest, apiKey: string): boolean => {
 
 export async function chbMetricsApiHandler(req: NextRequest) {
   if (!env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION) {
-    logger.error("[CHB Metrics API] Endpoint only available in Langfuse Cloud");
+    logger.error("[CHB Metrics API] Endpoint only available in Melwatch Cloud");
     return NextResponse.json(
-      { message: "Billing metrics endpoint only available in Langfuse Cloud" },
+      { message: "Billing metrics endpoint only available in Melwatch Cloud" },
       { status: 500 },
     );
   }

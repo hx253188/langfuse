@@ -6,7 +6,7 @@ import { UserCircle2Icon } from "@langfuse/icons";
 function MaintainerIcon({ maintainer }: { maintainer: string }) {
   if (maintainer.includes("Ragas")) {
     return <RagasLogoIcon />;
-  } else if (maintainer.includes("Langfuse")) {
+  } else if (maintainer.includes("Melwatch")) {
     return <LangfuseIcon size={16} />;
   }
   return <UserCircle2Icon size="base" />;

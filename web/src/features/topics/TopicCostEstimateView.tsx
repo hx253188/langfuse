@@ -160,13 +160,13 @@ export function TopicCostEstimateView({
       {usage && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span className="flex items-center gap-1 text-sm font-bold">
-            Langfuse usage
+            Melwatch usage
             <Tooltip label={usage.explanation}>
               {({ getTriggerProps }) => (
                 <IconButton
                   {...getTriggerProps()}
                   icon={Info}
-                  label="About Langfuse usage"
+                  label="About Melwatch usage"
                   size="sm"
                   variant="ghost"
                 />

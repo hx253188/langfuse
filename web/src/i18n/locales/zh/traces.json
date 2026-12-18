@@ -384,7 +384,7 @@
     "addToDataset": "添加到数据集",
     "addToDatasetDescription": "将所选 Observation 添加到数据集",
     "statusMessageDescription": "使用 statusMessage 为状态补充信息，例如 level=ERROR。",
-    "promptDescription": "链接到 Langfuse Prompt 管理中的 Prompt 版本。",
+    "promptDescription": "链接到 Melwatch Prompt 管理中的 Prompt 版本。",
     "metadataDescription": "为 Trace 添加元数据以跟踪附加信息。",
     "versionDescription": "通过版本标签跟踪变更。"
   },

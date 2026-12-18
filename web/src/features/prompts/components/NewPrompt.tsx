@@ -61,7 +61,7 @@ export const NewPrompt = () => {
         help: {
           description: t("new.helpDescription", {
             defaultValue:
-              "Manage and version your prompts in Langfuse. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
+              "Manage and version your prompts in Melwatch. Edit and update them via the UI and SDK. Retrieve the production version via the SDKs. Learn more in the docs.",
           }),
           href: "https://langfuse.com/docs/prompts",
         },
@@ -72,7 +72,7 @@ export const NewPrompt = () => {
         <p className="text-muted-foreground text-sm">
           {t("new.immutableNotice", {
             defaultValue:
-              "Prompts are immutable in Langfuse. To update a prompt, create a new version.",
+              "Prompts are immutable in Melwatch. To update a prompt, create a new version.",
           })}
         </p>
       ) : null}

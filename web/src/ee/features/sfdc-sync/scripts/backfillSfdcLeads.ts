@@ -289,7 +289,7 @@ async function main() {
   const sfdc = getSfdcService();
   if (!sfdc) {
     throw new Error(
-      "[SFDC backfill] getSfdcService() returned null — not on Langfuse Cloud " +
+      "[SFDC backfill] getSfdcService() returned null — not on Melwatch Cloud " +
         "or a MULESOFT_SFDC_* env var is missing. Refusing to run.",
     );
   }

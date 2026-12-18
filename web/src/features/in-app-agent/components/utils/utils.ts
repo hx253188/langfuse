@@ -202,7 +202,7 @@ export function getInAppAgentToolProgressLabelResolution(
     return {
       source: "docs",
       label: t("toolProgressReadingDocs", {
-        defaultValue: "Reading Langfuse docs",
+        defaultValue: "Reading Melwatch docs",
       }),
     };
   }

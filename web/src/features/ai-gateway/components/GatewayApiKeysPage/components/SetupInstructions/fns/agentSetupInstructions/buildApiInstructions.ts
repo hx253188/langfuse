@@ -44,7 +44,7 @@ export function buildApiInstructions(
   return {
     id: "api",
     label: "API",
-    heading: "Call the Langfuse AI Gateway over HTTP",
+    heading: "Call the Melwatch AI Gateway over HTTP",
     summary:
       "Export the gateway host and key, then list the models through the provider routes to check the setup.",
     docsUrl: AGENT_SETUP_DOCS_URLS.api,

@@ -194,7 +194,7 @@ export const CreateExperimentsForm = ({
                 <CardDescription>
                   {t("create.viaUiDescription", {
                     defaultValue:
-                      "Test single prompts and model configurations via Langfuse UI.",
+                      "Test single prompts and model configurations via Melwatch UI.",
                   })}
                 </CardDescription>
               </CardHeader>
@@ -252,7 +252,7 @@ export const CreateExperimentsForm = ({
                 <CardDescription>
                   {t("create.viaWebhookDescription", {
                     defaultValue:
-                      "Set up an experiment webhook to start remote experiments from Langfuse. Your service receives the selected dataset and run config, executes the experiment, and posts results back.",
+                      "Set up an experiment webhook to start remote experiments from Melwatch. Your service receives the selected dataset and run config, executes the experiment, and posts results back.",
                   })}
                 </CardDescription>
               </CardHeader>
@@ -266,7 +266,7 @@ export const CreateExperimentsForm = ({
                   </li>
                   <li>
                     {t("create.keepResultsInLangfuse", {
-                      defaultValue: "Keep experiment results in Langfuse",
+                      defaultValue: "Keep experiment results in Melwatch",
                     })}
                   </li>
                 </ul>

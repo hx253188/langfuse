@@ -112,7 +112,7 @@ describe("AI Gateway organization rate limits", () => {
     expect(error.retryAfterSeconds).toBeGreaterThanOrEqual(1);
     expect(error.retryAfterSeconds).toBeLessThanOrEqual(60);
     expect(error.message).toBe(
-      `Langfuse AI Gateway rate limit exceeded: your organization's Hobby plan allows 100 requests per minute. Retry after ${error.retryAfterSeconds}s or upgrade your plan.`,
+      `Melwatch AI Gateway rate limit exceeded: your organization's Hobby plan allows 100 requests per minute. Retry after ${error.retryAfterSeconds}s or upgrade your plan.`,
     );
     expect(warn).toHaveBeenCalledWith("AI Gateway rate limit exceeded", {
       orgId: organizationId,
@@ -137,7 +137,7 @@ describe("AI Gateway organization rate limits", () => {
 
     expect(error.limit).toBe("bytes");
     expect(error.message).toBe(
-      `Langfuse AI Gateway rate limit exceeded: your organization's Core plan allows 256 MiB of request bodies per minute. Retry after ${error.retryAfterSeconds}s or upgrade your plan.`,
+      `Melwatch AI Gateway rate limit exceeded: your organization's Core plan allows 256 MiB of request bodies per minute. Retry after ${error.retryAfterSeconds}s or upgrade your plan.`,
     );
   });
 
@@ -156,7 +156,7 @@ describe("AI Gateway organization rate limits", () => {
     );
 
     expect(error.message).toBe(
-      `Langfuse AI Gateway rate limit exceeded: your organization's custom limit allows 2 requests per hour. Retry after ${error.retryAfterSeconds}s or contact Langfuse support to raise the limit.`,
+      `Melwatch AI Gateway rate limit exceeded: your organization's custom limit allows 2 requests per hour. Retry after ${error.retryAfterSeconds}s or contact Melwatch support to raise the limit.`,
     );
   });
 
@@ -193,7 +193,7 @@ describe("AI Gateway organization rate limits", () => {
       "rate_limit_exceeded",
     );
     expect(res._getJSONData()).toEqual({
-      error: `Langfuse AI Gateway rate limit exceeded: your organization's Hobby plan allows 64 MiB of request bodies per minute. Retry after ${retryAfter}s or upgrade your plan.`,
+      error: `Melwatch AI Gateway rate limit exceeded: your organization's Hobby plan allows 64 MiB of request bodies per minute. Retry after ${retryAfter}s or upgrade your plan.`,
       limit: "bytes",
       organizationId,
     });

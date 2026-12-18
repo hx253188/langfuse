@@ -25,7 +25,7 @@ export function BedrockRoleSetupInstructions({
         crossAccountRoleArn={crossAccountRoleArn}
         externalId={externalId}
         permissionPolicy={BEDROCK_ROLE_PERMISSION_POLICY}
-        description="Let the Langfuse cross-account role assume your role with this external ID, then allow the role to invoke Bedrock models. The external ID belongs to this connection and stays the same when you change the role."
+        description="Let the Melwatch cross-account role assume your role with this external ID, then allow the role to invoke Bedrock models. The external ID belongs to this connection and stays the same when you change the role."
       />
     </RoleAuthSetupSection>
   );

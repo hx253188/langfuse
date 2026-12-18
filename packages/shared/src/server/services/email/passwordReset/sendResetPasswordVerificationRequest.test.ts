@@ -64,11 +64,11 @@ describe("sendResetPasswordVerificationRequest", () => {
       10,
     );
 
-    expect(mail.subject).toBe("Verify your Langfuse email");
+    expect(mail.subject).toBe("Verify your Melwatch email");
     expect(mail.text).toContain("verify your email");
     expect(mail.text).toContain("This code will expire in 10 minutes.");
-    expect(mail.text).not.toContain("reset your Langfuse password");
-    expect(mail.html).toContain("Welcome to Langfuse!");
+    expect(mail.text).not.toContain("reset your Melwatch password");
+    expect(mail.html).toContain("Welcome to Melwatch!");
   });
 
   it("sends email verification copy when the deployment uses a base path", async () => {
@@ -76,13 +76,13 @@ describe("sendResetPasswordVerificationRequest", () => {
       "http://localhost:3000/langfuse/auth/setup-password",
     );
 
-    expect(mail.subject).toBe("Verify your Langfuse email");
+    expect(mail.subject).toBe("Verify your Melwatch email");
   });
 
   it.each([
     {
       configured: "noreply@example.com",
-      header: "Langfuse <noreply@example.com>",
+      header: "Melwatch <noreply@example.com>",
     },
     {
       configured: "Acme <noreply@example.com>",
@@ -116,9 +116,9 @@ describe("sendResetPasswordVerificationRequest", () => {
   it("sends password reset copy for the reset flow", async () => {
     const mail = await sentMail("http://localhost:3000/auth/reset-password");
 
-    expect(mail.subject).toBe("Your Langfuse password reset code");
-    expect(mail.text).toContain("reset your Langfuse password");
-    expect(mail.html).toContain("Forgot your Langfuse password?");
+    expect(mail.subject).toBe("Your Melwatch password reset code");
+    expect(mail.text).toContain("reset your Melwatch password");
+    expect(mail.html).toContain("Forgot your Melwatch password?");
   });
 
   it("falls back to password reset copy when no callback URL is present", async () => {
@@ -128,7 +128,7 @@ describe("sendResetPasswordVerificationRequest", () => {
     });
 
     expect(sendMail.mock.calls[0][0].subject).toBe(
-      "Your Langfuse password reset code",
+      "Your Melwatch password reset code",
     );
   });
 });

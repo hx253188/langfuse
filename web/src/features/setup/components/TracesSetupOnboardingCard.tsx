@@ -22,11 +22,11 @@ import { showToast } from "@/src/features/notifications/showToast";
 import { classifyTrpcToastError } from "@/src/utils/trpcErrorClassification";
 
 const SKILLS_INSTALL_COMMAND =
-  "Install the Langfuse AI skill from github.com/langfuse/skills and use it to add tracing to this application with Langfuse following best practices.";
+  "Install the Melwatch AI skill from github.com/langfuse/skills and use it to add tracing to this application with Melwatch following best practices.";
 const MANUAL_TRACING_DOCS_URL =
   "https://langfuse.com/docs/observability/get-started";
 const CREATE_API_KEYS_DESCRIPTION =
-  "Your application needs API keys to send traces to Langfuse.";
+  "Your application needs API keys to send traces to Melwatch.";
 
 function CopyableSnippet({
   value,
@@ -126,7 +126,7 @@ export function TracesSetupOnboardingCard({
     <SplashScreen
       waitingFor="Waiting for first trace"
       title="Time to log your first trace, it only takes a minute"
-      description="Get your API keys first, then ask your coding agent to add observability with Langfuse to your application."
+      description="Get your API keys first, then ask your coding agent to add observability with Melwatch to your application."
       steps={[
         {
           title: "Create API keys",

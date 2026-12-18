@@ -1,4 +1,5 @@
 import * as React from "react";
+import { EmailLogo } from "../EmailLogo";
 import {
   Body,
   Button,
@@ -7,7 +8,6 @@ import {
   Heading,
   Hr,
   Html,
-  Img,
   Preview,
   Section,
   Tailwind,
@@ -56,6 +56,7 @@ type GatewaySpendLimitEmailTemplateProps = {
   receiverName?: string;
   link: string;
   emailFromAddress: string;
+  logoUrl?: string;
 };
 
 export const GatewaySpendLimitEmailTemplate = ({
@@ -67,6 +68,7 @@ export const GatewaySpendLimitEmailTemplate = ({
   receiverName,
   link,
   emailFromAddress,
+  logoUrl,
 }: GatewaySpendLimitEmailTemplateProps) => {
   const subject = describeScope(scope, audience, orgName);
   const [onlyLimit] = limits.length === 1 ? limits : [];
@@ -85,15 +87,7 @@ export const GatewaySpendLimitEmailTemplate = ({
       <Tailwind>
         <Body className="mx-auto my-auto bg-background font-sans">
           <Container className="mx-auto my-10 w-[465px] max-w-[465px] table-fixed rounded border border-solid border-[#eaeaea] p-5 [overflow-wrap:anywhere]">
-            <Section className="mt-8">
-              <Img
-                src="https://static.langfuse.com/langfuse_logo_transactional_email.png"
-                width="40"
-                height="26"
-                alt="Langfuse"
-                className="mx-auto my-0 h-[26px] w-[40px] max-w-full"
-              />
-            </Section>
+            <EmailLogo logoUrl={logoUrl} />
             <Heading className="mx-0 my-[30px] p-0 text-center text-2xl font-normal text-black">
               <strong>{subject.name}</strong>{" "}
               {getHeadingAction(onlyLimit, onlyThreshold, allExceeded)}

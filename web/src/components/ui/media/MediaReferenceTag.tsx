@@ -120,7 +120,7 @@ function LangfuseRefMediaTag({
       }
       description={
         isOversizedField
-          ? "This field was too large to process inline, so Langfuse saved the complete original value as an attachment at ingestion."
+          ? "This field was too large to process inline, so Melwatch saved the complete original value as an attachment at ingestion."
           : undefined
       }
       openActionLabel={

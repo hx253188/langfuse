@@ -1508,7 +1508,7 @@ export const eventsObservationsView = {
       type: "arrayString",
       explodeArray: true,
       uiHidden: true,
-      description: "Langfuse IDs of skill versions made available.",
+      description: "Melwatch IDs of skill versions made available.",
     },
     skillIdsLoaded: {
       sql: "arrayDistinct(events_observations.skills_resource_loaded.langfuseSkillId)",
@@ -1516,7 +1516,7 @@ export const eventsObservationsView = {
       type: "arrayString",
       explodeArray: true,
       uiHidden: true,
-      description: "Langfuse IDs of skill versions with loaded files.",
+      description: "Melwatch IDs of skill versions with loaded files.",
     },
     loadedFilePaths: {
       sql: "arrayDistinct(events_observations.skills_resource_loaded.filePath)",
@@ -1532,7 +1532,7 @@ export const eventsObservationsView = {
       type: "arrayString",
       explodeArray: true,
       description:
-        "Versions of skills made available, as name@version (the bare name for a skill without a Langfuse version).",
+        "Versions of skills made available, as name@version (the bare name for a skill without a Melwatch version).",
     },
     skillFilesLoaded: {
       sql: "arrayDistinct(arrayMap(skill -> concat(skill.skillName, '/', skill.filePath), events_observations.skills_resource_loaded))",

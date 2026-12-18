@@ -183,7 +183,7 @@ function AzureServicePrincipalSection({
       <p className="text-muted-foreground text-sm">
         {t("azureServicePrincipalExplanationPrefix", {
           defaultValue:
-            "Langfuse exchanges this Microsoft Entra ID app registration for short-lived bearer tokens. Grant the app the ",
+            "Melwatch exchanges this Microsoft Entra ID app registration for short-lived bearer tokens. Grant the app the ",
         })}
         <code>Foundry User</code> {t("azureRoleOr", { defaultValue: "or" })}{" "}
         <code>Cognitive Services User</code>{" "}
@@ -271,7 +271,7 @@ function AzureManagedIdentitySection({
       <p className="text-muted-foreground text-sm">
         {t("azureManagedIdentityExplanationPrefix", {
           defaultValue:
-            "Langfuse requests Microsoft Entra ID tokens using the Azure managed identity or AKS workload identity attached to the web server. No secret is stored. Grant that identity the ",
+            "Melwatch requests Microsoft Entra ID tokens using the Azure managed identity or AKS workload identity attached to the web server. No secret is stored. Grant that identity the ",
         })}
         <code>Foundry User</code> {t("azureRoleOr", { defaultValue: "or" })}{" "}
         <code>Cognitive Services User</code>{" "}

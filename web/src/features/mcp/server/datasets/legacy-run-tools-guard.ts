@@ -14,13 +14,13 @@ import { LangfuseNotFoundError } from "@langfuse/shared";
 export const rejectLegacyDatasetRunTools = (projectId: string): void => {
   if (env.LANGFUSE_MIGRATION_V4_WRITE_MODE === "events_only") {
     throw new LangfuseNotFoundError(
-      "This tool is not available on deployments running in Langfuse v4 events_only mode. Use the experiments tools instead. Learn more about Langfuse v4 at: https://langfuse.com/docs/v4",
+      "This tool is not available on deployments running in Melwatch v4 events_only mode. Use the experiments tools instead. Learn more about Melwatch v4 at: https://langfuse.com/docs/v4",
     );
   }
 
   if (isWebV4CutoffActive("public_api", projectId)) {
     throw new LangfuseNotFoundError(
-      `This tool reads and writes Langfuse v3 dataset runs and has been removed from Langfuse Cloud. ${V4_CUTOFF_NOTICE} Use the experiments tools (listExperiments, listExperimentItems) instead. Learn more about Langfuse v4 at: https://langfuse.com/docs/v4`,
+      `This tool reads and writes Melwatch v3 dataset runs and has been removed from Melwatch Cloud. ${V4_CUTOFF_NOTICE} Use the experiments tools (listExperiments, listExperimentItems) instead. Learn more about Melwatch v4 at: https://langfuse.com/docs/v4`,
     );
   }
 };

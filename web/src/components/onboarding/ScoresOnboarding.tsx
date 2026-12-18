@@ -42,7 +42,7 @@ export function ScoresOnboarding() {
       title: t("useCustomMetrics", { defaultValue: "Use custom metrics" }),
       description: t("useCustomMetricsDescription", {
         defaultValue:
-          "Langfuse's scores are flexible and can be used to track any metric that's associated with an LLM application",
+          "Melwatch's scores are flexible and can be used to track any metric that's associated with an LLM application",
       }),
       icon: Code,
     },

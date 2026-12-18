@@ -99,7 +99,7 @@ export function CouponRedemptionForm({
           <dd className="font-bold">{orgName}</dd>
           <dt className="text-muted-foreground">
             {t("couponLangfuseOrgIdLabel", {
-              defaultValue: "Langfuse organization ID",
+              defaultValue: "Melwatch organization ID",
             })}
           </dt>
           <dd>{orgId}</dd>

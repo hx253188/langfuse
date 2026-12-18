@@ -1032,7 +1032,7 @@ export default function ObservationsTable({
       header: t("column.prompt", { defaultValue: "Prompt" }),
       headerTooltip: {
         description: t("observationTable.promptDescription", {
-          defaultValue: "Link to prompt version in Langfuse prompt management.",
+          defaultValue: "Link to prompt version in Melwatch prompt management.",
         }),
         href: "https://langfuse.com/docs/prompt-management/get-started",
       },

@@ -536,7 +536,7 @@ async function matchVisibleModel(
     WHERE ${visibility}
     ${modelCondition}
     -- Scope wins over pattern specificity: any matching project model beats
-    -- any matching organization model, which beats any Langfuse model.
+    -- any matching organization model, which beats any Melwatch model.
     ORDER BY
       ${modelScopeRankSql()},
       start_date DESC NULLS LAST,

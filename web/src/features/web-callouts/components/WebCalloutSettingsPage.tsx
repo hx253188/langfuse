@@ -85,10 +85,10 @@ const getWebCalloutFormSchema = (t: TFunction<"settings">) =>
           ctx.addIssue({
             code: "custom",
             message: t(
-              "This header is set by Langfuse and cannot be customized.",
+              "This header is set by Melwatch and cannot be customized.",
               {
                 defaultValue:
-                  "This header is set by Langfuse and cannot be customized.",
+                  "This header is set by Melwatch and cannot be customized.",
               },
             ),
             path: ["headers", index, "name"],
@@ -256,7 +256,7 @@ function WebCalloutEndpointDialog(props: {
               })}
         </DialogTitle>
         <DialogDescription>
-          Langfuse sends a backend JSON POST when a user clicks a web callout
+          Melwatch sends a backend JSON POST when a user clicks a web callout
           action.{" "}
           <a
             href="https://langfuse.com/docs/observability/features/web-callouts"
@@ -304,7 +304,7 @@ function WebCalloutEndpointDialog(props: {
                   </FormControl>
                   <FormDescription>
                     HTTP or HTTPS URL. Custom ports are allowed. The endpoint is
-                    called from the Langfuse backend.
+                    called from the Melwatch backend.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

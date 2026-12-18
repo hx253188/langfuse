@@ -68,7 +68,7 @@ export const GATEWAY_GUARDRAIL_PRESET_LABELS: Record<
   iban: "IBAN",
   ip_address: "IP address",
   aws_access_key_id: "AWS access key ID",
-  langfuse_api_key: "Langfuse API key",
+  langfuse_api_key: "Melwatch API key",
   openai_api_key: "OpenAI API key",
   anthropic_api_key: "Anthropic API key",
   openrouter_api_key: "OpenRouter API key",

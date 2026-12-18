@@ -27,7 +27,7 @@
   },
   "tooltip": {
     "tracesInSession": "The number of traces in the session.",
-    "userId": "The unique identifier for the user that was logged in Langfuse. See docs for more details on how to set this up.",
+    "userId": "The unique identifier for the user that was logged in Melwatch. See docs for more details on how to set this up.",
     "firstEvent": "The earliest trace recorded for this user.",
     "lastEvent": "The latest trace recorded for this user.",
     "totalEvents": "Total number of events for the user, includes traces and observations. See data model for more details.",
@@ -36,11 +36,11 @@
   },
   "help": {
     "sessions": "A session is a collection of related traces, such as a conversation or thread. To begin, add a sessionId to the trace.",
-    "users": "Attribute data in Langfuse to a user by adding a userId to your traces."
+    "users": "Attribute data in Melwatch to a user by adding a userId to your traces."
   },
   "page": {
     "sessionsHelpPrefix": "A session is a collection of related traces, such as a conversation or thread. To begin, add a sessionId to the trace. See",
-    "usersHelpPrefix": "Attribute data in Langfuse to a user by adding a userId to your traces. See",
+    "usersHelpPrefix": "Attribute data in Melwatch to a user by adding a userId to your traces. See",
     "docs": "docs",
     "learnMore": "to learn more."
   },

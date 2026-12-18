@@ -1,5 +1,5 @@
 {
-  "toolProgressReadingDocs": "正在阅读 Langfuse 文档",
+  "toolProgressReadingDocs": "正在阅读 Melwatch 文档",
   "toolProgressLearningSkill": "正在学习 Skill",
   "toolProgressWorking": "处理中…",
   "haloRequestFailed": "Halo 请求失败，请重试。",
@@ -54,17 +54,17 @@
   "internalMenuNoTelemetry": "该组织或实例未记录 Halo 遥测。",
   "copySessionId": "复制会话 ID",
   "copySessionLink": "复制会话链接",
-  "openSessionInLangfuse": "在 Langfuse 中打开会话",
+  "openSessionInLangfuse": "在 Melwatch 中打开会话",
   "internalSessionActions": "内部会话操作",
   "haloNeedsYourApproval": "Halo 需要你的批准",
   "haloRunFailed": "Halo 运行失败",
   "haloFinished": "Halo 已完成",
   "describeTheWidgetYouWant": "描述你想要的小组件",
   "widgetComposerPlaceholder": "让 Halo 创建图表，例如：按模型统计近 7 天的 p95 延迟",
-  "addWidgetWithHalo": "用 Langfuse Halo 添加",
+  "addWidgetWithHalo": "用 Melwatch Halo 添加",
   "describeTheDashboardYouWant": "描述你想要的仪表盘",
   "describeTheDashboardYouWantPlaceholder": "描述你想要的仪表盘…",
-  "createWithHalo": "用 Langfuse Halo 创建",
+  "createWithHalo": "用 Melwatch Halo 创建",
   "widgetUnavailable": "小组件不可用",
   "widgetStaleMessage": "此图表由旧版本绘制，已无法显示。",
   "alwaysApproveForThisConversation": "本次对话内始终批准",
@@ -163,7 +163,7 @@
     },
     "review-prompt-best-practices": {
       "label": "按最佳实践评审",
-      "description": "对照 Langfuse 指南检查此 Prompt"
+      "description": "对照 Melwatch 指南检查此 Prompt"
     },
     "compare-prompt-versions": {
       "label": "对比 Prompt 版本",
@@ -304,7 +304,7 @@
   "quickAction.break-down-this-session-cost.label": "分析此会话的成本",
   "quickAction.break-down-this-session-cost.description": "查看此会话的 Token 花费",
   "quickAction.review-prompt-best-practices.label": "按最佳实践评审",
-  "quickAction.review-prompt-best-practices.description": "对照 Langfuse 指南检查此 Prompt",
+  "quickAction.review-prompt-best-practices.description": "对照 Melwatch 指南检查此 Prompt",
   "quickAction.compare-prompt-versions.label": "对比 Prompt 版本",
   "quickAction.compare-prompt-versions.description": "查看版本间的变化",
   "quickAction.check-prompt-performance.label": "检查 Prompt 性能",

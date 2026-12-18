@@ -129,7 +129,7 @@ export default function AIFeatureSwitch() {
               <>
                 {t("aiEnableDescriptionCloud", {
                   defaultValue:
-                    "This setting applies to all users and projects. Any data can be sent to AWS Bedrock within the Langfuse data region. Your data will not be used to train models. Applicable HIPAA, SOC2, GDPR, and ISO 27001 compliance remains intact.",
+                    "This setting applies to all users and projects. Any data can be sent to AWS Bedrock within the Melwatch data region. Your data will not be used to train models. Applicable HIPAA, SOC2, GDPR, and ISO 27001 compliance remains intact.",
                 })}{" "}
                 <a
                   href="https://langfuse.com/security/ai-features"
@@ -165,7 +165,7 @@ export default function AIFeatureSwitch() {
                 })}
                 description={t("aiTelemetryDescription", {
                   defaultValue:
-                    "Share data about your use of AI with Langfuse for product and service improvement.",
+                    "Share data about your use of AI with Melwatch for product and service improvement.",
                 })}
                 checked={isAITelemetrySwitchEnabled}
                 onCheckedChange={handleTelemetrySwitchChange}

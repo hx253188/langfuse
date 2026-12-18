@@ -1,4 +1,5 @@
 import * as React from "react";
+import { EmailLogo } from "../EmailLogo";
 import {
   Body,
   Button,
@@ -7,7 +8,6 @@ import {
   Heading,
   Hr,
   Html,
-  Img,
   Preview,
   Section,
   Tailwind,
@@ -24,6 +24,7 @@ interface MembershipInvitationTemplateProps {
   ssoEnforced?: boolean;
   emailFromAddress: string;
   langfuseCloudRegion?: string;
+  logoUrl?: string;
 }
 
 export const MembershipInvitationTemplate = ({
@@ -36,8 +37,9 @@ export const MembershipInvitationTemplate = ({
   ssoEnforced = false,
   emailFromAddress,
   langfuseCloudRegion,
+  logoUrl,
 }: MembershipInvitationTemplateProps) => {
-  const previewText = `Join ${invitedByUsername} on Langfuse`;
+  const previewText = `Join ${invitedByUsername} on Melwatch`;
   let signInHint = "(you need to create an account with this email address)";
   if (userExists) {
     signInHint = "(sign in with your existing account)";
@@ -52,17 +54,9 @@ export const MembershipInvitationTemplate = ({
       <Tailwind>
         <Body className="mx-auto my-auto bg-background font-sans">
           <Container className="mx-auto my-10 w-[465px] rounded border border-solid border-[#eaeaea] p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://static.langfuse.com/langfuse_logo_transactional_email.png"
-                width="40"
-                height="26"
-                alt="Langfuse"
-                className="mx-auto my-0"
-              />
-            </Section>
+            <EmailLogo logoUrl={logoUrl} />
             <Heading className="mx-0 my-[30px] p-0 text-center text-2xl font-normal text-black">
-              Join <strong>{orgName}</strong> on <strong>Langfuse</strong>
+              Join <strong>{orgName}</strong> on <strong>Melwatch</strong>
             </Heading>
             <Text className="text-sm leading-6 text-black">Hello,</Text>
             <Text className="text-sm leading-6 text-black">
@@ -73,8 +67,8 @@ export const MembershipInvitationTemplate = ({
               ) has invited you to join the <strong>{orgName}</strong>{" "}
               organization on
               {langfuseCloudRegion
-                ? ` Langfuse (${langfuseCloudRegion} data region)`
-                : " Langfuse"}
+                ? ` Melwatch (${langfuseCloudRegion} data region)`
+                : " Melwatch"}
               .
             </Text>
             <Section className="mb-4 mt-8 text-center">

@@ -8,7 +8,7 @@ import { stripUrlScheme } from "../helpers/stripUrlScheme";
 const dispatchDocsUrl =
   "https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event";
 const createTokenUrl =
-  "https://github.com/settings/tokens/new?scopes=repo&description=Langfuse%20Automation";
+  "https://github.com/settings/tokens/new?scopes=repo&description=Melwatch%20Automation";
 
 /** GitHubDispatchActionFields collects the repository dispatch endpoint, event type, and token. */
 export function GitHubDispatchActionFields({
@@ -48,7 +48,7 @@ export function GitHubDispatchActionFields({
         name="githubDispatch.eventType"
         label={t("eventType", { defaultValue: "Event type" })}
         placeholder={t("eventTypePlaceholder", {
-          defaultValue: "e.g. langfuse-alert",
+          defaultValue: "e.g. melwatch-alert",
         })}
         description={[
           {

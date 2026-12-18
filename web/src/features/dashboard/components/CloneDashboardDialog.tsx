@@ -39,7 +39,7 @@ export function CloneDashboardDialog({
           <span className="text-foreground font-bold">
             &ldquo;{dashboardName}&rdquo;
           </span>{" "}
-          is maintained by Langfuse and can&rsquo;t be edited directly. Clone it
+          is maintained by Melwatch and can&rsquo;t be edited directly. Clone it
           to create an editable version in this project.
           {hasPendingChange && " Your change will be applied to the clone."}
           {setAsHome && " The clone will become your Home dashboard."}

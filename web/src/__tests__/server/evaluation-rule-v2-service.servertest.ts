@@ -749,7 +749,7 @@ describe("RuleService", () => {
           null,
         ),
       ).rejects.toThrow(
-        "Code evaluator mappings are managed by Langfuse and cannot be provided.",
+        "Code evaluator mappings are managed by Melwatch and cannot be provided.",
       );
     });
 

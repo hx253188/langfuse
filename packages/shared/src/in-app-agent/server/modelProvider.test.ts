@@ -172,7 +172,7 @@ describe("getInAppAgentModelConfig", () => {
     });
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.[0]).toEqual(
-      "Ignoring LANGFUSE_AI_API_KEY and LANGFUSE_AI_BASE_URL and LANGFUSE_AI_EXTRA_HEADERS because the Langfuse AI provider is bedrock. Bedrock uses the instance AWS credential chain, not an API key, base URL, extra headers, or the OpenAI Responses API toggle.",
+      "Ignoring LANGFUSE_AI_API_KEY and LANGFUSE_AI_BASE_URL and LANGFUSE_AI_EXTRA_HEADERS because the Melwatch AI provider is bedrock. Bedrock uses the instance AWS credential chain, not an API key, base URL, extra headers, or the OpenAI Responses API toggle.",
     );
 
     warn.mockRestore();
@@ -288,7 +288,7 @@ describe("getInAppAgentModelConfig", () => {
     });
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.[0]).toEqual(
-      "Ignoring LANGFUSE_AI_API_KEY and LANGFUSE_AI_BASE_URL because the Langfuse AI provider is vertex. Vertex AI uses GCP application default credentials, not an API key, base URL, extra headers, or the OpenAI Responses API toggle.",
+      "Ignoring LANGFUSE_AI_API_KEY and LANGFUSE_AI_BASE_URL because the Melwatch AI provider is vertex. Vertex AI uses GCP application default credentials, not an API key, base URL, extra headers, or the OpenAI Responses API toggle.",
     );
 
     warn.mockRestore();

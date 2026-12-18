@@ -60,7 +60,7 @@ export function IngestionDialog({
         <p className="text-muted-foreground">
           {t("gatewayIngestionDescription", {
             defaultValue:
-              "Choose what Langfuse records for requests sent through the gateway.",
+              "Choose what Melwatch records for requests sent through the gateway.",
           })}{" "}
           <InlineButton
             text={t("howIngestionModesWork", {

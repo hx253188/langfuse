@@ -17,7 +17,7 @@ describe("layoutPlayground", () => {
 
     expect(layout.messages.map(({ slot }) => slot.text)).toEqual([
       "You're skilled customer service representa…",
-      "Do I need SDK to run Langfuse on my machine",
+      "Do I need SDK to run Melwatch on my machine",
     ]);
     expect(layout.models.map(({ name }) => name.text)).toEqual([
       "Opus 5.5",
@@ -25,7 +25,7 @@ describe("layoutPlayground", () => {
     ]);
     expect(layout.models[0]!.lines.map((line) => line.slice(0, 8))).toEqual([
       "No, you ",
-      "To run L",
+      "To run M",
       "need Git",
       "You can ",
       "(which i",

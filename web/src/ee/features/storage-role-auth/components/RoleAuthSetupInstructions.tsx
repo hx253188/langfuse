@@ -19,7 +19,7 @@ function getExternalIdHint(
   if (!externalId.isSet) {
     return t("roleAuth.externalIdGeneratedHint", {
       defaultValue:
-        "Langfuse generates the external ID when you save. Replace <external-id> in the trust policy with it.",
+        "Melwatch generates the external ID when you save. Replace <external-id> in the trust policy with it.",
     });
   }
   if (!externalId.value) {
@@ -68,7 +68,7 @@ export function RoleAuthSetupInstructions({
       <p className="text-muted-foreground text-sm">{description}</p>
       <LabeledCode
         label={t("roleAuth.crossAccountRole", {
-          defaultValue: "Langfuse cross-account role",
+          defaultValue: "Melwatch cross-account role",
         })}
       >
         <CodeSection content={crossAccountRoleArn} />

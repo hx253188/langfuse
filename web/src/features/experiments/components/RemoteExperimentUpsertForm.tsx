@@ -189,7 +189,7 @@ export const RemoteExperimentUpsertForm = ({
       if (!name) continue;
       if (WebhookProtectedHeaders.includes(name.toLowerCase())) {
         form.setError(`headers.${index}.name`, {
-          message: `"${name}" is set by Langfuse and cannot be overridden`,
+          message: `"${name}" is set by Melwatch and cannot be overridden`,
         });
         return;
       }
@@ -233,9 +233,9 @@ export const RemoteExperimentUpsertForm = ({
         <DialogHeader>
           <DialogTitle>Save your signing secret</DialogTitle>
           <DialogDescription>
-            Langfuse signs every remote experiment request with this secret via
+            Melwatch signs every remote experiment request with this secret via
             the <code>x-langfuse-signature</code> header. Store it in your
-            service to verify that requests come from Langfuse. It can only be
+            service to verify that requests come from Melwatch. It can only be
             viewed once.
           </DialogDescription>
         </DialogHeader>
@@ -282,7 +282,7 @@ export const RemoteExperimentUpsertForm = ({
           </strong>
           . Configure a webhook URL to trigger remote custom experiments from
           UI. We will send dataset info (name, id) and config to your service,
-          which can run against the dataset and post results to Langfuse.
+          which can run against the dataset and post results to Melwatch.
         </DialogDescription>
       </DialogHeader>
 
@@ -350,7 +350,7 @@ export const RemoteExperimentUpsertForm = ({
                     return "Requests will be sent without an x-langfuse-signature header.";
                   }
                   if (existingRemoteExperiment?.displaySecretKey) {
-                    return "Requests include an x-langfuse-signature header so your service can verify they come from Langfuse.";
+                    return "Requests include an x-langfuse-signature header so your service can verify they come from Melwatch.";
                   }
                   return "A signing secret will be generated when you save and shown once.";
                 })();

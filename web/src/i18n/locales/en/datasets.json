@@ -2,7 +2,7 @@
   "newDataset": "New dataset",
   "onboarding": {
     "title": "Get Started with Datasets & Experiments",
-    "description": "Datasets in Langfuse are collections of inputs (and expected outputs) for your LLM application. You can run Experiments against these datasets to test new releases before deployment to production.",
+    "description": "Datasets in Melwatch are collections of inputs (and expected outputs) for your LLM application. You can run Experiments against these datasets to test new releases before deployment to production.",
     "continuousTitle": "Continuous improvement",
     "continuousDescription": "Create datasets from production edge cases to improve your application",
     "preDeploymentTitle": "Pre-deployment testing",

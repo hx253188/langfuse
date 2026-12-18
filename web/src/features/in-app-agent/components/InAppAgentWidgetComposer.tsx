@@ -24,7 +24,7 @@ export function InAppAgentWidgetComposer(
           "Ask Halo to create a chart, e.g. p95 latency by model over the last 7 days",
       })}
       submitLabel={t("addWidgetWithHalo", {
-        defaultValue: "Add with Langfuse Halo",
+        defaultValue: "Add with Melwatch Halo",
       })}
       source="dashboard_widget"
       entryPoint="add-widget-modal"

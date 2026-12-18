@@ -9,10 +9,10 @@ export function ModelsSettings(props: { projectId: string }) {
     <>
       <Header title="Model definitions" />
       <p className="mb-2 text-sm">
-        Model definitions store the prices Langfuse uses to calculate the cost
+        Model definitions store the prices Melwatch uses to calculate the cost
         of generations. The match pattern decides which definition applies: a
         project model whose pattern matches the generation&apos;s model name is
-        used first, then a matching organization model, then a matching Langfuse
+        used first, then a matching organization model, then a matching Melwatch
         default.
       </p>
       {notice ? (

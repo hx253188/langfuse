@@ -93,7 +93,7 @@ export function GitHubDispatchActionForm({
           {
             type: "link",
             text: t("createToken", { defaultValue: "Create token" }),
-            href: "https://github.com/settings/tokens/new?scopes=repo&description=Langfuse%20Automation",
+            href: "https://github.com/settings/tokens/new?scopes=repo&description=Melwatch%20Automation",
           },
         ]}
       />

@@ -16,7 +16,7 @@ export const CloudPrivacyNotice = ({ action }: { action: string }) => (
       rel="noopener noreferrer"
       className="italic"
     >
-      Langfuse Cloud Addendum
+      Melwatch Cloud Addendum
     </a>
     , and{" "}
     <a
@@ -25,7 +25,7 @@ export const CloudPrivacyNotice = ({ action }: { action: string }) => (
       rel="noopener noreferrer"
       className="italic"
     >
-      Langfuse Privacy Policy
+      Melwatch Privacy Policy
     </a>
     . You also confirm that the entered data is accurate.
   </div>

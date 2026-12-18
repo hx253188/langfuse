@@ -7,6 +7,7 @@ import {
   IntegrationExportFailedEmailTemplate,
   type IntegrationExportFailedEmailCopy,
 } from "./IntegrationExportFailedEmailTemplate";
+import { getEmailLogoUrl } from "../getEmailAppBaseUrl";
 
 export type SendIntegrationExportFailedEmailParams = {
   env: Partial<
@@ -14,6 +15,7 @@ export type SendIntegrationExportFailedEmailParams = {
       | "EMAIL_FROM_ADDRESS"
       | "SMTP_CONNECTION_URL"
       | "NEXTAUTH_URL"
+      | "NEXT_PUBLIC_LANGFUSE_CLOUD_REGION"
       | "CLOUD_CRM_EMAIL",
       string | undefined
     >
@@ -60,6 +62,7 @@ export const sendIntegrationExportFailedEmail = async (
         projectName: safeProjectName,
         settingsUrl,
         disabledMessage,
+        logoUrl: getEmailLogoUrl(env),
       }),
     );
 
@@ -67,7 +70,7 @@ export const sendIntegrationExportFailedEmail = async (
       to: receiverEmails,
       from: {
         address: env.EMAIL_FROM_ADDRESS,
-        name: "Langfuse",
+        name: "Melwatch",
       },
       replyTo: "support@langfuse.com",
       subject,

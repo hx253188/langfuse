@@ -87,7 +87,7 @@ function CouponRedemptionContent() {
         })}
       >
         {t("couponPage.notAvailableBody", {
-          defaultValue: "Coupons can only be redeemed on Langfuse Cloud.",
+          defaultValue: "Coupons can only be redeemed on Melwatch Cloud.",
         })}
       </Banner>
     );

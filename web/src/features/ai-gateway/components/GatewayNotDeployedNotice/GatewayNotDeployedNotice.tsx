@@ -15,7 +15,7 @@ export function GatewayNotDeployedNotice() {
       })}
       description={t("gatewayNotDeployedDescription", {
         defaultValue:
-          "On self-hosted Langfuse, the AI Gateway runs as a separate service. Deploy it next to your Langfuse instance to configure provider connections, models and gateway keys.",
+          "On self-hosted Melwatch, the AI Gateway runs as a separate service. Deploy it next to your Melwatch instance to configure provider connections, models and gateway keys.",
       })}
     >
       <Button

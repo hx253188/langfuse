@@ -115,9 +115,9 @@ function gatewayRateLimitMessage(params: {
     : `your organization's ${planLabels[params.plan]} plan allows`;
   const remedy =
     params.plan === "cloud:enterprise" || params.hasOverride
-      ? "contact Langfuse support to raise the limit"
+      ? "contact Melwatch support to raise the limit"
       : "upgrade your plan";
-  return `Langfuse AI Gateway rate limit exceeded: ${subject} ${allowance}. Retry after ${params.retryAfterSeconds}s or ${remedy}.`;
+  return `Melwatch AI Gateway rate limit exceeded: ${subject} ${allowance}. Retry after ${params.retryAfterSeconds}s or ${remedy}.`;
 }
 
 function formatBytes(bytes: number) {

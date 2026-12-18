@@ -82,7 +82,7 @@ function WebhookHeadersField({
     <Form.CompositeField
       label={t("headers", { defaultValue: "Headers" })}
       sublabel={t("headersDescription", {
-        defaultValue: "Default headers are automatically added by Langfuse.",
+        defaultValue: "Default headers are automatically added by Melwatch.",
       })}
     >
       <div className="flex flex-col gap-2">

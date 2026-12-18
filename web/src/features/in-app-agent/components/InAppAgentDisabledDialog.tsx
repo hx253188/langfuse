@@ -32,7 +32,7 @@ export function InAppAgentDisabledDialog({
               onOpenChange(false);
             }}
           >
-            Langfuse Halo requires AI features to be enabled for this
+            Melwatch Halo requires AI features to be enabled for this
             organization.
           </AIFeaturesDisabledNotice>
         </DialogBody>

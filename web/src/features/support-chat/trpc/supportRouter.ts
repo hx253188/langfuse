@@ -202,7 +202,7 @@ export const supportRouter = createTRPCRouter({
             bodyHtml: pylonBodyHtml,
             requesterEmail: email,
             requesterName: fullName,
-            tags: ["Langfuse"],
+            tags: ["Melwatch"],
             priority: mapCaseSeverityToPylonPriority(caseSeverity),
             attachmentUrls: input.pylonAttachmentUrls,
             customFields: [

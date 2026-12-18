@@ -15,12 +15,12 @@ describe("getNewDashboardName", () => {
 });
 
 describe("getTemplateDisplayName", () => {
-  it("drops only a leading Langfuse prefix", () => {
-    expect(getTemplateDisplayName("Langfuse Cost Dashboard")).toBe(
+  it("drops only a leading Melwatch prefix", () => {
+    expect(getTemplateDisplayName("Melwatch Cost Dashboard")).toBe(
       "Cost Dashboard",
     );
-    expect(getTemplateDisplayName("Costs in Langfuse Cloud")).toBe(
-      "Costs in Langfuse Cloud",
+    expect(getTemplateDisplayName("Costs in Melwatch Cloud")).toBe(
+      "Costs in Melwatch Cloud",
     );
   });
 });

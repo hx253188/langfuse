@@ -1,4 +1,5 @@
 import * as React from "react";
+import { EmailLogo } from "../EmailLogo";
 import {
   Body,
   Button,
@@ -7,7 +8,6 @@ import {
   Heading,
   Hr,
   Html,
-  Img,
   Preview,
   Section,
   Tailwind,
@@ -29,6 +29,7 @@ type GatewayInvitationEmailTemplateProps = {
   link: string;
   emailFromAddress: string;
   langfuseCloudRegion?: string;
+  logoUrl?: string;
 };
 
 export const GatewayInvitationEmailTemplate = ({
@@ -41,6 +42,7 @@ export const GatewayInvitationEmailTemplate = ({
   link,
   emailFromAddress,
   langfuseCloudRegion,
+  logoUrl,
 }: GatewayInvitationEmailTemplateProps) => {
   const isInvitee = audience.kind === "invitee";
   const previewText = isInvitee
@@ -58,15 +60,7 @@ export const GatewayInvitationEmailTemplate = ({
         <Body className="mx-auto my-auto bg-background font-sans">
           {/* Stay on the same 465px card as the other invites. Long links wrap inside it so the card cannot grow and get clipped. */}
           <Container className="mx-auto my-10 w-[465px] max-w-[465px] table-fixed rounded border border-solid border-[#eaeaea] p-5 [overflow-wrap:anywhere]">
-            <Section className="mt-8">
-              <Img
-                src="https://static.langfuse.com/langfuse_logo_transactional_email.png"
-                width="40"
-                height="26"
-                alt="Langfuse"
-                className="mx-auto my-0 h-[26px] w-[40px] max-w-full"
-              />
-            </Section>
+            <EmailLogo logoUrl={logoUrl} />
             <Heading className="mx-0 my-[30px] p-0 text-center text-2xl font-normal text-black">
               The <strong>AI Gateway</strong> is ready in{" "}
               <strong>{orgName}</strong>
@@ -81,7 +75,7 @@ export const GatewayInvitationEmailTemplate = ({
               {isInvitee
                 ? "invited you to use the AI Gateway in the "
                 : "set up the AI Gateway for the "}
-              <strong>{orgName}</strong> organization on Langfuse
+              <strong>{orgName}</strong> organization on Melwatch
               {regionSuffix}.
             </Text>
             <Text className="text-sm leading-6 text-black">

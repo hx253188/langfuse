@@ -15,7 +15,7 @@ const wordmarkVariants = cva("w-auto max-w-none", {
   },
 });
 
-/** Full "Langfuse by ClickHouse" wordmark that follows the light/dark theme. */
+/** Full Melwatch wordmark that follows the light/dark theme. */
 export const LangfuseWordmark = ({
   size,
 }: VariantProps<typeof wordmarkVariants>) => {
@@ -23,13 +23,13 @@ export const LangfuseWordmark = ({
   return (
     <>
       <img
-        src={`${basePath}/langfuse-by-clickhouse.svg`}
-        alt="Langfuse by ClickHouse"
+        src={`${basePath}/melwatch-wordmark.svg`}
+        alt="Melwatch"
         className={clsx(wordmarkVariants({ size }), "block dark:hidden")}
       />
       <img
-        src={`${basePath}/langfuse-by-clickhouse-white.svg`}
-        alt="Langfuse by ClickHouse"
+        src={`${basePath}/melwatch-wordmark-white.svg`}
+        alt="Melwatch"
         className={clsx(wordmarkVariants({ size }), "hidden dark:block")}
       />
     </>
