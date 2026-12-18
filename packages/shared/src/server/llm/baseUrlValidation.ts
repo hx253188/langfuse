@@ -23,7 +23,7 @@ export function llmBaseUrlWhitelistFromEnv(): LlmBaseUrlValidationWhitelist {
   // proxied resolution of public providers still passes validation.
   if (
     env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION &&
-    !(env.LANGFUSE_LLM_CONNECTION_ALLOWED_HOSTS || []).length
+    (env.LANGFUSE_LLM_CONNECTION_ALLOWED_HOSTS ?? []).length === 0
   ) {
     return EMPTY_LLM_BASE_URL_WHITELIST;
   }
