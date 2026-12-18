@@ -13,13 +13,21 @@ const cloudConfig = (input: unknown) => CloudConfigSchema.parse(input);
 // set; without it every case would short-circuit to the self-hosted branch.
 describe("getOrganizationPlanServerSide (cloud)", () => {
   const originalRegion = env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION;
+  const originalUnpaidPlan = env.LANGFUSE_CLOUD_UNPAID_PLAN;
 
   beforeAll(() => {
     Object.assign(env, { NEXT_PUBLIC_LANGFUSE_CLOUD_REGION: "DEV" });
+    // The shared test script loads the deployment .env, which may carry the
+    // LANGFUSE_CLOUD_UNPAID_PLAN override; these tests pin the unset default
+    // and enable it explicitly where needed.
+    Object.assign(env, { LANGFUSE_CLOUD_UNPAID_PLAN: undefined });
   });
 
   afterAll(() => {
-    Object.assign(env, { NEXT_PUBLIC_LANGFUSE_CLOUD_REGION: originalRegion });
+    Object.assign(env, {
+      NEXT_PUBLIC_LANGFUSE_CLOUD_REGION: originalRegion,
+      LANGFUSE_CLOUD_UNPAID_PLAN: originalUnpaidPlan,
+    });
   });
 
   it.each([
@@ -55,6 +63,23 @@ describe("getOrganizationPlanServerSide (cloud)", () => {
         cloudConfig({ clickhouse: { organizationId: CHB_ORG_ID } }),
       ),
     ).toBe("cloud:hobby");
+  });
+
+  it("lets LANGFUSE_CLOUD_UNPAID_PLAN raise the unpaid fallback for every org", () => {
+    const original = env.LANGFUSE_CLOUD_UNPAID_PLAN;
+    Object.assign(env, { LANGFUSE_CLOUD_UNPAID_PLAN: "Enterprise" });
+    try {
+      // An org without any billing state, and a CHB org whose checkout has not
+      // completed, both ride the fallback.
+      expect(getOrganizationPlanServerSide(undefined)).toBe("cloud:enterprise");
+      expect(
+        getOrganizationPlanServerSide(
+          cloudConfig({ clickhouse: { organizationId: CHB_ORG_ID } }),
+        ),
+      ).toBe("cloud:enterprise");
+    } finally {
+      Object.assign(env, { LANGFUSE_CLOUD_UNPAID_PLAN: original });
+    }
   });
 
   it("lets a manual plan override outrank a CHB plan code", () => {

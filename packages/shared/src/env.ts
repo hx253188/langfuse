@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cloudConfigPlans } from "./features/entitlements/plans";
 import { parseOutboundUrl } from "./server/outbound-url/parse";
 import { parseBlockedCidr } from "./server/webhooks/parseBlockedCidr";
 import { removeEmptyEnvVariables } from "./utils/environment";
@@ -50,6 +51,10 @@ const DEFAULT_LLM_COMPLETION_TIMEOUT_MS = 120_000;
 
 const EnvSchema = z.object({
   NEXT_PUBLIC_LANGFUSE_CLOUD_REGION: z.string().optional(),
+  // Dev/self-hosted override: when set, cloud orgs without paid billing state
+  // resolve to this plan instead of the cloud:hobby fallback, lifting Hobby
+  // limits for every organization at once. Remove it to restore the free tier.
+  LANGFUSE_CLOUD_UNPAID_PLAN: z.enum(cloudConfigPlans).optional(),
   // Dev-only override: set to an ISO datetime string to shift the legacy blob
   // export cutoff for local testing (e.g. "2020-01-01T00:00:00.000Z" makes
   // every project post-cutoff; "2099-01-01T00:00:00.000Z" grandfathers all).

@@ -10,5 +10,11 @@ import { env } from "@/src/env.mjs";
  * @returns true if cloud billing should be active
  */
 export function isCloudBillingEnabled(): boolean {
-  return Boolean(env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION);
+  // Self-hosted deployments may simulate a cloud region without Stripe; without
+  // a configured key every billing service call would throw, so the billing
+  // surface stays disabled instead.
+  return (
+    Boolean(env.NEXT_PUBLIC_LANGFUSE_CLOUD_REGION) &&
+    Boolean(env.STRIPE_SECRET_KEY)
+  );
 }
